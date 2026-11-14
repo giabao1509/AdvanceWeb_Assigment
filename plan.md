@@ -1,5 +1,7 @@
 # IMPLEMENTATION PLAN — YOUTUBE VIDEO SUMMARIZER + MESSAGE BROKER EVIDENCE
 
+> **Điều chỉnh theo người dùng 14/11/2026:** Không có transcript/phụ đề khả dụng ⇒ `PermanentError(NO_TRANSCRIPT)`, **không retry**, thông báo cụ thể. **Không tải audio/không ASR fallback.** Quyết định này thay thế các mục audio fallback/ASR và acceptance tương ứng bên dưới; giữ phần mô tả cũ để truy vết kế hoạch ban đầu.
+
 > **Cập nhật:** 14/11/2026 — bổ sung Version Mode Selector V0–V3  
 > **Mục tiêu:** Xây dựng một website nhận **đường link YouTube**, lấy **transcript bằng `yt-dlp`**, dùng **LLM thật** tạo bản tóm tắt, và chứng minh các đặc tính của bài thực hành **Message Broker / xử lý bất đồng bộ (Block 8)** thông qua một **dashboard minh chứng** riêng.  
 > **Tài liệu bài tập:** https://pub.nndkhoa9.win/webadv/w7/block-08-broker-interactive.html#17 (slides #17–#19 và các slide liên quan).  

@@ -3,14 +3,18 @@ import { config } from '../../shared/src/config.js';
 import type { Job } from '../../shared/src/types.js';
 import { LabError } from '../../shared/src/errors.js';
 export const exchange='summaries.exchange';
-export const queues=['summaries','summaries.dlq'];
+export const queues=['summaries','summaries.dlq','summaries.retry','summaries.retry.3s','summaries.retry.9s'];
 export async function openBroker() {
   const connection=await amqp.connect(config.rabbitUrl,{timeout:5000,heartbeat:5});
   connection.on('error',()=>console.error(JSON.stringify({event:'BROKER_CONNECTION_ERROR'})));
   const channel=await connection.createConfirmChannel();
   channel.on('error',()=>console.error(JSON.stringify({event:'BROKER_CHANNEL_ERROR'})));
   await channel.assertExchange(exchange,'direct',{durable:true});
-  for(const q of queues) { await channel.assertQueue(q,{durable:true}); await channel.bindQueue(q,exchange,q); }
+  for(const q of queues){
+    const ttl=({'summaries.retry':1000,'summaries.retry.3s':3000,'summaries.retry.9s':9000} as Record<string,number>)[q];
+    await channel.assertQueue(q,{durable:true,...(ttl?{arguments:{'x-message-ttl':ttl,'x-dead-letter-exchange':exchange,'x-dead-letter-routing-key':'summaries'}}:{})});
+    await channel.bindQueue(q,exchange,q);
+  }
   return {connection,channel};
 }
 export function messageFor(job: Job) {

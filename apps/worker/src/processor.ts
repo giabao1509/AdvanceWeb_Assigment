@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { pool,transaction } from '../../../packages/database/src/db.js';
 import { event } from '../../../packages/database/src/jobs.js';
 import type { Job } from '../../../packages/shared/src/types.js';
-import { typedError,errorRecord } from '../../../packages/shared/src/errors.js';
+import { typedError,errorRecord,LabError } from '../../../packages/shared/src/errors.js';
+import { publish } from '../../../packages/messaging/src/broker.js';
 import { mockGenerate } from '../../api/src/baseline.js';
 import { getTranscript,stage } from './transcripts/youtube.js';
 import { realGenerate } from './summarizers/openai.js';
@@ -11,6 +12,8 @@ export async function claim(jobId:string,worker:string,redelivered:boolean){retu
   if(job.lease_until&&new Date(job.lease_until).getTime()>Date.now()&&job.status==='QUEUED')return {kind:'busy' as const};
   await c.query("UPDATE processing_attempts SET result='CRASHED',finished_at=now(),error_type='ProcessCrash',error_code='LEASE_EXPIRED' WHERE job_id=$1 AND finished_at IS NULL",[jobId]);
   const n=Number((await c.query('SELECT coalesce(max(attempt_no),0)+1 AS n FROM processing_attempts WHERE job_id=$1',[jobId])).rows[0].n);const terminal=job.status!=='QUEUED';
+  const used=Number((await c.query("SELECT count(*) FROM processing_attempts WHERE job_id=$1 AND replay_generation=$2 AND result IS DISTINCT FROM 'DUPLICATE'",[job.id,job.replay_generation])).rows[0].count);
+  if(!terminal&&['V2','V3'].includes(job.execution_mode)&&used>=4)return {kind:'exhausted' as const,job};
   const attempt=(await c.query(`INSERT INTO processing_attempts(job_id,message_id,attempt_no,replay_generation,worker_id,redelivered,result,finished_at) VALUES($1,$2,$3,$4,$5,$6,$7,CASE WHEN $7::text IS NULL THEN NULL ELSE now() END) RETURNING *`,[jobId,job.message_id,n,job.replay_generation,worker,redelivered,terminal?'DUPLICATE':null])).rows[0];
   if(terminal)return {kind:'duplicate' as const,job,attempt};
   const owner=`${worker}:${randomUUID()}`;await c.query("UPDATE jobs SET lease_owner=$2,lease_until=now()+interval '8 seconds',updated_at=now() WHERE id=$1",[jobId,owner]);
@@ -35,3 +38,24 @@ export async function terminalFailure(job:Job,attempt:{id:number},error:ReturnTy
   await c.query('UPDATE processing_attempts SET result=$2,error_type=$3,error_code=$4,finished_at=now() WHERE id=$1',[attempt.id,error.transient?'TRANSIENT_ERROR':'PERMANENT_ERROR',error.name,error.code]);
   await c.query("UPDATE jobs SET status='DEAD_LETTERED',stage='DEAD_LETTERED',last_error=$2,lease_owner=NULL,lease_until=NULL,updated_at=now() WHERE id=$1",[job.id,errorRecord(error)]);
 });}
+export async function handoffFailure(job:Job,attempt:{id:number},error:LabError,worker:string){
+  const count=Number((await pool.query("SELECT count(*) FROM processing_attempts WHERE job_id=$1 AND replay_generation=$2 AND result IS DISTINCT FROM 'DUPLICATE'",[job.id,job.replay_generation])).rows[0].count);
+  const retry=error.transient&&['V2','V3'].includes(job.execution_mode)&&count<4;
+  await pool.query('UPDATE processing_attempts SET result=$2,error_type=$3,error_code=$4,finished_at=now() WHERE id=$1',[attempt.id,error.transient?'TRANSIENT_ERROR':'PERMANENT_ERROR',error.name,error.code]);
+  if(retry){
+    await pool.query("UPDATE jobs SET stage='RETRY_WAIT',last_error=$2 WHERE id=$1",[job.id,errorRecord(error)]);
+    const route=['summaries.retry','summaries.retry.3s','summaries.retry.9s'][count-1];
+    await publish(job,route,{...errorRecord(error),attempt_count:count,correlation_id:job.correlation_id,replay_generation:job.replay_generation});
+    await event(job.id,worker,'RETRY_CONFIRMED',{delay_ms:[1000,3000,9000][count-1],attempt_id:attempt.id});
+    await pool.query('UPDATE jobs SET lease_owner=NULL,lease_until=NULL WHERE id=$1',[job.id]);
+  }else{
+    // Pending stage permits redelivery to finish a failed DB/broker handoff. It is not an outbox.
+    await pool.query("UPDATE jobs SET status='DEAD_LETTERED',stage='DLQ_PENDING',last_error=$2,lease_owner=NULL,lease_until=NULL,updated_at=now() WHERE id=$1",[job.id,errorRecord(error)]);
+    await finishDlq(job,error,count,worker);
+  }
+}
+export async function finishDlq(job:Job,error:LabError,count:number,worker:string){
+  await publish(job,'summaries.dlq',{error_type:error.name,error_code:error.code,attempt_count:count,correlation_id:job.correlation_id,replay_generation:job.replay_generation});
+  await pool.query("UPDATE jobs SET stage='DEAD_LETTERED',updated_at=now() WHERE id=$1",[job.id]);
+  await event(job.id,worker,'DLQ_CONFIRMED',{error_code:error.code,attempt_count:count});
+}

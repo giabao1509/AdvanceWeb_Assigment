@@ -29,7 +29,7 @@ export async function getTranscript(job:Job):Promise<Transcript> {
         await run('yt-dlp',[...common,'--skip-download',selected.auto?'--write-auto-subs':'--write-subs','--sub-langs',selected.language.replace(/[.]/g,'\\.'),'--sub-format','vtt','-o','caption.%(ext)s','--',canonical],dir,timeout);
         const file=(await readdir(dir)).find(f=>f.endsWith('.vtt'));if(!file)throw new LabError('TRANSCRIPT_UNAVAILABLE','YouTube không cung cấp phụ đề tải được.');
         transcript=parseSubtitles(await readFile(join(dir,file),'utf8'),selected.auto?'youtube_auto':'youtube_manual',selected.language);
-      }else throw new LabError('NO_CAPTIONS','Video không có phụ đề khả dụng; audio fallback sẽ được bổ sung tại V2.');
+      }else throw new LabError('NO_TRANSCRIPT','Video không có phụ đề/transcript khả dụng. Hệ thống không xử lý audio thay thế và không tự thử lại. Hãy chọn video có phụ đề.');
     }finally{await rm(dir,{recursive:true,force:true});}
   }
   if(transcript.text.length>Number(process.env.MAX_TRANSCRIPT_CHARS||300000))throw new LabError('TRANSCRIPT_LIMIT','Transcript vượt giới hạn ký tự.');

@@ -1,0 +1,1066 @@
+{
+  "dlq_before_replay": [
+    {
+      "message_id": "a39fed41-e9c1-45b1-b4eb-2bc13eea6476",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "50a00993-9f34-4ef0-b585-0fdf969de488",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "a39fed41-e9c1-45b1-b4eb-2bc13eea6476",
+        "job_id": "74f0c590-aa91-49fc-8928-ec23205dbfae",
+        "video_id": "V9",
+        "version": 1,
+        "execution_mode": "V2",
+        "correlation_id": "50a00993-9f34-4ef0-b585-0fdf969de488",
+        "created_at": "2026-11-14T13:43:10.717Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "2c1d30bc-3c7a-462f-9416-cd6a8fd01156",
+      "headers": {
+        "attempt_count": 4,
+        "correlation_id": "1576a7b7-d618-45e3-b1c5-b8020fa6a2df",
+        "error_code": "MOCK_503",
+        "error_type": "TransientError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "2c1d30bc-3c7a-462f-9416-cd6a8fd01156",
+        "job_id": "fcad4b4a-3ee1-4f2f-a7c2-83ef59d5c910",
+        "video_id": "V1",
+        "version": 49,
+        "execution_mode": "V2",
+        "correlation_id": "1576a7b7-d618-45e3-b1c5-b8020fa6a2df",
+        "created_at": "2026-11-14T13:43:25.342Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "2bea4c99-569b-456a-9c05-6e4f055a4a83",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "086b9714-b8b9-4d24-93e9-a5ecc638850b",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "2bea4c99-569b-456a-9c05-6e4f055a4a83",
+        "job_id": "2522a831-483e-44b1-a6f7-f861e8cb52d9",
+        "video_id": "V9",
+        "version": 2,
+        "execution_mode": "V2",
+        "correlation_id": "086b9714-b8b9-4d24-93e9-a5ecc638850b",
+        "created_at": "2026-11-14T13:46:22.663Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "97d81139-98f2-493e-acf3-239b43e0820b",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "fdefd0b6-da82-4c7b-a79a-dfc6aeddae58",
+        "error_code": "NO_TRANSCRIPT",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "97d81139-98f2-493e-acf3-239b43e0820b",
+        "job_id": "7bfa7e3a-b957-46cf-a9c2-4a85300b18fd",
+        "video_id": "V_NO_TRANSCRIPT",
+        "version": 1,
+        "execution_mode": "V1",
+        "correlation_id": "fdefd0b6-da82-4c7b-a79a-dfc6aeddae58",
+        "created_at": "2026-11-14T13:46:40.979Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "6341e4a7-1b25-4c25-bf39-417689728f76",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "d94731ed-40fe-4598-813e-401a8efcf22a",
+        "error_code": "NO_TRANSCRIPT",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "6341e4a7-1b25-4c25-bf39-417689728f76",
+        "job_id": "14748577-3f22-4a18-8219-799bc2404ac5",
+        "video_id": "V_NO_TRANSCRIPT",
+        "version": 2,
+        "execution_mode": "V2",
+        "correlation_id": "d94731ed-40fe-4598-813e-401a8efcf22a",
+        "created_at": "2026-11-14T13:46:41.252Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "0575a2b8-dce8-4f9c-b408-f13f51a5b76a",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "1030ce9c-95f1-4f09-95e2-52aab465a039",
+        "error_code": "NO_TRANSCRIPT",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "0575a2b8-dce8-4f9c-b408-f13f51a5b76a",
+        "job_id": "318ee8c4-c889-4649-bd3f-f020438756a1",
+        "video_id": "V_NO_TRANSCRIPT",
+        "version": 3,
+        "execution_mode": "V3",
+        "correlation_id": "1030ce9c-95f1-4f09-95e2-52aab465a039",
+        "created_at": "2026-11-14T13:46:41.513Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "33520c18-e96a-4b95-869e-f640e8931b91",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+        "job_id": "01c712b5-9b4c-4844-a02c-3da2e7f40507",
+        "video_id": "V9",
+        "version": 3,
+        "execution_mode": "V2",
+        "correlation_id": "33520c18-e96a-4b95-869e-f640e8931b91",
+        "created_at": "2026-11-14T13:48:24.534Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+      "headers": {
+        "attempt_count": 4,
+        "correlation_id": "85538db9-6a26-43ff-b232-6eddac01332b",
+        "error_code": "MOCK_503",
+        "error_type": "TransientError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "video_id": "V1",
+        "version": 55,
+        "execution_mode": "V2",
+        "correlation_id": "85538db9-6a26-43ff-b232-6eddac01332b",
+        "created_at": "2026-11-14T13:48:38.988Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    }
+  ],
+  "exhausted": {
+    "db": {
+      "jobs": [
+        {
+          "id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "video_id": "V1",
+          "version": 55,
+          "execution_mode": "V2",
+          "provider_mode": "mock",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "85538db9-6a26-43ff-b232-6eddac01332b",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+          "test_config": {},
+          "last_error": {
+            "code": "MOCK_503",
+            "type": "TransientError",
+            "message": "Mock-LLM tạm lỗi."
+          },
+          "published_at": "2026-11-14T13:48:24.831Z",
+          "created_at": "2026-11-14T13:48:24.760Z",
+          "updated_at": "2026-11-14T13:48:38.990Z"
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "id": "83",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:24.831Z",
+          "finished_at": "2026-11-14T13:48:25.045Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        },
+        {
+          "id": "84",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 2,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:26.128Z",
+          "finished_at": "2026-11-14T13:48:26.340Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        },
+        {
+          "id": "85",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 3,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:29.412Z",
+          "finished_at": "2026-11-14T13:48:29.629Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        },
+        {
+          "id": "86",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 4,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:38.704Z",
+          "finished_at": "2026-11-14T13:48:38.917Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        }
+      ],
+      "events": [
+        {
+          "id": "224",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:24.835Z"
+        },
+        {
+          "id": "225",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 1000,
+            "attempt_id": "83"
+          },
+          "created_at": "2026-11-14T13:48:25.126Z"
+        },
+        {
+          "id": "226",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:25.129Z"
+        },
+        {
+          "id": "227",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 3000,
+            "attempt_id": "84"
+          },
+          "created_at": "2026-11-14T13:48:26.412Z"
+        },
+        {
+          "id": "228",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:26.415Z"
+        },
+        {
+          "id": "229",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 9000,
+            "attempt_id": "85"
+          },
+          "created_at": "2026-11-14T13:48:29.703Z"
+        },
+        {
+          "id": "230",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:29.705Z"
+        },
+        {
+          "id": "231",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "MOCK_503",
+            "attempt_count": 4
+          },
+          "created_at": "2026-11-14T13:48:38.992Z"
+        },
+        {
+          "id": "232",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:38.993Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-14T13:48:39.225Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 8,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 7,
+          "messages_unacknowledged": 0,
+          "messages": 7,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 1,
+          "messages_unacknowledged": 0,
+          "messages": 1,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "mock": [
+      {
+        "id": "75",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 1,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:24.839Z",
+        "finished_at": "2026-11-14T13:48:25.041Z"
+      },
+      {
+        "id": "76",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 2,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:26.135Z",
+        "finished_at": "2026-11-14T13:48:26.336Z"
+      },
+      {
+        "id": "77",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 3,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:29.422Z",
+        "finished_at": "2026-11-14T13:48:29.624Z"
+      },
+      {
+        "id": "78",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 4,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:38.713Z",
+        "finished_at": "2026-11-14T13:48:38.914Z"
+      }
+    ],
+    "captured_at": "2026-11-14T13:48:39.227Z"
+  },
+  "dlq_after_replay": [
+    {
+      "message_id": "a39fed41-e9c1-45b1-b4eb-2bc13eea6476",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "50a00993-9f34-4ef0-b585-0fdf969de488",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "a39fed41-e9c1-45b1-b4eb-2bc13eea6476",
+        "job_id": "74f0c590-aa91-49fc-8928-ec23205dbfae",
+        "video_id": "V9",
+        "version": 1,
+        "execution_mode": "V2",
+        "correlation_id": "50a00993-9f34-4ef0-b585-0fdf969de488",
+        "created_at": "2026-11-14T13:43:10.717Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "2c1d30bc-3c7a-462f-9416-cd6a8fd01156",
+      "headers": {
+        "attempt_count": 4,
+        "correlation_id": "1576a7b7-d618-45e3-b1c5-b8020fa6a2df",
+        "error_code": "MOCK_503",
+        "error_type": "TransientError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "2c1d30bc-3c7a-462f-9416-cd6a8fd01156",
+        "job_id": "fcad4b4a-3ee1-4f2f-a7c2-83ef59d5c910",
+        "video_id": "V1",
+        "version": 49,
+        "execution_mode": "V2",
+        "correlation_id": "1576a7b7-d618-45e3-b1c5-b8020fa6a2df",
+        "created_at": "2026-11-14T13:43:25.342Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "2bea4c99-569b-456a-9c05-6e4f055a4a83",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "086b9714-b8b9-4d24-93e9-a5ecc638850b",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "2bea4c99-569b-456a-9c05-6e4f055a4a83",
+        "job_id": "2522a831-483e-44b1-a6f7-f861e8cb52d9",
+        "video_id": "V9",
+        "version": 2,
+        "execution_mode": "V2",
+        "correlation_id": "086b9714-b8b9-4d24-93e9-a5ecc638850b",
+        "created_at": "2026-11-14T13:46:22.663Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "97d81139-98f2-493e-acf3-239b43e0820b",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "fdefd0b6-da82-4c7b-a79a-dfc6aeddae58",
+        "error_code": "NO_TRANSCRIPT",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "97d81139-98f2-493e-acf3-239b43e0820b",
+        "job_id": "7bfa7e3a-b957-46cf-a9c2-4a85300b18fd",
+        "video_id": "V_NO_TRANSCRIPT",
+        "version": 1,
+        "execution_mode": "V1",
+        "correlation_id": "fdefd0b6-da82-4c7b-a79a-dfc6aeddae58",
+        "created_at": "2026-11-14T13:46:40.979Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "6341e4a7-1b25-4c25-bf39-417689728f76",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "d94731ed-40fe-4598-813e-401a8efcf22a",
+        "error_code": "NO_TRANSCRIPT",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "6341e4a7-1b25-4c25-bf39-417689728f76",
+        "job_id": "14748577-3f22-4a18-8219-799bc2404ac5",
+        "video_id": "V_NO_TRANSCRIPT",
+        "version": 2,
+        "execution_mode": "V2",
+        "correlation_id": "d94731ed-40fe-4598-813e-401a8efcf22a",
+        "created_at": "2026-11-14T13:46:41.252Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "0575a2b8-dce8-4f9c-b408-f13f51a5b76a",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "1030ce9c-95f1-4f09-95e2-52aab465a039",
+        "error_code": "NO_TRANSCRIPT",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "0575a2b8-dce8-4f9c-b408-f13f51a5b76a",
+        "job_id": "318ee8c4-c889-4649-bd3f-f020438756a1",
+        "video_id": "V_NO_TRANSCRIPT",
+        "version": 3,
+        "execution_mode": "V3",
+        "correlation_id": "1030ce9c-95f1-4f09-95e2-52aab465a039",
+        "created_at": "2026-11-14T13:46:41.513Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    },
+    {
+      "message_id": "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "33520c18-e96a-4b95-869e-f640e8931b91",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+        "job_id": "01c712b5-9b4c-4844-a02c-3da2e7f40507",
+        "video_id": "V9",
+        "version": 3,
+        "execution_mode": "V2",
+        "correlation_id": "33520c18-e96a-4b95-869e-f640e8931b91",
+        "created_at": "2026-11-14T13:48:24.534Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    }
+  ],
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "video_id": "V1",
+          "version": 55,
+          "execution_mode": "V2",
+          "provider_mode": "mock",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "85538db9-6a26-43ff-b232-6eddac01332b",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 1,
+          "test_run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+          "test_config": {},
+          "last_error": null,
+          "published_at": "2026-11-14T13:48:39.326Z",
+          "created_at": "2026-11-14T13:48:24.760Z",
+          "updated_at": "2026-11-14T13:48:39.794Z"
+        }
+      ],
+      "summaries": [
+        {
+          "id": "88166bfc-a25f-4744-b778-afe63869f0a5",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "video_id": "V1",
+          "version": 55,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 55.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:48:39.794Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "83",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:24.831Z",
+          "finished_at": "2026-11-14T13:48:25.045Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        },
+        {
+          "id": "84",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 2,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:26.128Z",
+          "finished_at": "2026-11-14T13:48:26.340Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        },
+        {
+          "id": "85",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 3,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:29.412Z",
+          "finished_at": "2026-11-14T13:48:29.629Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        },
+        {
+          "id": "86",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 4,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:38.704Z",
+          "finished_at": "2026-11-14T13:48:38.917Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "MOCK_503"
+        },
+        {
+          "id": "87",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "attempt_no": 5,
+          "replay_generation": 1,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:48:39.579Z",
+          "finished_at": "2026-11-14T13:48:39.794Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "id": "224",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:24.835Z"
+        },
+        {
+          "id": "225",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 1000,
+            "attempt_id": "83"
+          },
+          "created_at": "2026-11-14T13:48:25.126Z"
+        },
+        {
+          "id": "226",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:25.129Z"
+        },
+        {
+          "id": "227",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 3000,
+            "attempt_id": "84"
+          },
+          "created_at": "2026-11-14T13:48:26.412Z"
+        },
+        {
+          "id": "228",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:26.415Z"
+        },
+        {
+          "id": "229",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 9000,
+            "attempt_id": "85"
+          },
+          "created_at": "2026-11-14T13:48:29.703Z"
+        },
+        {
+          "id": "230",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:29.705Z"
+        },
+        {
+          "id": "231",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "MOCK_503",
+            "attempt_count": 4
+          },
+          "created_at": "2026-11-14T13:48:38.992Z"
+        },
+        {
+          "id": "232",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:38.993Z"
+        },
+        {
+          "id": "233",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "87"
+          },
+          "created_at": "2026-11-14T13:48:39.797Z"
+        },
+        {
+          "id": "234",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:48:39.798Z"
+        }
+      ],
+      "replays": [
+        {
+          "id": "3",
+          "message_id": "0e68484a-c4de-4f0d-8cdc-b6e8972701c4",
+          "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+          "generation": 1,
+          "triggered_at": "2026-11-14T13:48:39.319Z",
+          "reason": "F4 controlled recovery",
+          "outcome": "CONFIRMED"
+        }
+      ]
+    },
+    "queues": {
+      "captured_at": "2026-11-14T13:48:39.989Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 7,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 7,
+          "messages_unacknowledged": 0,
+          "messages": 7,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 1,
+          "messages_unacknowledged": 0,
+          "messages": 1,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "mock": [
+      {
+        "id": "75",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 1,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:24.839Z",
+        "finished_at": "2026-11-14T13:48:25.041Z"
+      },
+      {
+        "id": "76",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 2,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:26.135Z",
+        "finished_at": "2026-11-14T13:48:26.336Z"
+      },
+      {
+        "id": "77",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 3,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:29.422Z",
+        "finished_at": "2026-11-14T13:48:29.624Z"
+      },
+      {
+        "id": "78",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 4,
+        "status": 503,
+        "started_at": "2026-11-14T13:48:38.713Z",
+        "finished_at": "2026-11-14T13:48:38.914Z"
+      },
+      {
+        "id": "79",
+        "job_id": "b0f70e03-ebfc-4c41-82a5-9804d96e93d3",
+        "run_id": "F4-5c640f42-9dc3-4a08-88bb-6b06efa5d0a4",
+        "call_no": 5,
+        "status": 200,
+        "started_at": "2026-11-14T13:48:39.589Z",
+        "finished_at": "2026-11-14T13:48:39.791Z"
+      }
+    ],
+    "captured_at": "2026-11-14T13:48:39.990Z"
+  }
+}

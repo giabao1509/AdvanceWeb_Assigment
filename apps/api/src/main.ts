@@ -11,6 +11,7 @@ import { createJob,getJob,event } from '../../../packages/database/src/jobs.js';
 import { publish,queueSnapshot } from '../../../packages/messaging/src/broker.js';
 import { claim,processJob,terminalFailure } from '../../worker/src/processor.js';
 import type { Job } from '../../../packages/shared/src/types.js';
+import { replay } from '../../../packages/messaging/src/replay.js';
 await migrate();await seed();
 const app=Fastify({logger:{redact:['req.headers.authorization','req.headers.x-lab-token']},bodyLimit:16384,requestTimeout:300000});
 app.setErrorHandler((e,_req,reply)=>{if(e instanceof LabError)return reply.code(e.status).send(errorRecord(e));const err=e as {code?:string;statusCode?:number};app.log.error({code:err.code||'INTERNAL'},'Request failed');return reply.code(err.statusCode||500).send({code:err.statusCode===400?'BAD_REQUEST':'INTERNAL_ERROR'});});
@@ -28,7 +29,7 @@ app.get('/health',async()=>{
   try{queues=await queueSnapshot();rabbitmq='ok';}catch{}
   try{const r=await fetch(`${config.mockUrl}/mock/health`,{signal:AbortSignal.timeout(2000)});mock=r.ok?'ok':'unavailable';}catch{}
   const workers=postgres==='ok'?(await pool.query("SELECT worker_id,pid,updated_at,updated_at>now()-interval '4 seconds' AS healthy FROM worker_heartbeats ORDER BY worker_id")).rows:[];
-  return {api:'ok',postgres,rabbitmq,mock,workers,queues,application_version:'V1',real_provider_configured:Boolean(process.env.OPENAI_API_KEY)};
+  return {api:'ok',postgres,rabbitmq,mock,workers,queues,application_version:'V2',real_provider_configured:Boolean(process.env.OPENAI_API_KEY)};
 });
 app.post('/baseline/summaries',async req=>{testAccess(req);const b=req.body as any;return inline(await createJob(b.video_id,'V0','mock',options(b.options),b.test_run_id));});
 app.post('/summaries',async(req,reply)=>{
@@ -44,6 +45,7 @@ async function youtube(req:{body:unknown},reply:any,baseline=false){
 }
 app.post('/youtube/summaries',async(req,reply)=>youtube(req,reply));
 app.post('/baseline/youtube/summaries',async(req,reply)=>youtube(req,reply,true));
+app.post('/admin/dlq/:message_id/replay',async req=>{testAccess(req);const reason=String((req.body as any)?.reason||'operator requested replay').slice(0,500);return replay((req.params as any).message_id,reason);});
 app.get('/summaries/:job_id',async req=>getJob((req.params as any).job_id));
 app.get('/summaries/:job_id/attempts',async req=>{await getJob((req.params as any).job_id);return (await pool.query('SELECT * FROM processing_attempts WHERE job_id=$1 ORDER BY attempt_no',[(req.params as any).job_id])).rows;});
 app.get('/summaries/:job_id/transcript',async req=>{const row=(await pool.query('SELECT text,segments,source_type,language FROM transcripts WHERE job_id=$1',[(req.params as any).job_id])).rows[0];if(!row)throw new LabError('TRANSCRIPT_NOT_READY','Transcript chưa sẵn sàng.',false,404);return row;});

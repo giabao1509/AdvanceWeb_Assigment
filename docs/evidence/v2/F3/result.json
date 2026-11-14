@@ -1,0 +1,79 @@
+{
+  "run_id": "F3-6ba1eaba-0206-4ab6-9d73-32a76ae13990",
+  "case_id": "F3",
+  "application_version": "V2",
+  "execution_mode": "V2",
+  "provider_mode": "mock",
+  "status": "PASS",
+  "created_at": "2026-11-14T13:48:24.369Z",
+  "finished_at": "2026-11-14T13:48:24.740Z",
+  "expected": {
+    "attempt_count": 1,
+    "llm_call_count": 0,
+    "error_code": "NO_AUDIO",
+    "dlq_message_count": 1
+  },
+  "actual": {
+    "job_status": "DEAD_LETTERED",
+    "attempt_count": 1,
+    "llm_call_count": 0,
+    "dlq_message_count": 1
+  },
+  "assertions": [
+    {
+      "name": "permanent NO_AUDIO without LLM",
+      "passed": true,
+      "expected": [
+        1,
+        "NO_AUDIO",
+        0
+      ],
+      "actual": [
+        1,
+        "NO_AUDIO",
+        0
+      ]
+    },
+    {
+      "name": "DLQ contains persistent message and error metadata",
+      "passed": true,
+      "expected": true,
+      "actual": [
+        {
+          "message_id": "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+          "headers": {
+            "attempt_count": 1,
+            "correlation_id": "33520c18-e96a-4b95-869e-f640e8931b91",
+            "error_code": "NO_AUDIO",
+            "error_type": "PermanentError",
+            "replay_generation": 0
+          },
+          "payload": {
+            "message_id": "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+            "job_id": "01c712b5-9b4c-4844-a02c-3da2e7f40507",
+            "video_id": "V9",
+            "version": 3,
+            "execution_mode": "V2",
+            "correlation_id": "33520c18-e96a-4b95-869e-f640e8931b91",
+            "created_at": "2026-11-14T13:48:24.534Z",
+            "options": {
+              "length": "short",
+              "language": "vi"
+            }
+          },
+          "persistent": true
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "01c712b5-9b4c-4844-a02c-3da2e7f40507"
+    ],
+    "process_events": [],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}

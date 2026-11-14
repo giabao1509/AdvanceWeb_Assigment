@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "packageManager": "pnpm@9.15.4",
-  "engines": { "node": ">=22.17" },
+  "engines": {
+    "node": ">=22.17"
+  },
   "scripts": {
     "dev": "tsx apps/api/src/main.ts",
     "worker": "tsx apps/worker/src/main.ts",
@@ -16,13 +18,14 @@
     "docker:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait",
     "docker:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "baseline": "tsx scripts/baseline.ts",
-    "test:v1": "tsx tests/runner.ts H0 H1 F7"
+    "test:v1": "tsx tests/runner.ts H0 H1 F7",
+    "test:auto": "tsx tests/runner.ts H0 F2 F3 F4 F7 NO_TRANSCRIPT"
   },
   "dependencies": {
-    "@fastify/static": "8.3.0",
+    "@fastify/static": "10.1.11",
     "amqplib": "0.10.9",
     "dotenv": "16.6.1",
-    "fastify": "5.6.2",
+    "fastify": "5.12.8",
     "openai": "6.9.1",
     "pg": "8.16.3"
   },
@@ -30,8 +33,9 @@
     "@types/amqplib": "0.10.7",
     "@types/node": "24.10.1",
     "@types/pg": "8.15.6",
+    "playwright": "1.65.1",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "vitest": "3.2.4"
+    "vitest": "4.1.12"
   }
 }
