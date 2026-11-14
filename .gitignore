@@ -12,6 +12,8 @@ test-results/real/
 test-results/ui/
 test-results/contracts.json
 test-results/message-viewer/
+test-results/archives/
+test-results/dashboard/
 !test-results/.gitkeep
 *.log
 !docs/evidence/**/*.log

@@ -100,7 +100,7 @@ export async function messageActivity(query: Record<string, unknown>) {
       max(created_at) FILTER(WHERE event='SUMMARY_COMMITTED') AS summary_committed_at,
       max(created_at) FILTER(WHERE event='ACK_SENT') AS ack_at FROM process_events WHERE job_id=j.id) e ON true
     LEFT JOIN LATERAL (SELECT max(triggered_at) AS replayed_at FROM replay_events WHERE job_id=j.id) r ON true
-    WHERE j.message_id IS NOT NULL
+    WHERE ${query.include_sync === "1" ? "true" : "j.message_id IS NOT NULL"} ${query.include_archived === "1" ? "" : "AND j.archived_at IS NULL"}
   ) SELECT *,count(*) OVER()::int AS total FROM activity ${filters.length ? "WHERE " + filters.join(" AND ") : ""}
     ORDER BY activity_at DESC,job_id DESC LIMIT ${limitParam} OFFSET ${offsetParam}`,
     values,

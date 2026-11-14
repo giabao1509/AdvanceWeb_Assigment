@@ -47,7 +47,9 @@ flowchart LR
 
 V0 trả `200` sau xử lý, không broker message/ACK. V1–V3 trả `202` sau mandatory routing + publisher confirm, sau đó polling bằng Job ID. Browser refresh tại `/?job=<id>` tiếp tục quan sát, không gửi lại mutation. Mode selector chỉ tác động job mới; dashboard filters chỉ chọn dữ liệu xem.
 
-Bộ chọn version nằm trong menu gọn trên header. Dashboard có bảng Message/Job/Run ID và timestamps để xem chung các phiên, lọc theo ID, trạng thái, mode và khoảng thời gian. Có snapshot broker thủ công, đọc rồi requeue và ghi rõ giới hạn/ảnh hưởng; xem [hướng dẫn message viewer](docs/message-viewer.md).
+Bộ chọn version nằm trong menu gọn trên header. Mở `/dashboard`, bấm **Chạy toàn bộ 8 bài** hoặc mở **Chọn một bài để chạy riêng**. UI chạy bộ kiểm thử thật bằng mock, hiển thị tiến độ và kết quả từ assertions; refresh khôi phục lượt hiện tại. Các case F1/F5/F6/F8 có hướng dẫn demo bằng terminal. Xem [hướng dẫn dashboard](docs/dashboard.md).
+
+Phần theo dõi dùng câu trạng thái dễ hiểu, có số message chờ, đang xử lý, retry và DLQ. Message/Job/Run ID, timestamp và snapshot broker nằm trong **Chi tiết kỹ thuật**; xem [hướng dẫn message viewer](docs/message-viewer.md). Nút **Dọn dữ liệu cũ** lấy message cũ đã terminal ra khỏi DLQ và chuyển jobs cũ vào lịch sử, giữ nguyên bản tóm tắt và evidence. Không cần tạo queue hoặc môi trường riêng cho từng lượt.
 
 Worker claim job có lease và ghi attempt trước external call. Success commit summary + DONE + attempt trong transaction, sau đó ACK. `UNIQUE(job_id)` chặn summary trùng; job DONE được giao lại ghi DUPLICATE và không gọi LLM. Summary version cấp bằng atomic UPDATE trong transaction; current là version cao nhất DONE, độc lập thứ tự hoàn thành.
 
@@ -61,6 +63,7 @@ Không có outbox: DB commit và broker publish không atomic. F6 chủ động 
 pnpm.cmd test:all    # check + unit + BYOK DB + B0 + auto + demos, tuần tự
 pnpm.cmd exec playwright install chromium
 pnpm.cmd test:ui
+pnpm.cmd test:dashboard # chạy tự động qua UI, refresh/concurrency và dọn dữ liệu sau test
 pnpm.cmd evidence:export
 ```
 
@@ -79,7 +82,7 @@ pnpm.cmd test:real --allow-paid --byok https://www.youtube.com/watch?v=JnfBXjWm7
 
 Bỏ `--byok` để kiểm tra key mặc định. Smoke dùng V1 để không tự gọi lại khi lỗi; không đưa lệnh này vào test mặc định. Kết quả ở `test-results/real/`, chỉ lưu metadata/hash/usage, không key hoặc transcript đầy đủ.
 
-Raw runs: `test-results/runs/<run_id>/{result.json,snapshots.json}`; latest index: `test-results/latest.json`. Dashboard chỉ hiển thị PASS/FAIL từ assertions, chưa chạy là NOT RUN. Fresh clone chưa có live runs sẽ hiển thị NOT RUN; evidence đã chụp nằm ở [docs/evidence](docs/evidence/), [tiến độ nghiệm thu](PROGRESS.md). RabbitMQ Management metrics có độ trễ; crash tests bổ sung `rabbitmqctl` snapshot tại boundary.
+Raw runs: `test-results/runs/<run_id>/{result.json,snapshots.json}`; latest index: `test-results/latest.json`. Dashboard chỉ hiển thị Đạt/Chưa đạt từ assertions. Fresh clone chưa có live runs sẽ mời chạy kiểm thử; evidence đã chụp nằm ở [docs/evidence](docs/evidence/), [tiến độ nghiệm thu](PROGRESS.md). RabbitMQ Management metrics có độ trễ; crash tests bổ sung `rabbitmqctl` snapshot tại boundary.
 
 Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkout tag. V0 có B0; V1 có H0/H1/F7; V2 có retry/DLQ/transcript policy; V3 bổ sung kill/restart, dashboard, adapters/BYOK và smoke thật. Gates của tag cũ phản ánh thời điểm đó; nghiệm thu cuối ghi trong `PROGRESS.md`.
 
@@ -101,5 +104,8 @@ Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkou
 | GET | `/api/evidence/*` | Overview/runs/cases/detail/artifacts được allowlist |
 | GET | `/api/evidence/messages` | Audit messages, lọc ID/thời gian/mode và phân trang |
 | POST | `/api/evidence/queues/:queue/messages` | Snapshot ready messages rồi requeue; cần token, không consumer |
+| GET | `/api/lab/state`, `/api/lab/executions/:id` | Danh sách case và tiến độ lượt chạy đã lưu |
+| POST | `/api/lab/executions` | Chạy case tự động được cho phép hoặc ALL; chỉ lab cục bộ |
+| POST | `/api/lab/cleanup` | Dọn DLQ cũ và archive jobs khi hệ thống rảnh; giữ evidence |
 
 Fault/crash control chỉ dành cho fixture/mock có `LAB_TEST_ENABLED=true` và header `X-Lab-Token` đúng. Chọn V3 trên UI không kích hoạt crash. Browser không có endpoint chạy shell hoặc Docker.

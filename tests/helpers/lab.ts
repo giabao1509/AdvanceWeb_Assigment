@@ -242,6 +242,7 @@ export class Evidence {
     await mkdir(dir, { recursive: true });
     const result = {
       run_id: this.run_id,
+      execution_id: process.env.TEST_EXECUTION_ID || null,
       case_id: this.case_id,
       application_version: this.execution_mode,
       execution_mode: this.execution_mode,

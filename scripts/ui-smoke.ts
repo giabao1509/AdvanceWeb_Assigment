@@ -141,13 +141,17 @@ try {
     ),
   });
   await page.goto("http://127.0.0.1:3000/dashboard");
-  await page.locator("#cases tr").first().waitFor();
+  await page
+    .locator("#auto-cases .case-card")
+    .first()
+    .waitFor({ state: "attached" });
   checks.push({
-    name: "separate dashboard with live health and matrix",
+    name: "dashboard exposes automatic runner and plain-language health",
     passed:
-      (await page.locator(".health-card").count()) === 6 &&
-      (await page.locator("#cases tr").count()) >= 10,
+      (await page.locator("#run-all").isVisible()) &&
+      (await page.locator("#auto-cases .case-card").count()) === 8,
   });
+  await page.locator("#advanced > summary").click();
   await page
     .locator(`#messages tr[data-job-id="${missing.body.job_id}"]`)
     .waitFor();
@@ -178,6 +182,7 @@ try {
       (await page.locator("#messages").innerText()).includes(runId),
   });
   await page.reload();
+  await page.locator("#advanced > summary").click();
   await page
     .locator(`#messages tr[data-job-id="${missing.body.job_id}"]`)
     .waitFor();
@@ -209,18 +214,28 @@ try {
       ),
   });
   await page.reload();
-  await page.locator("#cases tr").first().waitFor();
+  await page
+    .locator("#auto-cases .case-card")
+    .first()
+    .waitFor({ state: "attached" });
   checks.push({
     name: "refresh never replays broker inspection or retains token",
     passed:
       snapshotRequests === 1 &&
       (await page.locator("#snapshot-token").inputValue()) === "",
   });
+  await page.locator("#history > summary").click();
   await page
-    .locator("#cases tr")
+    .locator("#history-run option")
     .filter({ hasText: "F8" })
-    .locator("button")
-    .click();
+    .first()
+    .waitFor({ state: "attached" });
+  const f8 = await page
+    .locator("#history-run option")
+    .filter({ hasText: "F8" })
+    .first()
+    .getAttribute("value");
+  await page.locator("#history-run").selectOption(f8!);
   await page.locator("#detail").waitFor({ state: "visible" });
   await page.locator("#timeline .attempt").first().waitFor();
   checks.push({
@@ -238,9 +253,9 @@ try {
   await page.locator("#version").selectOption("V2");
   checks.push({
     name: "version filter only shows V2 evidence",
-    passed: (await page.locator("#cases tr").allInnerTexts()).every((x) =>
-      x.includes("V2"),
-    ),
+    passed: (
+      await page.locator("#auto-cases .case-card").allTextContents()
+    ).every((x) => x.includes("V2")),
   });
   const after = await request(`/summaries/${accepted.body.job_id}`);
   checks.push({
@@ -286,7 +301,10 @@ try {
         .evaluate((node) => node === document.activeElement)),
   });
   await page.goto("http://127.0.0.1:3000/dashboard");
-  await page.locator("#cases tr").first().waitFor();
+  await page
+    .locator("#auto-cases .case-card")
+    .first()
+    .waitFor({ state: "attached" });
   await page.screenshot({
     path: "test-results/ui/dashboard-mobile.png",
     fullPage: true,

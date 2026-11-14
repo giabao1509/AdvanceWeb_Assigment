@@ -54,7 +54,7 @@ services:
       YTDLP_TIMEOUT_SEC: ${YTDLP_TIMEOUT_SEC:-120}
       DEFAULT_EXECUTION_MODE: ${DEFAULT_EXECUTION_MODE:-V3}
     ports: ["127.0.0.1:3000:3000"]
-    volumes: ["../test-results:/app/test-results:ro"]
+    volumes: ["../test-results:/app/test-results"]
     depends_on:
       postgres: { condition: service_healthy }
       mock-llm: { condition: service_healthy }

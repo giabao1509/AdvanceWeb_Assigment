@@ -1,0 +1,214 @@
+{
+  "dlq": [
+    {
+      "message_id": "64174564-4fad-48d9-8aa8-c5f60260bdc6",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "ce3b13e5-1698-45bb-b575-69a9fd1d1410",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "64174564-4fad-48d9-8aa8-c5f60260bdc6",
+        "job_id": "fb5b84ce-a345-4973-9c73-3418a7bd11b3",
+        "video_id": "V9",
+        "version": 6,
+        "execution_mode": "V2",
+        "correlation_id": "ce3b13e5-1698-45bb-b575-69a9fd1d1410",
+        "created_at": "2026-11-14T15:46:19.812Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    }
+  ],
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "fb5b84ce-a345-4973-9c73-3418a7bd11b3",
+          "message_id": "64174564-4fad-48d9-8aa8-c5f60260bdc6",
+          "video_id": "V9",
+          "version": 6,
+          "execution_mode": "V2",
+          "provider_mode": "mock",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "ce3b13e5-1698-45bb-b575-69a9fd1d1410",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "F3-566c6b12-4d17-4a37-9556-d32dcb99c76c",
+          "test_config": {},
+          "last_error": {
+            "code": "NO_AUDIO",
+            "type": "PermanentError",
+            "message": "Video fixture không có audio."
+          },
+          "published_at": "2026-11-14T15:46:19.716Z",
+          "created_at": "2026-11-14T15:46:19.632Z",
+          "updated_at": "2026-11-14T15:46:19.815Z",
+          "llm_config": {},
+          "archived_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "id": "281",
+          "job_id": "fb5b84ce-a345-4973-9c73-3418a7bd11b3",
+          "message_id": "64174564-4fad-48d9-8aa8-c5f60260bdc6",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T15:46:19.716Z",
+          "finished_at": "2026-11-14T15:46:19.726Z",
+          "result": "PERMANENT_ERROR",
+          "error_type": "PermanentError",
+          "error_code": "NO_AUDIO"
+        }
+      ],
+      "events": [
+        {
+          "id": "802",
+          "job_id": "fb5b84ce-a345-4973-9c73-3418a7bd11b3",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T15:46:19.723Z"
+        },
+        {
+          "id": "803",
+          "job_id": "fb5b84ce-a345-4973-9c73-3418a7bd11b3",
+          "worker_id": "worker-2",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "NO_AUDIO",
+            "attempt_count": 1
+          },
+          "created_at": "2026-11-14T15:46:19.817Z"
+        },
+        {
+          "id": "804",
+          "job_id": "fb5b84ce-a345-4973-9c73-3418a7bd11b3",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T15:46:19.820Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-14T15:46:20.132Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 1,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 1,
+          "messages_unacknowledged": 0,
+          "messages": 1,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "mock": [],
+    "captured_at": "2026-11-14T15:46:20.133Z"
+  }
+}

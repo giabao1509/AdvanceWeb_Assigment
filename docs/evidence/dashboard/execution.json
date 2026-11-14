@@ -1,0 +1,659 @@
+{
+  "id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+  "kind": "TEST",
+  "status": "PASS",
+  "case_ids": [
+    "H0",
+    "H1",
+    "F2",
+    "F3",
+    "F4",
+    "F7",
+    "NO_TRANSCRIPT",
+    "MODE_POLICY"
+  ],
+  "current_case": null,
+  "results": [
+    {
+      "actual": {
+        "job_status": "DONE",
+        "http_status": 202,
+        "attempt_count": 1,
+        "llm_call_count": 1,
+        "status_at_response": "QUEUED",
+        "response_latency_ms": 120.85814500000004
+      },
+      "run_id": "H0-8701892b-c91d-482f-b815-d1532bd4243b",
+      "status": "PASS",
+      "case_id": "H0",
+      "evidence": {
+        "job_ids": [
+          "1a366c8c-3ce0-4c99-bd0d-7ad2e3563fcd"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "http_status": 202,
+        "attempt_count": 1,
+        "summary_count": 1,
+        "llm_call_count": 1
+      },
+      "assertions": [
+        {
+          "name": "202 before work completes",
+          "actual": [
+            202,
+            "QUEUED"
+          ],
+          "passed": true,
+          "expected": "202 / QUEUED"
+        },
+        {
+          "name": "publisher confirmed",
+          "actual": [
+            "PUBLISH_CONFIRMED",
+            "SUMMARY_COMMITTED",
+            "ACK_SENT"
+          ],
+          "passed": true,
+          "expected": true
+        },
+        {
+          "name": "one successful attempt / summary / call",
+          "actual": [
+            1,
+            1,
+            1
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "ACK after commit",
+          "actual": [
+            "731",
+            "732"
+          ],
+          "passed": true,
+          "expected": true
+        }
+      ],
+      "created_at": "2026-11-14T15:46:09.192Z",
+      "finished_at": "2026-11-14T15:46:09.886Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V1",
+      "application_version": "V1"
+    },
+    {
+      "actual": {
+        "workers": [
+          "worker-1",
+          "worker-2"
+        ],
+        "done_jobs": 20,
+        "summary_count": 20,
+        "llm_call_count": 20
+      },
+      "run_id": "H1-b4a108ee-5546-44d4-9d63-416e76324d50",
+      "status": "PASS",
+      "case_id": "H1",
+      "evidence": {
+        "job_ids": [
+          "94887398-6edd-4040-b8b6-5b5d861b9612",
+          "40cee21f-1a1c-42d9-98d2-557e7db2003b",
+          "2297f0c1-59d2-4772-b5f9-81a98443a764",
+          "a5c2fb77-aa4a-4422-b85e-17164779ad74",
+          "a79843c2-9d96-47b2-850e-67db0bf3e4d4",
+          "623ba9f9-ccb1-4894-a544-04a0c244957c",
+          "ebd7dd81-f2b9-4344-a8c2-85dec8039a89",
+          "475d6e7c-e356-4bec-9dfb-6bc0aec26b70",
+          "46fa129c-44fd-41cb-9d95-685237594132",
+          "75bdffeb-9454-4af0-b4ee-799fccb62f63",
+          "9076a1fc-aca3-4b63-9256-9b5a6c5ec893",
+          "069b1ffb-696c-4842-8e06-49e5d0cc4a07",
+          "a5d77d72-6fcb-41f6-949e-6110132b9d80",
+          "96bef86b-bc79-4d37-8575-0f8aa0931567",
+          "91fa98bc-3f20-41a7-be98-d0a517943601",
+          "7c206f87-9d97-40ec-b82d-544446d0c976",
+          "c048a0ed-7d3a-420a-80da-58f5f2e931fa",
+          "037055c7-d9a1-4113-8b81-db5de8eb9aba",
+          "5a9fd8ba-7296-4221-8358-e5d7f9bc140f",
+          "96e94c21-3843-4099-9c35-41948e3b1ab7"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "done_jobs": 20,
+        "worker_count": 2,
+        "summary_count": 20,
+        "llm_call_count": 20
+      },
+      "assertions": [
+        {
+          "name": "20 jobs accepted and done",
+          "actual": 20,
+          "passed": true,
+          "expected": 20
+        },
+        {
+          "name": "both workers process jobs",
+          "actual": [
+            "worker-1",
+            "worker-2"
+          ],
+          "passed": true,
+          "expected": 2
+        },
+        {
+          "name": "one summary and success per job",
+          "actual": 20,
+          "passed": true,
+          "expected": 20
+        },
+        {
+          "name": "duplicate delivery does not call LLM again",
+          "actual": 20,
+          "passed": true,
+          "expected": 20
+        }
+      ],
+      "created_at": "2026-11-14T15:46:10.314Z",
+      "finished_at": "2026-11-14T15:46:13.282Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V1",
+      "application_version": "V1"
+    },
+    {
+      "actual": {
+        "faults": [
+          429,
+          429,
+          200
+        ],
+        "job_status": "DONE",
+        "attempt_count": 3,
+        "llm_call_count": 3,
+        "retry_delays_ms": [
+          1087,
+          3091
+        ]
+      },
+      "run_id": "F2-eba0ee08-b003-4df1-8a66-563336dab039",
+      "status": "PASS",
+      "case_id": "F2",
+      "evidence": {
+        "job_ids": [
+          "b18b68fe-03f5-4c8c-a72f-23682c427aac"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "faults": [
+          429,
+          429,
+          200
+        ],
+        "job_status": "DONE",
+        "attempt_count": 3,
+        "retry_delays_ms": [
+          1000,
+          3000
+        ]
+      },
+      "assertions": [
+        {
+          "name": "two transient errors then success",
+          "actual": [
+            "TRANSIENT_ERROR",
+            "TRANSIENT_ERROR",
+            "SUCCEEDED"
+          ],
+          "passed": true,
+          "expected": [
+            "TRANSIENT_ERROR",
+            "TRANSIENT_ERROR",
+            "SUCCEEDED"
+          ]
+        },
+        {
+          "name": "retry delays follow TTL without busy loop",
+          "actual": [
+            1087,
+            3091
+          ],
+          "passed": true,
+          "expected": [
+            1000,
+            3000
+          ]
+        },
+        {
+          "name": "one summary and three mock calls",
+          "actual": [
+            1,
+            3
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "mock returned the configured status sequence",
+          "actual": [
+            429,
+            429,
+            200
+          ],
+          "passed": true,
+          "expected": [
+            429,
+            429,
+            200
+          ]
+        }
+      ],
+      "created_at": "2026-11-14T15:46:13.712Z",
+      "finished_at": "2026-11-14T15:46:18.965Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V2",
+      "application_version": "V2"
+    },
+    {
+      "actual": {
+        "job_status": "DEAD_LETTERED",
+        "attempt_count": 1,
+        "llm_call_count": 0,
+        "dlq_message_count": 1
+      },
+      "run_id": "F3-566c6b12-4d17-4a37-9556-d32dcb99c76c",
+      "status": "PASS",
+      "case_id": "F3",
+      "evidence": {
+        "job_ids": [
+          "fb5b84ce-a345-4973-9c73-3418a7bd11b3"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "error_code": "NO_AUDIO",
+        "attempt_count": 1,
+        "llm_call_count": 0,
+        "dlq_message_count": 1
+      },
+      "assertions": [
+        {
+          "name": "permanent NO_AUDIO without LLM",
+          "actual": [
+            1,
+            "NO_AUDIO",
+            0
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            "NO_AUDIO",
+            0
+          ]
+        },
+        {
+          "name": "DLQ contains persistent message and error metadata",
+          "actual": [
+            {
+              "headers": {
+                "error_code": "NO_AUDIO",
+                "error_type": "PermanentError",
+                "attempt_count": 1,
+                "correlation_id": "ce3b13e5-1698-45bb-b575-69a9fd1d1410",
+                "replay_generation": 0
+              },
+              "payload": {
+                "job_id": "fb5b84ce-a345-4973-9c73-3418a7bd11b3",
+                "options": {
+                  "length": "short",
+                  "language": "vi"
+                },
+                "version": 6,
+                "video_id": "V9",
+                "created_at": "2026-11-14T15:46:19.812Z",
+                "message_id": "64174564-4fad-48d9-8aa8-c5f60260bdc6",
+                "correlation_id": "ce3b13e5-1698-45bb-b575-69a9fd1d1410",
+                "execution_mode": "V2"
+              },
+              "message_id": "64174564-4fad-48d9-8aa8-c5f60260bdc6",
+              "persistent": true
+            }
+          ],
+          "passed": true,
+          "expected": true
+        }
+      ],
+      "created_at": "2026-11-14T15:46:19.528Z",
+      "finished_at": "2026-11-14T15:46:20.136Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V2",
+      "application_version": "V2"
+    },
+    {
+      "actual": {
+        "job_status": "DONE",
+        "retry_delays_ms": [
+          1106,
+          3085,
+          9117
+        ],
+        "replay_generation": 1,
+        "attempts_after_replay": 5,
+        "attempts_before_replay": 4
+      },
+      "run_id": "F4-758b5bd5-7b7b-4af7-be2b-ca50b6c9f10e",
+      "status": "PASS",
+      "case_id": "F4",
+      "evidence": {
+        "job_ids": [
+          "a8956d6d-03d4-49ec-8532-43b30fc13b4d"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "message_id_preserved": true,
+        "attempts_after_replay": 5,
+        "attempts_before_replay": 4
+      },
+      "assertions": [
+        {
+          "name": "four attempts then DLQ",
+          "actual": [
+            4,
+            4,
+            1
+          ],
+          "passed": true,
+          "expected": [
+            4,
+            4,
+            1
+          ]
+        },
+        {
+          "name": "1/3/9s backoff",
+          "actual": [
+            1106,
+            3085,
+            9117
+          ],
+          "passed": true,
+          "expected": [
+            1000,
+            3000,
+            9000
+          ]
+        },
+        {
+          "name": "replay preserves ID, history and increments generation",
+          "actual": {
+            "job_id": "a8956d6d-03d4-49ec-8532-43b30fc13b4d",
+            "message_id": "2f47ba51-6f52-45ff-aae8-c693b16156ad",
+            "replay_generation": 1
+          },
+          "passed": true,
+          "expected": true
+        },
+        {
+          "name": "replay removes only target DLQ delivery",
+          "actual": [
+            "64174564-4fad-48d9-8aa8-c5f60260bdc6"
+          ],
+          "passed": true,
+          "expected": true
+        }
+      ],
+      "created_at": "2026-11-14T15:46:20.710Z",
+      "finished_at": "2026-11-14T15:46:36.192Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V2",
+      "application_version": "V2"
+    },
+    {
+      "actual": {
+        "current_version": 2,
+        "completion_order": [
+          2,
+          1
+        ]
+      },
+      "run_id": "F7-5c94269f-ede7-4f20-8bff-60f5a9df4ad6",
+      "status": "PASS",
+      "case_id": "F7",
+      "evidence": {
+        "job_ids": [
+          "8f4b10d4-43f1-40a1-b2e4-a2a53c85e740",
+          "20b23e67-f17a-4952-8e60-5ca9264d12b9"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "current_version": 2,
+        "completion_order": [
+          2,
+          1
+        ]
+      },
+      "assertions": [
+        {
+          "name": "newer version finishes first",
+          "actual": [
+            2,
+            1
+          ],
+          "passed": true,
+          "expected": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "current summary remains highest DONE",
+          "actual": 2,
+          "passed": true,
+          "expected": 2
+        }
+      ],
+      "created_at": "2026-11-14T15:46:36.844Z",
+      "finished_at": "2026-11-14T15:46:39.889Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V1",
+      "application_version": "V1"
+    },
+    {
+      "actual": {
+        "validated_modes": [
+          "V0",
+          "V1",
+          "V2",
+          "V3"
+        ]
+      },
+      "run_id": "NO_TRANSCRIPT-03e5ce4b-ec7b-486e-8dfe-4e33e1ac07d1",
+      "status": "PASS",
+      "case_id": "NO_TRANSCRIPT",
+      "evidence": {
+        "job_ids": [
+          "44e59b31-187e-4b24-8255-fe7ba91d4806",
+          "2a14e207-fdc7-4b98-9574-249563b24d78",
+          "b9ea9972-0a26-4dfc-b01c-a0fd7826eed9",
+          "e013e2cf-52fb-40b5-bcfa-d1cb739a9d16"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "policy": "PermanentError(NO_TRANSCRIPT), no retry, no ASR"
+      },
+      "assertions": [
+        {
+          "name": "V0: permanent NO_TRANSCRIPT returned synchronously without broker",
+          "actual": [
+            422,
+            "NO_TRANSCRIPT",
+            1
+          ],
+          "passed": true,
+          "expected": [
+            422,
+            "NO_TRANSCRIPT",
+            1
+          ]
+        },
+        {
+          "name": "V1: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+          "actual": [
+            1,
+            "NO_TRANSCRIPT",
+            0
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            "NO_TRANSCRIPT",
+            0
+          ]
+        },
+        {
+          "name": "V2: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+          "actual": [
+            1,
+            "NO_TRANSCRIPT",
+            0
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            "NO_TRANSCRIPT",
+            0
+          ]
+        },
+        {
+          "name": "V3: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+          "actual": [
+            1,
+            "NO_TRANSCRIPT",
+            0
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            "NO_TRANSCRIPT",
+            0
+          ]
+        }
+      ],
+      "created_at": "2026-11-14T15:46:40.419Z",
+      "finished_at": "2026-11-14T15:46:41.479Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V2",
+      "application_version": "V2"
+    },
+    {
+      "actual": {
+        "V3_status": "DONE",
+        "V1_replay_http": 409,
+        "V1_attempt_count": 1
+      },
+      "run_id": "MODE_POLICY-16161cda-a99a-46a2-8131-61f58fa23c13",
+      "status": "PASS",
+      "case_id": "MODE_POLICY",
+      "evidence": {
+        "job_ids": [
+          "741f65f5-892d-4ca3-ab08-c1955749df2b",
+          "bb57e036-1192-478d-b2e4-76be0f0967fd"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "V1": "single attempt, no replay",
+        "V3": "no crash for ordinary request"
+      },
+      "assertions": [
+        {
+          "name": "V1 transient failure terminates after one call without retry",
+          "actual": [
+            1,
+            1,
+            0
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "V1 replay not enabled",
+          "actual": 409,
+          "passed": true,
+          "expected": 409
+        },
+        {
+          "name": "ordinary V3 request has no crash injection",
+          "actual": "DONE",
+          "passed": true,
+          "expected": true
+        }
+      ],
+      "created_at": "2026-11-14T15:46:42.102Z",
+      "finished_at": "2026-11-14T15:46:43.280Z",
+      "execution_id": "ac840673-c0ae-4b2b-a54d-ae83f6850598",
+      "provider_mode": "mock",
+      "execution_mode": "V1",
+      "application_version": "V1"
+    }
+  ],
+  "message": "Đã đạt 8/8 bài kiểm thử.",
+  "created_at": "2026-11-14T15:46:08.314Z",
+  "finished_at": "2026-11-14T15:46:43.394Z"
+}

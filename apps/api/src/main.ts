@@ -29,6 +29,7 @@ import type { Job } from "../../../packages/shared/src/types.js";
 import { replay } from "../../../packages/messaging/src/replay.js";
 import { crashMarker } from "../../worker/src/crash-markers.js";
 import { evidenceRoutes } from "./evidence.js";
+import { labRoutes } from "./lab.js";
 import { messageRoutes } from "./messages.js";
 import {
   serverLlm,
@@ -324,5 +325,6 @@ await app.register(fastifyStatic, {
 });
 await evidenceRoutes(app, health);
 await messageRoutes(app);
+await labRoutes(app);
 app.get("/dashboard", async (_req, reply) => reply.sendFile("dashboard.html"));
 await app.listen({ port: config.port, host: "0.0.0.0" });

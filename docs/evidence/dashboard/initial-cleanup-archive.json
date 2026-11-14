@@ -1,0 +1,217 @@
+{
+  "id": "383f4827-4178-4a51-9133-0ac9bb5f8f11",
+  "captured_at": "2026-11-14T15:43:36.058Z",
+  "queues_before": [
+    {
+      "name": "summaries",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 2,
+      "durable": true
+    },
+    {
+      "name": "summaries.dlq",
+      "ready": 29,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry.3s",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry.9s",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "a39fed41-e9c1-45b1-b4eb-2bc13eea6476",
+      "job_id": "74f0c590-aa91-49fc-8928-ec23205dbfae",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:43:10.534Z"
+    },
+    {
+      "message_id": "2c1d30bc-3c7a-462f-9416-cd6a8fd01156",
+      "job_id": "fcad4b4a-3ee1-4f2f-a7c2-83ef59d5c910",
+      "status": "DONE",
+      "created_at": "2026-11-14T13:43:10.985Z"
+    },
+    {
+      "message_id": "2bea4c99-569b-456a-9c05-6e4f055a4a83",
+      "job_id": "2522a831-483e-44b1-a6f7-f861e8cb52d9",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:46:22.508Z"
+    },
+    {
+      "message_id": "97d81139-98f2-493e-acf3-239b43e0820b",
+      "job_id": "7bfa7e3a-b957-46cf-a9c2-4a85300b18fd",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:46:40.833Z"
+    },
+    {
+      "message_id": "6341e4a7-1b25-4c25-bf39-417689728f76",
+      "job_id": "14748577-3f22-4a18-8219-799bc2404ac5",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:46:41.107Z"
+    },
+    {
+      "message_id": "0575a2b8-dce8-4f9c-b408-f13f51a5b76a",
+      "job_id": "318ee8c4-c889-4649-bd3f-f020438756a1",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:46:41.369Z"
+    },
+    {
+      "message_id": "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+      "job_id": "01c712b5-9b4c-4844-a02c-3da2e7f40507",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:48:24.385Z"
+    },
+    {
+      "message_id": "f0b73e8c-494a-450a-9aa1-852cd8d67fcc",
+      "job_id": "c80d06e7-36c6-406d-b9b9-d8d924937926",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:48:42.727Z"
+    },
+    {
+      "message_id": "feaebf6a-7547-44d8-9f9c-8e5c992c9141",
+      "job_id": "87850d78-249a-4215-a89c-1686593c9e2f",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:48:43.002Z"
+    },
+    {
+      "message_id": "91d87281-271e-4f3c-9e7d-9cd87e7dbdb2",
+      "job_id": "65e825b5-83d5-4998-8e59-47dec0c6cdec",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:48:43.277Z"
+    },
+    {
+      "message_id": "1910b868-f10a-4cb2-b3c1-63f48d77dcf2",
+      "job_id": "a342814a-71f7-41f7-aa10-9a83266246b4",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:58:16.571Z"
+    },
+    {
+      "message_id": "0709f2f7-c94c-4bec-9d36-0213feffa4b5",
+      "job_id": "a5970b27-b772-40fa-b564-9c8142793e6d",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T13:58:29.736Z"
+    },
+    {
+      "message_id": "c2b4b08c-783a-4b66-9f8c-a961cad56a47",
+      "job_id": "29d9ff46-a29f-4468-bec4-685eb7dd508b",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:17:48.774Z"
+    },
+    {
+      "message_id": "1ffacce7-682c-434f-9149-02cbc4f91353",
+      "job_id": "850a6471-f585-4252-9298-8bb59ac99991",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:18:07.349Z"
+    },
+    {
+      "message_id": "74258312-492d-4346-a019-ed2b1007d2f0",
+      "job_id": "c7423a15-54a2-458f-b518-b55c1b201e50",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:18:07.624Z"
+    },
+    {
+      "message_id": "04016597-8e70-418a-84ef-d0e4d4187dfb",
+      "job_id": "99846828-ffa9-4be2-b231-02e89c472c6c",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:18:07.911Z"
+    },
+    {
+      "message_id": "2321fc88-02a3-4367-aed8-c3aff0f0588c",
+      "job_id": "e0272133-8075-43b5-9567-795e9a98708e",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:18:08.266Z"
+    },
+    {
+      "message_id": "1a24a0ed-5925-4f72-95dc-67ac5b330b37",
+      "job_id": "e36a1e0b-31f2-4885-a80e-e8d0a93de081",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:20:31.817Z"
+    },
+    {
+      "message_id": "00b07af8-91f2-4b2d-b8fb-853e3e013b83",
+      "job_id": "e1cdc349-f8ea-48ee-807d-1ae8b8f42967",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:24:11.873Z"
+    },
+    {
+      "message_id": "dd296fff-5d9b-4d4d-b166-11066bc1fb06",
+      "job_id": "56c61b38-bf76-4b11-9458-3874486e3154",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:54:04.877Z"
+    },
+    {
+      "message_id": "457d27eb-c5c2-484e-9cc9-58672ecc5603",
+      "job_id": "65c50256-65ae-4c78-8183-237f1de6dc73",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T14:59:22.635Z"
+    },
+    {
+      "message_id": "0448c47c-1566-416b-bd89-62c44e6a850b",
+      "job_id": "51af51ec-01f0-432c-b4f0-0398571f3a8d",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:02:57.419Z"
+    },
+    {
+      "message_id": "32ae9cdf-2f88-46d4-903f-9f56e3c5d826",
+      "job_id": "a612fd01-82b3-4a40-bad3-55cc850d9e26",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:29:49.313Z"
+    },
+    {
+      "message_id": "a1331c36-a00e-4357-85e5-44e31bc43064",
+      "job_id": "c53ec6ec-71e2-489f-b7db-f9f3e1ebc57c",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:42:40.896Z"
+    },
+    {
+      "message_id": "030d3ef4-80ac-45e0-b838-264ae5ec7ac8",
+      "job_id": "df33d4b1-3fe4-437c-af29-afb9436ed287",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:42:59.065Z"
+    },
+    {
+      "message_id": "872b7414-c37e-4e24-a0df-8f5282bb8349",
+      "job_id": "28e0a568-9358-4e7c-ad54-6ccaa7560b2a",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:43:21.155Z"
+    },
+    {
+      "message_id": "be047cb9-a067-43e1-921e-916740f7aef1",
+      "job_id": "b81dcf67-ffed-493a-8ea7-940100a182d6",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:43:21.420Z"
+    },
+    {
+      "message_id": "fdc94895-c237-445d-82e2-357bf4bb202f",
+      "job_id": "6b16880e-5529-478a-afb3-a012734e6b3f",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:43:21.685Z"
+    },
+    {
+      "message_id": "79f95c15-fa78-4f9c-8075-b1a07e9bf36d",
+      "job_id": "b5ee52a3-6742-4084-b8bf-bd87823aa9e6",
+      "status": "DEAD_LETTERED",
+      "created_at": "2026-11-14T15:43:22.666Z"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 # Messages, timestamps và menu version
 
-Dashboard dùng chung dữ liệu của các phiên. Run ID, Message ID, Job ID và timestamp giúp phân biệt dữ liệu cũ/mới; không tạo queue/vhost riêng, không tự purge hoặc xóa lịch sử.
+Dashboard dùng chung dữ liệu của các phiên. Run ID, Message ID, Job ID và timestamp giúp phân biệt dữ liệu cũ/mới; không tạo queue/vhost riêng. Các bảng dưới đây nằm trong **Chi tiết kỹ thuật: message, timestamp, queue & DLQ**, mặc định thu gọn. Nút **Dọn dữ liệu cũ** là thao tác riêng, có archive và giữ lịch sử; xem [dashboard](dashboard.md).
 
 ## Menu trên header
 
 - Trang `/`: nút **Chế độ V0–V3** mở menu. Lựa chọn lưu trong localStorage và chỉ áp dụng job mới; job đã tạo giữ mode trong DB.
-- Trang `/dashboard`: nút **Version** lọc ma trận evidence và bảng message. Không đổi mode xử lý của job.
+- Trang `/dashboard`: nút **Version** lọc danh sách case và bảng message kỹ thuật. Không đổi mode xử lý của job hoặc kết quả lượt đang chạy. Nút chạy toàn bộ luôn chạy đủ danh sách mặc định.
 - Menu hỗ trợ bàn phím, Escape/click ngoài để đóng và hiển thị gọn trên điện thoại.
 
 ## Bảng hoạt động live
@@ -15,6 +15,8 @@ Dashboard dùng chung dữ liệu của các phiên. Run ID, Message ID, Job ID 
 Mỗi dòng có Message/Job/Run/Video ID, mode, summary version, provider mode, stage/status, attempts, replay generation, mã lỗi và timestamps: tạo job, xác nhận publish, delivery gần nhất, DLQ confirm, ACK worker, replay. Timestamp ISO được giữ trong thuộc tính `datetime`/tooltip; giao diện hiển thị GMT+7. ACK worker là ACK delivery mà worker nhận, không có nghĩa delivery khác trong DLQ đã bị xóa.
 
 Filter `state=active|queued|dlq|done|all`, `mode`, `search` (Message/Job/Run/Video ID), `since`, `until` áp dụng **thời gian hoạt động gần nhất**. Phân trang mặc định 50, tối đa 100 dòng. Bộ lọc message được giữ qua URL khi refresh. Live refresh chỉ gọi GET, không đọc/ACK/purge message broker. Broker counters ở đầu trang vẫn là tổng toàn vhost, không thu hẹp theo filter.
+
+Mặc định không hiển thị jobs đã archive. API nhận thêm `include_archived=1` để tra cứu cả lịch sử cũ; GET job, attempts, transcript và summary vẫn giữ nguyên.
 
 ## Snapshot message thật
 

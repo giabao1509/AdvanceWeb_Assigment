@@ -196,7 +196,9 @@ const cases: Record<
 cases.F2 = {
   mode: "V2",
   run: async (e) => {
-    await faults(e.run_id, { statuses: [429, 503, 200] });
+    await faults(e.run_id, {
+      statuses: [429, e.case_id === "F2_MIXED" ? 503 : 429, 200],
+    });
     const response = await submit(e.run_id, "V2");
     e.ids = [response.body.job_id];
     await done(e.ids[0]);
@@ -212,7 +214,7 @@ cases.F2 = {
     e.expected = {
       attempt_count: 3,
       job_status: "DONE",
-      faults: [429, 503, 200],
+      faults: [429, e.case_id === "F2_MIXED" ? 503 : 429, 200],
       retry_delays_ms: [1000, 3000],
     };
     e.actual = {
@@ -220,6 +222,7 @@ cases.F2 = {
       job_status: db.jobs[0].status,
       llm_call_count: calls.length,
       retry_delays_ms: delays,
+      faults: calls.map((c) => c.status),
     };
     e.assert(
       "two transient errors then success",
@@ -243,6 +246,13 @@ cases.F2 = {
       db.summaries.length === 1 && calls.length === 3,
       [1, 3],
       [db.summaries.length, calls.length],
+    );
+    e.assert(
+      "mock returned the configured status sequence",
+      JSON.stringify(calls.map((c) => c.status)) ===
+        JSON.stringify(e.expected.faults),
+      e.expected.faults,
+      calls.map((c) => c.status),
     );
   },
 };
@@ -496,6 +506,7 @@ cases.MODE_POLICY = {
     };
   },
 };
+cases.F2_MIXED = cases.F2;
 const selected = process.argv.slice(2).length
   ? process.argv.slice(2)
   : ["H0", "F2", "F3", "F4", "F7", "NO_TRANSCRIPT", "MODE_POLICY"];

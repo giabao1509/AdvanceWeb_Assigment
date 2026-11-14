@@ -4,24 +4,8 @@ import type { FastifyInstance } from "fastify";
 import { pool } from "../../../packages/database/src/db.js";
 import { LabError } from "../../../packages/shared/src/errors.js";
 import { config } from "../../../packages/shared/src/config.js";
-export const caseSpecs = [
-  ["MODE_POLICY", "V1", "V1 không retry/replay; V3 bình thường không crash"],
-  ["H0", "V1", "202 → DONE; 1 summary, 1 call; ACK sau commit"],
-  ["H1", "V1", "20 jobs, 2 workers; duplicate không gọi LLM thêm"],
-  ["F1", "V3", "Kill trước LLM → redelivery, 1 call"],
-  ["F2", "V2", "429 → 503 → 200; retry 1/3 giây"],
-  ["F3", "V2", "NO_AUDIO permanent; 0 LLM calls; DLQ"],
-  ["F4", "V2", "4 attempts; 1/3/9 giây; replay giữ ID"],
-  ["F5", "V3", "Kill sau commit → DUPLICATE, 1 call"],
-  ["F6", "V3", "5 messages bền qua restart; 503 và dual-write gap"],
-  ["F7", "V1", "Version 2 xong trước; current vẫn version 2"],
-  ["F8", "V3", "Kill sau LLM → 2 calls, 1 summary"],
-  [
-    "NO_TRANSCRIPT",
-    "V2",
-    "Thiếu transcript là permanent; không retry trên V0–V3",
-  ],
-];
+import { labCases } from "../../../packages/shared/src/cases.js";
+export const caseSpecs = labCases.map((c) => [c.id, c.mode, c.description]);
 const root = resolve(process.env.TEST_RUNS_DIR || "test-results", "runs");
 const artifacts = ["result.json", "snapshots.json"];
 async function safeRun(id: string) {
@@ -43,7 +27,7 @@ async function safeRun(id: string) {
     );
   }
 }
-async function readResult(id: string) {
+export async function readResult(id: string) {
   const dir = await safeRun(id);
   const file = await realpath(join(dir, "result.json"));
   if (!file.startsWith(dir + sep))
@@ -86,7 +70,7 @@ async function runs() {
         Date.parse(a.created_at || a.finished_at),
     );
 }
-async function liveQueues() {
+export async function liveQueues() {
   const url = new URL(config.rabbitUrl);
   const response = await fetch(
     `${process.env.RABBITMQ_MANAGEMENT_URL || "http://127.0.0.1:15678"}/api/queues/%2F`,
@@ -115,10 +99,10 @@ export async function evidenceRoutes(
       await Promise.allSettled([
         health(),
         pool.query(
-          "SELECT status,count(*)::int AS count FROM jobs GROUP BY status",
+          "SELECT status,count(*)::int AS count FROM jobs WHERE archived_at IS NULL GROUP BY status",
         ),
         pool.query(
-          "SELECT id,video_id,version,execution_mode,provider_mode,status,stage,created_at FROM jobs ORDER BY created_at DESC LIMIT 20",
+          "SELECT id,video_id,version,execution_mode,provider_mode,status,stage,created_at FROM jobs WHERE archived_at IS NULL ORDER BY created_at DESC LIMIT 20",
         ),
         liveQueues(),
       ]);

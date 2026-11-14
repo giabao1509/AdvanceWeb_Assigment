@@ -53,19 +53,26 @@
     if (m.stage !== "QUEUED") return "Đã nhận xử lý (DB)";
     return m.published_at ? "Đã publish · chờ worker" : "Chưa ghi nhận publish";
   }
-  let applied = { state: "active", search: "", since: "", until: "" },
+  let applied = {
+      state: "active",
+      search: "",
+      since: "",
+      until: "",
+      include_archived: "",
+    },
     offset = 0,
     busy = false,
     queued = false,
     generation = 0;
   const params = new URLSearchParams(location.search);
-  for (const key of ["state", "search", "since", "until"])
+  for (const key of ["state", "search", "since", "until", "include_archived"])
     if (params.has(`message_${key}`))
       applied[key] = params.get(`message_${key}`);
   if (!["active", "queued", "dlq", "done", "all"].includes(applied.state))
     applied.state = "active";
   get("message-state").value = applied.state;
   get("message-search").value = applied.search;
+  get("message-archived").checked = applied.include_archived === "1";
   const toInput = (value) =>
     value && Number.isFinite(Date.parse(value))
       ? new Date(Date.parse(value) + 7 * 3600000).toISOString().slice(0, 16)
@@ -85,7 +92,7 @@
         limit: "50",
         offset: String(offset),
       });
-      for (const key of ["search", "since", "until"])
+      for (const key of ["search", "since", "until", "include_archived"])
         if (applied[key]) query.set(key, applied[key]);
       if (get("version").value) query.set("mode", get("version").value);
       const response = await fetch(`/api/evidence/messages?${query}`, {
@@ -174,6 +181,7 @@
     applied = {
       state: get("message-state").value,
       search: get("message-search").value.trim(),
+      include_archived: get("message-archived").checked ? "1" : "",
       since: get("message-since").value
         ? new Date(`${get("message-since").value}+07:00`).toISOString()
         : "",
@@ -269,6 +277,10 @@
       get("snapshot-token").value = "";
     }
   });
-  void load();
-  setInterval(() => void load(), 5000);
+  get("advanced").addEventListener("toggle", () => {
+    if (get("advanced").open) void load();
+  });
+  setInterval(() => {
+    if (get("advanced").open) void load();
+  }, 5000);
 })();

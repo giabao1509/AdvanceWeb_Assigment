@@ -27,6 +27,7 @@
     "test:contracts": "tsx tests/contracts.ts",
     "test:messages": "tsx tests/message-viewer.ts",
     "test:ui": "tsx scripts/ui-smoke.ts",
+    "test:dashboard": "tsx scripts/dashboard-smoke.ts",
     "test:real": "tsx scripts/real-smoke.ts",
     "evidence:export": "tsx scripts/export-evidence.ts",
     "format": "prettier --write apps packages scripts tests infra/docker-compose.yml package.json tsconfig.json pnpm-workspace.yaml",
