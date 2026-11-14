@@ -262,6 +262,8 @@ async function refresh() {
 }
 for (const id of ["version", "case"])
   $(id).addEventListener("change", () => {
+    $("version-current").textContent = $("version").value || "Tất cả";
+    if (id === "version") $("version-menu").open = false;
     runOptions();
     renderCases();
   });

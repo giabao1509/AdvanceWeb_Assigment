@@ -63,11 +63,15 @@ function selectedMode() {
 }
 function hint() {
   $("mode-hint").textContent = hints[selectedMode()];
+  $("mode-current").textContent = selectedMode();
   localStorage.setItem("execution_mode", selectedMode());
 }
-document
-  .querySelectorAll('input[name="mode"]')
-  .forEach((x) => x.addEventListener("change", hint));
+document.querySelectorAll('input[name="mode"]').forEach((x) =>
+  x.addEventListener("change", () => {
+    hint();
+    $("mode-menu").open = false;
+  }),
+);
 hint();
 async function api(path, init) {
   const res = await fetch(path, init);

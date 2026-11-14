@@ -1,5 +1,7 @@
 # Evidence đã chụp
 
+Ảnh và kết quả trong `final/` là bản chụp tại tag V3. Bản UI mới nhất có menu version trên header và message viewer nằm trong `message-viewer/`.
+
 - `v0-baseline.json`: 5 synchronous requests tại mốc V0.
 - `v1/`: H0/H1/F7 tại mốc V1.
 - `v2/`: F2/F3/F4/NO_TRANSCRIPT tại mốc V2.
@@ -11,6 +13,7 @@
 - `final/dependency-audit.json`: audit package versions bản giao, 0 advisory.
 - `real/initial-configuration-failure.json`: lần đầu LLM bị từ chối do sai provider/model; transcript đã lấy được. Giữ kết quả FAIL để truy vết.
 - `real/river-byok-success.json`: lần đã được cho phép sau khi sửa cấu hình River; DONE, Responses thật, 1 successful call, credential đã xóa.
+- `message-viewer/`: 15 API checks, 27 UI checks, 8 contract checks và ảnh giao diện mới. Snapshot broker đã kiểm tra đọc rồi trả lại delivery, không giảm số lượng trong DLQ.
 
 JSON/snapshots được copy nguyên byte từ test runner và kiểm tra SHA-256, không thay số liệu để làm PASS. Provider smoke lưu metadata/hash/token usage, không key hoặc transcript đầy đủ. Phiên bản caption nguồn có thể có lỗi dịch/số liệu; summary dùng nội dung transcript, không tự thay bằng kiến thức ngoài.
 

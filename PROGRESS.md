@@ -14,3 +14,10 @@ Nguồn yêu cầu: `plan.md`. Chỉ đánh PASS sau khi chạy kiểm chứng t
 Các giới hạn được giữ có chủ đích: F6 orphan QUEUED không tự republish, F8 có thể gọi LLM trùng trước commit; không outbox/exactly-once. API key riêng giữ mã hóa tối đa 24 giờ và bị xóa sau DONE. Không có transcript là permanent ở cả V0–V3; không có ASR fallback.
 
 Git commit/tag cục bộ đã được người dùng cho phép; không push.
+
+## Bổ sung UI 14/11/2026
+
+- Giữ chung dữ liệu, thêm message audit có Run/Message/Job ID, timestamps GMT+7, bộ lọc thời gian và phân trang; không tạo môi trường riêng hay xóa lịch sử.
+- Thêm snapshot broker thủ công, ready-only, auth token, giới hạn queue/count và chặn queue đang có consumer; đọc rồi requeue, UI nêu rõ ảnh hưởng redelivery/thứ tự.
+- Đưa selector mode của trang tóm tắt và filter version của dashboard lên header; giữ semantics per-job/read-only tương ứng.
+- Kiểm chứng API message viewer: 15 checks PASS; UI 27 checks PASS (gồm menu mobile/Escape/focus); 8 contract checks PASS. TypeScript, format và 19 unit tests PASS. Không gọi LLM có phí. Evidence mới tại `docs/evidence/message-viewer/`; evidence tại tag V3 giữ nguyên.

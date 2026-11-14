@@ -25,6 +25,7 @@
     "test:all": "pnpm check && pnpm test && pnpm test:byok && pnpm baseline && pnpm test:auto && pnpm test:demo",
     "test:byok": "tsx tests/byok.ts",
     "test:contracts": "tsx tests/contracts.ts",
+    "test:messages": "tsx tests/message-viewer.ts",
     "test:ui": "tsx scripts/ui-smoke.ts",
     "test:real": "tsx scripts/real-smoke.ts",
     "evidence:export": "tsx scripts/export-evidence.ts",

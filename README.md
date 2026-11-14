@@ -47,6 +47,8 @@ flowchart LR
 
 V0 trả `200` sau xử lý, không broker message/ACK. V1–V3 trả `202` sau mandatory routing + publisher confirm, sau đó polling bằng Job ID. Browser refresh tại `/?job=<id>` tiếp tục quan sát, không gửi lại mutation. Mode selector chỉ tác động job mới; dashboard filters chỉ chọn dữ liệu xem.
 
+Bộ chọn version nằm trong menu gọn trên header. Dashboard có bảng Message/Job/Run ID và timestamps để xem chung các phiên, lọc theo ID, trạng thái, mode và khoảng thời gian. Có snapshot broker thủ công, đọc rồi requeue và ghi rõ giới hạn/ảnh hưởng; xem [hướng dẫn message viewer](docs/message-viewer.md).
+
 Worker claim job có lease và ghi attempt trước external call. Success commit summary + DONE + attempt trong transaction, sau đó ACK. `UNIQUE(job_id)` chặn summary trùng; job DONE được giao lại ghi DUPLICATE và không gọi LLM. Summary version cấp bằng atomic UPDATE trong transaction; current là version cao nhất DONE, độc lập thứ tự hoàn thành.
 
 V1 lỗi một lần rồi terminal, không tự retry/replay. V2/V3 retry transient qua TTL queues 1/3/9 giây, tối đa 4 attempts cho mỗi replay generation. Permanent/hết budget vào DLQ. Replay lấy delivery thật, giữ message ID và toàn bộ history, bảo toàn delivery khác; có channel-close barrier sau ACK.
@@ -65,6 +67,8 @@ pnpm.cmd evidence:export
 `test:all` **không** gọi YouTube/LLM thật và không phát sinh phí. BYOK DB test chỉ xác minh mã hóa/reload bằng key giả, không generation. Demo dừng/kill/restart container của riêng stack lab; không chạy đồng thời với demo khác hoặc lúc đang chờ real job.
 
 Các lệnh riêng: `baseline` (5 requests), `test:auto` (H0/F2/F3/F4/F7 + transcript/mode regressions), `test:demo` (H1/F1/F5/F6/F8), `test:byok`, `test:contracts`, `test:ui`, `format:check`. [Ma trận ca kiểm thử](docs/test-matrix.md) mô tả assertions và dung sai timing.
+
+`pnpm.cmd test:messages` kiểm tra riêng message viewer và snapshot broker có trả lại delivery.
 
 Real smoke chạy **riêng, có chủ đích**:
 
@@ -95,5 +99,7 @@ Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkou
 | POST | `/baseline/youtube/summaries` | V0 real |
 | GET | `/health`, `/api/providers` | Dependencies/heartbeats và provider config công khai, không keys |
 | GET | `/api/evidence/*` | Overview/runs/cases/detail/artifacts được allowlist |
+| GET | `/api/evidence/messages` | Audit messages, lọc ID/thời gian/mode và phân trang |
+| POST | `/api/evidence/queues/:queue/messages` | Snapshot ready messages rồi requeue; cần token, không consumer |
 
 Fault/crash control chỉ dành cho fixture/mock có `LAB_TEST_ENABLED=true` và header `X-Lab-Token` đúng. Chọn V3 trên UI không kích hoạt crash. Browser không có endpoint chạy shell hoặc Docker.

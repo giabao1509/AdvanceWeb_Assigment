@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-14T14:59:10.779Z",
+  "checks": [
+    {
+      "name": "history distinguishes old and new runs in shared storage",
+      "passed": true
+    },
+    {
+      "name": "audit source is explicit and never claimed as broker membership",
+      "passed": true
+    },
+    {
+      "name": "timestamps identify older message without modifying history",
+      "passed": true
+    },
+    {
+      "name": "time range excludes previous run",
+      "passed": true
+    },
+    {
+      "name": "mode filter remains read-only",
+      "passed": true
+    },
+    {
+      "name": "stale pagination returns first existing page",
+      "passed": true
+    },
+    {
+      "name": "invalid timestamp rejected",
+      "passed": true
+    },
+    {
+      "name": "reversed time range rejected",
+      "passed": true
+    },
+    {
+      "name": "message page size bounded",
+      "passed": true
+    },
+    {
+      "name": "broker inspection requires test token",
+      "passed": true
+    },
+    {
+      "name": "queue allowlist prevents arbitrary queue access",
+      "passed": true
+    },
+    {
+      "name": "broker read count bounded",
+      "passed": true
+    },
+    {
+      "name": "active consumers prevent queue inspection",
+      "passed": true
+    },
+    {
+      "name": "broker snapshot reads ready messages and returns them",
+      "passed": true
+    },
+    {
+      "name": "snapshot preserves payload timestamps and omits sensitive payload",
+      "passed": true
+    }
+  ],
+  "paid_calls": 0
+}

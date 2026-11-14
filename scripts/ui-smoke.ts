@@ -20,7 +20,9 @@ try {
     name: "default execution mode V3",
     passed: await page.locator('input[value="V3"]').isChecked(),
   });
+  await page.locator("#mode-menu > summary").click();
   await page.locator('label:has(input[value="V0"])').click();
+  await page.locator("#mode-menu > summary").click();
   checks.push({
     name: "V0 explanation changes",
     passed: (await page.locator("#mode-hint").innerText()).includes(
@@ -32,6 +34,7 @@ try {
     name: "mode preference restored",
     passed: await page.locator('input[value="V0"]').isChecked(),
   });
+  await page.locator("#mode-menu > summary").click();
   await page.locator('label:has(input[value="V3"])').click();
   await page
     .locator("#youtube-url")
@@ -146,6 +149,74 @@ try {
       (await page.locator("#cases tr").count()) >= 10,
   });
   await page
+    .locator(`#messages tr[data-job-id="${missing.body.job_id}"]`)
+    .waitFor();
+  checks.push({
+    name: "message table exposes run IDs and timestamp sources",
+    passed:
+      (await page.locator("#message-updated").innerText()).includes(
+        "DB/events",
+      ) &&
+      (await page
+        .locator(`#messages tr[data-job-id="${missing.body.job_id}"] time`)
+        .count()) >= 2,
+  });
+  await page.locator("#message-search").fill(runId);
+  await page.locator("#message-state").selectOption("dlq");
+  await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.url().includes("/api/evidence/messages?") &&
+        r.url().includes(encodeURIComponent(runId)),
+    ),
+    page.locator("#message-filters button").click(),
+  ]);
+  checks.push({
+    name: "message search distinguishes one run in shared queues",
+    passed:
+      (await page.locator("#messages tr").count()) === 1 &&
+      (await page.locator("#messages").innerText()).includes(runId),
+  });
+  await page.reload();
+  await page
+    .locator(`#messages tr[data-job-id="${missing.body.job_id}"]`)
+    .waitFor();
+  checks.push({
+    name: "reload restores read-only message filters",
+    passed:
+      (await page.locator("#message-search").inputValue()) === runId &&
+      (await page.locator("#message-state").inputValue()) === "dlq",
+  });
+  let snapshotRequests = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().includes("/api/evidence/queues/"))
+      snapshotRequests++;
+  });
+  await page.locator("#broker-inspector > summary").click();
+  await page.locator("#snapshot-token").fill(process.env.LAB_TEST_TOKEN || "");
+  await page.locator("#snapshot-limit").fill("1");
+  await page.locator("#snapshot-submit").click();
+  await page
+    .locator("#snapshot-status")
+    .filter({ hasText: "RabbitMQ summaries.dlq" })
+    .waitFor();
+  checks.push({
+    name: "explicit broker snapshot renders real message metadata",
+    passed:
+      (await page.locator("#snapshot-messages tr").count()) === 1 &&
+      (await page.locator("#snapshot-status").innerText()).includes(
+        "trả lại queue",
+      ),
+  });
+  await page.reload();
+  await page.locator("#cases tr").first().waitFor();
+  checks.push({
+    name: "refresh never replays broker inspection or retains token",
+    passed:
+      snapshotRequests === 1 &&
+      (await page.locator("#snapshot-token").inputValue()) === "",
+  });
+  await page
     .locator("#cases tr")
     .filter({ hasText: "F8" })
     .locator("button")
@@ -163,6 +234,7 @@ try {
     fullPage: true,
   });
   const before = await request(`/summaries/${accepted.body.job_id}`);
+  await page.locator("#version-menu > summary").click();
   await page.locator("#version").selectOption("V2");
   checks.push({
     name: "version filter only shows V2 evidence",
@@ -195,6 +267,23 @@ try {
     passed: await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
+  });
+  await page.locator("#mode-menu > summary").click();
+  const popup = await page.locator("#mode-menu .version-popover").boundingBox();
+  checks.push({
+    name: "header version menu fits mobile viewport",
+    passed: Boolean(popup && popup.x >= 0 && popup.x + popup.width <= 390),
+  });
+  await page.locator("#mode-menu > summary").press("Escape");
+  checks.push({
+    name: "Escape closes header menu and restores trigger focus",
+    passed:
+      !(await page
+        .locator("#mode-menu")
+        .evaluate((node) => (node as HTMLDetailsElement).open)) &&
+      (await page
+        .locator("#mode-menu > summary")
+        .evaluate((node) => node === document.activeElement)),
   });
   await page.goto("http://127.0.0.1:3000/dashboard");
   await page.locator("#cases tr").first().waitFor();

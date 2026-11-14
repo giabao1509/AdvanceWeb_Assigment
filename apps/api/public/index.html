@@ -5,12 +5,51 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>briefly. — Tóm tắt YouTube</title>
     <link rel="stylesheet" href="/css/app.css" />
+    <script src="/js/header-menu.js" defer></script>
     <script src="/js/app.js" defer></script>
   </head>
   <body>
     <header>
-      <a class="brand" href="/">▸ briefly.</a
-      ><a href="/dashboard">Evidence Dashboard ↗</a>
+      <a class="brand" href="/">▸ briefly.</a>
+      <nav class="header-actions" aria-label="Điều hướng">
+        <details id="mode-menu" class="version-menu" data-header-menu>
+          <summary aria-label="Chọn chế độ xử lý">
+            <span class="menu-caption">Chế độ</span>
+            <strong id="mode-current">V3</strong
+            ><span aria-hidden="true">⌄</span>
+          </summary>
+          <div class="version-popover">
+            <fieldset>
+              <legend>Chế độ cho yêu cầu tiếp theo</legend>
+              <div class="modes">
+                <label
+                  ><input type="radio" name="mode" value="V0" /><span
+                    >V0 <small>Đồng bộ</small></span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="mode" value="V1" /><span
+                    >V1 <small>Hàng đợi</small></span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="mode" value="V2" /><span
+                    >V2 <small>Thử lại</small></span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="mode" value="V3" checked /><span
+                    >V3 <small>Khôi phục</small></span
+                  ></label
+                >
+              </div>
+              <p id="mode-hint" class="hint"></p>
+              <p class="hint">Chỉ áp dụng cho job mới.</p>
+            </fieldset>
+          </div>
+        </details>
+        <a href="/dashboard">Dashboard ↗</a>
+      </nav>
     </header>
     <main>
       <section class="intro">
@@ -32,29 +71,6 @@
             maxlength="2048"
             autocomplete="url"
           />
-          <fieldset>
-            <legend>Cách xử lý</legend>
-            <div class="modes">
-              <label
-                ><input type="radio" name="mode" value="V0" /><span
-                  >V0 <small>Đồng bộ</small></span
-                ></label
-              ><label
-                ><input type="radio" name="mode" value="V1" /><span
-                  >V1 <small>Hàng đợi</small></span
-                ></label
-              ><label
-                ><input type="radio" name="mode" value="V2" /><span
-                  >V2 <small>Thử lại</small></span
-                ></label
-              ><label
-                ><input type="radio" name="mode" value="V3" checked /><span
-                  >V3 <small>Khôi phục</small></span
-                ></label
-              >
-            </div>
-            <p id="mode-hint" class="hint"></p>
-          </fieldset>
           <details class="ai-settings">
             <summary>
               Kết nối AI

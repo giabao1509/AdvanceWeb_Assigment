@@ -1,0 +1,115 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-14T15:03:01.234Z",
+  "checks": [
+    {
+      "name": "default execution mode V3",
+      "passed": true
+    },
+    {
+      "name": "V0 explanation changes",
+      "passed": true
+    },
+    {
+      "name": "mode preference restored",
+      "passed": true
+    },
+    {
+      "name": "invalid URL server rejection visible",
+      "passed": true
+    },
+    {
+      "name": "BYOK preset selects River endpoint and model",
+      "passed": true
+    },
+    {
+      "name": "BYOK is sent per request with explicit API protocol",
+      "passed": true
+    },
+    {
+      "name": "BYOK key cleared and never persisted in browser storage",
+      "passed": true
+    },
+    {
+      "name": "reload uses server defaults and empty user key",
+      "passed": true
+    },
+    {
+      "name": "restored Job ID renders DONE summary with actual V1 mode",
+      "passed": true
+    },
+    {
+      "name": "reload restores terminal job without mutation",
+      "passed": true
+    },
+    {
+      "name": "reload did not replay job",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT permanent error visible",
+      "passed": true
+    },
+    {
+      "name": "separate dashboard with live health and matrix",
+      "passed": true
+    },
+    {
+      "name": "message table exposes run IDs and timestamp sources",
+      "passed": true
+    },
+    {
+      "name": "message search distinguishes one run in shared queues",
+      "passed": true
+    },
+    {
+      "name": "reload restores read-only message filters",
+      "passed": true
+    },
+    {
+      "name": "explicit broker snapshot renders real message metadata",
+      "passed": true
+    },
+    {
+      "name": "refresh never replays broker inspection or retains token",
+      "passed": true
+    },
+    {
+      "name": "case detail exposes assertions, timeline, artifacts",
+      "passed": true
+    },
+    {
+      "name": "version filter only shows V2 evidence",
+      "passed": true
+    },
+    {
+      "name": "dashboard filter does not mutate job mode",
+      "passed": true
+    },
+    {
+      "name": "unknown run reports 404",
+      "passed": true
+    },
+    {
+      "name": "summarizer fits mobile viewport",
+      "passed": true
+    },
+    {
+      "name": "header version menu fits mobile viewport",
+      "passed": true
+    },
+    {
+      "name": "Escape closes header menu and restores trigger focus",
+      "passed": true
+    },
+    {
+      "name": "dashboard fits mobile viewport",
+      "passed": true
+    },
+    {
+      "name": "no browser runtime errors",
+      "passed": true
+    }
+  ],
+  "issues": []
+}

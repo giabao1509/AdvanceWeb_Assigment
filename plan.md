@@ -4,6 +4,8 @@
 
 > **Bổ sung theo người dùng 14/11/2026:** LLM adapter hỗ trợ Responses và Chat Completions tương thích OpenAI. Cấu hình `.env` là mặc định; người dùng có thể đưa key/provider/model riêng theo job. Provider mặc định được xác nhận là `https://api.river.ai/v1`, model `deepseek-ai/DeepSeek-V4.1-Flash`. Key riêng lưu mã hóa để worker retry/restart, không có trong message hay browser storage, xóa khi DONE. Chi tiết thực tế và nghiệm thu xem `PROGRESS.md`, `docs/providers.md`.
 
+> **Điều chỉnh UI theo người dùng 14/11/2026:** Giữ chung dữ liệu các phiên, hiển thị Message/Job/Run ID và timestamps có bộ lọc. Live audit đọc DB/events, snapshot broker là thao tác riêng có token và requeue, không tự chạy khi refresh. Selector execution mode và filter version chuyển lên header. Xem `docs/message-viewer.md`.
+
 > **Cập nhật:** 14/11/2026 — bổ sung Version Mode Selector V0–V3  
 > **Mục tiêu:** Xây dựng một website nhận **đường link YouTube**, lấy **transcript bằng `yt-dlp`**, dùng **LLM thật** tạo bản tóm tắt, và chứng minh các đặc tính của bài thực hành **Message Broker / xử lý bất đồng bộ (Block 8)** thông qua một **dashboard minh chứng** riêng.  
 > **Tài liệu bài tập:** https://pub.nndkhoa9.win/webadv/w7/block-08-broker-interactive.html#17 (slides #17–#19 và các slide liên quan).  

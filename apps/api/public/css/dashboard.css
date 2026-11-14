@@ -1,4 +1,118 @@
 @import url("/css/base.css");
+.message-filters,
+.snapshot-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 22px 0 16px;
+}
+.message-filters label,
+.snapshot-controls label {
+  flex: 1;
+  min-width: 140px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.message-filters input,
+.message-filters select,
+.snapshot-controls input,
+.snapshot-controls select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font: 12px var(--sans);
+  color: var(--fg);
+}
+.message-filters label:nth-child(2) {
+  flex: 1.5;
+}
+.message-filters button,
+.snapshot-controls button {
+  font-size: 12px;
+  min-height: 38px;
+}
+.message-table {
+  min-width: 900px;
+}
+#message-panel > .table-scroll {
+  max-height: 520px;
+  overflow: auto;
+}
+.broker-inspector .table-scroll {
+  max-height: 380px;
+  overflow: auto;
+}
+.message-table th {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+.message-table td:first-child {
+  white-space: normal;
+  max-width: 245px;
+}
+.message-table code {
+  display: block;
+  font: 10px var(--mono);
+  overflow-wrap: anywhere;
+}
+.message-table td {
+  max-width: 245px;
+}
+.message-table td a {
+  display: block;
+  font: 10px var(--mono);
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
+.message-table .badge {
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: normal;
+}
+.message-table time {
+  font: 10px var(--mono);
+  white-space: nowrap;
+  border-bottom: 1px dotted var(--line);
+}
+.message-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 10px;
+  margin: 3px 0;
+}
+.message-pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 11px;
+}
+.message-pagination button {
+  font-size: 11px;
+}
+.broker-inspector {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 24px;
+}
+.broker-inspector > summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.snapshot-controls label:nth-child(2) {
+  flex: 0 1 75px;
+  min-width: 70px;
+}
 .dashboard-heading {
   display: flex;
   justify-content: space-between;

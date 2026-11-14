@@ -6,10 +6,36 @@
     <title>Evidence — Message Broker Lab</title>
     <link rel="stylesheet" href="/css/dashboard.css" />
     <script src="/js/dashboard.js" defer></script>
+    <script src="/js/header-menu.js" defer></script>
+    <script src="/js/messages.js" defer></script>
   </head>
   <body>
     <header>
-      <a class="brand" href="/">▸ briefly.</a><a href="/">← Về trang tóm tắt</a>
+      <a class="brand" href="/">▸ briefly.</a>
+      <nav class="header-actions" aria-label="Điều hướng">
+        <details id="version-menu" class="version-menu" data-header-menu>
+          <summary aria-label="Lọc application version">
+            <span class="menu-caption">Version</span>
+            <strong id="version-current">Tất cả</strong
+            ><span aria-hidden="true">⌄</span>
+          </summary>
+          <div class="version-popover">
+            <label
+              >Application version<select id="version">
+                <option value="">Tất cả phiên bản</option>
+                <option>V0</option>
+                <option>V1</option>
+                <option>V2</option>
+                <option>V3</option>
+              </select></label
+            >
+            <p class="hint">
+              Lọc bằng chứng và message. Không thay đổi mode xử lý.
+            </p>
+          </div>
+        </details>
+        <a href="/">← Trang tóm tắt</a>
+      </nav>
     </header>
     <main>
       <section class="dashboard-heading">
@@ -27,7 +53,125 @@
       </section>
       <div id="health" class="health-grid" aria-live="polite"></div>
       <div id="metrics" class="metric-grid"></div>
+      <p class="muted help">
+        Queue counters là tổng của tất cả phiên; bộ lọc bên dưới chỉ chọn
+        messages và bằng chứng để xem.
+      </p>
       <p id="dashboard-error" class="error" role="alert" hidden></p>
+      <section class="panel" id="message-panel">
+        <div class="row">
+          <div>
+            <span class="eyebrow">MESSAGE IDS · TIMESTAMPS · HISTORY</span>
+            <h2>Queue &amp; DLQ messages</h2>
+          </div>
+          <span class="badge">Live audit</span>
+        </div>
+        <p class="muted help">
+          Xem chung các phiên, phân biệt bằng Message ID, Run ID và thời gian.
+          Bảng live lấy từ DB/events; vị trí vật lý trong broker được kiểm tra
+          bằng snapshot bên dưới.
+        </p>
+        <form id="message-filters" class="message-filters">
+          <label
+            >Trạng thái ghi nhận<select id="message-state">
+              <option value="active">Đang chờ &amp; DLQ</option>
+              <option value="queued">Đang chờ / retry / xử lý</option>
+              <option value="dlq">Đã dead-letter</option>
+              <option value="done">Đã hoàn tất</option>
+              <option value="all">Toàn bộ lịch sử</option>
+            </select></label
+          >
+          <label
+            >Message / Job / Run / Video ID<input
+              id="message-search"
+              type="search"
+              maxlength="150"
+              placeholder="Tìm theo ID…"
+          /></label>
+          <label
+            >Hoạt động từ (GMT+7)<input
+              id="message-since"
+              type="datetime-local"
+          /></label>
+          <label
+            >Đến (GMT+7)<input id="message-until" type="datetime-local"
+          /></label>
+          <button type="submit">Lọc messages</button>
+        </form>
+        <p id="message-error" class="error" role="alert" hidden></p>
+        <p id="message-updated" class="mono muted" aria-live="polite"></p>
+        <div class="table-scroll">
+          <table class="message-table">
+            <thead>
+              <tr>
+                <th>Message / Job ID</th>
+                <th>Run / Mode</th>
+                <th>Trạng thái từ audit</th>
+                <th>Timestamps (GMT+7)</th>
+                <th>Attempts / Lỗi</th>
+              </tr>
+            </thead>
+            <tbody id="messages"></tbody>
+          </table>
+        </div>
+        <div class="message-pagination">
+          <button id="message-prev" type="button" disabled>← Trước</button
+          ><span id="message-page" class="muted"></span
+          ><button id="message-next" type="button" disabled>Sau →</button>
+        </div>
+        <details class="broker-inspector" id="broker-inspector">
+          <summary>Snapshot message thật từ broker</summary>
+          <p class="help muted">
+            Đọc các message <strong>ready</strong> rồi trả lại queue; thao tác
+            có thể đổi thứ tự hoặc cờ redelivery. Chỉ bấm khi cần kiểm tra,
+            không tự chạy lúc refresh trang. Queue có consumer sẽ từ chối
+            snapshot; delivery đang unacked chỉ quan sát qua metrics/attempts.
+          </p>
+          <form id="broker-snapshot-form" class="snapshot-controls">
+            <label
+              >Queue<select id="snapshot-queue">
+                <option value="summaries.dlq">summaries.dlq</option>
+                <option value="summaries">summaries</option>
+              </select></label
+            >
+            <label
+              >Tối đa<input
+                id="snapshot-limit"
+                type="number"
+                min="1"
+                max="100"
+                value="20"
+                required
+            /></label>
+            <label
+              >LAB_TEST_TOKEN<input
+                id="snapshot-token"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Token trong .env"
+                required
+            /></label>
+            <button id="snapshot-submit" type="submit">Chụp snapshot</button>
+          </form>
+          <p id="snapshot-status" class="help muted" aria-live="polite">
+            Chưa chụp snapshot broker.
+          </p>
+          <p id="snapshot-error" class="error" role="alert" hidden></p>
+          <div class="table-scroll">
+            <table class="message-table">
+              <thead>
+                <tr>
+                  <th>Message / Job ID</th>
+                  <th>Mode / version</th>
+                  <th>Timestamp payload</th>
+                  <th>Metadata broker</th>
+                </tr>
+              </thead>
+              <tbody id="snapshot-messages"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
       <section class="panel">
         <div class="row">
           <div>
@@ -42,14 +186,6 @@
         </p>
         <div class="filters">
           <label
-            >Application version<select id="version">
-              <option value="">Tất cả phiên bản</option>
-              <option>V0</option>
-              <option>V1</option>
-              <option>V2</option>
-              <option>V3</option>
-            </select></label
-          ><label
             >Test case<select id="case">
               <option value="">Tất cả cases</option>
             </select></label
