@@ -1,0 +1,58 @@
+{
+  "run_id": "MODE_POLICY-5cf6301b-0485-42cd-a393-7657edbff3c0",
+  "case_id": "MODE_POLICY",
+  "application_version": "V1",
+  "execution_mode": "V1",
+  "provider_mode": "mock",
+  "status": "PASS",
+  "created_at": "2026-11-14T14:18:08.249Z",
+  "finished_at": "2026-11-14T14:18:09.278Z",
+  "expected": {
+    "V1": "single attempt, no replay",
+    "V3": "no crash for ordinary request"
+  },
+  "actual": {
+    "V1_attempt_count": 1,
+    "V1_replay_http": 409,
+    "V3_status": "DONE"
+  },
+  "assertions": [
+    {
+      "name": "V1 transient failure terminates after one call without retry",
+      "passed": true,
+      "expected": [
+        1,
+        1,
+        0
+      ],
+      "actual": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "V1 replay not enabled",
+      "passed": true,
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "name": "ordinary V3 request has no crash injection",
+      "passed": true,
+      "expected": true,
+      "actual": "DONE"
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "e0272133-8075-43b5-9567-795e9a98708e",
+      "e58aee06-b723-4b5e-9e23-560a5a03009f"
+    ],
+    "process_events": [],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}

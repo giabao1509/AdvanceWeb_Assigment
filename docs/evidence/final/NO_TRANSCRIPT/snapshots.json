@@ -1,0 +1,370 @@
+{
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "6b98d478-74d6-4117-a588-36ccd0d8f0f1",
+          "message_id": null,
+          "video_id": "V_NO_TRANSCRIPT",
+          "version": 8,
+          "execution_mode": "V0",
+          "provider_mode": "mock",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "c5762930-ceaf-4b1b-bb90-016b04b25abc",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "NO_TRANSCRIPT-5e9a8e5a-4f80-4eaa-bb01-730ad3fb83bb",
+          "test_config": {},
+          "last_error": {
+            "code": "NO_TRANSCRIPT",
+            "type": "PermanentError",
+            "message": "Video không có phụ đề/transcript khả dụng. Hãy chọn video có phụ đề; hệ thống không tự thử lại."
+          },
+          "published_at": null,
+          "created_at": "2026-11-14T14:18:07.307Z",
+          "updated_at": "2026-11-14T14:18:07.315Z",
+          "llm_config": {}
+        },
+        {
+          "id": "850a6471-f585-4252-9298-8bb59ac99991",
+          "message_id": "1ffacce7-682c-434f-9149-02cbc4f91353",
+          "video_id": "V_NO_TRANSCRIPT",
+          "version": 9,
+          "execution_mode": "V1",
+          "provider_mode": "mock",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "0ec0bdc5-684d-4f8a-acfc-957e7d8e9420",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "NO_TRANSCRIPT-5e9a8e5a-4f80-4eaa-bb01-730ad3fb83bb",
+          "test_config": {},
+          "last_error": {
+            "code": "NO_TRANSCRIPT",
+            "type": "PermanentError",
+            "message": "Video không có phụ đề/transcript khả dụng. Hãy chọn video có phụ đề; hệ thống không tự thử lại."
+          },
+          "published_at": "2026-11-14T14:18:07.428Z",
+          "created_at": "2026-11-14T14:18:07.349Z",
+          "updated_at": "2026-11-14T14:18:07.513Z",
+          "llm_config": {}
+        },
+        {
+          "id": "c7423a15-54a2-458f-b518-b55c1b201e50",
+          "message_id": "74258312-492d-4346-a019-ed2b1007d2f0",
+          "video_id": "V_NO_TRANSCRIPT",
+          "version": 10,
+          "execution_mode": "V2",
+          "provider_mode": "mock",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "bbc1c2b7-dd87-480f-bd76-c1afa43a6913",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "NO_TRANSCRIPT-5e9a8e5a-4f80-4eaa-bb01-730ad3fb83bb",
+          "test_config": {},
+          "last_error": {
+            "code": "NO_TRANSCRIPT",
+            "type": "PermanentError",
+            "message": "Video không có phụ đề/transcript khả dụng. Hãy chọn video có phụ đề; hệ thống không tự thử lại."
+          },
+          "published_at": "2026-11-14T14:18:07.694Z",
+          "created_at": "2026-11-14T14:18:07.624Z",
+          "updated_at": "2026-11-14T14:18:07.778Z",
+          "llm_config": {}
+        },
+        {
+          "id": "99846828-ffa9-4be2-b231-02e89c472c6c",
+          "message_id": "04016597-8e70-418a-84ef-d0e4d4187dfb",
+          "video_id": "V_NO_TRANSCRIPT",
+          "version": 11,
+          "execution_mode": "V3",
+          "provider_mode": "mock",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "680bb333-5d4e-4d1b-be26-8dc78aec9092",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "NO_TRANSCRIPT-5e9a8e5a-4f80-4eaa-bb01-730ad3fb83bb",
+          "test_config": {},
+          "last_error": {
+            "code": "NO_TRANSCRIPT",
+            "type": "PermanentError",
+            "message": "Video không có phụ đề/transcript khả dụng. Hãy chọn video có phụ đề; hệ thống không tự thử lại."
+          },
+          "published_at": "2026-11-14T14:18:07.991Z",
+          "created_at": "2026-11-14T14:18:07.911Z",
+          "updated_at": "2026-11-14T14:18:08.067Z",
+          "llm_config": {}
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "id": "148",
+          "job_id": "6b98d478-74d6-4117-a588-36ccd0d8f0f1",
+          "message_id": null,
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "api-v0",
+          "redelivered": false,
+          "started_at": "2026-11-14T14:18:07.310Z",
+          "finished_at": "2026-11-14T14:18:07.315Z",
+          "result": "PERMANENT_ERROR",
+          "error_type": "PermanentError",
+          "error_code": "NO_TRANSCRIPT"
+        },
+        {
+          "id": "149",
+          "job_id": "850a6471-f585-4252-9298-8bb59ac99991",
+          "message_id": "1ffacce7-682c-434f-9149-02cbc4f91353",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T14:18:07.427Z",
+          "finished_at": "2026-11-14T14:18:07.435Z",
+          "result": "PERMANENT_ERROR",
+          "error_type": "PermanentError",
+          "error_code": "NO_TRANSCRIPT"
+        },
+        {
+          "id": "150",
+          "job_id": "c7423a15-54a2-458f-b518-b55c1b201e50",
+          "message_id": "74258312-492d-4346-a019-ed2b1007d2f0",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T14:18:07.694Z",
+          "finished_at": "2026-11-14T14:18:07.701Z",
+          "result": "PERMANENT_ERROR",
+          "error_type": "PermanentError",
+          "error_code": "NO_TRANSCRIPT"
+        },
+        {
+          "id": "151",
+          "job_id": "99846828-ffa9-4be2-b231-02e89c472c6c",
+          "message_id": "04016597-8e70-418a-84ef-d0e4d4187dfb",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T14:18:07.990Z",
+          "finished_at": "2026-11-14T14:18:07.996Z",
+          "result": "PERMANENT_ERROR",
+          "error_type": "PermanentError",
+          "error_code": "NO_TRANSCRIPT"
+        }
+      ],
+      "events": [
+        {
+          "id": "409",
+          "job_id": "850a6471-f585-4252-9298-8bb59ac99991",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T14:18:07.433Z"
+        },
+        {
+          "id": "410",
+          "job_id": "850a6471-f585-4252-9298-8bb59ac99991",
+          "worker_id": "worker-1",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "NO_TRANSCRIPT",
+            "attempt_count": 1
+          },
+          "created_at": "2026-11-14T14:18:07.514Z"
+        },
+        {
+          "id": "411",
+          "job_id": "850a6471-f585-4252-9298-8bb59ac99991",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T14:18:07.515Z"
+        },
+        {
+          "id": "412",
+          "job_id": "c7423a15-54a2-458f-b518-b55c1b201e50",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T14:18:07.700Z"
+        },
+        {
+          "id": "413",
+          "job_id": "c7423a15-54a2-458f-b518-b55c1b201e50",
+          "worker_id": "worker-2",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "NO_TRANSCRIPT",
+            "attempt_count": 1
+          },
+          "created_at": "2026-11-14T14:18:07.780Z"
+        },
+        {
+          "id": "414",
+          "job_id": "c7423a15-54a2-458f-b518-b55c1b201e50",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T14:18:07.781Z"
+        },
+        {
+          "id": "415",
+          "job_id": "99846828-ffa9-4be2-b231-02e89c472c6c",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T14:18:07.995Z"
+        },
+        {
+          "id": "416",
+          "job_id": "99846828-ffa9-4be2-b231-02e89c472c6c",
+          "worker_id": "worker-1",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "NO_TRANSCRIPT",
+            "attempt_count": 1
+          },
+          "created_at": "2026-11-14T14:18:08.068Z"
+        },
+        {
+          "id": "417",
+          "job_id": "99846828-ffa9-4be2-b231-02e89c472c6c",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T14:18:08.070Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-14T14:18:08.233Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 16,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 1,
+          "messages": 1,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 13,
+          "messages_unacknowledged": 0,
+          "messages": 13,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "mock": [],
+    "captured_at": "2026-11-14T14:18:08.235Z"
+  }
+}

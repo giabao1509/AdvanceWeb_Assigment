@@ -3,9 +3,14 @@
 Nguồn yêu cầu: `plan.md`. Chỉ đánh PASS sau khi chạy kiểm chứng thật.
 
 - [x] V0: nền tảng PostgreSQL/Fastify/mock, baseline 5 requests. B0 PASS, HTTP 200, không message broker; trung bình 255.06 ms (mock delay 200 ms), 8 unit tests và TypeScript pass.
-- [x] V1 code + mock gate: broker confirm, 2 workers, ACK sau commit, claim/lease, idempotency, highest DONE version; H0/H1/F7 PASS. Parser/captions/Responses adapter và UI đã có; real smoke còn chờ API key, chưa đóng acceptance real-path của Phase 2.
+- [x] V1: broker confirm, 2 workers, ACK sau commit, claim/lease, idempotency, highest DONE version; H0/H1/F7 PASS. Khi tạo tag V1, real smoke còn chờ cấu hình; gate real-path đã đóng ở bản cuối V3 qua River Responses.
 - [x] V2: retry, DLQ/replay, F2/F3/F4 PASS. NO_TRANSCRIPT regression PASS trên V1/V2/V3: mỗi job 1 permanent attempt, 0 LLM calls, không retry. Theo điều chỉnh 14/11: không ASR fallback. Replay đã kiểm chứng giữ ID/history và bảo toàn delivery DLQ khác.
-- [ ] V3: kill/restart thật, F1/F5/F6/F8, evidence dashboard.
-- [ ] Smoke YouTube + OpenAI thật (cần `.env` do người dùng cấu hình).
+- [x] V3: kill/restart thật F1/F5/F6/F8 PASS; dashboard evidence độc lập; regression cuối `pnpm test:all` PASS. Cả 10 ca H0/H1/F1–F8 và 2 ca bổ sung đều PASS, tổng 49 assertions từ runner.
+- [x] Smoke transcript YouTube + LLM thật: River Responses / DeepSeek-V4.1-Flash, job DONE; 77 cues, 1 call (1328 input / 391 output tokens), credential BYOK đã xóa. Lần trước dùng sai provider/model được lưu FAIL, không che kết quả.
+- [x] Mở rộng theo người dùng: server default + BYOK per job, Responses/Chat Completions adapters; 19 unit tests, 4 DB BYOK checks, 20 UI checks và 8 contract checks PASS. River Responses đã được kiểm chứng trực tiếp; Chat Completions đã được kiểm chứng wire adapter offline, chưa gọi có phí ở các provider khác.
+- [x] Khởi động bản giao bằng `pnpm docker:up`: 6 services healthy; startup PowerShell parse PASS, env setup bảo toàn key. Format/TypeScript PASS; dependency audit 0 advisory.
+- [x] Evidence export ở `docs/evidence/final`: 12 bộ result/snapshots được đối chiếu SHA-256 với raw runs, 0 sai khác; có screenshots, log full suite và audit. B0 cuối: 5 requests, trung bình 236.55 ms với mock delay 200 ms.
+
+Các giới hạn được giữ có chủ đích: F6 orphan QUEUED không tự republish, F8 có thể gọi LLM trùng trước commit; không outbox/exactly-once. API key riêng giữ mã hóa tối đa 24 giờ và bị xóa sau DONE. Không có transcript là permanent ở cả V0–V3; không có ASR fallback.
 
 Git commit/tag cục bộ đã được người dùng cho phép; không push.

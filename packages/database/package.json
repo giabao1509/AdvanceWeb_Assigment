@@ -1,1 +1,6 @@
-{"name":"@broker/database","private":true,"type":"module","version":"0.0.0"}
+{
+  "name": "@broker/database",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0"
+}

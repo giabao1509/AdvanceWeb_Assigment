@@ -1,0 +1,51 @@
+
+> block8-broker-lab@0.0.0 test:all E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> pnpm check && pnpm test && pnpm test:byok && pnpm baseline && pnpm test:auto && pnpm test:demo
+
+
+> block8-broker-lab@0.0.0 check E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsc --noEmit
+
+
+> block8-broker-lab@0.0.0 test E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> vitest run
+
+
+ RUN  v4.1.12 E:/AdvanceWeb/Block-8/AdvanceWeb_Assigment
+
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  21:17:36
+   Duration  938ms (transform 163ms, setup 0ms, import 556ms, tests 40ms, environment 0ms)
+
+
+> block8-broker-lab@0.0.0 test:byok E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/byok.ts
+
+{"status":"PASS","checks":[{"name":"DB stores authenticated ciphertext, not key","passed":true},{"name":"worker reload selects user key and per-job endpoint/model","passed":true},{"name":"public job never exposes key/ciphertext","passed":true},{"name":"job provider config immutable in DB","passed":true}],"external_generation_calls":0}
+
+> block8-broker-lab@0.0.0 baseline E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx scripts/baseline.ts
+
+{"run_id":"B0-13bcf0fd-b03d-4831-b6d5-992a21aada4f","status":"PASS","mean_ms":236.54804}
+
+> block8-broker-lab@0.0.0 test:auto E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/runner.ts H0 F2 F3 F4 F7 NO_TRANSCRIPT MODE_POLICY
+
+{"case_id":"H0","status":"PASS","run_id":"H0-42d97299-8242-42f1-995b-389ae0483120","assertions":4}
+{"case_id":"F2","status":"PASS","run_id":"F2-58654012-95cd-466c-b03b-d8c7fb5b66bf","assertions":3}
+{"case_id":"F3","status":"PASS","run_id":"F3-fba5a4fa-1539-458c-b373-31c3d29197dc","assertions":2}
+{"case_id":"F4","status":"PASS","run_id":"F4-ec8d47a1-234c-4a40-a735-f61a0fbd1575","assertions":4}
+{"case_id":"F7","status":"PASS","run_id":"F7-c2d3ddd2-c8b6-490e-9c62-9b7846c158db","assertions":2}
+{"case_id":"NO_TRANSCRIPT","status":"PASS","run_id":"NO_TRANSCRIPT-5e9a8e5a-4f80-4eaa-bb01-730ad3fb83bb","assertions":4}
+{"case_id":"MODE_POLICY","status":"PASS","run_id":"MODE_POLICY-5cf6301b-0485-42cd-a393-7657edbff3c0","assertions":3}
+
+> block8-broker-lab@0.0.0 test:demo E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/runner.ts H1 && tsx tests/demos.ts F1 F5 F6 F8
+
+{"case_id":"H1","status":"PASS","run_id":"H1-9b2004b0-1bf4-4d55-ba4a-ff41e1e72d6c","assertions":4}
+{"case_id":"F1","status":"PASS","run_id":"F1-82dbda77-502d-4891-8d46-b70af0d48a3e","assertions":6}
+{"case_id":"F5","status":"PASS","run_id":"F5-ea8d9e2f-02c2-4eef-9985-90846131ab6a","assertions":6}
+{"case_id":"F6","status":"PASS","run_id":"F6-a7a550e9-4eec-4b04-a392-c26e34e87ab8","assertions":5}
+{"case_id":"F8","status":"PASS","run_id":"F8-6147645b-ee9a-49e7-9862-ab364f24521f","assertions":6}

@@ -1,0 +1,33 @@
+{
+  "run_id": "REAL-87aa9247-297b-4a17-953b-dd5c367b2b81",
+  "provider_mode": "real",
+  "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+  "started_at": "2026-11-14T13:58:16.536Z",
+  "http_status": 202,
+  "job_id": "a342814a-71f7-41f7-aa10-9a83266246b4",
+  "job_status": "DEAD_LETTERED",
+  "last_error": {
+    "code": "PROVIDER_CONFIGURATION",
+    "type": "PermanentError",
+    "message": "Kiểm tra API key, quyền truy cập và model trong cấu hình server."
+  },
+  "transcript": {
+    "source": "youtube_manual",
+    "chars": 2960,
+    "segments": 77,
+    "sha256": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+  },
+  "llm_invocations": [
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "outcome": "PROVIDER_CONFIGURATION",
+      "input_tokens": null,
+      "output_tokens": null,
+      "provider_request_id": null
+    }
+  ],
+  "summary": null,
+  "status": "FAIL",
+  "finished_at": "2026-11-14T13:58:22.791Z"
+}

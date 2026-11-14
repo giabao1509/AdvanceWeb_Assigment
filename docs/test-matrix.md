@@ -1,0 +1,28 @@
+# Ma trận kiểm chứng
+
+Mỗi ca có run ID và job IDs riêng. Assertions do runner thực thi; artifacts có DB, RabbitMQ, mock call timestamps và process events. Các demos chạy tuần tự vì dừng/kill hạ tầng của stack `block8-broker`.
+
+| Ca | Mode | Điều kiện cần chứng minh |
+|---|---|---|
+| B0 | V0 | 5 requests đồng bộ, HTTP 200, không message ID; lưu latency từng request |
+| H0 | V1 | HTTP 202 sau confirm và trước DONE, 1 summary/call/attempt; ACK sau commit |
+| H1 | V1 | 20 jobs, cả hai worker có xử lý; publish lại message DONE không tăng calls |
+| F1 | V3 | Unacked tại marker trước LLM; SIGKILL thật; CRASHED → redelivered → DONE; 1 call |
+| F2 | V2 | 429 → 503 → 200, TTL khoảng 1/3 giây; 3 calls/attempts |
+| F3 | V2 | Fixture NO_AUDIO permanent; 1 attempt, 0 calls; persistent delivery có metadata trong DLQ |
+| F4 | V2 | 503 liên tục; 4 attempts với 1/3/9 giây; replay giữ ID/history và delivery DLQ khác |
+| F5 | V3 | SIGKILL sau commit trước ACK; DONE tồn tại; redelivery DUPLICATE; 1 summary/call |
+| F6 | V3 | 5 persistent messages sống qua broker restart khi worker dừng; 503 khi broker dừng; kill API sau job commit trước publish tạo orphan QUEUED |
+| F7 | V1 | Version 2 hoàn tất trước version 1; current vẫn là version 2 |
+| F8 | V3 | SIGKILL sau LLM trước commit; CRASHED → SUCCEEDED; 2 calls, 1 summary |
+| NO_TRANSCRIPT | V0/V1/V2/V3 | Permanent NO_TRANSCRIPT; 1 attempt, 0 calls và không retry; V0 trả lỗi đồng bộ |
+| MODE_POLICY | V1/V3 | V1 transient chỉ 1 attempt, không replay; V3 request thường không crash |
+| BYOK | Không generation | Ciphertext trong DB; worker reload đúng credential/config; public GET không lộ key; config bất biến |
+| UI | Browser | Selector/reload/polling, lỗi, dashboard filters/detail/artifacts và desktop/mobile |
+| REAL | V1 | Transcript YouTube thật → LLM thật; chạy riêng có cho phép; key BYOK bị xóa khi DONE |
+
+F2 dùng thêm mã 503 để bao phủ lỗi tạm thời ngoài 429. H1 bao phủ cả yêu cầu 20 jobs của slides và duplicate trong plan. F6 bao phủ cả broker-down 503 và marker dual-write của plan.
+
+Retry timing có dung sai cho lập lịch/confirm/DB; runner đo từ finished_at attempt trước đến started_at attempt sau. RabbitMQ Management API có độ trễ thống kê; crash boundary bổ sung snapshot `rabbitmqctl list_queues ... messages_unacknowledged` trực tiếp từ broker. `ACK_SENT` là bằng chứng thao tác ACK phía consumer, kết hợp queue observations; consumer ACK không có ACK-confirm protocol như publisher confirm.
+
+F6 PASS nghĩa là đã chứng minh đúng khoảng hở. Sau test, một số mock jobs QUEUED không có message được giữ nguyên làm evidence. F8 PASS cũng ghi nhận rõ hai external calls, không che bằng UNIQUE(job_id).

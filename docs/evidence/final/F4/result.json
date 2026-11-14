@@ -1,0 +1,96 @@
+{
+  "run_id": "F4-ec8d47a1-234c-4a40-a735-f61a0fbd1575",
+  "case_id": "F4",
+  "application_version": "V2",
+  "execution_mode": "V2",
+  "provider_mode": "mock",
+  "status": "PASS",
+  "created_at": "2026-11-14T14:17:49.197Z",
+  "finished_at": "2026-11-14T14:18:04.540Z",
+  "expected": {
+    "attempts_before_replay": 4,
+    "attempts_after_replay": 5,
+    "message_id_preserved": true
+  },
+  "actual": {
+    "attempts_before_replay": 4,
+    "retry_delays_ms": [
+      1088,
+      3074,
+      9125
+    ],
+    "attempts_after_replay": 5,
+    "replay_generation": 1,
+    "job_status": "DONE"
+  },
+  "assertions": [
+    {
+      "name": "four attempts then DLQ",
+      "passed": true,
+      "expected": [
+        4,
+        4,
+        1
+      ],
+      "actual": [
+        4,
+        4,
+        1
+      ]
+    },
+    {
+      "name": "1/3/9s backoff",
+      "passed": true,
+      "expected": [
+        1000,
+        3000,
+        9000
+      ],
+      "actual": [
+        1088,
+        3074,
+        9125
+      ]
+    },
+    {
+      "name": "replay preserves ID, history and increments generation",
+      "passed": true,
+      "expected": true,
+      "actual": {
+        "job_id": "2bd245c0-3558-4ce2-8c72-c3cbdaff65f2",
+        "message_id": "6f01909d-eb94-424b-942f-5f0ba8ae2033",
+        "replay_generation": 1
+      }
+    },
+    {
+      "name": "replay removes only target DLQ delivery",
+      "passed": true,
+      "expected": true,
+      "actual": [
+        "a39fed41-e9c1-45b1-b4eb-2bc13eea6476",
+        "2c1d30bc-3c7a-462f-9416-cd6a8fd01156",
+        "2bea4c99-569b-456a-9c05-6e4f055a4a83",
+        "97d81139-98f2-493e-acf3-239b43e0820b",
+        "6341e4a7-1b25-4c25-bf39-417689728f76",
+        "0575a2b8-dce8-4f9c-b408-f13f51a5b76a",
+        "d9b1cbfa-5150-4dd9-970d-939cc86f08bd",
+        "f0b73e8c-494a-450a-9aa1-852cd8d67fcc",
+        "feaebf6a-7547-44d8-9f9c-8e5c992c9141",
+        "91d87281-271e-4f3c-9e7d-9cd87e7dbdb2",
+        "1910b868-f10a-4cb2-b3c1-63f48d77dcf2",
+        "0709f2f7-c94c-4bec-9d36-0213feffa4b5",
+        "c2b4b08c-783a-4b66-9f8c-a961cad56a47"
+      ]
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "2bd245c0-3558-4ce2-8c72-c3cbdaff65f2"
+    ],
+    "process_events": [],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}

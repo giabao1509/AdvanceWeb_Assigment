@@ -1,15 +1,66 @@
 export class LabError extends Error {
-  constructor(public code: string, message: string, public transient = false, public status = 422) {
-    super(message); this.name = transient ? 'TransientError' : 'PermanentError';
+  constructor(
+    public code: string,
+    message: string,
+    public transient = false,
+    public status = 422,
+  ) {
+    super(message);
+    this.name = transient ? "TransientError" : "PermanentError";
   }
 }
 export function typedError(error: unknown): LabError {
   if (error instanceof LabError) return error;
   const e = error as { status?: number; code?: string; name?: string };
-  if (e.status === 429 || (e.status && e.status >= 500) || ['ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED'].includes(e.code || '') || e.name === 'TimeoutError' || e.name === 'AbortError') {
-    return new LabError('EXTERNAL_TEMPORARY', 'Dịch vụ bên ngoài tạm thời không phản hồi.', true, 503);
+  if (
+    e.status === 429 ||
+    (e.status && e.status >= 500) ||
+    ["ETIMEDOUT", "ECONNRESET", "ECONNREFUSED"].includes(e.code || "") ||
+    e.name === "TimeoutError" ||
+    e.name === "AbortError"
+  ) {
+    return new LabError(
+      "EXTERNAL_TEMPORARY",
+      "Dịch vụ bên ngoài tạm thời không phản hồi.",
+      true,
+      503,
+    );
   }
-  if (e.status === 401 || e.status === 403 || e.status === 404) return new LabError('PROVIDER_CONFIGURATION', 'Kiểm tra API key, quyền truy cập và model trong cấu hình server.', false, 502);
-  return new LabError('UNKNOWN_EXTERNAL_ERROR', 'Không thể hoàn tất xử lý. Xem mã lỗi và log cục bộ.', false, 502);
+  if (e.status === 401)
+    return new LabError(
+      "LLM_AUTHENTICATION_FAILED",
+      "API key không hợp lệ với provider đã chọn. Kiểm tra key và base URL.",
+      false,
+      502,
+    );
+  if (e.status === 403)
+    return new LabError(
+      "LLM_PERMISSION_DENIED",
+      "API key chưa được cấp quyền dùng model hoặc dịch vụ này.",
+      false,
+      502,
+    );
+  if (e.status === 404)
+    return new LabError(
+      "LLM_MODEL_OR_ENDPOINT_NOT_FOUND",
+      "Không tìm thấy model hoặc API endpoint. Kiểm tra tên model, base URL và Responses/Chat Completions.",
+      false,
+      502,
+    );
+  if (e.status === 400 || e.status === 422)
+    return new LabError(
+      "LLM_REQUEST_REJECTED",
+      "Provider từ chối yêu cầu. Kiểm tra model và API protocol; yêu cầu không được tự retry.",
+      false,
+      502,
+    );
+  return new LabError(
+    "UNKNOWN_EXTERNAL_ERROR",
+    "Không thể hoàn tất xử lý. Xem mã lỗi và log cục bộ.",
+    false,
+    502,
+  );
 }
-export function errorRecord(e: LabError) { return { type: e.name, code: e.code, message: e.message }; }
+export function errorRecord(e: LabError) {
+  return { type: e.name, code: e.code, message: e.message };
+}

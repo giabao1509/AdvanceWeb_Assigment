@@ -15,17 +15,28 @@
     "test": "vitest run",
     "db:migrate": "tsx packages/database/src/migrate.ts",
     "db:seed": "tsx packages/database/src/seed.ts",
-    "docker:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait",
+    "env:setup": "tsx scripts/configure.ts",
+    "docker:up": "pnpm env:setup && docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait",
     "docker:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "baseline": "tsx scripts/baseline.ts",
     "test:v1": "tsx tests/runner.ts H0 H1 F7",
-    "test:auto": "tsx tests/runner.ts H0 F2 F3 F4 F7 NO_TRANSCRIPT"
+    "test:auto": "tsx tests/runner.ts H0 F2 F3 F4 F7 NO_TRANSCRIPT MODE_POLICY",
+    "test:demo": "tsx tests/runner.ts H1 && tsx tests/demos.ts F1 F5 F6 F8",
+    "test:all": "pnpm check && pnpm test && pnpm test:byok && pnpm baseline && pnpm test:auto && pnpm test:demo",
+    "test:byok": "tsx tests/byok.ts",
+    "test:contracts": "tsx tests/contracts.ts",
+    "test:ui": "tsx scripts/ui-smoke.ts",
+    "test:real": "tsx scripts/real-smoke.ts",
+    "evidence:export": "tsx scripts/export-evidence.ts",
+    "format": "prettier --write apps packages scripts tests infra/docker-compose.yml package.json tsconfig.json pnpm-workspace.yaml",
+    "format:check": "prettier --check apps packages scripts tests infra/docker-compose.yml package.json tsconfig.json pnpm-workspace.yaml"
   },
   "dependencies": {
     "@fastify/static": "10.1.11",
     "amqplib": "0.10.9",
     "dotenv": "16.6.1",
     "fastify": "5.12.8",
+    "ipaddr.js": "2.2.0",
     "openai": "6.9.1",
     "pg": "8.16.3"
   },
@@ -34,6 +45,7 @@
     "@types/node": "24.10.1",
     "@types/pg": "8.15.6",
     "playwright": "1.65.1",
+    "prettier": "3.6.2",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
     "vitest": "4.1.12"

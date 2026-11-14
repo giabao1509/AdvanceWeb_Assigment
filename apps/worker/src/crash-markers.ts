@@ -1,0 +1,26 @@
+import { pool } from "../../../packages/database/src/db.js";
+import { event } from "../../../packages/database/src/jobs.js";
+import { config } from "../../../packages/shared/src/config.js";
+import type { Job } from "../../../packages/shared/src/types.js";
+export async function crashMarker(job: Job, marker: string, worker: string) {
+  if (
+    !config.testEnabled ||
+    job.execution_mode !== "V3" ||
+    job.provider_mode !== "mock" ||
+    !job.test_run_id ||
+    job.test_config.crash_marker !== marker
+  )
+    return;
+  if (
+    (
+      await pool.query(
+        "SELECT id FROM process_events WHERE job_id=$1 AND event='CRASH_MARKER' AND detail->>'marker'=$2",
+        [job.id, marker],
+      )
+    ).rowCount
+  )
+    return;
+  await event(job.id, worker, "CRASH_MARKER", { marker, pid: process.pid });
+  // The driver kills the actual container. No exception simulates a crash.
+  await new Promise<void>(() => {});
+}

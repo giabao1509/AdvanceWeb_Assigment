@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Evidence — Message Broker Lab</title>
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <script src="/js/dashboard.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">▸ briefly.</a><a href="/">← Về trang tóm tắt</a>
+    </header>
+    <main>
+      <section class="dashboard-heading">
+        <div>
+          <span class="eyebrow">BLOCK 08 / MESSAGE BROKER</span>
+          <h1>Điều gì đã thực sự xảy ra?</h1>
+          <p class="muted">
+            Quan sát hệ thống. Đọc bằng chứng. Kiểm tra từng cam kết.
+          </p>
+        </div>
+        <div>
+          <span class="badge">Application V3</span>
+          <p id="updated" class="mono"></p>
+        </div>
+      </section>
+      <div id="health" class="health-grid" aria-live="polite"></div>
+      <div id="metrics" class="metric-grid"></div>
+      <p id="dashboard-error" class="error" role="alert" hidden></p>
+      <section class="panel">
+        <div class="row">
+          <div>
+            <span class="eyebrow">KIỂM CHỨNG TỪ TEST RUNNER</span>
+            <h2>Ma trận bằng chứng</h2>
+          </div>
+          <button id="refresh" type="button">Làm mới ↻</button>
+        </div>
+        <p class="muted help">
+          PASS/FAIL lấy từ assertions đã chạy. Chưa có kết quả = NOT RUN. Bộ lọc
+          chỉ thay đổi dữ liệu hiển thị.
+        </p>
+        <div class="filters">
+          <label
+            >Application version<select id="version">
+              <option value="">Tất cả phiên bản</option>
+              <option>V0</option>
+              <option>V1</option>
+              <option>V2</option>
+              <option>V3</option>
+            </select></label
+          ><label
+            >Test case<select id="case">
+              <option value="">Tất cả cases</option>
+            </select></label
+          ><label
+            >Lần chạy<select id="run">
+              <option value="">Lần mới nhất theo case</option>
+            </select></label
+          >
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Case</th>
+                <th>Mode</th>
+                <th>Expected</th>
+                <th>Actual</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="cases"></tbody>
+          </table>
+        </div>
+        <p id="baseline" class="mono muted"></p>
+      </section>
+      <section id="detail" class="panel" hidden>
+        <div class="row">
+          <h2 id="detail-title"></h2>
+          <span id="detail-provider" class="badge"></span>
+        </div>
+        <p id="detail-id" class="mono"></p>
+        <div class="comparison">
+          <div>
+            <h3>Expected</h3>
+            <pre id="expected"></pre>
+          </div>
+          <div>
+            <h3>Actual</h3>
+            <pre id="actual"></pre>
+          </div>
+        </div>
+        <h3>Assertions</h3>
+        <div id="assertions"></div>
+        <h3>Attempts timeline</h3>
+        <div id="timeline"></div>
+        <h3>Artifacts</h3>
+        <div id="artifacts" class="artifact-links"></div>
+        <details>
+          <summary>Raw snapshots: DB · RabbitMQ · Mock · Process</summary>
+          <pre id="raw"></pre>
+        </details>
+      </section>
+      <section class="panel">
+        <span class="eyebrow">LIVE JOBS / REAL & MOCK</span>
+        <h2>Hoạt động gần đây</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Provider</th>
+                <th>Mode / version</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="recent"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>
+        <span
+          >At-least-once · ACK sau commit · LLM có thể được gọi lại trước
+          commit</span
+        ><span id="counts"></span>
+      </footer>
+    </main>
+  </body>
+</html>

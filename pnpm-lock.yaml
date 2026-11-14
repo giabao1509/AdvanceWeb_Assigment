@@ -20,6 +20,9 @@ importers:
       fastify:
         specifier: 5.12.8
         version: 5.12.8
+      ipaddr.js:
+        specifier: 2.2.0
+        version: 2.2.0
       openai:
         specifier: 6.9.1
         version: 6.9.1
@@ -39,6 +42,9 @@ importers:
       playwright:
         specifier: 1.65.1
         version: 1.65.1
+      prettier:
+        specifier: 3.6.2
+        version: 3.6.2
       tsx:
         specifier: 4.20.6
         version: 4.20.6
@@ -747,8 +753,8 @@ packages:
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
-  ipaddr.js@2.5.0:
-    resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
+  ipaddr.js@2.2.0:
+    resolution: {integrity: sha512-Ag3wB2o37wslZS19hZqorUnrnzSkpOVy+IiiDEiTqNubEYpYuHWIf6K4psgN2ZWKExS4xhVCrRVfb/wfW8fWJA==}
     engines: {node: '>= 10'}
 
   json-schema-ref-resolver@3.0.1:
@@ -892,6 +898,11 @@ packages:
   postgres-interval@1.2.0:
     resolution: {integrity: sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==}
     engines: {node: '>=0.10.0'}
+
+  prettier@3.6.2:
+    resolution: {integrity: sha512-I7AIg5boAr5R0FFtJ6rCfD+LFsWHp81dolrFD8S79U9tb8Az2nGrJncnMSnys+bpQJfRUzqs9hnA81OAA3hCuQ==}
+    engines: {node: '>=14'}
+    hasBin: true
 
   process-warning@5.1.1:
     resolution: {integrity: sha512-oCkNVj4OKnKEcocVBcDfiIugN1/cE6rgfT3nCtzeqZPA8+rIxMaQ0xXzIkGP8Gj2qUaP1UR7uhJ1VD8lUCpzCg==}
@@ -1293,7 +1304,7 @@ snapshots:
   '@fastify/proxy-addr@5.1.2':
     dependencies:
       '@fastify/forwarded': 3.1.2
-      ipaddr.js: 2.5.0
+      ipaddr.js: 2.2.0
 
   '@fastify/send@4.2.1':
     dependencies:
@@ -1660,7 +1671,7 @@ snapshots:
 
   inherits@2.0.4: {}
 
-  ipaddr.js@2.5.0: {}
+  ipaddr.js@2.2.0: {}
 
   json-schema-ref-resolver@3.0.1:
     dependencies:
@@ -1785,6 +1796,8 @@ snapshots:
   postgres-interval@1.2.0:
     dependencies:
       xtend: 4.0.2
+
+  prettier@3.6.2: {}
 
   process-warning@5.1.1: {}
 

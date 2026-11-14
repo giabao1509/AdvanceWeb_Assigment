@@ -19,39 +19,62 @@ services:
       RABBITMQ_DEFAULT_USER: broker
       RABBITMQ_DEFAULT_PASS: broker
     ports: ["127.0.0.1:56728:5672", "127.0.0.1:15678:15672"]
-    volumes: ["rabbitdata:/var/lib/rabbitmq"]
     hostname: rabbitmq
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 5s
       timeout: 5s
       retries: 40
   api:
+    init: true
+    mem_limit: 1g
+    cpus: 1.5
+    tmpfs: ["/tmp:size=256m,mode=1777"]
     build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
     environment: &appenv
       DATABASE_URL: postgres://broker:broker@postgres:5432/brokerlab
       RABBITMQ_URL: amqp://broker:broker@rabbitmq:5672
+      RABBITMQ_MANAGEMENT_URL: http://rabbitmq:15672
+      TEST_RUNS_DIR: /app/test-results
       MOCK_LLM_URL: http://mock-llm:4001
       LAB_TEST_ENABLED: ${LAB_TEST_ENABLED:-true}
       LAB_TEST_TOKEN: ${LAB_TEST_TOKEN:-local-lab-only}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_STYLE: ${LLM_API_STYLE:-responses}
       OPENAI_SUMMARY_MODEL: ${OPENAI_SUMMARY_MODEL:-gpt-6-luna}
+      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
+      LLM_ALLOWED_HOSTS: ${LLM_ALLOWED_HOSTS:-}
       MAX_YOUTUBE_DURATION_SEC: ${MAX_YOUTUBE_DURATION_SEC:-7200}
       MAX_TRANSCRIPT_CHARS: ${MAX_TRANSCRIPT_CHARS:-300000}
       MAX_LLM_CALLS_PER_JOB: ${MAX_LLM_CALLS_PER_JOB:-12}
       YTDLP_TIMEOUT_SEC: ${YTDLP_TIMEOUT_SEC:-120}
       DEFAULT_EXECUTION_MODE: ${DEFAULT_EXECUTION_MODE:-V3}
     ports: ["127.0.0.1:3000:3000"]
+    volumes: ["../test-results:/app/test-results:ro"]
     depends_on:
       postgres: { condition: service_healthy }
       mock-llm: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 3s
       timeout: 5s
       retries: 40
   worker-1:
+    init: true
+    mem_limit: 1g
+    cpus: 1.0
+    tmpfs: ["/tmp:size=256m,mode=1777"]
     build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
     command: ["pnpm", "worker"]
     environment:
@@ -59,7 +82,16 @@ services:
       WORKER_ID: worker-1
     depends_on:
       api: { condition: service_healthy }
+    healthcheck: &workerhealth
+      test: ["CMD", "pnpm", "exec", "tsx", "scripts/worker-health.ts"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
   worker-2:
+    init: true
+    mem_limit: 1g
+    cpus: 1.0
+    tmpfs: ["/tmp:size=256m,mode=1777"]
     build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
     command: ["pnpm", "worker"]
     environment:
@@ -67,15 +99,25 @@ services:
       WORKER_ID: worker-2
     depends_on:
       api: { condition: service_healthy }
+    healthcheck: *workerhealth
   mock-llm:
     build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
     command: ["pnpm", "mock"]
-    environment: *appenv
+    environment:
+      <<: *appenv
+      OPENAI_API_KEY: ""
+      CREDENTIAL_ENCRYPTION_KEY: ""
     ports: ["127.0.0.1:4001:4001"]
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/mock/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4001/mock/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 3s
       timeout: 5s
       retries: 40
