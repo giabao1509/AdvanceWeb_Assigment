@@ -1,0 +1,426 @@
+{
+  "version2_done_first": {
+    "db": {
+      "jobs": [
+        {
+          "id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "message_id": "fa407e0b-b0a0-413e-9842-308e98d2073c",
+          "video_id": "V7-F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "version": 1,
+          "execution_mode": "V1",
+          "provider_mode": "mock",
+          "status": "QUEUED",
+          "stage": "SUMMARIZING",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "823af565-d5cb-462d-a812-2499c07e36b8",
+          "lease_owner": "worker-2:8b68879d-8069-4365-9ff5-cce61075733c",
+          "lease_until": "2026-11-14T13:38:49.169Z",
+          "replay_generation": 0,
+          "test_run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "test_config": {},
+          "last_error": null,
+          "published_at": "2026-11-14T13:38:39.096Z",
+          "created_at": "2026-11-14T13:38:39.017Z",
+          "updated_at": "2026-11-14T13:38:41.173Z"
+        },
+        {
+          "id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "message_id": "b0e2c23c-1197-4582-9823-320ace3403af",
+          "video_id": "V7-F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "version": 2,
+          "execution_mode": "V1",
+          "provider_mode": "mock",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "4ed2a52d-b348-43c3-a3d6-fd3b85dd3cb2",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "test_config": {},
+          "last_error": null,
+          "published_at": "2026-11-14T13:38:39.175Z",
+          "created_at": "2026-11-14T13:38:39.113Z",
+          "updated_at": "2026-11-14T13:38:41.394Z"
+        }
+      ],
+      "summaries": [
+        {
+          "id": "efff102b-a66b-4084-bbb2-0b0e9c827388",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "video_id": "V7-F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "version": 2,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 2.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:38:41.394Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "48",
+          "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "message_id": "fa407e0b-b0a0-413e-9842-308e98d2073c",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:38:41.169Z",
+          "finished_at": null,
+          "result": null,
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "49",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "message_id": "b0e2c23c-1197-4582-9823-320ace3403af",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:38:41.182Z",
+          "finished_at": "2026-11-14T13:38:41.394Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "id": "88",
+          "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:39.099Z"
+        },
+        {
+          "id": "91",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:39.177Z"
+        },
+        {
+          "id": "130",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "49"
+          },
+          "created_at": "2026-11-14T13:38:41.398Z"
+        },
+        {
+          "id": "131",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:41.399Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-14T13:38:41.627Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 19,
+          "messages_unacknowledged": 2,
+          "messages": 21,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "mock": [
+      {
+        "id": "47",
+        "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+        "run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+        "call_no": 1,
+        "status": 200,
+        "started_at": "2026-11-14T13:38:41.178Z",
+        "finished_at": null
+      },
+      {
+        "id": "48",
+        "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+        "run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+        "call_no": 1,
+        "status": 200,
+        "started_at": "2026-11-14T13:38:41.189Z",
+        "finished_at": "2026-11-14T13:38:41.391Z"
+      }
+    ],
+    "captured_at": "2026-11-14T13:38:41.629Z"
+  },
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "message_id": "fa407e0b-b0a0-413e-9842-308e98d2073c",
+          "video_id": "V7-F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "version": 1,
+          "execution_mode": "V1",
+          "provider_mode": "mock",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "823af565-d5cb-462d-a812-2499c07e36b8",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "test_config": {},
+          "last_error": null,
+          "published_at": "2026-11-14T13:38:39.096Z",
+          "created_at": "2026-11-14T13:38:39.017Z",
+          "updated_at": "2026-11-14T13:38:43.684Z"
+        },
+        {
+          "id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "message_id": "b0e2c23c-1197-4582-9823-320ace3403af",
+          "video_id": "V7-F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "version": 2,
+          "execution_mode": "V1",
+          "provider_mode": "mock",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "4ed2a52d-b348-43c3-a3d6-fd3b85dd3cb2",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "test_config": {},
+          "last_error": null,
+          "published_at": "2026-11-14T13:38:39.175Z",
+          "created_at": "2026-11-14T13:38:39.113Z",
+          "updated_at": "2026-11-14T13:38:41.394Z"
+        }
+      ],
+      "summaries": [
+        {
+          "id": "1220bf47-7bd2-4162-a3b4-2e5dae26881b",
+          "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "video_id": "V7-F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "version": 1,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 1.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:38:43.684Z"
+        },
+        {
+          "id": "efff102b-a66b-4084-bbb2-0b0e9c827388",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "video_id": "V7-F7-7d20715f-3129-4989-b89f-48bce23707f9",
+          "version": 2,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 2.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:38:41.394Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "48",
+          "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "message_id": "fa407e0b-b0a0-413e-9842-308e98d2073c",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:38:41.169Z",
+          "finished_at": "2026-11-14T13:38:43.684Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "49",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "message_id": "b0e2c23c-1197-4582-9823-320ace3403af",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:38:41.182Z",
+          "finished_at": "2026-11-14T13:38:41.394Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "id": "88",
+          "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:39.099Z"
+        },
+        {
+          "id": "91",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:39.177Z"
+        },
+        {
+          "id": "130",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "49"
+          },
+          "created_at": "2026-11-14T13:38:41.398Z"
+        },
+        {
+          "id": "131",
+          "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:41.399Z"
+        },
+        {
+          "id": "134",
+          "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "48"
+          },
+          "created_at": "2026-11-14T13:38:43.689Z"
+        },
+        {
+          "id": "135",
+          "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:43.692Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-14T13:38:43.927Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 19,
+          "messages_unacknowledged": 2,
+          "messages": 21,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "mock": [
+      {
+        "id": "47",
+        "job_id": "3968c823-2432-4caf-a44d-e70cf8d98da7",
+        "run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+        "call_no": 1,
+        "status": 200,
+        "started_at": "2026-11-14T13:38:41.178Z",
+        "finished_at": "2026-11-14T13:38:43.681Z"
+      },
+      {
+        "id": "48",
+        "job_id": "7f72fbeb-c284-4d66-a88d-fb5e78585319",
+        "run_id": "F7-7d20715f-3129-4989-b89f-48bce23707f9",
+        "call_no": 1,
+        "status": 200,
+        "started_at": "2026-11-14T13:38:41.189Z",
+        "finished_at": "2026-11-14T13:38:41.391Z"
+      }
+    ],
+    "captured_at": "2026-11-14T13:38:43.930Z"
+  }
+}

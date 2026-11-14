@@ -50,7 +50,11 @@ importers:
 
   apps/mock-llm: {}
 
+  apps/worker: {}
+
   packages/database: {}
+
+  packages/messaging: {}
 
   packages/shared: {}
 

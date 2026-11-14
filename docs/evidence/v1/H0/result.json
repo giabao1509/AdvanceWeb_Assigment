@@ -1,0 +1,78 @@
+{
+  "run_id": "H0-30ad3f01-4107-4bec-80af-e86fa3dae11e",
+  "case_id": "H0",
+  "application_version": "V1",
+  "execution_mode": "V1",
+  "provider_mode": "mock",
+  "status": "PASS",
+  "created_at": "2026-11-14T13:38:35.371Z",
+  "finished_at": "2026-11-14T13:38:36.164Z",
+  "expected": {
+    "http_status": 202,
+    "attempt_count": 1,
+    "llm_call_count": 1,
+    "summary_count": 1
+  },
+  "actual": {
+    "http_status": 202,
+    "response_latency_ms": 115.25240000000002,
+    "status_at_response": "QUEUED",
+    "job_status": "DONE",
+    "attempt_count": 1,
+    "llm_call_count": 1
+  },
+  "assertions": [
+    {
+      "name": "202 before work completes",
+      "passed": true,
+      "expected": "202 / QUEUED",
+      "actual": [
+        202,
+        "QUEUED"
+      ]
+    },
+    {
+      "name": "publisher confirmed",
+      "passed": true,
+      "expected": true,
+      "actual": [
+        "PUBLISH_CONFIRMED",
+        "SUMMARY_COMMITTED",
+        "ACK_SENT"
+      ]
+    },
+    {
+      "name": "one successful attempt / summary / call",
+      "passed": true,
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "ACK after commit",
+      "passed": true,
+      "expected": true,
+      "actual": [
+        "4",
+        "5"
+      ]
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "71caee8a-51f1-456c-b89e-224cf1eafb27"
+    ],
+    "process_events": [],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}

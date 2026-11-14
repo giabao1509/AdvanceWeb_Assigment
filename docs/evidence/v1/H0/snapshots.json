@@ -1,0 +1,144 @@
+{
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "71caee8a-51f1-456c-b89e-224cf1eafb27",
+          "message_id": "1c320f1c-557f-40aa-87ae-8888b65bca37",
+          "video_id": "V1",
+          "version": 6,
+          "execution_mode": "V1",
+          "provider_mode": "mock",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "dd685b29-ba7e-42f9-a357-c9b05791e1d0",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H0-30ad3f01-4107-4bec-80af-e86fa3dae11e",
+          "test_config": {},
+          "last_error": null,
+          "published_at": "2026-11-14T13:38:35.521Z",
+          "created_at": "2026-11-14T13:38:35.447Z",
+          "updated_at": "2026-11-14T13:38:35.791Z"
+        }
+      ],
+      "summaries": [
+        {
+          "id": "13cf0918-40d2-40ec-a884-372fa8f923ab",
+          "job_id": "71caee8a-51f1-456c-b89e-224cf1eafb27",
+          "video_id": "V1",
+          "version": 6,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 6.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:38:35.791Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "6",
+          "job_id": "71caee8a-51f1-456c-b89e-224cf1eafb27",
+          "message_id": "1c320f1c-557f-40aa-87ae-8888b65bca37",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-14T13:38:35.524Z",
+          "finished_at": "2026-11-14T13:38:35.791Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "id": "3",
+          "job_id": "71caee8a-51f1-456c-b89e-224cf1eafb27",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:35.531Z"
+        },
+        {
+          "id": "4",
+          "job_id": "71caee8a-51f1-456c-b89e-224cf1eafb27",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "6"
+          },
+          "created_at": "2026-11-14T13:38:35.795Z"
+        },
+        {
+          "id": "5",
+          "job_id": "71caee8a-51f1-456c-b89e-224cf1eafb27",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-14T13:38:35.798Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-14T13:38:36.162Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "mock": [
+      {
+        "id": "6",
+        "job_id": "71caee8a-51f1-456c-b89e-224cf1eafb27",
+        "run_id": "H0-30ad3f01-4107-4bec-80af-e86fa3dae11e",
+        "call_no": 1,
+        "status": 200,
+        "started_at": "2026-11-14T13:38:35.580Z",
+        "finished_at": "2026-11-14T13:38:35.783Z"
+      }
+    ],
+    "captured_at": "2026-11-14T13:38:36.164Z"
+  }
+}

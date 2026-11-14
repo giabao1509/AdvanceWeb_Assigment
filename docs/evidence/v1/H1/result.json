@@ -1,0 +1,83 @@
+{
+  "run_id": "H1-fdb91933-5837-4297-8c85-39c149af8365",
+  "case_id": "H1",
+  "application_version": "V1",
+  "execution_mode": "V1",
+  "provider_mode": "mock",
+  "status": "PASS",
+  "created_at": "2026-11-14T13:38:36.167Z",
+  "finished_at": "2026-11-14T13:38:38.977Z",
+  "expected": {
+    "done_jobs": 20,
+    "summary_count": 20,
+    "llm_call_count": 20,
+    "worker_count": 2
+  },
+  "actual": {
+    "done_jobs": 20,
+    "summary_count": 20,
+    "llm_call_count": 20,
+    "workers": [
+      "worker-2",
+      "worker-1"
+    ]
+  },
+  "assertions": [
+    {
+      "name": "20 jobs accepted and done",
+      "passed": true,
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "name": "both workers process jobs",
+      "passed": true,
+      "expected": 2,
+      "actual": [
+        "worker-2",
+        "worker-1"
+      ]
+    },
+    {
+      "name": "one summary and success per job",
+      "passed": true,
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "name": "duplicate delivery does not call LLM again",
+      "passed": true,
+      "expected": 20,
+      "actual": 20
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "7e79b553-8529-40a1-a997-876dd7240ec1",
+      "12f2395f-52e8-4ffd-a50a-c81bb9676422",
+      "5d073fa3-43c1-4689-878a-1f0fa1bfe602",
+      "0033b85f-65e4-412f-a883-5911eae63a0d",
+      "2ba689e5-8f79-4777-979c-a19992c00744",
+      "761544d1-111d-4cd4-8f6a-186a783adf7e",
+      "08fe097a-5b00-49de-a062-e0d0e447553e",
+      "dc1720c7-39a2-47f9-903b-fbd086a53c0f",
+      "5c550779-8f91-49aa-9fd3-d060c2bce662",
+      "0937e00d-86a2-4495-80ea-2aec6aed01b9",
+      "74f7725b-645c-4877-a640-3f740ef2ff5e",
+      "5da409be-af0b-4ee7-b77e-3b44e2430887",
+      "974e65a3-78d6-45c4-9280-f423ed6ae948",
+      "79ed9e56-dd95-4733-bf9f-717bc5d47fae",
+      "6406ee74-efe9-4bdb-a688-8ddbec7a983d",
+      "36bee5c3-5eb0-4f93-95fb-cdfa77210153",
+      "3f61ec79-dbe1-43e2-b952-88141e1cc9f8",
+      "cd06d27f-8b47-487a-a939-82de731f6cb8",
+      "e1e8c6cb-5d7b-45e6-aa6e-721f0452b9f1",
+      "f09b169a-55b0-49a0-b326-148a7046752b"
+    ],
+    "process_events": [],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}
