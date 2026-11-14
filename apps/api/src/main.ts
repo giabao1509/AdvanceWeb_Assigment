@@ -1,0 +1,21 @@
+import Fastify from 'fastify';
+import { config } from '../../../packages/shared/src/config.js';
+import { options } from '../../../packages/shared/src/validation.js';
+import { LabError, errorRecord } from '../../../packages/shared/src/errors.js';
+import { pool } from '../../../packages/database/src/db.js';
+import { migrate } from '../../../packages/database/src/migrate.js';
+import { seed } from '../../../packages/database/src/seed.js';
+import { createJob, getJob } from '../../../packages/database/src/jobs.js';
+import { baseline } from './baseline.js';
+await migrate(); await seed();
+const app = Fastify({ logger: { redact: ['req.headers.authorization','req.headers.x-lab-token'] }, bodyLimit: 16384 });
+app.setErrorHandler((e, _req, reply) => { if (e instanceof LabError) return reply.code(e.status).send(errorRecord(e)); const err=e as {code?:string;statusCode?:number}; app.log.error({ code: err.code || 'INTERNAL' }, 'Request failed'); return reply.code(err.statusCode || 500).send({ code: err.statusCode === 400 ? 'BAD_REQUEST' : 'INTERNAL_ERROR' }); });
+app.get('/health', async () => { await pool.query('SELECT 1'); return { api: 'ok', postgres: 'ok', application_version: 'V0' }; });
+app.post('/baseline/summaries', async (req, reply) => {
+  if (!config.testEnabled || !config.testToken || req.headers['x-lab-token'] !== config.testToken) return reply.code(403).send({ code: 'TEST_ONLY' });
+  const body = req.body as any;
+  const job=await createJob(body.video_id,'V0','mock',options(body.options),body.test_run_id);
+  await baseline(job); return getJob(job.id);
+});
+app.get('/summaries/:job_id', async req => getJob((req.params as any).job_id));
+await app.listen({ port: config.port, host: '0.0.0.0' });

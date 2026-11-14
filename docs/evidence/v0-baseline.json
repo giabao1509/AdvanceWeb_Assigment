@@ -1,0 +1,207 @@
+{
+  "run_id": "B0-cedf5721-5f48-485c-b827-214daa2ce3cd",
+  "case_id": "B0",
+  "application_version": "V0",
+  "execution_mode": "V0",
+  "provider_mode": "mock",
+  "status": "PASS",
+  "created_at": "2026-11-14T13:25:12.840Z",
+  "samples": [
+    {
+      "http_status": 200,
+      "latency_ms": 328.6377,
+      "job": {
+        "id": "174fb6dc-d4a7-4066-9822-b27574833e1a",
+        "message_id": null,
+        "video_id": "V1",
+        "version": 1,
+        "execution_mode": "V0",
+        "provider_mode": "mock",
+        "status": "DONE",
+        "stage": "DONE",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        },
+        "correlation_id": "51749840-0033-4d26-a0a3-eb8ef064aa26",
+        "replay_generation": 0,
+        "test_run_id": "B0-cedf5721-5f48-485c-b827-214daa2ce3cd",
+        "last_error": null,
+        "published_at": null,
+        "created_at": "2026-11-14T13:25:11.612Z",
+        "updated_at": "2026-11-14T13:25:11.874Z",
+        "job_id": "174fb6dc-d4a7-4066-9822-b27574833e1a",
+        "summary_version": 1,
+        "summary": {
+          "id": "d8fdfdcf-13b2-4114-a0a7-da7bad11f826",
+          "job_id": "174fb6dc-d4a7-4066-9822-b27574833e1a",
+          "video_id": "V1",
+          "version": 1,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 1.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:25:11.874757+00:00"
+        }
+      }
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 236.798,
+      "job": {
+        "id": "8f6e73fd-ca83-43dc-99fb-6f1a52038ac0",
+        "message_id": null,
+        "video_id": "V1",
+        "version": 2,
+        "execution_mode": "V0",
+        "provider_mode": "mock",
+        "status": "DONE",
+        "stage": "DONE",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        },
+        "correlation_id": "cdaff036-9d8b-47bf-ac57-8b0c20b57d1d",
+        "replay_generation": 0,
+        "test_run_id": "B0-cedf5721-5f48-485c-b827-214daa2ce3cd",
+        "last_error": null,
+        "published_at": null,
+        "created_at": "2026-11-14T13:25:11.906Z",
+        "updated_at": "2026-11-14T13:25:12.121Z",
+        "job_id": "8f6e73fd-ca83-43dc-99fb-6f1a52038ac0",
+        "summary_version": 2,
+        "summary": {
+          "id": "49ef9b27-e467-4352-a3d6-94e244050d46",
+          "job_id": "8f6e73fd-ca83-43dc-99fb-6f1a52038ac0",
+          "video_id": "V1",
+          "version": 2,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 2.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:25:12.121302+00:00"
+        }
+      }
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 235.2550000000001,
+      "job": {
+        "id": "d1b29549-1f0b-400b-8773-0e085c84c42c",
+        "message_id": null,
+        "video_id": "V1",
+        "version": 3,
+        "execution_mode": "V0",
+        "provider_mode": "mock",
+        "status": "DONE",
+        "stage": "DONE",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        },
+        "correlation_id": "4d130445-2eb3-45b8-bf59-18a0f3a3df3f",
+        "replay_generation": 0,
+        "test_run_id": "B0-cedf5721-5f48-485c-b827-214daa2ce3cd",
+        "last_error": null,
+        "published_at": null,
+        "created_at": "2026-11-14T13:25:12.139Z",
+        "updated_at": "2026-11-14T13:25:12.355Z",
+        "job_id": "d1b29549-1f0b-400b-8773-0e085c84c42c",
+        "summary_version": 3,
+        "summary": {
+          "id": "e14128f0-a044-4039-9448-a0e33588d445",
+          "job_id": "d1b29549-1f0b-400b-8773-0e085c84c42c",
+          "video_id": "V1",
+          "version": 3,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 3.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:25:12.355542+00:00"
+        }
+      }
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 239.97120000000018,
+      "job": {
+        "id": "f716e593-06aa-43eb-9307-1e9b25ac4689",
+        "message_id": null,
+        "video_id": "V1",
+        "version": 4,
+        "execution_mode": "V0",
+        "provider_mode": "mock",
+        "status": "DONE",
+        "stage": "DONE",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        },
+        "correlation_id": "dc4a54f5-b7a4-40eb-a0ea-abf3b1f38a4a",
+        "replay_generation": 0,
+        "test_run_id": "B0-cedf5721-5f48-485c-b827-214daa2ce3cd",
+        "last_error": null,
+        "published_at": null,
+        "created_at": "2026-11-14T13:25:12.378Z",
+        "updated_at": "2026-11-14T13:25:12.595Z",
+        "job_id": "f716e593-06aa-43eb-9307-1e9b25ac4689",
+        "summary_version": 4,
+        "summary": {
+          "id": "dc731704-1797-476c-8dd8-b2177e4b73ff",
+          "job_id": "f716e593-06aa-43eb-9307-1e9b25ac4689",
+          "video_id": "V1",
+          "version": 4,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 4.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:25:12.59519+00:00"
+        }
+      }
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 234.6377,
+      "job": {
+        "id": "ac84c77a-1bc6-488b-b056-fe6b8a6de096",
+        "message_id": null,
+        "video_id": "V1",
+        "version": 5,
+        "execution_mode": "V0",
+        "provider_mode": "mock",
+        "status": "DONE",
+        "stage": "DONE",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        },
+        "correlation_id": "b6c69433-cdf2-4eea-b131-7c107f0f05c3",
+        "replay_generation": 0,
+        "test_run_id": "B0-cedf5721-5f48-485c-b827-214daa2ce3cd",
+        "last_error": null,
+        "published_at": null,
+        "created_at": "2026-11-14T13:25:12.615Z",
+        "updated_at": "2026-11-14T13:25:12.830Z",
+        "job_id": "ac84c77a-1bc6-488b-b056-fe6b8a6de096",
+        "summary_version": 5,
+        "summary": {
+          "id": "2b4d34a0-f8e8-444c-83a3-12977da68562",
+          "job_id": "ac84c77a-1bc6-488b-b056-fe6b8a6de096",
+          "video_id": "V1",
+          "version": 5,
+          "content": "## Tổng quan\nMock fixture summary.\n\n## Ý chính\n- Deterministic broker test, version 5.\n\n## Kết luận\nThis is mock evidence, not a YouTube summary.",
+          "language": "vi",
+          "provider": "mock",
+          "model": "mock-deterministic",
+          "transcript_source": "fixture",
+          "created_at": "2026-11-14T13:25:12.830546+00:00"
+        }
+      }
+    }
+  ],
+  "mean_ms": 255.05992000000006
+}

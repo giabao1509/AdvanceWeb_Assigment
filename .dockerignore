@@ -1,0 +1,7 @@
+.git
+node_modules
+.env
+test-results
+docs/evidence
+tmp
+*.log
