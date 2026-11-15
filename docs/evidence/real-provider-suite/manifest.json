@@ -1,0 +1,89 @@
+{
+  "captured_at": "2026-11-15T13:25:29.295Z",
+  "source": "Executed test-runner artifacts; not inferred from live job state",
+  "cases": [
+    {
+      "case_id": "MODE_POLICY",
+      "run_id": "MODE_POLICY-f9a33657-2f7a-410c-bc14-10cde48ea5b6",
+      "status": "PASS",
+      "assertions": 3
+    },
+    {
+      "case_id": "H0",
+      "run_id": "H0-90eb2a61-65a4-402e-91c2-a62006296eed",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "case_id": "H1",
+      "run_id": "H1-ff7fd8dc-e37a-42cb-b522-54ac40aad249",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "case_id": "F1",
+      "run_id": "F1-201c9a48-2194-48b5-81d0-26b8121b588c",
+      "status": "PASS",
+      "assertions": 6
+    },
+    {
+      "case_id": "F2",
+      "run_id": "F2-67ff462e-2bf8-4ede-aed9-8ca5f2e41ab6",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "case_id": "F2_MIXED",
+      "run_id": "F2_MIXED-e8bead69-6ef3-4199-a94d-8e4324380208",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "case_id": "F3",
+      "run_id": "F3-c3c1d63f-55b0-4d80-bead-8b99ef7d18eb",
+      "status": "PASS",
+      "assertions": 2
+    },
+    {
+      "case_id": "F4",
+      "run_id": "F4-7dbcbc97-cde2-4146-a62c-8579f050f73e",
+      "status": "PASS",
+      "assertions": 4
+    },
+    {
+      "case_id": "F5",
+      "run_id": "F5-f1dfff39-a779-4c97-8848-4bfba0059a35",
+      "status": "PASS",
+      "assertions": 6
+    },
+    {
+      "case_id": "F6",
+      "run_id": "F6-b7fba056-fe61-456e-b418-baa2e50a0adc",
+      "status": "PASS",
+      "assertions": 5
+    },
+    {
+      "case_id": "F7",
+      "run_id": "F7-16e653b1-ac1f-4ca3-98ae-07e60b63f3c1",
+      "status": "PASS",
+      "assertions": 2
+    },
+    {
+      "case_id": "F8",
+      "run_id": "F8-4bbedb8e-23f0-4683-8717-a007e74ddf69",
+      "status": "PASS",
+      "assertions": 6
+    },
+    {
+      "case_id": "NO_TRANSCRIPT",
+      "run_id": "NO_TRANSCRIPT-91a5c735-0307-448e-a882-0094dff3eee6",
+      "status": "PASS",
+      "assertions": 4
+    }
+  ],
+  "baseline": {
+    "run_id": "B0-657c67d9-5541-4588-b89c-5a0bb534ecd2",
+    "status": "PASS",
+    "mean_ms": 3576.2782399999996
+  }
+}

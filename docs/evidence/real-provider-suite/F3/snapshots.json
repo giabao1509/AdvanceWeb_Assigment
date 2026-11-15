@@ -1,0 +1,263 @@
+{
+  "dlq": [
+    {
+      "message_id": "2e82dff9-461b-48b4-b1b7-173ac4b8479a",
+      "headers": {
+        "attempt_count": 1,
+        "correlation_id": "243b972a-1208-46d8-a103-4dc57c2730f4",
+        "error_code": "NO_AUDIO",
+        "error_type": "PermanentError",
+        "replay_generation": 0
+      },
+      "payload": {
+        "message_id": "2e82dff9-461b-48b4-b1b7-173ac4b8479a",
+        "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+        "video_id": "F3-c3c1d63f-55b0-4d80-bead-8b99ef7d18eb:V9",
+        "version": 1,
+        "execution_mode": "V2",
+        "correlation_id": "243b972a-1208-46d8-a103-4dc57c2730f4",
+        "created_at": "2026-11-15T13:10:13.586Z",
+        "options": {
+          "length": "short",
+          "language": "vi"
+        }
+      },
+      "persistent": true
+    }
+  ],
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+          "message_id": "2e82dff9-461b-48b4-b1b7-173ac4b8479a",
+          "video_id": "F3-c3c1d63f-55b0-4d80-bead-8b99ef7d18eb:V9",
+          "version": 1,
+          "execution_mode": "V2",
+          "provider_mode": "real",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "243b972a-1208-46d8-a103-4dc57c2730f4",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "F3-c3c1d63f-55b0-4d80-bead-8b99ef7d18eb",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": {
+            "code": "NO_AUDIO",
+            "type": "PermanentError",
+            "message": "Tình huống kiểm thử: video không có audio. Đây là lỗi vĩnh viễn, không thử lại."
+          },
+          "published_at": "2026-11-15T13:10:13.501Z",
+          "created_at": "2026-11-15T13:10:13.422Z",
+          "updated_at": "2026-11-15T13:10:13.588Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "id": "404",
+          "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+          "message_id": "2e82dff9-461b-48b4-b1b7-173ac4b8479a",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:10:13.500Z",
+          "finished_at": "2026-11-15T13:10:13.509Z",
+          "result": "PERMANENT_ERROR",
+          "error_type": "PermanentError",
+          "error_code": "NO_AUDIO"
+        }
+      ],
+      "events": [
+        {
+          "id": "1150",
+          "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+          "worker_id": "lab-controls",
+          "event": "LAB_FAULT_INJECTED",
+          "detail": {
+            "code": "NO_AUDIO",
+            "phase": "input_validation",
+            "source": "lab_injection",
+            "provider_called": false
+          },
+          "created_at": "2026-11-15T13:10:13.505Z"
+        },
+        {
+          "id": "1151",
+          "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:10:13.505Z"
+        },
+        {
+          "id": "1152",
+          "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+          "worker_id": "worker-2",
+          "event": "PROCESSING_ERROR",
+          "detail": {
+            "code": "NO_AUDIO",
+            "name": "PermanentError",
+            "status": 422,
+            "cause_code": null
+          },
+          "created_at": "2026-11-15T13:10:13.507Z"
+        },
+        {
+          "id": "1153",
+          "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+          "worker_id": "worker-2",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "NO_AUDIO",
+            "attempt_count": 1
+          },
+          "created_at": "2026-11-15T13:10:13.590Z"
+        },
+        {
+          "id": "1154",
+          "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:10:13.592Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-15T13:10:14.211Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 2,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 1,
+          "messages": 1,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 1,
+          "messages_unacknowledged": 0,
+          "messages": 1,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "real_provider": [],
+    "transcripts": [],
+    "injected_faults": [
+      {
+        "id": "1150",
+        "job_id": "b0ad356b-9e89-4520-ba84-b13cdb23ba7c",
+        "worker_id": "lab-controls",
+        "event": "LAB_FAULT_INJECTED",
+        "detail": {
+          "code": "NO_AUDIO",
+          "phase": "input_validation",
+          "source": "lab_injection",
+          "provider_called": false
+        },
+        "created_at": "2026-11-15T13:10:13.505Z"
+      }
+    ],
+    "captured_at": "2026-11-15T13:10:14.214Z"
+  }
+}

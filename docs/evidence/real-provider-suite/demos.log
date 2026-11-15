@@ -1,0 +1,8 @@
+
+> block8-broker-lab@0.0.0 test:demo E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/demos.ts F1 F5 F6 F8 "--allow-paid"
+
+{"case_id":"F1","status":"PASS","run_id":"F1-201c9a48-2194-48b5-81d0-26b8121b588c","assertions":6}
+{"case_id":"F5","status":"PASS","run_id":"F5-f1dfff39-a779-4c97-8848-4bfba0059a35","assertions":6}
+{"case_id":"F6","status":"PASS","run_id":"F6-b7fba056-fe61-456e-b418-baa2e50a0adc","assertions":5}
+{"case_id":"F8","status":"PASS","run_id":"F8-4bbedb8e-23f0-4683-8717-a007e74ddf69","assertions":6}

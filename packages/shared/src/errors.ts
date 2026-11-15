@@ -13,9 +13,18 @@ export function typedError(error: unknown): LabError {
   if (error instanceof LabError) return error;
   const e = error as { status?: number; code?: string; name?: string };
   if (
+    error instanceof APIConnectionError ||
     e.status === 429 ||
     (e.status && e.status >= 500) ||
-    ["ETIMEDOUT", "ECONNRESET", "ECONNREFUSED"].includes(e.code || "") ||
+    [
+      "ETIMEDOUT",
+      "ECONNRESET",
+      "ECONNREFUSED",
+      "EAI_AGAIN",
+      "UND_ERR_CONNECT_TIMEOUT",
+    ].includes(e.code || "") ||
+    e.name === "APIConnectionError" ||
+    e.name === "APIConnectionTimeoutError" ||
     e.name === "TimeoutError" ||
     e.name === "AbortError"
   ) {
@@ -64,3 +73,4 @@ export function typedError(error: unknown): LabError {
 export function errorRecord(e: LabError) {
   return { type: e.name, code: e.code, message: e.message };
 }
+import { APIConnectionError } from "openai";

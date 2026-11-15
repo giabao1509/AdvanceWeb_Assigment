@@ -1,0 +1,2270 @@
+{
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "message_id": "c81d43e8-800b-4231-b6e0-76adc9ba5f3d",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 1,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "c1b16a69-c806-418b-a29a-6d4cd5890411",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.741Z",
+          "created_at": "2026-11-15T13:03:56.593Z",
+          "updated_at": "2026-11-15T13:04:05.271Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "70b54666-b693-4007-a075-291c0beceeb3",
+          "message_id": "6481a93b-682a-46f5-9a57-ac62aeeac0e3",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 2,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "bdc839c2-9ae7-4069-a1e7-5b75f8ddb168",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.746Z",
+          "created_at": "2026-11-15T13:03:56.607Z",
+          "updated_at": "2026-11-15T13:04:05.291Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+          "message_id": "b85839f1-534b-4ece-8d48-3ec1be52d17a",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 3,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "a4978715-d0e0-4776-afc0-7ced330156a4",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.806Z",
+          "created_at": "2026-11-15T13:03:56.611Z",
+          "updated_at": "2026-11-15T13:04:07.860Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+          "message_id": "71d2b13a-41f9-4fd1-b1a3-49abfdf1c0e6",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 4,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "15efb615-e608-4286-892d-7ac4aaf38d4e",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.819Z",
+          "created_at": "2026-11-15T13:03:56.669Z",
+          "updated_at": "2026-11-15T13:04:11.362Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+          "message_id": "6cc9721f-8438-401a-a7eb-83edd1788b5f",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 5,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "b032830e-f695-4b70-bc01-4560834f73b0",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.818Z",
+          "created_at": "2026-11-15T13:03:56.672Z",
+          "updated_at": "2026-11-15T13:04:10.547Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+          "message_id": "cdfd3a76-7413-4cb8-ad83-08755a21e7a2",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 6,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "548fdc31-0ff3-45fb-b907-afede73a7860",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.818Z",
+          "created_at": "2026-11-15T13:03:56.675Z",
+          "updated_at": "2026-11-15T13:04:07.745Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "95762ee6-bc61-4b5d-b579-1d6e820b21d5",
+          "message_id": "64784597-004f-4a71-aa7e-a8850d0a3f3f",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 7,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DEAD_LETTERED",
+          "stage": "DEAD_LETTERED",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "d85985b3-ef97-4e50-92a3-2fc63af43f8e",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": {
+            "code": "UNKNOWN_EXTERNAL_ERROR",
+            "type": "PermanentError",
+            "message": "Không thể hoàn tất xử lý. Xem mã lỗi và log cục bộ."
+          },
+          "published_at": "2026-11-15T13:03:56.831Z",
+          "created_at": "2026-11-15T13:03:56.681Z",
+          "updated_at": "2026-11-15T13:04:24.138Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+          "message_id": "269b1b77-c2d2-489f-99a7-e016d8484f3b",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 8,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "e4c8a9e1-fd06-4d56-ae97-bfe637082e87",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.829Z",
+          "created_at": "2026-11-15T13:03:56.687Z",
+          "updated_at": "2026-11-15T13:04:14.118Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+          "message_id": "57c4d1fc-0f59-41cf-9541-776938508c5d",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 10,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "b8ca94fb-9271-49e0-bd74-3a61df49f142",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.868Z",
+          "created_at": "2026-11-15T13:03:56.695Z",
+          "updated_at": "2026-11-15T13:04:16.892Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+          "message_id": "b82c6ba2-8616-481e-b1e3-a0c2c7e3a304",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 9,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "fa7f3dc8-4383-45b5-bd90-2601fe6a71c1",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.828Z",
+          "created_at": "2026-11-15T13:03:56.697Z",
+          "updated_at": "2026-11-15T13:04:15.922Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+          "message_id": "70936f85-06cb-4556-b010-ede1ba4dc311",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 12,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "15e21da5-9881-4c67-a313-e5eb6e8ba490",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.881Z",
+          "created_at": "2026-11-15T13:03:56.699Z",
+          "updated_at": "2026-11-15T13:04:27.161Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+          "message_id": "2e0714c8-c0e0-4dbf-bcd4-32202c31c70f",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 16,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "0615723b-d68c-46a9-8369-577fc50a4075",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.924Z",
+          "created_at": "2026-11-15T13:03:56.699Z",
+          "updated_at": "2026-11-15T13:04:37.167Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+          "message_id": "83431aca-8994-479a-b847-76ed575b667e",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 11,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "435574e7-382f-44fe-8972-b25ecef0c960",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.826Z",
+          "created_at": "2026-11-15T13:03:56.702Z",
+          "updated_at": "2026-11-15T13:04:13.300Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+          "message_id": "68bd63eb-4170-4b62-a8ec-ff628e55c97e",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 13,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "fcec064b-c8b0-40ff-86d5-d67b211a36dc",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.917Z",
+          "created_at": "2026-11-15T13:03:56.703Z",
+          "updated_at": "2026-11-15T13:04:29.491Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+          "message_id": "eb0ee859-9584-492d-b984-ac0e0399013c",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 15,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "07f22748-c305-4bce-bea1-6e29212911bc",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.916Z",
+          "created_at": "2026-11-15T13:03:56.709Z",
+          "updated_at": "2026-11-15T13:04:30.394Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+          "message_id": "b89b1a15-3692-4ede-9732-8a916eacec56",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 14,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "599428eb-4d49-4399-b13b-fa186f99ca6d",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.924Z",
+          "created_at": "2026-11-15T13:03:56.720Z",
+          "updated_at": "2026-11-15T13:04:32.878Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+          "message_id": "cf00382a-49c9-40a2-99a5-f7fd269ebfd2",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 19,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "92bc78e1-801b-4489-90f1-02e60e7e9908",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.923Z",
+          "created_at": "2026-11-15T13:03:56.739Z",
+          "updated_at": "2026-11-15T13:04:32.099Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "a1c47425-adac-4293-8d70-ba8767667e78",
+          "message_id": "d5ab422f-ca96-433d-af1f-834af5ec0be0",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 20,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "a182314a-c0a9-48ce-b47d-735143c6a2fa",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.922Z",
+          "created_at": "2026-11-15T13:03:56.742Z",
+          "updated_at": "2026-11-15T13:04:34.670Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+          "message_id": "d7865c3f-275c-4e7c-8058-5c7c22d954cd",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 17,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "19f387e8-8500-46dd-a02e-491208fc059a",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.915Z",
+          "created_at": "2026-11-15T13:03:56.747Z",
+          "updated_at": "2026-11-15T13:04:27.641Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        },
+        {
+          "id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+          "message_id": "634fa0fd-b172-4ae5-b6a1-8338cd306c6f",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 18,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "959c30d0-3c54-4e61-be36-d07ec92be151",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:03:56.924Z",
+          "created_at": "2026-11-15T13:03:56.749Z",
+          "updated_at": "2026-11-15T13:04:35.334Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        }
+      ],
+      "summaries": [
+        {
+          "id": "72ff6521-9472-48d3-8dce-5f2267076a1d",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 1,
+          "content": "## Tổng quan\nDiễn giả kể về trải nghiệm cá nhân khi thực hiện các thử thách kéo dài 30 ngày để thay đổi thói quen và khám phá bản thân. Ông lấy cảm hứng từ nhà triết học Mỹ Morgan Spurlock và thử làm những điều mới trong 30 ngày.\n\n## Ý chính\n- Ý tưởng rất đơn giản: nghĩ về điều bạn luôn muốn làm và thử nó trong 30 ngày tới.\n- 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen.\n- Thử thách giúp thời gian trở nên đáng nhớ hơn, thay vì trôi qua bị lãng quên.\n- Việc liên tục thực hiện thử thách 30 ngày giúp tăng sự tự tin.\n- Diễn giả chuyển từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày, ví dụ viết tiểu thuyết.\n- Bí quyết là không đi ngủ cho tới khi hoàn thành mục tiêu trong ngày.\n- Kết quả có thể không hoàn hảo (tiểu thuyết viết trong một tháng rất kinh khủng), nhưng bạn có thể tự gọi mình là tiểu thuyết gia.\n- Thay đổi nhỏ và dễ duy trì dễ trở thành thói quen hơn thử thách lớn lao.\n\n## Kết luận\nDiễn giả đặt câu hỏi: \"Bạn còn chờ đợi gì nữa?\" 30 ngày tới sẽ qua đi dù bạn có muốn hay không, vậy tại sao không bắt đầu thử điều bạn luôn muốn làm ngay trong 30 ngày tới.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:05.271Z"
+        },
+        {
+          "id": "23da9296-072a-4a67-a1c5-85494baa4653",
+          "job_id": "70b54666-b693-4007-a075-291c0beceeb3",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 2,
+          "content": "## Tổng quan\nDiễn giả chia sẻ trải nghiệm cá nhân về việc thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock, nhằm thay đổi cuộc sống và tạo ra những thói quen mới.\n\n## Ý chính\n- 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen.\n- Thử thách giúp thời gian trở nên đáng nhớ hơn thay vì bị lãng quên.\n- Diễn giả nhận thấy sự tự tin tăng lên khi thực hiện nhiều thử thách 30 ngày.\n- Từ một nhân viên máy tính, ông trở thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày, ví dụ viết tiểu thuyết 500.000 từ bằng cách viết 1.667 từ mỗi ngày.\n- Những thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn những thử thách lớn lao.\n- Diễn giả khuyến khích khán giả bắt đầu điều họ luôn muốn thử trong 30 ngày tới.\n\n## Kết luận\nBài nói nhấn mạnh rằng 30 ngày tiếp theo sẽ trôi qua dù bạn có muốn hay không, vì vậy hãy chủ động chọn một điều mình luôn muốn thử và bắt đầu thực hiện ngay.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:05.291Z"
+        },
+        {
+          "id": "8d08ab5e-b9bb-441a-9328-4ac1c3047f6b",
+          "job_id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 3,
+          "content": "## Tổng quan\nDiễn giả chia sẻ trải nghiệm cá nhân khi thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Nội dung tập trung vào việc thử làm điều mới trong 30 ngày và những bài học rút ra.\n\n## Ý chính\n- **Ý tưởng:** Nghĩ về điều bạn luôn muốn làm và thử thực hiện trong 30 ngày tới.\n- **Thời gian phù hợp:** 30 ngày đủ để thêm hoặc loại bỏ một thói quen.\n- **Bài học 1:** Thay vì những tháng trôi qua bị lãng quên, thời gian trở nên đáng nhớ hơn (ví dụ: thử thách chụp ảnh mỗi ngày).\n- **Bài học 2:** Sự tự tin tăng lên khi thực hiện nhiều thử thách 30 ngày hơn — từ nhân viên dính chặt bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Bài học 3:** Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày (ví dụ: viết tiểu thuyết 500.000 từ trong tháng 11, mỗi ngày 1.667 từ).\n- **Bài học 4:** Thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn; thử thách lớn khó duy trì hơn.\n\n## Kết luận\nDiễn giả đặt câu hỏi: \"Bạn còn chờ đợi gì nữa?\" — 30 ngày tới sẽ qua đi dù muốn hay không, vậy hãy thử điều bạn luôn muốn làm và bắt đầu ngay trong 30 ngày tới.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:07.860Z"
+        },
+        {
+          "id": "f858339c-d5e0-4065-a102-f96e7bbff52e",
+          "job_id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 4,
+          "content": "## Tổng quan\n\nDiễn giả chia sẻ về trải nghiệm thực hiện các thử thách kéo dài 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock, nhằm thoát khỏi cảm giác sống mòn và thử điều mới mẻ.\n\n## Ý chính\n\n- **30 ngày là khoảng thời gian phù hợp** để thêm vào hoặc loại bỏ một thói quen trong cuộc sống.\n- **Bài học thứ nhất:** Thời gian trở nên đáng nhớ hơn thay vì trôi qua bị lãng quên (ví dụ: thử thách chụp ảnh mỗi ngày).\n- **Bài học thứ hai:** Sự tự tin tăng lên khi thực hiện các thử thách chăm chỉ hơn — từ nhân viên dính chặt vào bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Bài học thứ ba:** Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày — chẳng hạn viết tiểu thuyết 500,000 từ bằng cách viết 1,667 từ mỗi ngày. Tác phẩm có thể không hay, nhưng mang lại trải nghiệm và danh xưng mới.\n- **Bài học cuối:** Những thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn so với thử thách lớn lao, điên cuồng.\n\n## Kết luận\n\nDiễn giả đặt câu hỏi: \"Bạn còn chờ đợi gì nữa?\" — 30 ngày tới rồi cũng sẽ qua đi, vậy tại sao không bắt đầu thực hiện điều bạn luôn muốn thử ngay trong 30 ngày tới.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:11.362Z"
+        },
+        {
+          "id": "7a558c19-8f38-48d4-aefb-a867118d661d",
+          "job_id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 5,
+          "content": "## Tổng quan\n\nDiễn giả kể lại trải nghiệm cá nhân khi thực hiện những thử thách kéo dài 30 ngày, lấy cảm hứng từ nhà làm phim Morgan Spurlock. Ông thử làm một điều mới trong 30 ngày và rút ra nhiều bài học về thói quen, sự tự tin và cách tạo ra thay đổi bền vững trong cuộc sống.\n\n## Ý chính\n\n- Thử thách 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen.\n- Khi thực hiện thử thách, thời gian trở nên đáng nhớ hơn thay vì trôi qua lãng quên.\n- Việc hoàn thành các thử thách giúp tăng sự tự tin: từ một nhân viên gắn với bàn làm việc, ông trở thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm được nhiều việc trong 30 ngày, ví dụ viết tiểu thuyết bằng cách viết 1.667 từ mỗi ngày.\n- Những thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn so với thử thách lớn lao.\n- Diễn giả khuyến khích mọi người bắt đầu điều mình luôn muốn thử trong 30 ngày tới.\n\n## Kết luận\n\nThông điệp chính là hãy tận dụng 30 ngày tới để thử làm điều mình hằng mong muốn. Dù thử thách lớn hay nhỏ, điều quan trọng là bắt đầu và biến nó thành trải nghiệm đáng nhớ.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:10.547Z"
+        },
+        {
+          "id": "e4707fbf-d675-4f31-95c6-159c4f4af7bc",
+          "job_id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 6,
+          "content": "## Tổng quan\nBài nói chia sẻ về trải nghiệm thực hiện \"thử thách 30 ngày\" – thử làm một điều gì đó mới trong vòng 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Diễn giả rút ra nhiều bài học từ quá trình này.\n\n## Ý chính\n- 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen.\n- Thời gian trở nên đáng nhớ hơn thay vì trôi qua bị lãng quên (ví dụ: thử thách chụp ảnh mỗi ngày).\n- Sự tự tin tăng lên khi thực hiện nhiều thử thách hơn: từ nhân viên suốt ngày dính vào bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày – ví dụ viết tiểu thuyết 500.000 từ trong tháng 11 (1.667 từ mỗi ngày).\n- Những thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn những thử thách lớn lao.\n- Câu hỏi đặt ra: \"Bạn còn chờ đợi gì nữa?\" – 30 ngày tới sẽ trôi qua dù bạn có muốn hay không.\n\n## Kết luận\nDiễn giả khuyến khích mọi người nghĩ về điều mình luôn muốn thử và bắt đầu thực hiện nó trong 30 ngày tới.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:07.745Z"
+        },
+        {
+          "id": "c7e0d4e8-f13d-4648-bce2-a63672cae9fb",
+          "job_id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 8,
+          "content": "## Tổng quan\nDiễn giả chia sẻ trải nghiệm cá nhân về thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Ông thử làm những điều mới trong 30 ngày và rút ra nhiều bài học về thay đổi thói quen, sự tự tin và hành động.\n\n## Ý chính\n- 30 ngày là khoảng thời gian đủ để thêm vào hoặc loại bỏ một thói quen trong cuộc sống.\n- Thử thách giúp thời gian trở nên đáng nhớ hơn, ví dụ qua việc chụp một bức ảnh mỗi ngày.\n- Khi thực hiện nhiều thử thách 30 ngày, sự tự tin của diễn giả tăng lên: từ nhân viên gắn với bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm được nhiều việc trong 30 ngày, như viết tiểu thuyết 500.000 từ bằng cách viết 1.667 từ mỗi ngày.\n- Thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn những thử thách lớn lao, điên cuồng.\n- Câu hỏi đặt ra: còn chờ gì nữa, hãy bắt đầu điều mình luôn muốn thử trong 30 ngày tới.\n\n## Kết luận\nDiễn giả khuyến khích mọi người tận dụng 30 ngày sắp tới để thử điều mình hằng mong muốn, vì thời gian sẽ trôi qua dù ta có muốn hay không.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:14.118Z"
+        },
+        {
+          "id": "fabae350-a662-4a16-a2ae-5e0a967fa2a1",
+          "job_id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 9,
+          "content": "# Tổng quan\n\nĐây là bản dịch một bài nói về thử thách 30 ngày, dựa trên ý tưởng của nhà triết học người Mĩ Morgan Spurlock. Diễn giả kể lại trải nghiệm cá nhân khi thực hiện những điều mới trong 30 ngày.\n\n# Ý chính\n\n- 30 ngày là khoảng thời gian đủ để thêm vào hoặc loại bỏ một thói quen.\n- Thời gian trở nên đáng nhớ hơn khi thực hiện thử thách, ví dụ chụp một bức ảnh mỗi ngày.\n- Sự tự tin tăng lên khi thực hiện nhiều thử thách hơn: từ nhân viên gắn với bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày, như viết tiểu thuyết 500.000 từ (khoảng 1.667 từ mỗi ngày).\n- Những thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn những thử thách lớn lao.\n- Câu hỏi đặt ra: còn chờ gì nữa mà không bắt đầu điều mình luôn muốn thử trong 30 ngày tới.\n\n# Kết luận\n\nBài nói khuyến khích mọi người tận dụng 30 ngày để thử điều mới, vì thời gian sẽ trôi qua dù ta có muốn hay không. Thông điệp chính là hãy bắt đầu ngay.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:15.922Z"
+        },
+        {
+          "id": "9fc2dd61-0e4b-4c4e-955d-f172c385cfa3",
+          "job_id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 10,
+          "content": "# Tổng quan\n\nBài nói chia sẻ trải nghiệm của diễn giả khi thực hiện những thử thách kéo dài 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock, nhằm thay đổi cuộc sống và tạo ra những thói quen mới.\n\n# Ý chính\n\n- 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen trong cuộc sống.\n- Thời gian trở nên đáng nhớ hơn nhiều nhờ những thử thách như chụp mỗi ngày một bức ảnh trong một tháng.\n- Khi thực hiện nhiều thử thách 30 ngày hơn, sự tự tin của diễn giả tăng lên: từ một nhân viên gắn chặt với bàn làm việc trở thành người đạp xe đi làm, thậm chí leo lên đỉnh Kilimanjaro.\n- Nếu có đủ khát khao, bạn có thể làm mọi việc trong 30 ngày, chẳng hạn viết tiểu thuyết 500.000 từ trong tháng 11 bằng cách viết 1.667 từ mỗi ngày.\n- Tác phẩm của diễn giả không phải là một tiểu thuyết vĩ đại, nhưng nhờ đó anh có thể tự gọi mình là \"tiểu thuyết gia\".\n- Những thay đổi nhỏ và dễ duy trì sẽ dễ trở thành thói quen hơn những thử thách lớn lao.\n\n# Kết luận\n\nDiễn giả khuyến khích mọi người bắt đầu thực hiện điều mình luôn muốn thử trong 30 ngày tới, vì khoảng thời gian đó sẽ trôi qua dù ta có muốn hay không.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:16.892Z"
+        },
+        {
+          "id": "8c7b3cc3-8e64-4a41-a651-ae579340bf07",
+          "job_id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 11,
+          "content": "# Tổng quan\n\nDiễn giả chia sẻ trải nghiệm cá nhân về việc áp dụng thử thách 30 ngày, lấy cảm hứng từ nhà triết học Morgan Spurlock, nhằm thay đổi cuộc sống và thoát khỏi cảm giác sống mòn.\n\n# Ý chính\n\n- **Ý tưởng**: Nghĩ về điều bạn luôn muốn làm và thử thực hiện trong 30 ngày tới.\n- **Thời gian phù hợp**: 30 ngày đủ để thêm hoặc loại bỏ một thói quen (ví dụ: xem tin tức).\n- **Bài học rút ra**:\n  - Thời gian trở nên đáng nhớ hơn thay vì trôi qua lãng quên (ví dụ: chụp ảnh mỗi ngày).\n  - Sự tự tin tăng lên khi thực hiện nhiều thử thách 30 ngày.\n  - Từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n  - Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày (ví dụ: viết tiểu thuyết 500.000 từ vào tháng 11, mỗi ngày 1.667 từ).\n- **Thay đổi nhỏ dễ duy trì** sẽ dễ trở thành thói quen hơn so với thử thách lớn lao.\n- **Lời kêu gọi**: 30 ngày tới sẽ trôi qua dù bạn muốn hay không, vậy hãy bắt đầu điều bạn luôn muốn thử.\n\n# Kết luận\n\nDiễn giả khuyến khích khán giả tận dụng 30 ngày tới để thử điều mình hằng mong muốn, vì thời gian sẽ trôi qua bất kể bạn có hành động hay không.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:13.300Z"
+        },
+        {
+          "id": "1fa8cbf2-a8e9-4c7c-8933-38d47a380342",
+          "job_id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 12,
+          "content": "## Tổng quan\nDiễn giả chia sẻ trải nghiệm cá nhân về thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Ông áp dụng ý tưởng làm một điều gì đó mới trong 30 ngày để thay đổi cuộc sống đang có cảm giác \"sống mòn\".\n\n## Ý chính\n- **Thời gian trở nên đáng nhớ hơn**: Thử thách chụp ảnh mỗi ngày giúp diễn giả nhớ rõ từng ngày, thay vì để tháng ngày trôi qua lãng quên.\n- **Tự tin tăng lên**: Từ một nhân viên dính chặt vào bàn làm việc, ông trở thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Có thể làm mọi việc trong 30 ngày nếu đủ khát khao**: Ví dụ viết tiểu thuyết 500.000 từ trong tháng 11 với 1.667 từ mỗi ngày, bí quyết là không ngủ tới khi viết đủ số từ.\n- **Thay đổi nhỏ, dễ duy trì dễ thành thói quen hơn**: Thử thách lớn thú vị nhưng khó duy trì, như việc kiêng đường trong 30 ngày.\n\n## Kết luận\nDiễn giả đặt câu hỏi: \"Bạn còn chờ đợi gì nữa?\" vì 30 ngày tới sẽ qua đi dù muốn hay không, nên hãy thử điều mình luôn muốn làm trong 30 ngày tới.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:27.161Z"
+        },
+        {
+          "id": "74776499-e670-4b53-9bf5-f37e1cbb5b8b",
+          "job_id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 13,
+          "content": "## Tổng quan\n\nDiễn giả kể lại trải nghiệm cá nhân khi thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock, nhằm thay đổi cuộc sống đang có cảm giác \"sống mòn\".\n\n## Ý chính\n\n- Ý tưởng: nghĩ về điều luôn muốn làm và thực hiện trong 30 ngày tới.\n- 30 ngày là khoảng thời gian đủ để thêm hoặc loại bỏ một thói quen.\n- Bài học thứ nhất: thời gian trở nên đáng nhớ hơn, ví dụ thử thách chụp một bức ảnh mỗi ngày.\n- Bài học thứ hai: sự tự tin tăng lên khi thực hiện nhiều thử thách hơn; diễn giả chuyển từ nhân viên dính chặt vào bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Bài học thứ ba: nếu đủ khát khao, có thể làm mọi việc trong 30 ngày, như viết tiểu thuyết 1.667 từ mỗi ngày trong tháng 11.\n- Thay đổi nhỏ, dễ duy trì thường dễ thành thói quen hơn thử thách lớn lao.\n- Câu hỏi kết: \"Bạn còn chờ đợi gì nữa?\"\n\n## Kết luận\n\n30 ngày tới sẽ trôi qua dù muốn hay không, nên hãy bắt đầu thử điều mình luôn muốn làm.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:29.491Z"
+        },
+        {
+          "id": "2c570ef1-6bb4-4f17-aa9e-f3bffd753115",
+          "job_id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 14,
+          "content": "## Tổng quan\n\nDiễn giả chia sẻ trải nghiệm cá nhân về thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Ông thử làm những điều mới trong vòng 30 ngày và rút ra nhiều bài học.\n\n## Ý chính\n\n- **Thời gian trở nên đáng nhớ hơn**: Thay vì những tháng trôi qua bị lãng quên, thử thách 30 ngày giúp ghi nhớ rõ nơi ở và việc làm mỗi ngày, ví dụ như thử thách chụp ảnh mỗi ngày.\n- **Tự tin tăng lên**: Từ một nhân viên máy tính dính chặt vào bàn làm việc, ông trở thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Có thể làm mọi việc trong 30 ngày nếu đủ khát khao**: Mỗi tháng 11, mười ngàn người viết tiểu thuyết 500.000 từ trong 30 ngày (1.667 từ/ngày). Bí quyết là không ngủ cho tới khi viết đủ số từ.\n- **Thay đổi nhỏ dễ duy trì hơn**: Những thay đổi nhỏ, dễ tiếp tục sẽ dễ thành thói quen hơn những thử thách lớn lao.\n\n## Kết luận\n\nDiễn giả khuyến khích mọi người suy nghĩ về điều mình luôn muốn thử và bắt đầu thực hiện trong 30 ngày tới, vì 30 ngày sắp tới sẽ trôi qua dù ta có muốn hay không.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:32.878Z"
+        },
+        {
+          "id": "ab459612-eade-42f7-bb16-3dcac4f655e1",
+          "job_id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 15,
+          "content": "## Tổng quan\nDiễn giả chia sẻ trải nghiệm cá nhân về thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Ông thử làm những điều mới trong 30 ngày và rút ra nhiều bài học về thói quen, sự tự tin và sự thay đổi bản thân.\n\n## Ý chính\n- 30 ngày là khoảng thời gian vừa đủ để thêm hoặc bỏ một thói quen trong cuộc sống.\n- Thử thách giúp thời gian trở nên đáng nhớ hơn, ví dụ như chụp một bức ảnh mỗi ngày.\n- Khi thực hiện nhiều thử thách 30 ngày, sự tự tin của diễn giả tăng lên: từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày, như viết tiểu thuyết 500.000 từ (1.667 từ/ngày).\n- Thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn so với thử thách lớn lao.\n- Câu hỏi đặt ra: \"Bạn còn chờ đợi gì nữa?\" — hãy bắt đầu điều mình luôn muốn thử trong 30 ngày tới.\n\n## Kết luận\nDiễn giả khuyến khích mọi người tận dụng 30 ngày tới để thử điều gì đó mới, vì thời gian sẽ trôi qua dù ta có muốn hay không. Thông điệp chính là hãy hành động ngay để tạo ra thay đổi tích cực trong cuộc sống.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:30.394Z"
+        },
+        {
+          "id": "84079722-f057-4d6d-bf19-86d7dad408a0",
+          "job_id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 16,
+          "content": "# Tổng quan\n\nDiễn giả chia sẻ trải nghiệm cá nhân về thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Ông thử làm những điều mới trong vòng 30 ngày và rút ra nhiều bài học.\n\n# Ý chính\n\n- **Ý tưởng:** Nghĩ về điều bạn luôn muốn làm và thực hiện trong 30 ngày tới.\n- **Thời gian:** 30 ngày đủ để thêm hoặc loại bỏ một thói quen (ví dụ: xem tin tức).\n- **Bài học 1:** Thời gian trở nên đáng nhớ hơn thay vì bị lãng quên — ví dụ thử thách chụp ảnh mỗi ngày.\n- **Bài học 2:** Sự tự tin tăng lên khi thực hiện nhiều thử thách hơn. Diễn giả chuyển từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Bài học 3:** Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày — ví dụ viết tiểu thuyết 500,000 từ trong tháng 11 (1,667 từ/ngày).\n- **Bài học 4:** Thay đổi nhỏ và dễ duy trì dễ thành thói quen hơn; thử thách lớn khó duy trì hơn (ví dụ kiêng đường).\n\n# Kết luận\n\nDiễn giả khuyến khích khán giả đừng chờ đợi — 30 ngày tới sẽ trôi qua dù muốn hay không, vậy hãy bắt đầu thử điều mình luôn muốn làm.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:37.167Z"
+        },
+        {
+          "id": "28743912-9b70-464f-9a2b-73bb6fc5cc65",
+          "job_id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 17,
+          "content": "# Tổng quan\n\nDiễn giả chia sẻ trải nghiệm thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock, nhằm thoát khỏi cảm giác sống mòn và thử điều mới mẻ.\n\n# Ý chính\n\n- **Thời gian trở nên đáng nhớ hơn**: Thay vì những tháng trôi qua bị lãng quên, thử thách giúp ghi nhớ rõ từng ngày, ví dụ như chụp một bức ảnh mỗi ngày.\n- **Tự tin tăng lên**: Diễn giả chuyển từ nhân viên máy tính dính chặt vào bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Có thể làm mọi việc trong 30 ngày nếu đủ khát khao**: Ví dụ viết tiểu thuyết 500.000 từ trong tháng 11, chỉ cần 1,667 từ mỗi ngày; bí quyết là không ngủ đến khi viết đủ số từ.\n- **Thay đổi nhỏ dễ duy trì hơn**: Thử thách lớn thú vị nhưng khó duy trì; thay đổi nhỏ dễ trở thành thói quen.\n- **Lời kêu gọi**: 30 ngày tới sẽ qua đi dù muốn hay không, vậy hãy thử điều mình luôn muốn làm.\n\n# Kết luận\n\nDiễn giả khuyến khích khán giả bắt đầu một thử thách 30 ngày cho điều họ luôn muốn thử, nhấn mạnh rằng thay đổi nhỏ và bền vững sẽ dễ thành thói quen lâu dài.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:27.641Z"
+        },
+        {
+          "id": "65e66f7d-1141-4b04-9288-b7628e0110f2",
+          "job_id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 18,
+          "content": "## Tổng quan\n\nBài nói chia sẻ trải nghiệm của người nói về thử thách 30 ngày, dựa trên ý tưởng thử làm điều gì đó mới trong vòng 30 ngày.\n\n## Ý chính\n\n- **Bối cảnh:** Người nói cảm thấy cuộc sống đang trôi qua mòn và quyết định thử thách bản thân với những điều mới trong 30 ngày.\n- **Thời gian 30 ngày:** Đủ để thêm vào hoặc loại bỏ một thói quen, ví dụ như xem tin tức.\n- **Bài học thứ nhất:** Thay vì bị lãng quên, thời gian trở nên đáng nhớ hơn, như qua thử thách chụp một bức ảnh mỗi ngày.\n- **Bài học thứ hai:** Sự tự tin tăng lên khi thực hiện nhiều thử thách hơn, từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Bài học thứ ba:** Nếu đủ khát khao, có thể làm được nhiều việc trong 30 ngày, như viết tiểu thuyết 500.000 từ bằng cách viết 1.667 từ mỗi ngày.\n- **Bài học thứ tư:** Những thay đổi nhỏ và dễ duy trì dễ trở thành thói quen hơn so với thử thách lớn lao.\n\n## Kết luận\n\nNgười nói khuyến khích khán giả nghĩ về điều mình luôn muốn thử và bắt đầu thực hiện trong 30 ngày tới, vì thời gian sẽ trôi qua dù muốn hay không.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:35.334Z"
+        },
+        {
+          "id": "36962faa-631e-42b6-97ea-4c3be770e59e",
+          "job_id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 19,
+          "content": "# Tổng quan\n\nBài nói kể lại trải nghiệm cá nhân về việc thực hiện những thử thách kéo dài 30 ngày, lấy cảm hứng từ nhà làm phim Morgan Spurlock, nhằm thay đổi thói quen và khám phá bản thân.\n\n# Ý chính\n\n- 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen.\n- Những thử thách 30 ngày khiến thời gian trở nên đáng nhớ hơn; ví dụ, thử thách chụp một bức ảnh mỗi ngày giúp tác giả nhớ rõ mình đã ở đâu và làm gì.\n- Thực hiện nhiều thử thách giúp tăng sự tự tin: từ một nhân viên gắn chặt với bàn làm việc trở thành người đạp xe đi làm, thậm chí leo lên đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm được nhiều việc trong 30 ngày; ví dụ, viết tiểu thuyết bằng cách viết 1.667 từ mỗi ngày trong tháng 11.\n- Tác phẩm viết ra có thể không hay, nhưng tác giả có thể tự gọi mình là \"tiểu thuyết gia\".\n- Những thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn so với thử thách lớn lao.\n\n# Kết luận\n\nTác giả khuyến khích mọi người nghĩ về điều mình luôn muốn thử và bắt đầu thực hiện trong 30 ngày tới, vì khoảng thời gian đó sẽ trôi qua dù bạn có muốn hay không.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:32.099Z"
+        },
+        {
+          "id": "4db05d4f-0fe6-436c-8ec3-f7c008fbd37d",
+          "job_id": "a1c47425-adac-4293-8d70-ba8767667e78",
+          "video_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5:V1",
+          "version": 20,
+          "content": "# Tổng quan\nDiễn giả kể lại trải nghiệm cá nhân khi thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock, nhằm thay đổi cuộc sống và tạo thói quen mới.\n\n# Ý chính\n- Ý tưởng: nghĩ về điều luôn muốn làm và thử thực hiện trong 30 ngày tới.\n- 30 ngày là khoảng thời gian đủ để thêm hoặc loại bỏ một thói quen.\n- Thay vì những tháng bị lãng quên, thời gian trở nên đáng nhớ hơn (ví dụ: thử thách chụp ảnh mỗi ngày).\n- Khi thực hiện nhiều thử thách 30 ngày, sự tự tin tăng lên; diễn giả chuyển từ nhân viên dính chặt vào bàn làm việc thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, có thể làm mọi việc trong 30 ngày; ví dụ viết tiểu thuyết 500.000 từ trong tháng 11 bằng cách viết 1.667 từ mỗi ngày.\n- Tác phẩm viết ra có thể không hay, nhưng mang lại danh xưng \"tiểu thuyết gia\".\n- Thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn; thử thách lớn thú vị nhưng khó duy trì.\n\n# Kết luận\nDiễn giả khuyến khích mọi người đừng chờ đợi, hãy chọn điều luôn muốn thử và bắt đầu trong 30 ngày tới, vì thời gian rồi cũng sẽ trôi qua dù muốn hay không.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:04:34.670Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "358",
+          "job_id": "70b54666-b693-4007-a075-291c0beceeb3",
+          "message_id": "6481a93b-682a-46f5-9a57-ac62aeeac0e3",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:03:56.736Z",
+          "finished_at": "2026-11-15T13:04:05.291Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "359",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "message_id": "c81d43e8-800b-4231-b6e0-76adc9ba5f3d",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:03:56.735Z",
+          "finished_at": "2026-11-15T13:04:05.271Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "360",
+          "job_id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+          "message_id": "b85839f1-534b-4ece-8d48-3ec1be52d17a",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:05.280Z",
+          "finished_at": "2026-11-15T13:04:07.860Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "361",
+          "job_id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+          "message_id": "cdfd3a76-7413-4cb8-ad83-08755a21e7a2",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:05.306Z",
+          "finished_at": "2026-11-15T13:04:07.745Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "362",
+          "job_id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+          "message_id": "6cc9721f-8438-401a-a7eb-83edd1788b5f",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:07.754Z",
+          "finished_at": "2026-11-15T13:04:10.547Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "363",
+          "job_id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+          "message_id": "71d2b13a-41f9-4fd1-b1a3-49abfdf1c0e6",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:07.879Z",
+          "finished_at": "2026-11-15T13:04:11.362Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "364",
+          "job_id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+          "message_id": "83431aca-8994-479a-b847-76ed575b667e",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:10.553Z",
+          "finished_at": "2026-11-15T13:04:13.300Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "365",
+          "job_id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+          "message_id": "269b1b77-c2d2-489f-99a7-e016d8484f3b",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:11.372Z",
+          "finished_at": "2026-11-15T13:04:14.118Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "366",
+          "job_id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+          "message_id": "b82c6ba2-8616-481e-b1e3-a0c2c7e3a304",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:13.309Z",
+          "finished_at": "2026-11-15T13:04:15.922Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "367",
+          "job_id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+          "message_id": "57c4d1fc-0f59-41cf-9541-776938508c5d",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:14.125Z",
+          "finished_at": "2026-11-15T13:04:16.892Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "368",
+          "job_id": "95762ee6-bc61-4b5d-b579-1d6e820b21d5",
+          "message_id": "64784597-004f-4a71-aa7e-a8850d0a3f3f",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:15.928Z",
+          "finished_at": "2026-11-15T13:04:23.940Z",
+          "result": "PERMANENT_ERROR",
+          "error_type": "PermanentError",
+          "error_code": "UNKNOWN_EXTERNAL_ERROR"
+        },
+        {
+          "id": "369",
+          "job_id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+          "message_id": "70936f85-06cb-4556-b010-ede1ba4dc311",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:16.900Z",
+          "finished_at": "2026-11-15T13:04:27.161Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "370",
+          "job_id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+          "message_id": "d7865c3f-275c-4e7c-8058-5c7c22d954cd",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:24.146Z",
+          "finished_at": "2026-11-15T13:04:27.641Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "371",
+          "job_id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+          "message_id": "68bd63eb-4170-4b62-a8ec-ff628e55c97e",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:27.176Z",
+          "finished_at": "2026-11-15T13:04:29.491Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "372",
+          "job_id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+          "message_id": "eb0ee859-9584-492d-b984-ac0e0399013c",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:27.650Z",
+          "finished_at": "2026-11-15T13:04:30.394Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "373",
+          "job_id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+          "message_id": "cf00382a-49c9-40a2-99a5-f7fd269ebfd2",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:29.498Z",
+          "finished_at": "2026-11-15T13:04:32.099Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "374",
+          "job_id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+          "message_id": "b89b1a15-3692-4ede-9732-8a916eacec56",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:30.402Z",
+          "finished_at": "2026-11-15T13:04:32.878Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "375",
+          "job_id": "a1c47425-adac-4293-8d70-ba8767667e78",
+          "message_id": "d5ab422f-ca96-433d-af1f-834af5ec0be0",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:32.126Z",
+          "finished_at": "2026-11-15T13:04:34.670Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "376",
+          "job_id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+          "message_id": "634fa0fd-b172-4ae5-b6a1-8338cd306c6f",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:32.884Z",
+          "finished_at": "2026-11-15T13:04:35.334Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "377",
+          "job_id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+          "message_id": "2e0714c8-c0e0-4dbf-bcd4-32202c31c70f",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:34.676Z",
+          "finished_at": "2026-11-15T13:04:37.167Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        },
+        {
+          "id": "378",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "message_id": "c81d43e8-800b-4231-b6e0-76adc9ba5f3d",
+          "attempt_no": 2,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:04:37.435Z",
+          "finished_at": "2026-11-15T13:04:37.435Z",
+          "result": "DUPLICATE",
+          "error_type": null,
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "id": "1009",
+          "job_id": "70b54666-b693-4007-a075-291c0beceeb3",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.768Z"
+        },
+        {
+          "id": "1010",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.770Z"
+        },
+        {
+          "id": "1011",
+          "job_id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.809Z"
+        },
+        {
+          "id": "1012",
+          "job_id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.820Z"
+        },
+        {
+          "id": "1013",
+          "job_id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.822Z"
+        },
+        {
+          "id": "1014",
+          "job_id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.823Z"
+        },
+        {
+          "id": "1015",
+          "job_id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.869Z"
+        },
+        {
+          "id": "1016",
+          "job_id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.870Z"
+        },
+        {
+          "id": "1017",
+          "job_id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.870Z"
+        },
+        {
+          "id": "1018",
+          "job_id": "95762ee6-bc61-4b5d-b579-1d6e820b21d5",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.870Z"
+        },
+        {
+          "id": "1019",
+          "job_id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.872Z"
+        },
+        {
+          "id": "1020",
+          "job_id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.883Z"
+        },
+        {
+          "id": "1021",
+          "job_id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.917Z"
+        },
+        {
+          "id": "1022",
+          "job_id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.919Z"
+        },
+        {
+          "id": "1023",
+          "job_id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.921Z"
+        },
+        {
+          "id": "1024",
+          "job_id": "a1c47425-adac-4293-8d70-ba8767667e78",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.924Z"
+        },
+        {
+          "id": "1025",
+          "job_id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.925Z"
+        },
+        {
+          "id": "1026",
+          "job_id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.926Z"
+        },
+        {
+          "id": "1027",
+          "job_id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.926Z"
+        },
+        {
+          "id": "1028",
+          "job_id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:03:56.926Z"
+        },
+        {
+          "id": "1029",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "359"
+          },
+          "created_at": "2026-11-15T13:04:05.275Z"
+        },
+        {
+          "id": "1030",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:05.277Z"
+        },
+        {
+          "id": "1031",
+          "job_id": "70b54666-b693-4007-a075-291c0beceeb3",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "358"
+          },
+          "created_at": "2026-11-15T13:04:05.295Z"
+        },
+        {
+          "id": "1032",
+          "job_id": "70b54666-b693-4007-a075-291c0beceeb3",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:05.296Z"
+        },
+        {
+          "id": "1033",
+          "job_id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "361"
+          },
+          "created_at": "2026-11-15T13:04:07.749Z"
+        },
+        {
+          "id": "1034",
+          "job_id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:07.751Z"
+        },
+        {
+          "id": "1035",
+          "job_id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "360"
+          },
+          "created_at": "2026-11-15T13:04:07.864Z"
+        },
+        {
+          "id": "1036",
+          "job_id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:07.867Z"
+        },
+        {
+          "id": "1037",
+          "job_id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "362"
+          },
+          "created_at": "2026-11-15T13:04:10.550Z"
+        },
+        {
+          "id": "1038",
+          "job_id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:10.551Z"
+        },
+        {
+          "id": "1039",
+          "job_id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "363"
+          },
+          "created_at": "2026-11-15T13:04:11.366Z"
+        },
+        {
+          "id": "1040",
+          "job_id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:11.368Z"
+        },
+        {
+          "id": "1041",
+          "job_id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "364"
+          },
+          "created_at": "2026-11-15T13:04:13.305Z"
+        },
+        {
+          "id": "1042",
+          "job_id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:13.307Z"
+        },
+        {
+          "id": "1043",
+          "job_id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "365"
+          },
+          "created_at": "2026-11-15T13:04:14.121Z"
+        },
+        {
+          "id": "1044",
+          "job_id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:14.123Z"
+        },
+        {
+          "id": "1045",
+          "job_id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "366"
+          },
+          "created_at": "2026-11-15T13:04:15.925Z"
+        },
+        {
+          "id": "1046",
+          "job_id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:15.926Z"
+        },
+        {
+          "id": "1047",
+          "job_id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "367"
+          },
+          "created_at": "2026-11-15T13:04:16.896Z"
+        },
+        {
+          "id": "1048",
+          "job_id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:16.898Z"
+        },
+        {
+          "id": "1049",
+          "job_id": "95762ee6-bc61-4b5d-b579-1d6e820b21d5",
+          "worker_id": "worker-2",
+          "event": "DLQ_CONFIRMED",
+          "detail": {
+            "error_code": "UNKNOWN_EXTERNAL_ERROR",
+            "attempt_count": 1
+          },
+          "created_at": "2026-11-15T13:04:24.141Z"
+        },
+        {
+          "id": "1050",
+          "job_id": "95762ee6-bc61-4b5d-b579-1d6e820b21d5",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:24.143Z"
+        },
+        {
+          "id": "1051",
+          "job_id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "369"
+          },
+          "created_at": "2026-11-15T13:04:27.164Z"
+        },
+        {
+          "id": "1052",
+          "job_id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:27.166Z"
+        },
+        {
+          "id": "1053",
+          "job_id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "370"
+          },
+          "created_at": "2026-11-15T13:04:27.646Z"
+        },
+        {
+          "id": "1054",
+          "job_id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:27.648Z"
+        },
+        {
+          "id": "1055",
+          "job_id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "371"
+          },
+          "created_at": "2026-11-15T13:04:29.495Z"
+        },
+        {
+          "id": "1056",
+          "job_id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:29.496Z"
+        },
+        {
+          "id": "1057",
+          "job_id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "372"
+          },
+          "created_at": "2026-11-15T13:04:30.399Z"
+        },
+        {
+          "id": "1058",
+          "job_id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:30.400Z"
+        },
+        {
+          "id": "1059",
+          "job_id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "373"
+          },
+          "created_at": "2026-11-15T13:04:32.102Z"
+        },
+        {
+          "id": "1060",
+          "job_id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:32.104Z"
+        },
+        {
+          "id": "1061",
+          "job_id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "374"
+          },
+          "created_at": "2026-11-15T13:04:32.881Z"
+        },
+        {
+          "id": "1062",
+          "job_id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:32.882Z"
+        },
+        {
+          "id": "1063",
+          "job_id": "a1c47425-adac-4293-8d70-ba8767667e78",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "375"
+          },
+          "created_at": "2026-11-15T13:04:34.673Z"
+        },
+        {
+          "id": "1064",
+          "job_id": "a1c47425-adac-4293-8d70-ba8767667e78",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:34.675Z"
+        },
+        {
+          "id": "1065",
+          "job_id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+          "worker_id": "worker-2",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "376"
+          },
+          "created_at": "2026-11-15T13:04:35.337Z"
+        },
+        {
+          "id": "1066",
+          "job_id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:35.339Z"
+        },
+        {
+          "id": "1067",
+          "job_id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "377"
+          },
+          "created_at": "2026-11-15T13:04:37.172Z"
+        },
+        {
+          "id": "1068",
+          "job_id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:37.173Z"
+        },
+        {
+          "id": "1069",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "worker_id": "worker-1",
+          "event": "DUPLICATE_COMMITTED",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:37.441Z"
+        },
+        {
+          "id": "1070",
+          "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:04:37.443Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-15T13:04:37.555Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 1,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 1,
+          "messages": 1,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 1,
+          "messages_unacknowledged": 0,
+          "messages": 1,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "real_provider": [
+      {
+        "id": "17",
+        "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+        "attempt_id": "359",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:01.800Z",
+        "request_finished_at": "2026-11-15T13:04:05.269Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 509,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adc6264cf",
+        "http_status": 200
+      },
+      {
+        "id": "18",
+        "job_id": "70b54666-b693-4007-a075-291c0beceeb3",
+        "attempt_id": "358",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:02.252Z",
+        "request_finished_at": "2026-11-15T13:04:05.290Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 427,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adc626645",
+        "http_status": 200
+      },
+      {
+        "id": "19",
+        "job_id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+        "attempt_id": "360",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:05.300Z",
+        "request_finished_at": "2026-11-15T13:04:07.859Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 481,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adc926433",
+        "http_status": 200
+      },
+      {
+        "id": "20",
+        "job_id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+        "attempt_id": "361",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:05.324Z",
+        "request_finished_at": "2026-11-15T13:04:07.743Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 433,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adc926c5b",
+        "http_status": 200
+      },
+      {
+        "id": "21",
+        "job_id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+        "attempt_id": "362",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:07.769Z",
+        "request_finished_at": "2026-11-15T13:04:10.542Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 460,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adcb26c5e",
+        "http_status": 200
+      },
+      {
+        "id": "22",
+        "job_id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+        "attempt_id": "363",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:07.893Z",
+        "request_finished_at": "2026-11-15T13:04:11.360Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 479,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adcc26438",
+        "http_status": 200
+      },
+      {
+        "id": "23",
+        "job_id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+        "attempt_id": "364",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:10.568Z",
+        "request_finished_at": "2026-11-15T13:04:13.298Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 478,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adce2691b",
+        "http_status": 200
+      },
+      {
+        "id": "24",
+        "job_id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+        "attempt_id": "365",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:11.383Z",
+        "request_finished_at": "2026-11-15T13:04:14.116Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 454,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adcf26443",
+        "http_status": 200
+      },
+      {
+        "id": "25",
+        "job_id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+        "attempt_id": "366",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:13.333Z",
+        "request_finished_at": "2026-11-15T13:04:15.920Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 422,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9add126927",
+        "http_status": 200
+      },
+      {
+        "id": "26",
+        "job_id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+        "attempt_id": "367",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:14.194Z",
+        "request_finished_at": "2026-11-15T13:04:16.890Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 470,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9add2264e9",
+        "http_status": 200
+      },
+      {
+        "id": "27",
+        "job_id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+        "attempt_id": "369",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:24.035Z",
+        "request_finished_at": "2026-11-15T13:04:27.160Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 441,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9addc26682",
+        "http_status": 200
+      },
+      {
+        "id": "28",
+        "job_id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+        "attempt_id": "370",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:24.170Z",
+        "request_finished_at": "2026-11-15T13:04:27.638Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 462,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9addc26460",
+        "http_status": 200
+      },
+      {
+        "id": "29",
+        "job_id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+        "attempt_id": "371",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:27.192Z",
+        "request_finished_at": "2026-11-15T13:04:29.482Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 420,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9adde2685b",
+        "http_status": 200
+      },
+      {
+        "id": "30",
+        "job_id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+        "attempt_id": "372",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:27.666Z",
+        "request_finished_at": "2026-11-15T13:04:30.392Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 473,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9addf26c93",
+        "http_status": 200
+      },
+      {
+        "id": "31",
+        "job_id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+        "attempt_id": "373",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:29.509Z",
+        "request_finished_at": "2026-11-15T13:04:32.097Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 456,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9ade12646c",
+        "http_status": 200
+      },
+      {
+        "id": "32",
+        "job_id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+        "attempt_id": "374",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:30.413Z",
+        "request_finished_at": "2026-11-15T13:04:32.877Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 442,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9ade226514",
+        "http_status": 200
+      },
+      {
+        "id": "33",
+        "job_id": "a1c47425-adac-4293-8d70-ba8767667e78",
+        "attempt_id": "375",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:32.142Z",
+        "request_finished_at": "2026-11-15T13:04:34.668Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 482,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9ade32669f",
+        "http_status": 200
+      },
+      {
+        "id": "34",
+        "job_id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+        "attempt_id": "376",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:32.896Z",
+        "request_finished_at": "2026-11-15T13:04:35.332Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 442,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9ade42651a",
+        "http_status": 200
+      },
+      {
+        "id": "35",
+        "job_id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+        "attempt_id": "377",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:04:34.689Z",
+        "request_finished_at": "2026-11-15T13:04:37.165Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 452,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9ade626523",
+        "http_status": 200
+      }
+    ],
+    "transcripts": [
+      {
+        "job_id": "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "70b54666-b693-4007-a075-291c0beceeb3",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "953f49ea-f008-46b4-9004-cb5105d4380f",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "c654724a-6f3c-47ab-a907-9fc35c07da35",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "95762ee6-bc61-4b5d-b579-1d6e820b21d5",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "8d5efed6-29ce-462c-bb55-c254f4883a96",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "1ac0188c-357c-4507-8daf-824d18693ab2",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "cd115c09-0936-4188-b59a-e53d15275ed9",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "8342101e-d82e-4ba3-830a-5cc2adc161de",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "62aed43e-ca87-40ee-8fb6-19cee457f849",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "a1c47425-adac-4293-8d70-ba8767667e78",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "87d73c92-4b10-41f1-a894-b82affdf76f2",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      },
+      {
+        "job_id": "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      }
+    ],
+    "injected_faults": [],
+    "captured_at": "2026-11-15T13:04:37.558Z"
+  }
+}

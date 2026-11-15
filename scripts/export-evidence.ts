@@ -14,6 +14,7 @@ const cases = [
   "H1",
   "F1",
   "F2",
+  "F2_MIXED",
   "F3",
   "F4",
   "F5",
@@ -52,6 +53,10 @@ for (const name of cases) {
   });
 }
 await copyFile("test-results/ui/result.json", join(root, "ui-result.json"));
+await copyFile(
+  "test-results/dashboard/result.json",
+  join(root, "dashboard-result.json"),
+);
 await copyFile(
   "test-results/contracts.json",
   join(root, "contract-result.json"),

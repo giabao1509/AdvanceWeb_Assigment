@@ -110,7 +110,18 @@ export function validateLlm(
   }
 }
 export async function assertPublicEndpoint(baseUrl: string) {
-  const records = await lookup(new URL(baseUrl).hostname, { all: true });
+  let records;
+  try {
+    records = await lookup(new URL(baseUrl).hostname, { all: true });
+  } catch (e) {
+    const temporary = (e as { code?: string }).code === "EAI_AGAIN";
+    throw new LabError(
+      temporary ? "PROVIDER_DNS_TEMPORARY" : "PROVIDER_DNS_FAILED",
+      "Không phân giải được hostname của provider trước khi gọi AI. Kiểm tra DNS/mạng và base URL.",
+      temporary,
+      503,
+    );
+  }
   if (
     !records.length ||
     records.some((r) => ipaddr.process(r.address).range() !== "unicast")

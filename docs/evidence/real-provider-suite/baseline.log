@@ -1,0 +1,5 @@
+
+> block8-broker-lab@0.0.0 baseline E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx scripts/baseline.ts "--allow-paid"
+
+{"run_id":"B0-657c67d9-5541-4588-b89c-5a0bb534ecd2","status":"PASS","mean_ms":3576.2782399999996}

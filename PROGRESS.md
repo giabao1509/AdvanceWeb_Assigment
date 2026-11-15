@@ -22,8 +22,17 @@ Git commit/tag cục bộ đã được người dùng cho phép; không push.
 - F2/F4 dùng lỗi được chèn trước provider; F3/NO_TRANSCRIPT dùng lỗi đầu vào được chèn. Events và số lần gọi thật được ghi riêng, không gắn nhãn phản hồi giả là phản hồi provider. F7 dùng barrier chờ bản mới commit rồi cho bản cũ tiếp tục, vẫn gọi provider thật cho cả hai bản.
 - Giới hạn gọi chung dùng advisory transaction lock; contract đã kiểm tra hai job ở hai run cùng execution chỉ lấy được một reservation khi ngân sách bằng 1. Failure dừng các case tiếp theo; refresh không phát sinh generation.
 - Đã kiểm chứng offline: TypeScript, format, 22 unit tests, 4 BYOK checks, 10 contract checks (gồm trigger chặn mock mới), 15 message API checks và 18 UI checks PASS, không generation. Unit bổ sung bảo đảm tắt lab và job mock cũ không rơi vào generation thật.
-- F3 và NO_TRANSCRIPT đã chạy qua UI ở pipeline mới: 10 kiểm tra smoke PASS, 0 lời gọi provider, dọn queue/DLQ sau test. Chưa đánh PASS các case generation của phiên bản mới khi chưa có smoke có phí được cho phép.
-- Bằng chứng chuyển đổi ở `docs/evidence/real-provider-transition/`; bộ lịch sử giữ nguyên. Smoke có generation H0/F2/F4 đã chuẩn bị giới hạn 1 lời gọi mỗi lượt, chờ câu trả lời về ngân sách trước khi chạy.
+- F3 và NO_TRANSCRIPT đã chạy qua UI ở pipeline mới: 10 kiểm tra smoke PASS, 0 lời gọi provider, dọn queue/DLQ sau test. Snapshot trước khi được cấp quyền chạy có phí nằm tại `docs/evidence/real-provider-transition/`.
+
+## Nghiệm thu toàn bộ case bằng API thật — 15/11/2026
+
+- Người dùng cho phép chạy toàn bộ case có phí và chấp nhận chèn lỗi có nhãn trước provider. Bộ 8 case qua UI cùng F2_MIXED đã PASS; 27 kiểm tra UI end-to-end PASS. H1 có đủ 20 jobs DONE ở cả hai worker, duplicate không thêm lời gọi.
+- F1/F5/F6/F8 SIGKILL/restart thật đều PASS. F8 có 2 lời gọi thật và 1 summary; F6 giữ 2 orphan jobs không tự publish. B0 V0: 5 yêu cầu đồng bộ thật PASS, trung bình 3576.28 ms.
+- Tổng 13 case runner PASS với 54 assertions. Bộ đạt có 44 invocation records: 41 thành công, 3 phản hồi 429 thật trong F6 được retry thành công. Các lỗi chèn F2/F4 ghi riêng, không tính thành lời gọi provider.
+- Lượt đầu H0 PASS, H1 chỉ 19/20 DONE: một job có transcript nhưng lỗi trước khi có invocation record. Giữ nguyên FAIL và raw evidence tại `real-provider-suite/initial-failure/`; log cũ không đủ kết luận nguyên nhân chính xác. Sau bổ sung chẩn đoán an toàn và phân loại DNS/SDK connection errors, lượt sau đạt toàn bộ case. Lượt đầu có thêm 20 invocations thành công; tổng hai lượt là 64 records, gồm 61 thành công và 3 phản hồi 429.
+- Kiểm tra cuối: TypeScript/format, 29 unit tests, 4 BYOK DB checks, 10 contract checks, 15 message API checks và 18 UI offline checks PASS. Không generation trong các kiểm tra offline.
+- Đã dọn dữ liệu qua UI: dọn sau suite UI, rồi archive 15 jobs của baseline/demos (giữ nguyên trạng thái và 2 orphan jobs). Tất cả queue/DLQ ready=0, unacked=0; 5 services healthy, dashboard sẵn sàng cho lượt mới.
+- Bằng chứng tại `docs/evidence/real-provider-suite/`: 31 raw artifacts đã đối chiếu SHA-256, provider audit, log, ảnh và kết quả cleanup. Các bộ evidence cũ giữ nguyên.
 
 ## Bổ sung UI 14/11/2026
 

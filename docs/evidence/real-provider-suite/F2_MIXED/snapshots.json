@@ -1,0 +1,374 @@
+{
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "message_id": "29606eaa-7d96-43a7-8c85-b1cbd66e0113",
+          "video_id": "F2_MIXED-e8bead69-6ef3-4199-a94d-8e4324380208:V1",
+          "version": 1,
+          "execution_mode": "V2",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "8cb49835-0dd5-48d8-9e55-4efa1d0e4d47",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "F2_MIXED-e8bead69-6ef3-4199-a94d-8e4324380208",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T13:11:07.801Z",
+          "created_at": "2026-11-15T13:11:07.710Z",
+          "updated_at": "2026-11-15T13:11:18.571Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        }
+      ],
+      "summaries": [
+        {
+          "id": "577ea3bc-1ad1-41ab-a1e7-1e5fef873508",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "video_id": "F2_MIXED-e8bead69-6ef3-4199-a94d-8e4324380208:V1",
+          "version": 1,
+          "content": "## Tổng quan\n\nDiễn giả kể lại trải nghiệm cá nhân khi thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock. Ông thử làm một điều gì đó mới trong vòng 30 ngày để thay đổi cảm giác sống mòn.\n\n## Ý chính\n\n- 30 ngày là khoảng thời gian đủ để thêm vào hoặc loại bỏ một thói quen.\n- Thời gian trở nên đáng nhớ hơn thay vì bị lãng quên, ví dụ thử thách chụp mỗi ngày một bức ảnh.\n- Khi thực hiện nhiều thử thách 30 ngày, sự tự tin tăng lên: từ nhân viên dính chặt vào bàn làm việc thành người đạp xe đi làm, thậm chí leo lên đỉnh Kilimanjaro.\n- Nếu đủ khát khao, có thể làm mọi việc trong 30 ngày, ví dụ viết tiểu thuyết 500.000 từ trong tháng 11 bằng cách viết 1.667 từ mỗi ngày.\n- Những thay đổi nhỏ, dễ duy trì sẽ dễ trở thành thói quen hơn là thử thách lớn lao.\n\n## Kết luận\n\n30 ngày tới sẽ qua đi dù muốn hay không. Diễn giả khuyến khích mọi người nghĩ về điều mình luôn muốn thử và bắt đầu thực hiện trong 30 ngày tới.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T13:11:18.571Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "418",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "message_id": "29606eaa-7d96-43a7-8c85-b1cbd66e0113",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:11:07.800Z",
+          "finished_at": "2026-11-15T13:11:11.538Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "LAB_INJECTED_429"
+        },
+        {
+          "id": "419",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "message_id": "29606eaa-7d96-43a7-8c85-b1cbd66e0113",
+          "attempt_no": 2,
+          "replay_generation": 0,
+          "worker_id": "worker-2",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:11:12.617Z",
+          "finished_at": "2026-11-15T13:11:12.663Z",
+          "result": "TRANSIENT_ERROR",
+          "error_type": "TransientError",
+          "error_code": "LAB_INJECTED_503"
+        },
+        {
+          "id": "420",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "message_id": "29606eaa-7d96-43a7-8c85-b1cbd66e0113",
+          "attempt_no": 3,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T13:11:15.769Z",
+          "finished_at": "2026-11-15T13:11:18.571Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "id": "1206",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T13:11:07.809Z"
+        },
+        {
+          "id": "1207",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "lab-controls",
+          "event": "LAB_FAULT_INJECTED",
+          "detail": {
+            "phase": "before_provider",
+            "source": "lab_injection",
+            "http_status": 429,
+            "provider_called": false
+          },
+          "created_at": "2026-11-15T13:11:11.535Z"
+        },
+        {
+          "id": "1208",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-1",
+          "event": "PROCESSING_ERROR",
+          "detail": {
+            "code": "LAB_INJECTED_429",
+            "name": "TransientError",
+            "status": 503,
+            "cause_code": null
+          },
+          "created_at": "2026-11-15T13:11:11.536Z"
+        },
+        {
+          "id": "1209",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-1",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 1000,
+            "attempt_id": "418"
+          },
+          "created_at": "2026-11-15T13:11:11.615Z"
+        },
+        {
+          "id": "1210",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:11:11.619Z"
+        },
+        {
+          "id": "1211",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "lab-controls",
+          "event": "LAB_FAULT_INJECTED",
+          "detail": {
+            "phase": "before_provider",
+            "source": "lab_injection",
+            "http_status": 503,
+            "provider_called": false
+          },
+          "created_at": "2026-11-15T13:11:12.657Z"
+        },
+        {
+          "id": "1212",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-2",
+          "event": "PROCESSING_ERROR",
+          "detail": {
+            "code": "LAB_INJECTED_503",
+            "name": "TransientError",
+            "status": 503,
+            "cause_code": null
+          },
+          "created_at": "2026-11-15T13:11:12.659Z"
+        },
+        {
+          "id": "1213",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-2",
+          "event": "RETRY_CONFIRMED",
+          "detail": {
+            "delay_ms": 3000,
+            "attempt_id": "419"
+          },
+          "created_at": "2026-11-15T13:11:12.769Z"
+        },
+        {
+          "id": "1214",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-2",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:11:12.773Z"
+        },
+        {
+          "id": "1215",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "420"
+          },
+          "created_at": "2026-11-15T13:11:18.576Z"
+        },
+        {
+          "id": "1216",
+          "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T13:11:18.579Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-15T13:11:19.022Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 6,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 1,
+          "messages": 1,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 6,
+          "messages_unacknowledged": 0,
+          "messages": 6,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 1,
+          "messages_unacknowledged": 0,
+          "messages": 1,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "real_provider": [
+      {
+        "id": "62",
+        "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+        "attempt_id": "420",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T13:11:15.785Z",
+        "request_finished_at": "2026-11-15T13:11:18.569Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 402,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9af7726d76",
+        "http_status": 200
+      }
+    ],
+    "transcripts": [
+      {
+        "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      }
+    ],
+    "injected_faults": [
+      {
+        "id": "1207",
+        "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+        "worker_id": "lab-controls",
+        "event": "LAB_FAULT_INJECTED",
+        "detail": {
+          "phase": "before_provider",
+          "source": "lab_injection",
+          "http_status": 429,
+          "provider_called": false
+        },
+        "created_at": "2026-11-15T13:11:11.535Z"
+      },
+      {
+        "id": "1211",
+        "job_id": "e49a18ee-22e9-41fb-87cf-4e3458ed302f",
+        "worker_id": "lab-controls",
+        "event": "LAB_FAULT_INJECTED",
+        "detail": {
+          "phase": "before_provider",
+          "source": "lab_injection",
+          "http_status": 503,
+          "provider_called": false
+        },
+        "created_at": "2026-11-15T13:11:12.657Z"
+      }
+    ],
+    "captured_at": "2026-11-15T13:11:19.026Z"
+  }
+}

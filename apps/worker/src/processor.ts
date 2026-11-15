@@ -105,6 +105,20 @@ export async function processJob(
       await crashMarker(job, "before_llm_call", worker);
       result = await realGenerate(job, transcript, attempt.id);
     } catch (e) {
+      const err = e as {
+        name?: string;
+        code?: string;
+        status?: number;
+        cause?: { code?: string };
+      };
+      const safeCode = (v: unknown) =>
+        typeof v === "string" && /^[A-Za-z0-9_]{1,80}$/.test(v) ? v : null;
+      await event(job.id, worker, "PROCESSING_ERROR", {
+        name: safeCode(err.name),
+        code: safeCode(err.code),
+        cause_code: safeCode(err.cause?.code),
+        status: Number.isInteger(err.status) ? err.status : null,
+      }).catch(() => {});
       return { ok: false as const, error: typedError(e) };
     }
     await crashMarker(job, "after_llm_before_commit", worker);

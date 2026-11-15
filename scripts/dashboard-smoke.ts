@@ -122,6 +122,16 @@ try {
     (x) => x.status !== "RUNNING",
     1800000,
   );
+  if (finished.status !== "PASS") {
+    await writeFile(
+      "test-results/dashboard/failed-execution.json",
+      JSON.stringify(finished, null, 2),
+    );
+    throw new Error(
+      finished.message ||
+        "Real suite failed; evidence retained, no additional cases started.",
+    );
+  }
   record(
     "all eight cases finish with recorded assertions",
     finished.status === "PASS" &&
@@ -188,7 +198,7 @@ try {
     () =>
       fetch(`${base}/api/lab/executions/${variant.id}`).then((r) => r.json()),
     (x) => x.status !== "RUNNING",
-    30000,
+    600000,
   );
   record(
     "individual variant works through UI",

@@ -34,7 +34,10 @@ it("ordinary real jobs bypass lab fault controls", async () => {
   expect(query).not.toHaveBeenCalled();
 });
 it("legacy mock jobs never fall through into real generation", async () => {
-  const query = vi.spyOn(pool, "query");
+  const query = vi
+    .spyOn(pool, "query")
+    .mockResolvedValue({ rows: [], rowCount: 1 } as never);
+  const fetch = vi.spyOn(globalThis, "fetch");
   const result = await processJob(
     job({ provider_mode: "mock" }),
     { id: 1 },
@@ -45,5 +48,10 @@ it("legacy mock jobs never fall through into real generation", async () => {
     ok: false,
     error: { code: "LEGACY_MOCK_JOB", transient: false },
   });
-  expect(query).not.toHaveBeenCalled();
+  expect(fetch).not.toHaveBeenCalled();
+  expect(
+    query.mock.calls.every((args) =>
+      String(args[0]).startsWith("INSERT INTO process_events"),
+    ),
+  ).toBe(true);
 });

@@ -1,0 +1,65 @@
+{
+  "status": "FAIL",
+  "created_at": "2026-11-15T13:04:38.065Z",
+  "checks": [
+    {
+      "name": "actions require the local lab header",
+      "passed": true
+    },
+    {
+      "name": "cross-origin action rejected",
+      "passed": true
+    },
+    {
+      "name": "arbitrary case/command rejected",
+      "passed": true
+    },
+    {
+      "name": "infrastructure demos cannot run through automatic endpoint",
+      "passed": true
+    },
+    {
+      "name": "technical tables collapsed by default",
+      "passed": true
+    },
+    {
+      "name": "single-case selector collapsed by default",
+      "passed": true
+    },
+    {
+      "name": "run all starts from the UI",
+      "passed": true
+    },
+    {
+      "name": "another start is rejected while running",
+      "passed": true
+    },
+    {
+      "name": "cleanup rejected while a test is running",
+      "passed": true
+    },
+    {
+      "name": "real submission blocked during tests without calling provider",
+      "passed": true
+    },
+    {
+      "name": "reload restores the same execution",
+      "passed": true
+    },
+    {
+      "name": "all eight cases finish with recorded assertions",
+      "passed": false
+    },
+    {
+      "name": "F2 uses slide sequence 429,429,200",
+      "passed": false
+    },
+    {
+      "name": "dashboard smoke completed",
+      "passed": false
+    }
+  ],
+  "issues": [
+    "Cannot read properties of undefined (reading 'evidence')"
+  ]
+}

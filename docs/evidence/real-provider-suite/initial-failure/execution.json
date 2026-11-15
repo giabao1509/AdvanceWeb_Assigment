@@ -1,0 +1,190 @@
+{
+  "id": "1db10c72-32a1-48d0-a877-eae0e1719251",
+  "kind": "TEST",
+  "status": "FAIL",
+  "case_ids": [
+    "H0",
+    "H1",
+    "F2",
+    "F3",
+    "F4",
+    "F7",
+    "NO_TRANSCRIPT",
+    "MODE_POLICY"
+  ],
+  "current_case": null,
+  "results": [
+    {
+      "actual": {
+        "job_status": "DONE",
+        "http_status": 202,
+        "attempt_count": 1,
+        "llm_call_count": 1,
+        "status_at_response": "QUEUED",
+        "response_latency_ms": 124.48864500000002
+      },
+      "run_id": "H0-a7b17102-73ff-41fc-b98b-018cf5d77f1e",
+      "status": "PASS",
+      "case_id": "H0",
+      "evidence": {
+        "job_ids": [
+          "284b29c4-fcc4-47d1-8aec-588b77b2ab3d"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "http_status": 202,
+        "attempt_count": 1,
+        "summary_count": 1,
+        "llm_call_count": 1
+      },
+      "assertions": [
+        {
+          "name": "202 before work completes",
+          "actual": [
+            202,
+            "QUEUED"
+          ],
+          "passed": true,
+          "expected": "202 / QUEUED"
+        },
+        {
+          "name": "publisher confirmed",
+          "actual": [
+            "PUBLISH_CONFIRMED",
+            "SUMMARY_COMMITTED",
+            "ACK_SENT"
+          ],
+          "passed": true,
+          "expected": true
+        },
+        {
+          "name": "one successful attempt / summary / call",
+          "actual": [
+            1,
+            1,
+            1
+          ],
+          "passed": true,
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "ACK after commit",
+          "actual": [
+            "1007",
+            "1008"
+          ],
+          "passed": true,
+          "expected": true
+        }
+      ],
+      "created_at": "2026-11-15T13:03:46.314Z",
+      "finished_at": "2026-11-15T13:03:56.151Z",
+      "execution_id": "1db10c72-32a1-48d0-a877-eae0e1719251",
+      "fault_source": "none",
+      "input_source": "youtube_captions",
+      "provider_mode": "real",
+      "execution_mode": "V1",
+      "application_version": "V1"
+    },
+    {
+      "actual": {
+        "workers": [
+          "worker-2",
+          "worker-1"
+        ],
+        "done_jobs": 19,
+        "summary_count": 19,
+        "llm_call_count": 19
+      },
+      "run_id": "H1-6cf8c66b-f022-4534-b50d-1caa7ea9a0e5",
+      "status": "FAIL",
+      "case_id": "H1",
+      "evidence": {
+        "job_ids": [
+          "5a1f74b0-fd2c-4abb-8356-098af8c46644",
+          "f5d47675-e8bd-44f9-9f5f-74f5e6e25f68",
+          "c654724a-6f3c-47ab-a907-9fc35c07da35",
+          "cd115c09-0936-4188-b59a-e53d15275ed9",
+          "87d73c92-4b10-41f1-a894-b82affdf76f2",
+          "a1c47425-adac-4293-8d70-ba8767667e78",
+          "8342101e-d82e-4ba3-830a-5cc2adc161de",
+          "8d5efed6-29ce-462c-bb55-c254f4883a96",
+          "1ac0188c-357c-4507-8daf-824d18693ab2",
+          "2fc227e9-1aaa-4400-af71-683fb9cbf08b",
+          "953f49ea-f008-46b4-9004-cb5105d4380f",
+          "62aed43e-ca87-40ee-8fb6-19cee457f849",
+          "70b54666-b693-4007-a075-291c0beceeb3",
+          "ab79d55a-f801-4671-b275-fe05dea3f3d4",
+          "913d45a2-8ee6-44b4-bc7e-c012ba129535",
+          "bf3ff0af-31b4-46d4-a6e3-21c64877c63b",
+          "ba0fec47-db68-4bc1-a419-959b1dc7d47d",
+          "95762ee6-bc61-4b5d-b579-1d6e820b21d5",
+          "349de59f-8ffd-40c3-a3c3-5a0bf9ed9c5a",
+          "41fdd9c5-30a0-4dc4-8c44-8d1b78f96ea2"
+        ],
+        "artifacts": [
+          "snapshots.json",
+          "result.json"
+        ],
+        "process_events": []
+      },
+      "expected": {
+        "done_jobs": 20,
+        "worker_count": 2,
+        "summary_count": 20,
+        "llm_call_count": 20
+      },
+      "assertions": [
+        {
+          "name": "20 jobs accepted and done",
+          "actual": 19,
+          "passed": false,
+          "expected": 20
+        },
+        {
+          "name": "both workers process jobs",
+          "actual": [
+            "worker-2",
+            "worker-1"
+          ],
+          "passed": true,
+          "expected": 2
+        },
+        {
+          "name": "one summary and success per job",
+          "actual": 19,
+          "passed": false,
+          "expected": 20
+        },
+        {
+          "name": "duplicate delivery does not call LLM again",
+          "actual": 19,
+          "passed": false,
+          "expected": 20
+        }
+      ],
+      "created_at": "2026-11-15T13:03:56.518Z",
+      "finished_at": "2026-11-15T13:04:37.561Z",
+      "execution_id": "1db10c72-32a1-48d0-a877-eae0e1719251",
+      "fault_source": "none",
+      "input_source": "youtube_captions",
+      "provider_mode": "real",
+      "execution_mode": "V1",
+      "application_version": "V1"
+    }
+  ],
+  "message": "Case H1 ch\u01b0a \u0111\u1ea1t. \u0110\u00e3 d\u1eebng l\u01b0\u1ee3t \u0111\u1ec3 tr\u00e1nh g\u1ecdi API th\u1eadt th\u00eam; xem b\u1eb1ng ch\u1ee9ng v\u00e0 job \u0111\u00e3 g\u1eedi.",
+  "created_at": "2026-11-15T13:03:45.904Z",
+  "finished_at": "2026-11-15T13:04:37.636Z",
+  "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+  "max_real_calls": 40
+}

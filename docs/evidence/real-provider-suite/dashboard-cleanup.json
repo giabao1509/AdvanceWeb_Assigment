@@ -1,0 +1,44 @@
+{
+  "cleared": {
+    "removed_messages": 6,
+    "archived_jobs": 54,
+    "archive_id": "165854d4-32aa-4db6-8e63-876b121b0252"
+  },
+  "queues_after": [
+    {
+      "name": "summaries",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 2,
+      "durable": true
+    },
+    {
+      "name": "summaries.dlq",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry.3s",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry.9s",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    }
+  ]
+}

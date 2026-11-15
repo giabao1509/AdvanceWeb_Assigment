@@ -1,0 +1,243 @@
+{
+  "run_id": "F5-f1dfff39-a779-4c97-8848-4bfba0059a35",
+  "execution_id": null,
+  "case_id": "F5",
+  "application_version": "V3",
+  "execution_mode": "V3",
+  "provider_mode": "real",
+  "input_source": "youtube_captions",
+  "fault_source": "none",
+  "status": "PASS",
+  "created_at": "2026-11-15T13:14:06.991Z",
+  "finished_at": "2026-11-15T13:14:27.052Z",
+  "expected": {
+    "marker": "after_commit_before_ack",
+    "summary_count": 1,
+    "llm_call_count": 1,
+    "redelivered": true
+  },
+  "actual": {
+    "job_status": "DONE",
+    "summary_count": 1,
+    "llm_call_count": 1,
+    "attempt_results": [
+      "SUCCEEDED",
+      "DUPLICATE"
+    ]
+  },
+  "assertions": [
+    {
+      "name": "broker observes unacked delivery at marker",
+      "passed": true,
+      "expected": true,
+      "actual": [
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0
+        },
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 1
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0
+        }
+      ]
+    },
+    {
+      "name": "container actually killed with SIGKILL",
+      "passed": true,
+      "expected": 137,
+      "actual": "15a696239322a45040a5394ac18268f1704c6e3fb851c2a24533e868a8ca72be|0|exited|137|2026-11-15T13:14:03.841860835Z|2026-11-15T13:14:18.131559221Z"
+    },
+    {
+      "name": "snapshot at crash boundary",
+      "passed": true,
+      "expected": {
+        "status": "DONE",
+        "summaries": 1,
+        "real_calls": 1
+      },
+      "actual": {
+        "status": "DONE",
+        "summaries": 1,
+        "real_calls": 1
+      }
+    },
+    {
+      "name": "redelivery completes with one summary",
+      "passed": true,
+      "expected": true,
+      "actual": {
+        "job_status": "DONE",
+        "summary_count": 1,
+        "llm_call_count": 1,
+        "attempt_results": [
+          "SUCCEEDED",
+          "DUPLICATE"
+        ]
+      }
+    },
+    {
+      "name": "real provider calls expose external-call boundary",
+      "passed": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "name": "attempt history explains recovery",
+      "passed": true,
+      "expected": "DUPLICATE",
+      "actual": [
+        "SUCCEEDED",
+        "DUPLICATE"
+      ]
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "c2255260-173e-4060-b6fc-808907815884"
+    ],
+    "process_events": [
+      {
+        "operation": [
+          "stop",
+          "-t",
+          "1",
+          "worker-2"
+        ],
+        "started_at": "2026-11-15T13:14:07.094Z",
+        "finished_at": "2026-11-15T13:14:07.705Z",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": " Container block8-broker-worker-2-1 Stopping \n Container block8-broker-worker-2-1 Stopped \n"
+      },
+      {
+        "operation": [
+          "ps",
+          "-a",
+          "-q",
+          "worker-1"
+        ],
+        "started_at": "2026-11-15T13:14:16.027Z",
+        "finished_at": "2026-11-15T13:14:16.271Z",
+        "exit_code": 0,
+        "stdout": "15a696239322a45040a5394ac18268f1704c6e3fb851c2a24533e868a8ca72be\n",
+        "stderr": ""
+      },
+      {
+        "service": "worker-1",
+        "captured_at": "2026-11-15T13:14:16.370Z",
+        "state": "15a696239322a45040a5394ac18268f1704c6e3fb851c2a24533e868a8ca72be|32396|running|0|2026-11-15T13:14:03.841860835Z|2026-11-15T13:13:51.963275324Z"
+      },
+      {
+        "operation": [
+          "exec",
+          "-T",
+          "rabbitmq",
+          "rabbitmqctl",
+          "list_queues",
+          "name",
+          "messages_ready",
+          "messages_unacknowledged",
+          "--formatter",
+          "json"
+        ],
+        "started_at": "2026-11-15T13:14:16.370Z",
+        "finished_at": "2026-11-15T13:14:17.713Z",
+        "exit_code": 0,
+        "stdout": "[\n{\"name\":\"summaries.retry\",\"messages_ready\":0,\"messages_unacknowledged\":0}\n,{\"name\":\"summaries.retry.9s\",\"messages_ready\":0,\"messages_unacknowledged\":0}\n,{\"name\":\"summaries.retry.3s\",\"messages_ready\":0,\"messages_unacknowledged\":0}\n,{\"name\":\"summaries\",\"messages_ready\":0,\"messages_unacknowledged\":1}\n,{\"name\":\"summaries.dlq\",\"messages_ready\":0,\"messages_unacknowledged\":0}\n]\n",
+        "stderr": ""
+      },
+      {
+        "operation": [
+          "kill",
+          "-s",
+          "SIGKILL",
+          "worker-1"
+        ],
+        "started_at": "2026-11-15T13:14:17.796Z",
+        "finished_at": "2026-11-15T13:14:18.402Z",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": " Container block8-broker-worker-1-1 Killing \n Container block8-broker-worker-1-1 Killed \n"
+      },
+      {
+        "operation": [
+          "ps",
+          "-a",
+          "-q",
+          "worker-1"
+        ],
+        "started_at": "2026-11-15T13:14:18.402Z",
+        "finished_at": "2026-11-15T13:14:18.701Z",
+        "exit_code": 0,
+        "stdout": "15a696239322a45040a5394ac18268f1704c6e3fb851c2a24533e868a8ca72be\n",
+        "stderr": ""
+      },
+      {
+        "service": "worker-1",
+        "captured_at": "2026-11-15T13:14:18.823Z",
+        "state": "15a696239322a45040a5394ac18268f1704c6e3fb851c2a24533e868a8ca72be|0|exited|137|2026-11-15T13:14:03.841860835Z|2026-11-15T13:14:18.131559221Z"
+      },
+      {
+        "operation": [
+          "start",
+          "worker-2"
+        ],
+        "started_at": "2026-11-15T13:14:18.991Z",
+        "finished_at": "2026-11-15T13:14:20.503Z",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": " Container block8-broker-rabbitmq-1 Waiting \n Container block8-broker-postgres-1 Waiting \n Container block8-broker-postgres-1 Healthy \n Container block8-broker-rabbitmq-1 Healthy \n Container block8-broker-api-1 Waiting \n Container block8-broker-api-1 Healthy \n Container block8-broker-worker-2-1 Starting \n Container block8-broker-worker-2-1 Started \n"
+      },
+      {
+        "operation": [
+          "start",
+          "worker-1",
+          "worker-2"
+        ],
+        "started_at": "2026-11-15T13:14:22.070Z",
+        "finished_at": "2026-11-15T13:14:23.578Z",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": " Container block8-broker-postgres-1 Waiting \n Container block8-broker-rabbitmq-1 Waiting \n Container block8-broker-postgres-1 Healthy \n Container block8-broker-rabbitmq-1 Healthy \n Container block8-broker-api-1 Waiting \n Container block8-broker-api-1 Waiting \n Container block8-broker-api-1 Healthy \n Container block8-broker-api-1 Healthy \n Container block8-broker-worker-1-1 Starting \n Container block8-broker-worker-1-1 Started \n"
+      },
+      {
+        "operation": [
+          "logs",
+          "--no-color",
+          "--since",
+          "2026-11-15T13:14:06.991Z",
+          "api",
+          "worker-1",
+          "worker-2",
+          "rabbitmq"
+        ],
+        "started_at": "2026-11-15T13:14:26.658Z",
+        "finished_at": "2026-11-15T13:14:26.974Z",
+        "exit_code": 0,
+        "stdout": "worker-1-1  | {\"event\":\"SUMMARY_COMMITTED\",\"job_id\":\"c2255260-173e-4060-b6fc-808907815884\",\"worker_id\":\"worker-1\",\"pid\":36,\"attempt_id\":\"428\"}\nworker-1-1  | {\"event\":\"CRASH_MARKER\",\"job_id\":\"c2255260-173e-4060-b6fc-808907815884\",\"worker_id\":\"worker-1\",\"pid\":36,\"marker\":\"after_commit_before_ack\"}\nworker-1-1  | \nworker-1-1  | > block8-broker-lab@0.0.0 worker /app\nworker-1-1  | > tsx apps/worker/src/main.ts\nworker-1-1  | \nworker-1-1  | {\"event\":\"WORKER_CONNECTED\",\"job_id\":null,\"worker_id\":\"worker-1\",\"pid\":36}\nworker-2-1  |  ELIFECYCLE  Command failed.\nworker-2-1  | \nworker-2-1  | > block8-broker-lab@0.0.0 worker /app\nworker-2-1  | > tsx apps/worker/src/main.ts\nworker-2-1  | \nworker-2-1  | {\"event\":\"WORKER_CONNECTED\",\"job_id\":null,\"worker_id\":\"worker-2\",\"pid\":36}\nworker-2-1  | {\"event\":\"DUPLICATE_COMMITTED\",\"job_id\":\"c2255260-173e-4060-b6fc-808907815884\",\"worker_id\":\"worker-2\",\"pid\":36}\nworker-2-1  | {\"event\":\"ACK_SENT\",\"job_id\":\"c2255260-173e-4060-b6fc-808907815884\",\"worker_id\":\"worker-2\",\"pid\":36}\napi-1       | {\"level\":30,\"time\":1794748446996,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l3\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748447085,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l3\",\"res\":{\"statusCode\":200},\"responseTime\":89.33046099997591,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748447485,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l4\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"127.0.0.1\",\"remotePort\":33058},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748447565,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l4\",\"res\":{\"statusCode\":200},\"responseTime\":80.14263799996115,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748447715,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l5\",\"req\":{\"method\":\"POST\",\"url\":\"/summaries\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"event\":\"PUBLISH_CONFIRMED\",\"job_id\":\"c2255260-173e-4060-b6fc-808907815884\",\"worker_id\":\"api\",\"pid\":36}\napi-1       | {\"level\":30,\"time\":1794748447808,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l5\",\"res\":{\"statusCode\":202},\"responseTime\":92.70128000003751,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748450725,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l6\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"127.0.0.1\",\"remotePort\":33066},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748450804,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l6\",\"res\":{\"statusCode\":200},\"responseTime\":78.60582300001988,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748453932,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l7\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"127.0.0.1\",\"remotePort\":49764},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748454005,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l7\",\"res\":{\"statusCode\":200},\"responseTime\":73.0768129999633,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748457150,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l8\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"127.0.0.1\",\"remotePort\":49778},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748457235,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l8\",\"res\":{\"statusCode\":200},\"responseTime\":85.02101000002585,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748460388,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l9\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"127.0.0.1\",\"remotePort\":49780},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748460469,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-l9\",\"res\":{\"statusCode\":200},\"responseTime\":81.1909020000021,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748463583,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-la\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748463618,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lb\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"127.0.0.1\",\"remotePort\":33818},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748463670,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-la\",\"res\":{\"statusCode\":200},\"responseTime\":87.04277900001034,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748463700,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lb\",\"res\":{\"statusCode\":200},\"responseTime\":82.33570599998347,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748464188,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lc\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748464277,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lc\",\"res\":{\"statusCode\":200},\"responseTime\":88.1395870000124,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748464793,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-ld\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748464877,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-ld\",\"res\":{\"statusCode\":200},\"responseTime\":84.19341200002236,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748465395,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-le\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748465471,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-le\",\"res\":{\"statusCode\":200},\"responseTime\":75.47253899998032,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748465986,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lf\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748466063,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lf\",\"res\":{\"statusCode\":200},\"responseTime\":76.66895300004398,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748466574,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lg\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"172.25.0.1\",\"remotePort\":40656},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748466654,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lg\",\"res\":{\"statusCode\":200},\"responseTime\":79.11936800001422,\"msg\":\"request completed\"}\napi-1       | {\"level\":30,\"time\":1794748466850,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lh\",\"req\":{\"method\":\"GET\",\"url\":\"/health\",\"host\":\"127.0.0.1:3000\",\"remoteAddress\":\"127.0.0.1\",\"remotePort\":33826},\"msg\":\"incoming request\"}\napi-1       | {\"level\":30,\"time\":1794748466929,\"pid\":36,\"hostname\":\"c189e1a22a86\",\"reqId\":\"req-lh\",\"res\":{\"statusCode\":200},\"responseTime\":79.19341899995925,\"msg\":\"request completed\"}\n",
+        "stderr": ""
+      }
+    ],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}

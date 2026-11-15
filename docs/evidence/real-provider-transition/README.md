@@ -1,5 +1,7 @@
 # Chuyển bỏ Mock-LLM — 15/11/2026
 
+Đây là snapshot trước khi người dùng cấp quyền chạy toàn bộ case có phí. Kết quả nghiệm thu API thật sau đó nằm tại [real-provider-suite](../real-provider-suite/README.md).
+
 Bản này dùng provider thật cho bước sinh tóm tắt và phụ đề YouTube thật cho input thành công. Không còn app/service/cổng Mock-LLM. Kết quả mock trước chuyển đổi vẫn là lịch sử, không được đổi nhãn thành real.
 
 Đã kiểm chứng:
@@ -13,4 +15,4 @@ Bản này dùng provider thật cho bước sinh tóm tắt và phụ đề You
 - `runs/*`: hai bộ result/snapshots raw cho negative cases; `manifest.json` ghi SHA-256 đã đối chiếu. `input_source=not_loaded` là đúng vì các case này dừng trước tải phụ đề.
 - `infrastructure.log`: 5 services healthy, queue/DLQ về 0, không còn job đang hiển thị sau cleanup.
 
-Chưa chạy smoke generation H0/F2/F4 hay toàn bộ H1/F1–F8 ở phiên bản chuyển đổi vì đang chờ giới hạn số lời gọi có phí. Không kết luận các case này PASS từ kết quả mock lịch sử. Script đã sẵn sàng: `pnpm.cmd exec tsx scripts/real-lab-smoke.ts --allow-paid`, giới hạn mỗi lượt H0/F2/F4 một lời gọi thật.
+Tại thời điểm snapshot này chưa chạy generation vì đang chờ quyền gọi có phí; không kết luận các case generation PASS từ kết quả mock lịch sử. Sau khi được cho phép, toàn bộ bộ case thật đã được chạy và lưu riêng tại `../real-provider-suite/`.

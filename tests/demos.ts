@@ -107,7 +107,7 @@ async function crash(e: Evidence, marker: string) {
       (d) =>
         d.jobs[0].status === "DONE" &&
         d.attempts.some((a) => a.redelivered && a.finished_at),
-      30000,
+      360000,
     );
     await until(
       () => dbSnapshot(e.ids),
