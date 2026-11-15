@@ -76,7 +76,7 @@ export function verdict(result: Row | null, executionStatus?: string) {
           : "Chưa có kết luận",
       tone: "neutral",
       description:
-        "Chỉ kết luận sau khi bộ kiểm thử đã đối chiếu đủ điều kiện.",
+        "Chỉ kết luận sau khi có đủ dữ liệu để đối chiếu các điều kiện.",
     };
   if (result.provider_mode !== "real")
     return {

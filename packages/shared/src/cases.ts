@@ -1,3 +1,4 @@
+import { demoSteps } from "./demos.js";
 export const labCases = [
   {
     id: "B0",
@@ -5,10 +6,7 @@ export const labCases = [
     kind: "demo",
     title: "Xử lý trực tiếp",
     description: "Đo 5 yêu cầu xử lý trực tiếp bằng API thật.",
-    steps: [
-      "Chạy pnpm.cmd baseline --allow-paid trong terminal.",
-      "Chờ đủ 5 kết quả và xem thời gian phản hồi trong lịch sử.",
-    ],
+    steps: demoSteps.B0.map((s) => `${s.label}: ${s.observe}`),
   },
   {
     id: "H0",
@@ -90,11 +88,7 @@ export const labCases = [
     title: "Worker dừng trước khi gọi AI",
     description:
       "Kill worker thật trước lời gọi AI; broker giao lại message, chỉ có một lời gọi thành công.",
-    steps: [
-      "Mở terminal tại thư mục dự án.",
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F1 --allow-paid.",
-      "Theo dõi bộ xử lý mất kết nối rồi khởi động lại. Chọn lần chạy trong Lịch sử để xem message được giao lại và số lần gọi AI.",
-    ],
+    steps: demoSteps.F1.map((s) => `${s.label}: ${s.observe}`),
   },
   {
     id: "F5",
@@ -103,11 +97,7 @@ export const labCases = [
     title: "Worker dừng sau khi lưu kết quả",
     description:
       "Kill sau commit, trước ACK. Message được giao lại nhưng không tạo thêm tóm tắt hoặc gọi AI.",
-    steps: [
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F5 --allow-paid trong terminal.",
-      "Quan sát bộ xử lý phục hồi và nhận ra message đã hoàn tất.",
-      "Chọn lần chạy trong Lịch sử: vẫn chỉ một bản tóm tắt và một lời gọi AI.",
-    ],
+    steps: demoSteps.F5.map((s) => `${s.label}: ${s.observe}`),
   },
   {
     id: "F6",
@@ -116,11 +106,7 @@ export const labCases = [
     title: "Broker khởi động lại và khoảng trống publish",
     description:
       "Kiểm tra message bền vững qua restart, lỗi 503 và job đã lưu nhưng chưa publish.",
-    steps: [
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F6 --allow-paid trong terminal.",
-      "Theo dõi broker dừng và hoạt động lại; không gửi yêu cầu thật trong lúc demo.",
-      "Chọn lần chạy trong Lịch sử để xem 5 message được giữ lại và các yêu cầu chưa gửi được.",
-    ],
+    steps: demoSteps.F6.map((s) => `${s.label}: ${s.observe}`),
   },
   {
     id: "F8",
@@ -129,11 +115,7 @@ export const labCases = [
     title: "Worker dừng sau khi AI trả lời",
     description:
       "Kill trước commit có thể làm gọi AI lần nữa; cuối cùng vẫn chỉ lưu một bản tóm tắt.",
-    steps: [
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F8 --allow-paid trong terminal.",
-      "Quan sát lần giao lại sau khi worker dừng.",
-      "Chọn lần chạy trong Lịch sử: hai lời gọi AI nhưng chỉ một bản tóm tắt.",
-    ],
+    steps: demoSteps.F8.map((s) => `${s.label}: ${s.observe}`),
   },
 ] as const;
 export const defaultCases = labCases

@@ -6,7 +6,7 @@ Hai trang HTML/CSS/JavaScript thuần: [Summarizer](http://127.0.0.1:3000/) và 
 
 ## Chạy trên Windows
 
-Cần Docker Desktop (Linux containers), Node.js 24 và pnpm 9.15.4. Local checks cũng đã chạy với Node 22.17; runtime trong Docker là Node 24. Mở `start.bat`: launcher giữ nguyên `.env` hiện có, khởi động Docker nếu cần, cài dependencies, sinh khóa mã hóa BYOK một lần và chờ 5 services sẵn sàng: API, PostgreSQL, RabbitMQ và hai worker.
+Cần Docker Desktop (Linux containers), Node.js 24 và pnpm 9.15.4. Local checks cũng đã chạy với Node 22.17; runtime trong Docker là Node 24. Mở `start.bat`: launcher giữ nguyên `.env` hiện có, khởi động Docker nếu cần, cài dependencies, sinh khóa mã hóa BYOK một lần và chờ 6 services sẵn sàng: API, PostgreSQL, RabbitMQ, hai worker và bộ điều khiển demo.
 
 Hoặc chạy thủ công từ thư mục repo:
 
@@ -50,6 +50,8 @@ Bộ chọn version nằm trong menu gọn trên header. Mở `/dashboard`, ch�
 
 Message và thời gian cập nhật nằm giữa trang; chọn một dòng để đọc diễn biến bên phải. **Mong đợi / Đã ghi nhận** giúp đối chiếu từng bước, tách lỗi công việc khỏi kết quả ca kiểm thử. Mã đối chiếu và tài liệu kỹ thuật chỉ mở khi cần. **Lưu lần chạy này** hoặc **Lưu tất cả hoạt động** lấy delivery lỗi đã terminal ra khỏi DLQ và chuyển jobs vào lịch sử, giữ bản tóm tắt và evidence. Không cần tạo queue riêng; xem [cách đọc message](docs/message-viewer.md).
 
+Các ca **B0/F1/F5/F6/F8** trình diễn trực tiếp trên dashboard: chọn ca → **Bắt đầu demo** → tự bấm từng bước gửi yêu cầu, dừng hoặc khởi động thành phần và quan sát message. Giao diện không gọi script test cho các ca này. Có **Khôi phục hạ tầng và dừng demo**; refresh giữ nguyên bước, không lặp thao tác. Bộ điều khiển độc lập khởi động lại được API trong F6; chỉ cho phép thao tác cố định với container của lab, không mở cổng điều khiển ra host.
+
 Worker claim job có lease và ghi attempt trước external call. Success commit summary + DONE + attempt trong transaction, sau đó ACK. `UNIQUE(job_id)` chặn summary trùng; job DONE được giao lại ghi DUPLICATE và không gọi LLM. Summary version cấp bằng atomic UPDATE trong transaction; current là version cao nhất DONE, độc lập thứ tự hoàn thành.
 
 V1 lỗi một lần rồi terminal, không tự retry/replay. V2/V3 retry transient qua TTL queues 1/3/9 giây, tối đa 4 attempts cho mỗi replay generation. Permanent/hết budget vào DLQ. Replay lấy delivery thật, giữ message ID và toàn bộ history, bảo toàn delivery khác; có channel-close barrier sau ACK.
@@ -62,13 +64,14 @@ Không có outbox: DB commit và broker publish không atomic. F6 chủ động 
 pnpm.cmd test:all    # TypeScript + unit + BYOK DB + API + UI offline; không generation
 pnpm.cmd exec playwright install chromium
 pnpm.cmd test:auto --allow-paid       # 8 bài, tối thiểu 26 lời gọi thành công
-pnpm.cmd test:demo --allow-paid       # F1/F5/F6/F8, kill/restart thật và gọi API thật
+pnpm.cmd test:demo --allow-paid       # công cụ kiểm chứng CLI cho lập trình viên; trình diễn dùng UI
+pnpm.cmd demo:verify-ui --allow-paid  # kiểm chứng các nút demo bằng trình duyệt, gọi AI thật
 pnpm.cmd test:dashboard --allow-paid  # bộ UI tự động + biến thể, rồi dọn dữ liệu
 pnpm.cmd exec tsx scripts/real-lab-smoke.ts --allow-paid # H0/F2/F4, mỗi lượt giới hạn 1 lời gọi thật
 pnpm.cmd exec tsx scripts/real-lab-smoke.ts --negative-only # F3/NO_TRANSCRIPT, kiểm tra 0 generation
 ```
 
-`test:all` **không** gọi YouTube/LLM thật và không phát sinh phí. BYOK DB test chỉ xác minh mã hóa/reload bằng key giả, không generation. Demo dừng/kill/restart container của riêng stack lab; không chạy đồng thời với demo khác hoặc lúc đang chờ real job.
+`test:all` **không** gọi YouTube/LLM thật và không phát sinh phí. BYOK DB test chỉ xác minh mã hóa/reload bằng key giả, không generation. Kiểm tra quyền demo mở phiên chưa gửi job, kiểm tra khóa và khôi phục, rồi dọn fixture riêng. Demo giữ khóa hạ tầng ngay cả khi đang chờ người thao tác; không chạy đồng thời với ca tự động, demo khác hoặc real job.
 
 Các lệnh riêng: `baseline --allow-paid` (5 requests thật), `test:v1 --allow-paid`, `test:byok`, `test:contracts`, `test:ui`, `format:check`. CLI generation yêu cầu `--allow-paid`; UI thể hiện provider/video/ngân sách trước nút chạy. [Ma trận ca kiểm thử](docs/test-matrix.md) mô tả số lời gọi thật và lỗi được chèn.
 

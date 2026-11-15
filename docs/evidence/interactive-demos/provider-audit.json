@@ -1,0 +1,36 @@
+{
+  "captured_at": "2026-11-15T17:28:51.561Z",
+  "runs": [
+    {
+      "run_id": "B0-c8bcd3f6-dba6-411e-b8e3-6ea0dfbe543b",
+      "jobs": 5,
+      "actual_calls": 5,
+      "successful_calls": 5
+    },
+    {
+      "run_id": "F1-5cd4013e-6439-402b-9f4b-0437eb17a057",
+      "jobs": 1,
+      "actual_calls": 1,
+      "successful_calls": 1
+    },
+    {
+      "run_id": "F5-b3401378-e7f8-4e67-9154-97b1f961b8ae",
+      "jobs": 1,
+      "actual_calls": 1,
+      "successful_calls": 1
+    },
+    {
+      "run_id": "F6-d9dfa81b-af6c-43dc-a4b2-7e4516390c11",
+      "jobs": 7,
+      "actual_calls": 5,
+      "successful_calls": 5
+    },
+    {
+      "run_id": "F8-192eaa75-dbb6-4045-b6ee-e427529ae3d2",
+      "jobs": 1,
+      "actual_calls": 2,
+      "successful_calls": 2
+    }
+  ],
+  "total_calls": 14
+}

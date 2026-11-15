@@ -352,7 +352,12 @@ export async function monitorRoutes(app: FastifyInstance) {
         throw e;
     }
     const data = await dataFor("j.test_run_id", id);
-    if (!result && !data.jobs.length)
+    if (
+      !result &&
+      !data.jobs.length &&
+      !(await pool.query("SELECT 1 FROM demo_sessions WHERE run_id=$1", [id]))
+        .rowCount
+    )
       throw new LabError(
         "RUN_NOT_FOUND",
         "Chưa có dữ liệu của lần chạy này.",

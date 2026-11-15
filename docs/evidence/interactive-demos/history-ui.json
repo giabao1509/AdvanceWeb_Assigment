@@ -1,0 +1,157 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T17:31:44.115Z",
+  "scope": "Read-only review of previously executed real-provider evidence, desktop and mobile; no generation",
+  "paid_generation_calls": 0,
+  "checks": [
+    {
+      "name": "F2: recorded assertions confirm every expected step",
+      "passed": true
+    },
+    {
+      "name": "F2: run selector agrees with the displayed conclusion",
+      "passed": true
+    },
+    {
+      "name": "F2: archived messages and timestamps visible",
+      "passed": true
+    },
+    {
+      "name": "F2: actual fault injection is disclosed separately",
+      "passed": true
+    },
+    {
+      "name": "polling preserves focus, selected message and expanded details",
+      "passed": true
+    },
+    {
+      "name": "refresh restores message without any mutation",
+      "passed": true
+    },
+    {
+      "name": "mobile displays message list as readable cards",
+      "passed": true
+    },
+    {
+      "name": "mobile opens message detail",
+      "passed": true
+    },
+    {
+      "name": "mobile case navigation is accessible",
+      "passed": true
+    },
+    {
+      "name": "F3: recorded assertions confirm every expected step",
+      "passed": true
+    },
+    {
+      "name": "F3: run selector agrees with the displayed conclusion",
+      "passed": true
+    },
+    {
+      "name": "F3: archived messages and timestamps visible",
+      "passed": true
+    },
+    {
+      "name": "F3: failed business job stays distinct from passing case",
+      "passed": true
+    },
+    {
+      "name": "F3: permanent error has explanation and no retry",
+      "passed": true
+    },
+    {
+      "name": "F4: recorded assertions confirm every expected step",
+      "passed": true
+    },
+    {
+      "name": "F4: run selector agrees with the displayed conclusion",
+      "passed": true
+    },
+    {
+      "name": "F4: archived messages and timestamps visible",
+      "passed": true
+    },
+    {
+      "name": "F8: recorded assertions confirm every expected step",
+      "passed": true
+    },
+    {
+      "name": "F8: run selector agrees with the displayed conclusion",
+      "passed": true
+    },
+    {
+      "name": "F8: archived messages and timestamps visible",
+      "passed": true
+    },
+    {
+      "name": "crash demo shows actual infrastructure stop",
+      "passed": true
+    },
+    {
+      "name": "H1: recorded assertions confirm every expected step",
+      "passed": true
+    },
+    {
+      "name": "H1: run selector agrees with the displayed conclusion",
+      "passed": true
+    },
+    {
+      "name": "H1: archived messages and timestamps visible",
+      "passed": true
+    },
+    {
+      "name": "H1 includes all twenty requests",
+      "passed": true
+    },
+    {
+      "name": "search keeps run scope and filters message counts",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: recorded assertions confirm every expected step",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: run selector agrees with the displayed conclusion",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: archived messages and timestamps visible",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: failed business job stays distinct from passing case",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: permanent error has explanation and no retry",
+      "passed": true
+    },
+    {
+      "name": "B0: recorded assertions confirm every expected step",
+      "passed": true
+    },
+    {
+      "name": "B0: run selector agrees with the displayed conclusion",
+      "passed": true
+    },
+    {
+      "name": "B0: archived messages and timestamps visible",
+      "passed": true
+    },
+    {
+      "name": "failed historical H1 keeps mismatched expectations",
+      "passed": true
+    },
+    {
+      "name": "reading archived evidence never sends mutations",
+      "passed": true
+    },
+    {
+      "name": "browser has no runtime errors",
+      "passed": true
+    }
+  ],
+  "issues": []
+}

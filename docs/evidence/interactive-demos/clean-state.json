@@ -1,0 +1,135 @@
+{
+  "captured_at": "2026-11-15T17:33:54.733Z",
+  "cleanup": {
+    "removed_messages": 0,
+    "archived_jobs": 0,
+    "archive_id": "6e22aa2e-4dff-465c-8f8f-d79b1a58c87c"
+  },
+  "current_messages": 0,
+  "active": null,
+  "queues": [
+    {
+      "name": "summaries",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 2,
+      "durable": true
+    },
+    {
+      "name": "summaries.dlq",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry.3s",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    },
+    {
+      "name": "summaries.retry.9s",
+      "ready": 0,
+      "unacked": 0,
+      "consumers": 0,
+      "durable": true
+    }
+  ],
+  "health": {
+    "api": "ok",
+    "postgres": "ok",
+    "rabbitmq": "ok",
+    "llm": {
+      "configured": true,
+      "api_style": "responses",
+      "base_url": "https://api.river.ai/v1",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "credential_source": "server"
+    },
+    "workers": [
+      {
+        "worker_id": "worker-1",
+        "pid": 36,
+        "updated_at": "2026-11-15T17:33:53.792Z",
+        "broker_connected": true,
+        "healthy": true
+      },
+      {
+        "worker_id": "worker-2",
+        "pid": 37,
+        "updated_at": "2026-11-15T17:33:53.890Z",
+        "broker_connected": true,
+        "healthy": true
+      }
+    ],
+    "queues": [
+      {
+        "name": "summaries",
+        "queue": "summaries",
+        "messageCount": 0,
+        "consumerCount": 2
+      },
+      {
+        "name": "summaries.dlq",
+        "queue": "summaries.dlq",
+        "messageCount": 0,
+        "consumerCount": 0
+      },
+      {
+        "name": "summaries.retry",
+        "queue": "summaries.retry",
+        "messageCount": 0,
+        "consumerCount": 0
+      },
+      {
+        "name": "summaries.retry.3s",
+        "queue": "summaries.retry.3s",
+        "messageCount": 0,
+        "consumerCount": 0
+      },
+      {
+        "name": "summaries.retry.9s",
+        "queue": "summaries.retry.9s",
+        "messageCount": 0,
+        "consumerCount": 0
+      }
+    ],
+    "application_version": "V3",
+    "real_provider_configured": true
+  },
+  "services": [
+    {
+      "name": "api",
+      "health": "healthy"
+    },
+    {
+      "name": "operator",
+      "health": "healthy"
+    },
+    {
+      "name": "postgres",
+      "health": "healthy"
+    },
+    {
+      "name": "rabbitmq",
+      "health": "healthy"
+    },
+    {
+      "name": "worker-1",
+      "health": "healthy"
+    },
+    {
+      "name": "worker-2",
+      "health": "healthy"
+    }
+  ]
+}

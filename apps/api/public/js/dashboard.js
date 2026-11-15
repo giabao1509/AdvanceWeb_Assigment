@@ -80,7 +80,12 @@
   let loadError = false;
   function error(e, kind = "action") {
     loadError = kind === "load";
-    $("dashboard-error").textContent = e.message;
+    $("dashboard-error").textContent =
+      e instanceof TypeError || e.name === "TimeoutError"
+        ? kind === "load"
+          ? "Tạm mất kết nối với API. Trang sẽ tự cập nhật khi kết nối trở lại."
+          : "Mất kết nối trong khi gửi thao tác. Hãy cập nhật dữ liệu để xem kết quả trước khi thử lại."
+        : e.message;
     $("dashboard-error").hidden = false;
   }
   function url() {
@@ -125,7 +130,7 @@
       view.status = "";
       if (!lab?.active) view.executionId = null;
     });
-    mobile("messages");
+    mobile(id ? "detail" : "messages");
   }
   function chooseMessage(id) {
     change(() => {
@@ -178,7 +183,7 @@
           text.append(
             el(
               "span",
-              `${c.mode}${c.kind === "demo" ? " · có hướng dẫn demo" : ""}`,
+              `${c.mode}${c.kind === "demo" ? " · thao tác trên UI" : ""}`,
               "case-mode",
             ),
           );
@@ -209,7 +214,9 @@
       h.llm?.configured;
     $("health-summary").textContent = ready
       ? "Hệ thống sẵn sàng"
-      : "Cần kiểm tra kết nối";
+      : lab?.active?.kind === "DEMO"
+        ? "Demo: có thành phần đang dừng"
+        : "Cần kiểm tra kết nối";
     $("health-dot").classList.toggle("attention", !ready);
     $("system-info").replaceChildren();
     for (const [name, value] of [
@@ -429,11 +436,59 @@
       ? "Đang hiển thị 200 diễn biến gần nhất. Chọn một message để xem riêng công việc đó."
       : "";
   }
+  function renderDemoBanner() {
+    const d = lab?.demo,
+      active = lab?.active?.kind === "DEMO";
+    $("demo-banner").hidden = !active;
+    if (!active || !d) return;
+    $("demo-banner-title").textContent =
+      `Demo ${d.case_id} · ${{ RUNNING: "Đang thực hiện thao tác", WAITING_OPERATOR: "Đang chờ bạn bấm bước tiếp theo", FAIL: "Cần kiểm tra và khôi phục", INTERRUPTED: "Bị gián đoạn" }[d.status] || "Đang trình diễn"}`;
+    $("demo-banner-message").textContent =
+      d.message ||
+      "Chọn Mở demo để tiếp tục. Tải lại trang không lặp thao tác.";
+  }
+  function renderDemo(selected) {
+    const isDemo = selected?.kind === "demo";
+    $("demo-controls").hidden = !isDemo;
+    if (!isDemo) return;
+    const d = lab?.demo;
+    const matches =
+      d?.case_id === selected.id && (!view.runId || view.runId === d.run_id);
+    const active = matches && lab?.active?.id === d.id;
+    $("start-demo").hidden = active;
+    $("start-demo").textContent = matches ? "Bắt đầu demo mới" : "Bắt đầu demo";
+    $("demo-progress").textContent = matches
+      ? `${Math.min(d.step + 1, d.steps.length)}/${d.steps.length} bước · ${{ RUNNING: "Đang thao tác", WAITING_OPERATOR: "Chờ bạn thực hiện", PASS: "Đã hoàn tất", FAIL: "Có điều chưa khớp", STOPPED: "Đã dừng", INTERRUPTED: "Bị gián đoạn" }[d.status]}`
+      : "THAO TÁC TỪNG BƯỚC";
+    $("demo-observe").textContent =
+      matches && d.steps[d.step]
+        ? d.steps[d.step].observe
+        : "Bấm bắt đầu để mở lượt trình diễn. Sau đó bạn tự chọn thời điểm thực hiện từng bước trên dashboard.";
+    $("demo-next").hidden = !active || !d.steps[d.step];
+    $("demo-next").textContent =
+      active && d.steps[d.step] ? d.steps[d.step].label : "";
+    $("demo-message").textContent =
+      matches && d.status !== "WAITING_OPERATOR" ? d.message : "";
+    $("demo-observations").replaceChildren();
+    if (matches)
+      for (const o of d.observations)
+        $("demo-observations").append(el("li", `${clock(o.at)} · ${o.text}`));
+    $("restore-demo").hidden =
+      !matches || ["PASS", "STOPPED"].includes(d.status);
+    $("restore-hint").hidden = $("restore-demo").hidden;
+  }
   function renderDetail() {
     const selected = caseById(
       view.caseId || messageData?.case_id || runData?.case_id,
     );
-    const key = JSON.stringify([selected?.id, runData, messageData, view.tab]);
+    const key = JSON.stringify([
+      selected?.id,
+      runData,
+      messageData,
+      view.tab,
+      lab?.demo,
+      lab?.active,
+    ]);
     $("detail-empty").hidden = !!selected || !!messageData;
     $("detail").hidden = !selected && !messageData;
     if (key === detailKey) {
@@ -452,9 +507,10 @@
     $("run-case").hidden = selected?.kind !== "auto";
     $("run-case").dataset.runCase = selected?.id || "";
     $("case-cost").textContent = selected
-      ? `${selected.minimum_real_calls} lời gọi AI thật tối thiểu khi hoàn tất. ${selected.kind === "demo" ? "Chạy lần lượt theo hướng dẫn." : "Có thể phát sinh phí."}`
+      ? `${selected.minimum_real_calls} lời gọi AI thật tối thiểu khi hoàn tất. ${selected.kind === "demo" ? "Bạn tự bấm từng bước và quan sát kết quả." : "Có thể phát sinh phí."}`
       : "";
     $("demo-guide").hidden = selected?.kind !== "demo";
+    renderDemo(selected);
     $("demo-steps").replaceChildren();
     if (selected?.kind === "demo")
       for (const text of selected.steps)
@@ -536,6 +592,12 @@
     $("lab-video-url").disabled = busy || !!lab?.active;
     $("lab-call-budget").disabled = busy || !!lab?.active;
     $("retry-message").disabled = busy || !!lab?.active;
+    $("start-demo").disabled = disabled;
+    $("demo-next").disabled = busy || lab?.demo?.status !== "WAITING_OPERATOR";
+    $("restore-demo").disabled =
+      busy ||
+      lab?.demo?.status === "RUNNING" ||
+      (!!lab?.active && lab.active.id !== lab?.demo?.id);
     const archived = runs.find((r) => r.id === view.runId)?.archived;
     $("cleanup").disabled =
       busy ||
@@ -598,6 +660,10 @@
         $("lab-video-url").value = execution.youtube_url;
         $("lab-call-budget").value = execution.max_real_calls;
       }
+      if (s.active?.kind === "DEMO" && s.demo) {
+        $("lab-video-url").value = s.demo.youtube_url;
+        $("lab-call-budget").value = s.demo.max_real_calls;
+      }
       if (
         execution &&
         (follow || s.active?.id === execution.id) &&
@@ -653,6 +719,7 @@
       renderRunSelector();
       renderTable();
       renderExecution();
+      renderDemoBanner();
       renderDetail();
       buttons();
       url();
@@ -712,6 +779,84 @@
   $("version").value = view.version;
   $("message-search").value = view.search;
   $("all-messages").addEventListener("click", () => chooseCase(null));
+  $("resume-demo").addEventListener("click", () => {
+    const d = lab?.demo;
+    if (!d) return;
+    change(() => {
+      follow = false;
+      view.caseId = d.case_id;
+      view.runId = d.run_id;
+      view.messageId = null;
+      view.executionId = null;
+      view.version = "";
+      $("version").value = "";
+      view.history = false;
+      view.tab = "observed";
+    });
+    mobile("detail");
+  });
+  $("start-demo").addEventListener("click", async () => {
+    if (busy || lab?.active) return;
+    $("settings-menu").open = true;
+    if (
+      !$("lab-video-url").reportValidity() ||
+      !$("lab-call-budget").reportValidity()
+    )
+      return;
+    $("settings-menu").open = false;
+    busy = true;
+    buttons();
+    $("dashboard-error").hidden = true;
+    try {
+      const d = await api("/api/demos", {
+        case_id: view.caseId,
+        youtube_url: $("lab-video-url").value,
+        max_real_calls: Number($("lab-call-budget").value),
+      });
+      change(() => {
+        follow = false;
+        view.runId = d.run_id;
+        view.messageId = null;
+        view.executionId = null;
+        view.history = false;
+        view.version = "";
+        view.search = "";
+        view.status = "";
+        $("version").value = "";
+        $("message-search").value = "";
+      });
+      mobile("detail");
+    } catch (e) {
+      error(e);
+    } finally {
+      busy = false;
+      buttons();
+    }
+  });
+  async function demoAction(recover) {
+    const d = lab?.demo;
+    if (busy || !d || d.status === "RUNNING") return;
+    busy = true;
+    buttons();
+    $("dashboard-error").hidden = true;
+    try {
+      const next = await api(
+        `/api/demos/${encodeURIComponent(d.id)}/${recover ? "restore" : "step"}`,
+        recover ? {} : { step: d.step },
+      );
+      lab.demo = next;
+      detailKey = "";
+      renderDetail();
+      await load();
+    } catch (e) {
+      error(e);
+    } finally {
+      busy = false;
+      buttons();
+    }
+  }
+  $("demo-next").addEventListener("click", () => void demoAction(false));
+  $("restore-demo").addEventListener("click", () => void demoAction(true));
   $("run-all").addEventListener("click", () => run("ALL"));
   $("run-case").addEventListener("click", () =>
     run($("run-case").dataset.runCase),

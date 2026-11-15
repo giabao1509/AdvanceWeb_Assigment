@@ -1,0 +1,382 @@
+{
+  "run_id": "F6-d9dfa81b-af6c-43dc-a4b2-7e4516390c11",
+  "execution_id": "227207c2-27b1-4af1-a6e5-d8db689f4c48",
+  "case_id": "F6",
+  "application_version": "V3",
+  "provider_mode": "real",
+  "source": "interactive_demo",
+  "status": "PASS",
+  "created_at": "2026-11-15T16:36:45.681Z",
+  "finished_at": "2026-11-15T16:37:49.472Z",
+  "assertions": [
+    {
+      "name": "broker unavailable preserves orphan",
+      "passed": true,
+      "actual": 503
+    },
+    {
+      "name": "same five persistent messages survive restart",
+      "passed": true,
+      "actual": [
+        {
+          "id": "5e6f3758-f2ad-4137-a082-2adfd64bd04d",
+          "persistent": true
+        },
+        {
+          "id": "70542323-b50c-43ba-9adf-e87a47dbb983",
+          "persistent": true
+        },
+        {
+          "id": "d402a746-0585-4576-a477-41563f5fbfcf",
+          "persistent": true
+        },
+        {
+          "id": "4c0c20f8-38a2-443f-936b-089b65ee789f",
+          "persistent": true
+        },
+        {
+          "id": "72aa8ddf-df64-4553-b882-6850006259d5",
+          "persistent": true
+        }
+      ]
+    },
+    {
+      "name": "five accepted jobs completed",
+      "passed": true,
+      "actual": 5
+    },
+    {
+      "name": "API actually killed at publish boundary",
+      "passed": true,
+      "actual": true
+    },
+    {
+      "name": "two unpublished jobs remain with no attempts",
+      "passed": true,
+      "actual": [
+        {
+          "id": "5e04bbd8-39bb-4ec1-bc60-699849e36860",
+          "message_id": "5e6f3758-f2ad-4137-a082-2adfd64bd04d",
+          "status": "DONE",
+          "published_at": "2026-11-15T16:36:46.994Z",
+          "execution_mode": "V3",
+          "created_at": "2026-11-15T16:36:46.898Z",
+          "updated_at": "2026-11-15T16:37:35.681Z"
+        },
+        {
+          "id": "a20aec49-bf2d-4037-890f-c447e69822d9",
+          "message_id": "70542323-b50c-43ba-9adf-e87a47dbb983",
+          "status": "DONE",
+          "published_at": "2026-11-15T16:36:47.093Z",
+          "execution_mode": "V3",
+          "created_at": "2026-11-15T16:36:47.004Z",
+          "updated_at": "2026-11-15T16:37:36.342Z"
+        },
+        {
+          "id": "0585a510-df31-4e91-8ddc-b939705bada8",
+          "message_id": "d402a746-0585-4576-a477-41563f5fbfcf",
+          "status": "DONE",
+          "published_at": "2026-11-15T16:36:47.176Z",
+          "execution_mode": "V3",
+          "created_at": "2026-11-15T16:36:47.101Z",
+          "updated_at": "2026-11-15T16:37:38.822Z"
+        },
+        {
+          "id": "db48f0d7-c2cb-4a0b-a659-05b5708e1761",
+          "message_id": "4c0c20f8-38a2-443f-936b-089b65ee789f",
+          "status": "DONE",
+          "published_at": "2026-11-15T16:36:47.263Z",
+          "execution_mode": "V3",
+          "created_at": "2026-11-15T16:36:47.186Z",
+          "updated_at": "2026-11-15T16:37:39.697Z"
+        },
+        {
+          "id": "3dbe6a47-1f5e-49a1-967b-9cb02c81118a",
+          "message_id": "72aa8ddf-df64-4553-b882-6850006259d5",
+          "status": "DONE",
+          "published_at": "2026-11-15T16:36:47.359Z",
+          "execution_mode": "V3",
+          "created_at": "2026-11-15T16:36:47.273Z",
+          "updated_at": "2026-11-15T16:37:41.692Z"
+        },
+        {
+          "id": "4de45fcf-5689-446d-84ef-f3b6d6a25c09",
+          "message_id": "e53dda88-4f7f-49ef-93fd-8a4fe529847b",
+          "status": "QUEUED",
+          "published_at": null,
+          "execution_mode": "V3",
+          "created_at": "2026-11-15T16:36:59.378Z",
+          "updated_at": "2026-11-15T16:36:59.378Z"
+        },
+        {
+          "id": "0c2e0db0-3945-4555-8e27-7a5041bc0011",
+          "message_id": "eb70f0ce-6eb3-4856-8ebc-6a7acb18d1bd",
+          "status": "QUEUED",
+          "published_at": null,
+          "execution_mode": "V3",
+          "created_at": "2026-11-15T16:37:42.793Z",
+          "updated_at": "2026-11-15T16:37:42.793Z"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "5e04bbd8-39bb-4ec1-bc60-699849e36860",
+      "a20aec49-bf2d-4037-890f-c447e69822d9",
+      "0585a510-df31-4e91-8ddc-b939705bada8",
+      "db48f0d7-c2cb-4a0b-a659-05b5708e1761",
+      "3dbe6a47-1f5e-49a1-967b-9cb02c81118a",
+      "4de45fcf-5689-446d-84ef-f3b6d6a25c09",
+      "0c2e0db0-3945-4555-8e27-7a5041bc0011"
+    ],
+    "process_events": [
+      {
+        "container": {
+          "id": "64f5590242d25bf63f8513155282bdad3f3ce6bd6f2045568fc9980d0fa0c268",
+          "running": false,
+          "service": "worker-1",
+          "exit_code": 143,
+          "started_at": "2026-11-15T16:36:40.459936134Z",
+          "finished_at": "2026-11-15T16:36:46.244695773Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "stop",
+          "worker-1"
+        ],
+        "started_at": "2026-11-15T16:36:46.139Z",
+        "finished_at": "2026-11-15T16:36:46.516Z"
+      },
+      {
+        "container": {
+          "id": "ab22c96fb7ded06571034d8f9dd78e94be4d86432ad951d71db2d04f39d2c0d2",
+          "running": false,
+          "service": "worker-2",
+          "exit_code": 143,
+          "started_at": "2026-11-15T16:36:29.345536618Z",
+          "finished_at": "2026-11-15T16:36:46.616945451Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "stop",
+          "worker-2"
+        ],
+        "started_at": "2026-11-15T16:36:46.518Z",
+        "finished_at": "2026-11-15T16:36:46.892Z"
+      },
+      {
+        "container": {
+          "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+          "running": false,
+          "service": "rabbitmq",
+          "exit_code": 0,
+          "started_at": "2026-11-15T13:14:35.808349815Z",
+          "finished_at": "2026-11-15T16:36:49.495696126Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "stop",
+          "rabbitmq"
+        ],
+        "started_at": "2026-11-15T16:36:48.057Z",
+        "finished_at": "2026-11-15T16:36:50.643Z"
+      },
+      {
+        "container": {
+          "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+          "running": true,
+          "service": "rabbitmq",
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:14.624919022Z",
+          "finished_at": "2026-11-15T16:36:49.495696126Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "start",
+          "rabbitmq"
+        ],
+        "started_at": "2026-11-15T16:37:14.492Z",
+        "finished_at": "2026-11-15T16:37:15.048Z"
+      },
+      {
+        "container": {
+          "id": "64f5590242d25bf63f8513155282bdad3f3ce6bd6f2045568fc9980d0fa0c268",
+          "running": true,
+          "service": "worker-1",
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:24.674726828Z",
+          "finished_at": "2026-11-15T16:36:46.244695773Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "start",
+          "worker-1"
+        ],
+        "started_at": "2026-11-15T16:37:24.584Z",
+        "finished_at": "2026-11-15T16:37:24.950Z"
+      },
+      {
+        "container": {
+          "id": "ab22c96fb7ded06571034d8f9dd78e94be4d86432ad951d71db2d04f39d2c0d2",
+          "running": true,
+          "service": "worker-2",
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:25.0469907Z",
+          "finished_at": "2026-11-15T16:36:46.616945451Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "start",
+          "worker-2"
+        ],
+        "started_at": "2026-11-15T16:37:24.953Z",
+        "finished_at": "2026-11-15T16:37:25.349Z"
+      },
+      {
+        "container": {
+          "id": "d18f911278483e9d08acc2184dfccb5d570a00aedbcf497ffbfba1b1a403b1e6",
+          "running": false,
+          "service": "api",
+          "exit_code": 137,
+          "started_at": "2026-11-15T16:32:27.297345867Z",
+          "finished_at": "2026-11-15T16:37:43.708560826Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "kill",
+          "api"
+        ],
+        "started_at": "2026-11-15T16:37:43.552Z",
+        "finished_at": "2026-11-15T16:37:44.172Z"
+      },
+      {
+        "container": {
+          "id": "d18f911278483e9d08acc2184dfccb5d570a00aedbcf497ffbfba1b1a403b1e6",
+          "running": true,
+          "service": "api",
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:44.283476029Z",
+          "finished_at": "2026-11-15T16:37:43.708560826Z"
+        },
+        "exit_code": 0,
+        "operation": [
+          "start",
+          "api"
+        ],
+        "started_at": "2026-11-15T16:37:44.180Z",
+        "finished_at": "2026-11-15T16:37:44.588Z"
+      },
+      {
+        "operation": [
+          "start",
+          "rabbitmq"
+        ],
+        "started_at": "2026-11-15T16:37:48.845Z",
+        "finished_at": "2026-11-15T16:37:48.957Z",
+        "exit_code": 0,
+        "container": {
+          "service": "rabbitmq",
+          "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+          "running": true,
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:14.624919022Z",
+          "finished_at": "2026-11-15T16:36:49.495696126Z"
+        }
+      },
+      {
+        "operation": [
+          "start",
+          "api"
+        ],
+        "started_at": "2026-11-15T16:37:48.961Z",
+        "finished_at": "2026-11-15T16:37:49.067Z",
+        "exit_code": 0,
+        "container": {
+          "service": "api",
+          "id": "d18f911278483e9d08acc2184dfccb5d570a00aedbcf497ffbfba1b1a403b1e6",
+          "running": true,
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:44.283476029Z",
+          "finished_at": "2026-11-15T16:37:43.708560826Z"
+        }
+      },
+      {
+        "operation": [
+          "start",
+          "worker-1"
+        ],
+        "started_at": "2026-11-15T16:37:49.071Z",
+        "finished_at": "2026-11-15T16:37:49.167Z",
+        "exit_code": 0,
+        "container": {
+          "service": "worker-1",
+          "id": "64f5590242d25bf63f8513155282bdad3f3ce6bd6f2045568fc9980d0fa0c268",
+          "running": true,
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:24.674726828Z",
+          "finished_at": "2026-11-15T16:36:46.244695773Z"
+        }
+      },
+      {
+        "operation": [
+          "start",
+          "worker-2"
+        ],
+        "started_at": "2026-11-15T16:37:49.172Z",
+        "finished_at": "2026-11-15T16:37:49.269Z",
+        "exit_code": 0,
+        "container": {
+          "service": "worker-2",
+          "id": "ab22c96fb7ded06571034d8f9dd78e94be4d86432ad951d71db2d04f39d2c0d2",
+          "running": true,
+          "exit_code": 0,
+          "started_at": "2026-11-15T16:37:25.0469907Z",
+          "finished_at": "2026-11-15T16:36:46.616945451Z"
+        }
+      }
+    ]
+  },
+  "operator_observations": [
+    {
+      "at": "2026-11-15T16:36:47.478Z",
+      "step": 0,
+      "text": "Đã gửi đủ 5 message. Cả hai bộ xử lý đang dừng; chưa gọi AI."
+    },
+    {
+      "at": "2026-11-15T16:36:50.648Z",
+      "step": 1,
+      "text": "Bộ phân phối đã dừng thật. Bạn có thể thử gửi một yêu cầu ở bước tiếp theo."
+    },
+    {
+      "at": "2026-11-15T16:37:04.405Z",
+      "step": 2,
+      "text": "Nhận lỗi 503. Công việc đã lưu nhưng chưa gửi được, vẫn giữ để đối chiếu; không tự gửi lại."
+    },
+    {
+      "at": "2026-11-15T16:37:24.250Z",
+      "step": 3,
+      "text": "Vẫn đủ 5 message với cùng mã, đều được lưu bền vững. Hai bộ xử lý vẫn đang dừng."
+    },
+    {
+      "at": "2026-11-15T16:37:41.952Z",
+      "step": 4,
+      "text": "5 yêu cầu đã hoàn tất; 5 lời gọi AI thật và 5 bản tóm tắt đã lưu."
+    },
+    {
+      "at": "2026-11-15T16:37:43.297Z",
+      "step": 5,
+      "text": "API đã lưu yêu cầu mới nhưng đang giữ trước lúc gửi message. Chưa có lượt xử lý cho yêu cầu này."
+    },
+    {
+      "at": "2026-11-15T16:37:48.214Z",
+      "step": 6,
+      "text": "API đã dừng thật rồi được khởi động lại. Yêu cầu ở điểm dừng không được tự gửi vào hàng đợi."
+    },
+    {
+      "step": 7,
+      "at": "2026-11-15T16:37:49.460Z",
+      "text": "Hạ tầng đã phục hồi. Hai yêu cầu chưa gửi được vẫn còn để đối chiếu; 5 yêu cầu ban đầu đã hoàn tất."
+    }
+  ]
+}

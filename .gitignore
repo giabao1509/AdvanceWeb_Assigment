@@ -17,6 +17,8 @@ test-results/archives/
 test-results/dashboard/
 test-results/monitor/
 test-results/human-dashboard/
+test-results/demo-ui/
+test-results/demo-controls/
 !test-results/.gitkeep
 *.log
 !docs/evidence/**/*.log

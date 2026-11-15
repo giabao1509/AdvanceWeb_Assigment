@@ -12,6 +12,48 @@
   --danger-bg: #fff0f2;
   --sans: Inter, "Segoe UI", Arial, sans-serif;
 }
+.demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: var(--soft);
+  border: 1px solid #d9e1ff;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.demo-banner p {
+  color: var(--muted);
+  margin-top: 3px;
+}
+.demo-controls {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.demo-controls .button {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+}
+.demo-observe,
+#demo-message {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.demo-observations {
+  margin: 0;
+  padding-left: 19px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.demo-observations li {
+  margin-bottom: 9px;
+}
 * {
   box-sizing: border-box;
 }

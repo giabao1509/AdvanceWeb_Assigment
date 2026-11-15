@@ -86,6 +86,32 @@ services:
       interval: 3s
       timeout: 5s
       retries: 40
+  operator:
+    init: true
+    mem_limit: 512m
+    cpus: 0.5
+    build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
+    command: ["pnpm", "exec", "tsx", "apps/operator/src/main.ts"]
+    environment:
+      <<: *appenv
+      OPENAI_API_KEY: ""
+      CREDENTIAL_ENCRYPTION_KEY: ""
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../test-results:/app/test-results
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 40
   worker-2:
     init: true
     mem_limit: 1g

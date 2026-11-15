@@ -124,6 +124,13 @@
             Chạy bộ kiểm thử
           </button>
         </div>
+        <div id="demo-banner" class="demo-banner" hidden aria-live="polite">
+          <div>
+            <strong id="demo-banner-title"></strong>
+            <p id="demo-banner-message"></p>
+          </div>
+          <button id="resume-demo" class="button subtle">Mở demo</button>
+        </div>
         <div id="execution" class="execution-bar" hidden aria-live="polite">
           <div>
             <strong id="execution-status"></strong
@@ -243,9 +250,26 @@
               Chạy ca này
             </button>
             <details id="demo-guide" hidden>
-              <summary>Cách chạy demo</summary>
+              <summary>Các bước trình diễn trên UI</summary>
               <ol id="demo-steps"></ol>
             </details>
+            <div id="demo-controls" class="demo-controls" hidden>
+              <button id="start-demo" class="button primary">
+                Bắt đầu demo
+              </button>
+              <p id="demo-progress" class="eyebrow"></p>
+              <p id="demo-observe" class="demo-observe"></p>
+              <button id="demo-next" class="button primary" hidden></button>
+              <p id="demo-message" role="status"></p>
+              <ol id="demo-observations" class="demo-observations"></ol>
+              <button id="restore-demo" class="button subtle" hidden>
+                Khôi phục hạ tầng và dừng demo
+              </button>
+              <p id="restore-hint" class="muted" hidden>
+                Các thành phần được khởi động lại; công việc đã gửi có thể tiếp
+                tục xử lý. Giữ toàn bộ lịch sử.
+              </p>
+            </div>
           </div>
           <nav class="detail-tabs" aria-label="Nội dung chi tiết">
             <button id="expected-tab" aria-selected="true">Mong đợi</button

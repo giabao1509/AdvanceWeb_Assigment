@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import type { PoolClient } from "pg";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -16,6 +17,7 @@ import { openBroker } from "../../../packages/messaging/src/broker.js";
 import { readResult, liveQueues } from "./evidence.js";
 import { youtubeUrl } from "../../../packages/shared/src/validation.js";
 import { serverLlm } from "../../../packages/shared/src/providers.js";
+import { demoView } from "../../../packages/shared/src/demos.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const output = resolve(process.env.TEST_RUNS_DIR || "test-results");
@@ -38,10 +40,11 @@ export function actionAccess(req: FastifyRequest) {
       403,
     );
 }
-async function start(
-  kind: "TEST" | "CLEANUP",
+export async function start(
+  kind: "TEST" | "CLEANUP" | "DEMO",
   ids: string[],
   settings?: { youtube_url: string; max_real_calls: number },
+  setup?: (client: PoolClient, row: any) => Promise<void>,
 ) {
   return transaction(async (c) => {
     await c.query("SELECT pg_advisory_xact_lock(80003)");
@@ -66,7 +69,7 @@ async function start(
         409,
       );
     const id = randomUUID();
-    return (
+    const row = (
       await c.query(
         "INSERT INTO lab_executions(id,kind,status,case_ids,youtube_url,max_real_calls) VALUES($1,$2,'RUNNING',$3,$4,$5) RETURNING *",
         [
@@ -78,6 +81,8 @@ async function start(
         ],
       )
     ).rows[0];
+    if (setup) await setup(c, row);
+    return row;
   });
 }
 async function finish(id: string, status: string, message: string) {
@@ -301,7 +306,7 @@ async function cleanup(id: string, cutoff: Date, runId?: string) {
 export async function labRoutes(app: FastifyInstance) {
   // A process restart cannot resume a child test safely. Refresh never triggers mutations.
   await pool.query(
-    "UPDATE lab_executions SET status='INTERRUPTED',finished_at=now(),message='API đã khởi động lại. Lượt kiểm thử bị gián đoạn; không tự chạy lại.' WHERE status='RUNNING'",
+    "UPDATE lab_executions SET status='INTERRUPTED',finished_at=now(),message='API đã khởi động lại. Lượt kiểm thử bị gián đoạn; không tự chạy lại.' WHERE status='RUNNING' AND kind<>'DEMO'",
   );
   app.addHook("preValidation", async (req) => {
     if (
@@ -351,6 +356,13 @@ export async function labRoutes(app: FastifyInstance) {
       ),
       controls_enabled: config.testEnabled && !!config.testToken,
       default_cases: defaultCases,
+      demo: demoView(
+        (
+          await pool.query(
+            "SELECT d.*,e.youtube_url,e.max_real_calls,e.created_at FROM demo_sessions d JOIN lab_executions e ON e.id=d.id WHERE e.status='RUNNING' OR e.created_at>coalesce((SELECT cleared_at FROM lab_display_state WHERE id=1),'-infinity'::timestamptz) ORDER BY (e.status='RUNNING') DESC,e.created_at DESC LIMIT 1",
+          )
+        ).rows[0] || null,
+      ),
       execution,
       active,
     };

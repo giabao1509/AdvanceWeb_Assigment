@@ -32,6 +32,7 @@ import { evidenceRoutes } from "./evidence.js";
 import { labRoutes } from "./lab.js";
 import { messageRoutes } from "./messages.js";
 import { monitorRoutes } from "./monitor.js";
+import { demoRoutes } from "./demos.js";
 import {
   serverLlm,
   userLlm,
@@ -323,5 +324,6 @@ await evidenceRoutes(app, health);
 await messageRoutes(app);
 await labRoutes(app);
 await monitorRoutes(app);
+await demoRoutes(app);
 app.get("/dashboard", async (_req, reply) => reply.sendFile("dashboard.html"));
 await app.listen({ port: config.port, host: "0.0.0.0" });

@@ -1,0 +1,466 @@
+{
+  "jobs": [
+    {
+      "id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "message_id": "71e4cb04-bae9-4009-81a4-da4b64b7afb2",
+      "status": "DONE",
+      "published_at": "2026-11-15T16:35:57.320Z",
+      "execution_mode": "V3",
+      "created_at": "2026-11-15T16:35:57.225Z",
+      "updated_at": "2026-11-15T16:36:05.546Z"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "473",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "attempt_no": 1,
+      "result": "SUCCEEDED",
+      "redelivered": false,
+      "worker_id": "worker-1",
+      "started_at": "2026-11-15T16:35:57.323Z",
+      "finished_at": "2026-11-15T16:36:05.546Z"
+    },
+    {
+      "id": "474",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "attempt_no": 2,
+      "result": "DUPLICATE",
+      "redelivered": true,
+      "worker_id": "worker-2",
+      "started_at": "2026-11-15T16:36:10.585Z",
+      "finished_at": "2026-11-15T16:36:10.585Z"
+    }
+  ],
+  "summaries": [
+    {
+      "id": "1e4a817f-bcb5-498b-bdd5-5e6d7ffcbf76",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "version": 1,
+      "created_at": "2026-11-15T16:36:05.546Z"
+    }
+  ],
+  "calls": [
+    {
+      "id": "94",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "outcome": "SUCCEEDED",
+      "http_status": 200,
+      "request_started_at": "2026-11-15T16:36:01.907Z",
+      "request_finished_at": "2026-11-15T16:36:05.545Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "1383",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "event": "PUBLISH_CONFIRMED",
+      "worker_id": "api",
+      "detail": {},
+      "created_at": "2026-11-15T16:35:57.322Z"
+    },
+    {
+      "id": "1384",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "event": "SUMMARY_COMMITTED",
+      "worker_id": "worker-1",
+      "detail": {
+        "attempt_id": "473"
+      },
+      "created_at": "2026-11-15T16:36:05.552Z"
+    },
+    {
+      "id": "1385",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "event": "CRASH_MARKER",
+      "worker_id": "worker-1",
+      "detail": {
+        "pid": 37,
+        "marker": "after_commit_before_ack"
+      },
+      "created_at": "2026-11-15T16:36:05.555Z"
+    },
+    {
+      "id": "1387",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "event": "DUPLICATE_COMMITTED",
+      "worker_id": "worker-2",
+      "detail": {},
+      "created_at": "2026-11-15T16:36:10.597Z"
+    },
+    {
+      "id": "1388",
+      "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+      "event": "ACK_SENT",
+      "worker_id": "worker-2",
+      "detail": {},
+      "created_at": "2026-11-15T16:36:10.600Z"
+    }
+  ],
+  "steps": [
+    {
+      "at": "2026-11-15T16:36:05.881Z",
+      "step": 0,
+      "state": {
+        "jobs": [
+          {
+            "id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "status": "DONE",
+            "created_at": "2026-11-15T16:35:57.225Z",
+            "message_id": "71e4cb04-bae9-4009-81a4-da4b64b7afb2",
+            "updated_at": "2026-11-15T16:36:05.546Z",
+            "published_at": "2026-11-15T16:35:57.320Z",
+            "execution_mode": "V3"
+          }
+        ],
+        "calls": [
+          {
+            "id": "94",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "outcome": "SUCCEEDED",
+            "http_status": 200,
+            "request_started_at": "2026-11-15T16:36:01.907Z",
+            "request_finished_at": "2026-11-15T16:36:05.545Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "1383",
+            "event": "PUBLISH_CONFIRMED",
+            "detail": {},
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "api",
+            "created_at": "2026-11-15T16:35:57.322Z"
+          },
+          {
+            "id": "1384",
+            "event": "SUMMARY_COMMITTED",
+            "detail": {
+              "attempt_id": "473"
+            },
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-1",
+            "created_at": "2026-11-15T16:36:05.552Z"
+          },
+          {
+            "id": "1385",
+            "event": "CRASH_MARKER",
+            "detail": {
+              "pid": 37,
+              "marker": "after_commit_before_ack"
+            },
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-1",
+            "created_at": "2026-11-15T16:36:05.555Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "473",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "result": "SUCCEEDED",
+            "worker_id": "worker-1",
+            "attempt_no": 1,
+            "started_at": "2026-11-15T16:35:57.323Z",
+            "finished_at": "2026-11-15T16:36:05.546Z",
+            "redelivered": false
+          }
+        ],
+        "summaries": [
+          {
+            "id": "1e4a817f-bcb5-498b-bdd5-5e6d7ffcbf76",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "version": 1,
+            "created_at": "2026-11-15T16:36:05.546Z"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-15T16:36:07.334Z",
+      "step": 1,
+      "state": {
+        "jobs": [
+          {
+            "id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "status": "DONE",
+            "created_at": "2026-11-15T16:35:57.225Z",
+            "message_id": "71e4cb04-bae9-4009-81a4-da4b64b7afb2",
+            "updated_at": "2026-11-15T16:36:05.546Z",
+            "published_at": "2026-11-15T16:35:57.320Z",
+            "execution_mode": "V3"
+          }
+        ],
+        "calls": [
+          {
+            "id": "94",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "outcome": "SUCCEEDED",
+            "http_status": 200,
+            "request_started_at": "2026-11-15T16:36:01.907Z",
+            "request_finished_at": "2026-11-15T16:36:05.545Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "1383",
+            "event": "PUBLISH_CONFIRMED",
+            "detail": {},
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "api",
+            "created_at": "2026-11-15T16:35:57.322Z"
+          },
+          {
+            "id": "1384",
+            "event": "SUMMARY_COMMITTED",
+            "detail": {
+              "attempt_id": "473"
+            },
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-1",
+            "created_at": "2026-11-15T16:36:05.552Z"
+          },
+          {
+            "id": "1385",
+            "event": "CRASH_MARKER",
+            "detail": {
+              "pid": 37,
+              "marker": "after_commit_before_ack"
+            },
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-1",
+            "created_at": "2026-11-15T16:36:05.555Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "473",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "result": "SUCCEEDED",
+            "worker_id": "worker-1",
+            "attempt_no": 1,
+            "started_at": "2026-11-15T16:35:57.323Z",
+            "finished_at": "2026-11-15T16:36:05.546Z",
+            "redelivered": false
+          }
+        ],
+        "summaries": [
+          {
+            "id": "1e4a817f-bcb5-498b-bdd5-5e6d7ffcbf76",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "version": 1,
+            "created_at": "2026-11-15T16:36:05.546Z"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-15T16:36:11.045Z",
+      "step": 2,
+      "state": {
+        "jobs": [
+          {
+            "id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "status": "DONE",
+            "created_at": "2026-11-15T16:35:57.225Z",
+            "message_id": "71e4cb04-bae9-4009-81a4-da4b64b7afb2",
+            "updated_at": "2026-11-15T16:36:05.546Z",
+            "published_at": "2026-11-15T16:35:57.320Z",
+            "execution_mode": "V3"
+          }
+        ],
+        "calls": [
+          {
+            "id": "94",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "outcome": "SUCCEEDED",
+            "http_status": 200,
+            "request_started_at": "2026-11-15T16:36:01.907Z",
+            "request_finished_at": "2026-11-15T16:36:05.545Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "1383",
+            "event": "PUBLISH_CONFIRMED",
+            "detail": {},
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "api",
+            "created_at": "2026-11-15T16:35:57.322Z"
+          },
+          {
+            "id": "1384",
+            "event": "SUMMARY_COMMITTED",
+            "detail": {
+              "attempt_id": "473"
+            },
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-1",
+            "created_at": "2026-11-15T16:36:05.552Z"
+          },
+          {
+            "id": "1385",
+            "event": "CRASH_MARKER",
+            "detail": {
+              "pid": 37,
+              "marker": "after_commit_before_ack"
+            },
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-1",
+            "created_at": "2026-11-15T16:36:05.555Z"
+          },
+          {
+            "id": "1387",
+            "event": "DUPLICATE_COMMITTED",
+            "detail": {},
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-2",
+            "created_at": "2026-11-15T16:36:10.597Z"
+          },
+          {
+            "id": "1388",
+            "event": "ACK_SENT",
+            "detail": {},
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "worker_id": "worker-2",
+            "created_at": "2026-11-15T16:36:10.600Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "473",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "result": "SUCCEEDED",
+            "worker_id": "worker-1",
+            "attempt_no": 1,
+            "started_at": "2026-11-15T16:35:57.323Z",
+            "finished_at": "2026-11-15T16:36:05.546Z",
+            "redelivered": false
+          },
+          {
+            "id": "474",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "result": "DUPLICATE",
+            "worker_id": "worker-2",
+            "attempt_no": 2,
+            "started_at": "2026-11-15T16:36:10.585Z",
+            "finished_at": "2026-11-15T16:36:10.585Z",
+            "redelivered": true
+          }
+        ],
+        "summaries": [
+          {
+            "id": "1e4a817f-bcb5-498b-bdd5-5e6d7ffcbf76",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "version": 1,
+            "created_at": "2026-11-15T16:36:05.546Z"
+          }
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "at": "2026-11-15T16:36:15.934Z",
+      "state": {
+        "jobs": [
+          {
+            "id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "message_id": "71e4cb04-bae9-4009-81a4-da4b64b7afb2",
+            "status": "DONE",
+            "published_at": "2026-11-15T16:35:57.320Z",
+            "execution_mode": "V3",
+            "created_at": "2026-11-15T16:35:57.225Z",
+            "updated_at": "2026-11-15T16:36:05.546Z"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "473",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "attempt_no": 1,
+            "result": "SUCCEEDED",
+            "redelivered": false,
+            "worker_id": "worker-1",
+            "started_at": "2026-11-15T16:35:57.323Z",
+            "finished_at": "2026-11-15T16:36:05.546Z"
+          },
+          {
+            "id": "474",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "attempt_no": 2,
+            "result": "DUPLICATE",
+            "redelivered": true,
+            "worker_id": "worker-2",
+            "started_at": "2026-11-15T16:36:10.585Z",
+            "finished_at": "2026-11-15T16:36:10.585Z"
+          }
+        ],
+        "summaries": [
+          {
+            "id": "1e4a817f-bcb5-498b-bdd5-5e6d7ffcbf76",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "version": 1,
+            "created_at": "2026-11-15T16:36:05.546Z"
+          }
+        ],
+        "calls": [
+          {
+            "id": "94",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "outcome": "SUCCEEDED",
+            "http_status": 200,
+            "request_started_at": "2026-11-15T16:36:01.907Z",
+            "request_finished_at": "2026-11-15T16:36:05.545Z"
+          }
+        ],
+        "events": [
+          {
+            "id": "1383",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "event": "PUBLISH_CONFIRMED",
+            "worker_id": "api",
+            "detail": {},
+            "created_at": "2026-11-15T16:35:57.322Z"
+          },
+          {
+            "id": "1384",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "event": "SUMMARY_COMMITTED",
+            "worker_id": "worker-1",
+            "detail": {
+              "attempt_id": "473"
+            },
+            "created_at": "2026-11-15T16:36:05.552Z"
+          },
+          {
+            "id": "1385",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "event": "CRASH_MARKER",
+            "worker_id": "worker-1",
+            "detail": {
+              "pid": 37,
+              "marker": "after_commit_before_ack"
+            },
+            "created_at": "2026-11-15T16:36:05.555Z"
+          },
+          {
+            "id": "1387",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "event": "DUPLICATE_COMMITTED",
+            "worker_id": "worker-2",
+            "detail": {},
+            "created_at": "2026-11-15T16:36:10.597Z"
+          },
+          {
+            "id": "1388",
+            "job_id": "c30d66cc-65f8-4339-a883-96c9c7f508e3",
+            "event": "ACK_SENT",
+            "worker_id": "worker-2",
+            "detail": {},
+            "created_at": "2026-11-15T16:36:10.600Z"
+          }
+        ]
+      }
+    }
+  ]
+}

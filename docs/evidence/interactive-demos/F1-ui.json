@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T16:34:31.962Z",
+  "scope": "Browser validation clicks the same manual demo controls exposed to the user; application does not invoke tests/demos.ts",
+  "checks": [
+    {
+      "name": "F1: instructions are UI actions, not terminal tests",
+      "passed": true
+    },
+    {
+      "name": "F1: starts waiting for an operator without sending jobs",
+      "passed": true
+    },
+    {
+      "name": "F1: reload restores same demo and never performs a step",
+      "passed": true
+    },
+    {
+      "name": "F1: step 1 requires its own click and records an observation",
+      "passed": true
+    },
+    {
+      "name": "F1: stale duplicate action is rejected",
+      "passed": true
+    },
+    {
+      "name": "F1: refresh at a live infrastructure boundary sends no actions",
+      "passed": true
+    },
+    {
+      "name": "F1: step 2 requires its own click and records an observation",
+      "passed": true
+    },
+    {
+      "name": "F1: step 3 requires its own click and records an observation",
+      "passed": true
+    },
+    {
+      "name": "F1: step 4 requires its own click and records an observation",
+      "passed": true
+    },
+    {
+      "name": "F1: report confirms observed behavior",
+      "passed": true
+    },
+    {
+      "name": "F1: automatic endpoint still rejects interactive demos",
+      "passed": true
+    },
+    {
+      "name": "F1: cleanup succeeds",
+      "passed": true
+    },
+    {
+      "name": "no browser errors",
+      "passed": true
+    }
+  ],
+  "issues": [],
+  "results": [
+    {
+      "id": "f5f67c63-d7da-45cf-bc86-c287df7cf7ae",
+      "case_id": "F1",
+      "run_id": "F1-5cd4013e-6439-402b-9f4b-0437eb17a057",
+      "status": "PASS",
+      "step": 4,
+      "steps": [
+        {
+          "label": "Gửi yêu cầu và giữ trước lời gọi AI",
+          "observe": "Chỉ bộ xử lý 1 hoạt động. Nó nhận message nhưng chưa gọi AI và chưa xác nhận xong."
+        },
+        {
+          "label": "Dừng đột ngột bộ xử lý 1",
+          "observe": "Tiến trình thực sự bị dừng. Message được trả về hàng đợi; chưa có bản tóm tắt."
+        },
+        {
+          "label": "Bật bộ xử lý 2 và quan sát giao lại",
+          "observe": "Bộ xử lý 2 nhận lại việc. Chỉ một lời gọi AI thật và một bản tóm tắt."
+        },
+        {
+          "label": "Khôi phục và kết thúc demo",
+          "observe": "Cả hai bộ xử lý hoạt động trở lại; lưu lại những điều đã quan sát."
+        }
+      ],
+      "message": "Demo hoàn tất; những điều cần chứng minh đã được ghi nhận.",
+      "observations": [
+        {
+          "at": "2026-11-15T16:34:13.819Z",
+          "step": 0,
+          "text": "0 lời gọi AI thật; 0 bản tóm tắt đã lưu. Message đang được bộ xử lý giữ và chưa xác nhận."
+        },
+        {
+          "at": "2026-11-15T16:34:15.479Z",
+          "step": 1,
+          "text": "Bộ xử lý 1 đã dừng thật. Message đã quay về hàng đợi; bộ xử lý 2 vẫn đang dừng."
+        },
+        {
+          "at": "2026-11-15T16:34:26.811Z",
+          "step": 2,
+          "text": "Công việc đã hoàn tất sau khi giao lại: 1 lời gọi AI thật, 1 bản tóm tắt. Lịch sử trước khi dừng vẫn được giữ."
+        },
+        {
+          "at": "2026-11-15T16:34:30.664Z",
+          "step": 3,
+          "text": "Cả hai bộ xử lý đã hoạt động trở lại. Đã lưu diễn biến và kết quả demo."
+        }
+      ],
+      "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "max_real_calls": 4,
+      "created_at": "2026-11-15T16:34:06.955Z"
+    }
+  ]
+}

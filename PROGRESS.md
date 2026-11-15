@@ -60,3 +60,12 @@ Git commit/tag cục bộ đã được người dùng cho phép; không push.
 - TypeScript/Prettier, 38 unit, 4 BYOK, 10 contract, 15 message API, 13 monitor API và 18 UI offline checks PASS. Xem lại lịch sử thật bằng UI: 37 checks PASS trên desktop/mobile; không generation.
 - Chạy mới H0/F2/F4 qua UI: 15 checks PASS, 3 lời gọi River thật HTTP 200. F3/NO_TRANSCRIPT: 11 checks PASS, 0 lời gọi. Không chạy lại H1 hoặc kill/restart vì lượt này sửa dashboard; giữ và kiểm tra cách hiển thị evidence thật trước đó.
 - Đã dọn message qua UI, giữ toàn bộ kết quả/lịch sử/orphan. 0 message hiện tại; cả 5 queue ready=0, unacked=0 và 5 dịch vụ healthy. Evidence riêng tại `docs/evidence/human-dashboard/`; bộ trước giữ nguyên.
+
+## Trình diễn từng bước ngay trên UI — 16/11/2026
+
+- B0/F1/F5/F8/F6 có nút **Bắt đầu demo** và nút riêng cho từng thao tác. UI không gọi `tests/demos.ts`, không tự chạy sang bước tiếp theo. Hướng dẫn chuyển từ lệnh test sang hành động gửi yêu cầu, dừng/khôi phục thành phần và điều cần quan sát.
+- Thêm bộ điều khiển độc lập trong mạng Docker, chỉ điều khiển bốn service cố định của project lab; không mở cổng ra host, không nhận shell/arguments tùy ý hoặc API key provider. F6 dừng/khởi động được API thật mà vẫn giữ tiến độ trong PostgreSQL.
+- Một demo giữ khóa hạ tầng cả khi đang chờ thao tác. Mở phiên chưa gửi job; mỗi bước được claim theo số thứ tự để chặn thao tác trùng/sai lượt. Refresh chỉ đọc. Có nút khôi phục và dừng demo, giữ message/jobs/orphan và lịch sử. Lỗi công việc vĩnh viễn được báo ngay, không chờ retry.
+- Đã bấm UI kiểm chứng cả 5 demo: 65 checks PASS. B0 có 5 lời gọi; F1 1; F5 1; F8 2; F6 5 — tổng 14 invocation thực tế, tất cả HTTP 200/SUCCEEDED. F1/F5/F8 xác nhận SIGKILL exit 137; F6 giữ cùng 5 message qua broker restart, hoàn tất 5 jobs và giữ 2 orphan chưa publish sau API kill/restart.
+- TypeScript/Prettier, 40 unit, 4 BYOK, 10 contract, 15 message API, 13 monitor API, 14 quyền/khôi phục demo, 18 UI offline và 37 kiểm tra lịch sử thật PASS. Mobile demo/khôi phục có 8 checks PASS, không gửi job/gọi AI. Test UI offline từng bị lỗi do chạy trùng lúc demo đang giữ khóa; chạy tuần tự sau demo đã PASS. Lỗi chọn nút refresh ở panel ẩn trong trình kiểm tra mobile đã sửa; luồng khôi phục thực tế hoạt động.
+- Các demo đã lưu hoạt động vào lịch sử sau khi kiểm chứng; không xóa jobs, summaries hoặc orphan. Trạng thái giao cuối: 0 message hiện tại, cả 5 queue ready=0/unacked=0; 6 dịch vụ healthy. Bằng chứng riêng tại `docs/evidence/interactive-demos/`; các bộ trước giữ nguyên.

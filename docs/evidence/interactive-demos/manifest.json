@@ -1,0 +1,190 @@
+{
+  "captured_at": "2026-11-15T17:33:54.733Z",
+  "source": "User-operated demo endpoints exercised through browser, not CLI test scripts",
+  "browser_checks": 65,
+  "actual_provider_calls": 14,
+  "cases": [
+    {
+      "case_id": "F1",
+      "run_id": "F1-5cd4013e-6439-402b-9f4b-0437eb17a057",
+      "status": "PASS"
+    },
+    {
+      "case_id": "B0",
+      "run_id": "B0-c8bcd3f6-dba6-411e-b8e3-6ea0dfbe543b",
+      "status": "PASS"
+    },
+    {
+      "case_id": "F5",
+      "run_id": "F5-b3401378-e7f8-4e67-9154-97b1f961b8ae",
+      "status": "PASS"
+    },
+    {
+      "case_id": "F8",
+      "run_id": "F8-192eaa75-dbb6-4045-b6ee-e427529ae3d2",
+      "status": "PASS"
+    },
+    {
+      "case_id": "F6",
+      "run_id": "F6-d9dfa81b-af6c-43dc-a4b2-7e4516390c11",
+      "status": "PASS"
+    }
+  ],
+  "copied_files": [
+    {
+      "source": "tmp/demo-ui-F1-result.json",
+      "file": "F1-ui.json",
+      "sha256": "400e370a2a7765815a26f6047832c684d1077bbfb191d669e0754e56e34e704a"
+    },
+    {
+      "source": "test-results/demo-ui/result.json",
+      "file": "other-demos-ui.json",
+      "sha256": "7372881e2ccc094c08b4e53f15d8cc174b1e8e468bfea8c32a9dba29c7edec44"
+    },
+    {
+      "source": "test-results/demo-ui/provider-audit.json",
+      "file": "provider-audit.json",
+      "sha256": "87e6071969cf29da79bf3d4e2ce5c694090279356fe5c027dc48c9b7817abeaf"
+    },
+    {
+      "source": "test-results/demo-ui/recovery.json",
+      "file": "mobile-recovery.json",
+      "sha256": "c5777b24e0d60b5eae56eb6c95d9963a20af74d767943ab77955f5bb619d1e6d"
+    },
+    {
+      "source": "test-results/demo-controls/result.json",
+      "file": "demo-access.json",
+      "sha256": "e5bec964e960a44218f2d31fec8e8f30ff31868cd30c36cf1713112fab5d0175"
+    },
+    {
+      "source": "test-results/ui/result.json",
+      "file": "offline-ui.json",
+      "sha256": "46112bddc40197873374a2b46932ccf4c9ad1f7e441a21987ff44254bfe62afa"
+    },
+    {
+      "source": "test-results/human-dashboard/result.json",
+      "file": "history-ui.json",
+      "sha256": "f13362127c9c99367e3541e3995939a45891fd96a828b994124fbd702c3a064e"
+    },
+    {
+      "source": "tmp/demo-ui-final-checks.log",
+      "file": "checks.log",
+      "sha256": "d2e21d906af704bbe6d635b146bc244bbfff5c9b34536f5bbf5e110e7db5248d"
+    },
+    {
+      "source": "tmp/demo-ui-format.log",
+      "file": "format.log",
+      "sha256": "fbdd37869c73ce85afb11ffefa058e0181874c073fdfee7d7a4b5086b7ea3b1b"
+    },
+    {
+      "source": "test-results/runs/F1-5cd4013e-6439-402b-9f4b-0437eb17a057/result.json",
+      "file": "runs/F1-5cd4013e-6439-402b-9f4b-0437eb17a057/result.json",
+      "sha256": "60e5b2d5a24d53607ff909dcde0cf0797029e2610701071974ab308a6d1e2d27"
+    },
+    {
+      "source": "test-results/runs/F1-5cd4013e-6439-402b-9f4b-0437eb17a057/snapshots.json",
+      "file": "runs/F1-5cd4013e-6439-402b-9f4b-0437eb17a057/snapshots.json",
+      "sha256": "d400134d0f4e0b4147ee2e839a311253686983e612e3001ae7133225aa2453c8"
+    },
+    {
+      "source": "test-results/runs/B0-c8bcd3f6-dba6-411e-b8e3-6ea0dfbe543b/result.json",
+      "file": "runs/B0-c8bcd3f6-dba6-411e-b8e3-6ea0dfbe543b/result.json",
+      "sha256": "d47fad9ce22c532d11a9d0f6e9e7a664eef502ecb298a233ccf80b9c12bdb04d"
+    },
+    {
+      "source": "test-results/runs/B0-c8bcd3f6-dba6-411e-b8e3-6ea0dfbe543b/snapshots.json",
+      "file": "runs/B0-c8bcd3f6-dba6-411e-b8e3-6ea0dfbe543b/snapshots.json",
+      "sha256": "855e484375e30b6e8e5a55cea9a3efc8f5a62d3df1fc471b2f3bba8cf649ae4d"
+    },
+    {
+      "source": "test-results/runs/F5-b3401378-e7f8-4e67-9154-97b1f961b8ae/result.json",
+      "file": "runs/F5-b3401378-e7f8-4e67-9154-97b1f961b8ae/result.json",
+      "sha256": "864253a92e2b7b19d9b18605d786c686a4e51edcc11b902b282706e6488ef551"
+    },
+    {
+      "source": "test-results/runs/F5-b3401378-e7f8-4e67-9154-97b1f961b8ae/snapshots.json",
+      "file": "runs/F5-b3401378-e7f8-4e67-9154-97b1f961b8ae/snapshots.json",
+      "sha256": "0a6d6d8731fc5ea09b540d9990c535b7cc67fc7c24cc90d3329edae6a9380820"
+    },
+    {
+      "source": "test-results/runs/F8-192eaa75-dbb6-4045-b6ee-e427529ae3d2/result.json",
+      "file": "runs/F8-192eaa75-dbb6-4045-b6ee-e427529ae3d2/result.json",
+      "sha256": "0e12508453cd839ee909c32ba96ea2d5da0f76d6c82988668e02cca6823c6753"
+    },
+    {
+      "source": "test-results/runs/F8-192eaa75-dbb6-4045-b6ee-e427529ae3d2/snapshots.json",
+      "file": "runs/F8-192eaa75-dbb6-4045-b6ee-e427529ae3d2/snapshots.json",
+      "sha256": "718633e3adb28616898e23aff3dc6b89a04aa728170333134a136112302fe5c7"
+    },
+    {
+      "source": "test-results/runs/F6-d9dfa81b-af6c-43dc-a4b2-7e4516390c11/result.json",
+      "file": "runs/F6-d9dfa81b-af6c-43dc-a4b2-7e4516390c11/result.json",
+      "sha256": "03c2263f257c45a263635b2160c9686e5394a2b0a038026857183b97cf2f4cb7"
+    },
+    {
+      "source": "test-results/runs/F6-d9dfa81b-af6c-43dc-a4b2-7e4516390c11/snapshots.json",
+      "file": "runs/F6-d9dfa81b-af6c-43dc-a4b2-7e4516390c11/snapshots.json",
+      "sha256": "3f470727cb82be9ac8c9488a01ec7581f683b1306bc0912b21b3cd22a82e47af"
+    },
+    {
+      "source": "test-results/demo-ui/B0-1.png",
+      "file": "screenshots/B0-1.png",
+      "sha256": "d3c2e80428db11add73a77eb434ec9068f687d9baf2dfa3c5c0af21fdec7a9f0"
+    },
+    {
+      "source": "test-results/demo-ui/B0-5.png",
+      "file": "screenshots/B0-5.png",
+      "sha256": "f057d5f77911e1575a84f53ac7c30c02ffca9a25ed57f20bfcc5e82295a4b65d"
+    },
+    {
+      "source": "test-results/demo-ui/F1-1.png",
+      "file": "screenshots/F1-1.png",
+      "sha256": "c25076589c3faac4e6504e1b42e0f5a26330523a104e3c00b4a39235d8154956"
+    },
+    {
+      "source": "test-results/demo-ui/F1-4.png",
+      "file": "screenshots/F1-4.png",
+      "sha256": "c6194483af19925811badada35f6f9d0f57b2a5fb7ee575fcc105b80044043ee"
+    },
+    {
+      "source": "test-results/demo-ui/F5-1.png",
+      "file": "screenshots/F5-1.png",
+      "sha256": "f1cd88846e5b2f9a6a7b91a0748bc5be77ada1cff37430a47dec592d3fe84b17"
+    },
+    {
+      "source": "test-results/demo-ui/F5-4.png",
+      "file": "screenshots/F5-4.png",
+      "sha256": "134c75c4ba30347d2557790b8e2c6a8f587711a43aa7b34cdf2083a4d2e5dc8b"
+    },
+    {
+      "source": "test-results/demo-ui/F6-1.png",
+      "file": "screenshots/F6-1.png",
+      "sha256": "410f0eafd8845f954b305fd720df400f1141a7a7b0ceaf7f7d25e8d777bbbd2a"
+    },
+    {
+      "source": "test-results/demo-ui/F6-8.png",
+      "file": "screenshots/F6-8.png",
+      "sha256": "e2c5a996d10f8166b77fd2be9a01e47c9d283ba54ffe89a5d296d35391e7a73a"
+    },
+    {
+      "source": "test-results/demo-ui/F8-1.png",
+      "file": "screenshots/F8-1.png",
+      "sha256": "900826732a7da2f7d1b16bbe06d4b2b43db3d3a0f689c0e8be64af68b67e5034"
+    },
+    {
+      "source": "test-results/demo-ui/F8-4.png",
+      "file": "screenshots/F8-4.png",
+      "sha256": "9ecb134882038ee8ad0d48276351d1db1ed16e443b23b6d49556510a616f39f0"
+    },
+    {
+      "source": "test-results/demo-ui/manual-mobile.png",
+      "file": "screenshots/manual-mobile.png",
+      "sha256": "10ed8dbe1134dbd6bd6cedda82611d4d03a7d3c1f35485034d878d0c4587e32b"
+    },
+    {
+      "source": "test-results/demo-ui/restored-mobile.png",
+      "file": "screenshots/restored-mobile.png",
+      "sha256": "c2a489afcabc820fedd19705c7d98b2199bd28198370be6279fc8c6c4b3f7d57"
+    }
+  ]
+}
