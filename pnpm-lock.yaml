@@ -57,8 +57,6 @@ importers:
 
   apps/api: {}
 
-  apps/mock-llm: {}
-
   apps/worker: {}
 
   packages/database: {}

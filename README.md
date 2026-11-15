@@ -6,7 +6,7 @@ Hai trang HTML/CSS/JavaScript thuần: [Summarizer](http://127.0.0.1:3000/) và 
 
 ## Chạy trên Windows
 
-Cần Docker Desktop (Linux containers), Node.js 24 và pnpm 9.15.4. Local checks cũng đã chạy với Node 22.17; runtime trong Docker là Node 24. Mở `start.bat`: launcher giữ nguyên `.env` hiện có, khởi động Docker nếu cần, cài dependencies, sinh khóa mã hóa BYOK một lần và chờ cả 6 services sẵn sàng.
+Cần Docker Desktop (Linux containers), Node.js 24 và pnpm 9.15.4. Local checks cũng đã chạy với Node 22.17; runtime trong Docker là Node 24. Mở `start.bat`: launcher giữ nguyên `.env` hiện có, khởi động Docker nếu cần, cài dependencies, sinh khóa mã hóa BYOK một lần và chờ 5 services sẵn sàng: API, PostgreSQL, RabbitMQ và hai worker.
 
 Hoặc chạy thủ công từ thư mục repo:
 
@@ -17,13 +17,13 @@ pnpm.cmd install --frozen-lockfile
 pnpm.cmd docker:up
 ```
 
-API tự migrate/seed trước khi worker khởi động. Mở http://127.0.0.1:3000/ và http://127.0.0.1:3000/dashboard. Không cần LLM key để chạy các test mock.
+API tự migrate/seed trước khi worker khởi động. Mở http://127.0.0.1:3000/ và http://127.0.0.1:3000/dashboard. Dashboard và các case sinh tóm tắt dùng API thật, cần key mặc định trong `.env`; đã gỡ app/service/cổng Mock-LLM. Các unit/DB/API/UI contract checks vẫn chạy không generation.
 
 Mặc định ví dụ `.env` dùng River Responses, `deepseek-ai/DeepSeek-V4.1-Flash`. Điền `OPENAI_API_KEY` của provider tương ứng hoặc dùng **Kết nối AI → API key của tôi** trên trang tóm tắt. Đổi model/endpoint bằng env rồi chạy lại `pnpm.cmd docker:up`; job đã tạo giữ config riêng. Không gửi API key vào chat hoặc commit.
 
 Nếu máy kiểm tra HTTPS qua CA riêng: export **public CA đã được máy tin cậy** ra PEM ngoài Git, đặt `BUILD_CA_FILE` trong `.env` (đường dẫn tính từ `infra/`). BuildKit dùng CA đó để xác thực TLS; không tắt certificate verification. Với Node local trên Windows, có thể đặt `$env:NODE_OPTIONS='--use-system-ca'`.
 
-Các cổng chỉ bind `127.0.0.1`: API 3000, mock 4001, PostgreSQL 54328, AMQP 56728, RabbitMQ Management 15678. Credentials DB/broker trong Compose chỉ dành cho lab. `pnpm.cmd docker:down` dừng stack và giữ data volumes.
+Các cổng chỉ bind `127.0.0.1`: API 3000, PostgreSQL 54328, AMQP 56728, RabbitMQ Management 15678. Credentials DB/broker trong Compose chỉ dành cho lab. `pnpm.cmd docker:down` dừng stack và giữ data volumes. Startup dùng `--remove-orphans` để gỡ container mock cũ của riêng stack lab.
 
 ## Luồng xử lý
 
@@ -38,7 +38,6 @@ flowchart LR
   W2 --> Core
   Core -->|real| YT[yt-dlp captions]
   YT --> LLM[Responses / Chat Completions]
-  Core -->|mock fixture| Mock[Mock-LLM service]
   Core --> DB[(PostgreSQL commit)]
   DB --> ACK[Consumer ACK sau commit]
   Runner[Test runner / Docker kill] --> Files[Evidence JSON]
@@ -47,7 +46,7 @@ flowchart LR
 
 V0 trả `200` sau xử lý, không broker message/ACK. V1–V3 trả `202` sau mandatory routing + publisher confirm, sau đó polling bằng Job ID. Browser refresh tại `/?job=<id>` tiếp tục quan sát, không gửi lại mutation. Mode selector chỉ tác động job mới; dashboard filters chỉ chọn dữ liệu xem.
 
-Bộ chọn version nằm trong menu gọn trên header. Mở `/dashboard`, bấm **Chạy toàn bộ 8 bài** hoặc mở **Chọn một bài để chạy riêng**. UI chạy bộ kiểm thử thật bằng mock, hiển thị tiến độ và kết quả từ assertions; refresh khôi phục lượt hiện tại. Các case F1/F5/F6/F8 có hướng dẫn demo bằng terminal. Xem [hướng dẫn dashboard](docs/dashboard.md).
+Bộ chọn version nằm trong menu gọn trên header. Mở `/dashboard`, chọn video có phụ đề và giới hạn lời gọi thật, rồi bấm **Chạy toàn bộ 8 bài** hoặc chạy riêng từng bài. Bước thành công gọi provider thật. F2/F4 chèn lỗi trước provider và ghi riêng trong events; F3/NO_TRANSCRIPT chèn lỗi đầu vào, không gọi provider. Không có câu trả lời giả được dùng để đánh PASS. H1 gửi 20 jobs; bộ mặc định cần tối thiểu 26 lời gọi thành công cho video ngắn. Xem [hướng dẫn dashboard](docs/dashboard.md).
 
 Phần theo dõi dùng câu trạng thái dễ hiểu, có số message chờ, đang xử lý, retry và DLQ. Message/Job/Run ID, timestamp và snapshot broker nằm trong **Chi tiết kỹ thuật**; xem [hướng dẫn message viewer](docs/message-viewer.md). Nút **Dọn dữ liệu cũ** lấy message cũ đã terminal ra khỏi DLQ và chuyển jobs cũ vào lịch sử, giữ nguyên bản tóm tắt và evidence. Không cần tạo queue hoặc môi trường riêng cho từng lượt.
 
@@ -60,16 +59,20 @@ Không có outbox: DB commit và broker publish không atomic. F6 chủ động 
 ## Kiểm thử và evidence
 
 ```powershell
-pnpm.cmd test:all    # check + unit + BYOK DB + B0 + auto + demos, tuần tự
+pnpm.cmd test:all    # TypeScript + unit + BYOK DB + API + UI offline; không generation
 pnpm.cmd exec playwright install chromium
-pnpm.cmd test:ui
-pnpm.cmd test:dashboard # chạy tự động qua UI, refresh/concurrency và dọn dữ liệu sau test
-pnpm.cmd evidence:export
+pnpm.cmd test:auto --allow-paid       # 8 bài, tối thiểu 26 lời gọi thành công
+pnpm.cmd test:demo --allow-paid       # F1/F5/F6/F8, kill/restart thật và gọi API thật
+pnpm.cmd test:dashboard --allow-paid  # bộ UI tự động + biến thể, rồi dọn dữ liệu
+pnpm.cmd exec tsx scripts/real-lab-smoke.ts --allow-paid # H0/F2/F4, mỗi lượt giới hạn 1 lời gọi thật
+pnpm.cmd exec tsx scripts/real-lab-smoke.ts --negative-only # F3/NO_TRANSCRIPT, kiểm tra 0 generation
 ```
 
 `test:all` **không** gọi YouTube/LLM thật và không phát sinh phí. BYOK DB test chỉ xác minh mã hóa/reload bằng key giả, không generation. Demo dừng/kill/restart container của riêng stack lab; không chạy đồng thời với demo khác hoặc lúc đang chờ real job.
 
-Các lệnh riêng: `baseline` (5 requests), `test:auto` (H0/F2/F3/F4/F7 + transcript/mode regressions), `test:demo` (H1/F1/F5/F6/F8), `test:byok`, `test:contracts`, `test:ui`, `format:check`. [Ma trận ca kiểm thử](docs/test-matrix.md) mô tả assertions và dung sai timing.
+Các lệnh riêng: `baseline --allow-paid` (5 requests thật), `test:v1 --allow-paid`, `test:byok`, `test:contracts`, `test:ui`, `format:check`. CLI generation yêu cầu `--allow-paid`; UI thể hiện provider/video/ngân sách trước nút chạy. [Ma trận ca kiểm thử](docs/test-matrix.md) mô tả số lời gọi thật và lỗi được chèn.
+
+Giới hạn chung của lượt UI được kiểm tra bằng khóa transaction PostgreSQL trước mỗi lời gọi, áp dụng cả retries, replay và F8. Khi hết ngân sách hoặc case thất bại, không tự tạo thêm lượt kiểm thử. CLI có thể đặt `LAB_MAX_REAL_CALLS` cho mỗi run và `LAB_VIDEO_URL` để chọn video. History/evidence trước ngày chuyển đổi giữ nhãn mock; job mock cũ không được biến thành lời gọi có phí. `evidence:export` chỉ xuất bộ mới khi mọi case đã có evidence `provider_mode=real`, không ghi đè bộ lịch sử.
 
 `pnpm.cmd test:messages` kiểm tra riêng message viewer và snapshot broker có trả lại delivery.
 
@@ -98,7 +101,7 @@ Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkou
 | GET | `/videos/:video_id` | Metadata video |
 | GET | `/videos/:video_id/summary` | Highest DONE version |
 | POST | `/admin/dlq/:message_id/replay` | Replay V2/V3, cần X-Lab-Token |
-| POST | `/baseline/summaries` | V0 fixture/mock benchmark, cần X-Lab-Token |
+| POST | `/baseline/summaries` | V0 lab benchmark, provider thật, cần X-Lab-Token |
 | POST | `/baseline/youtube/summaries` | V0 real |
 | GET | `/health`, `/api/providers` | Dependencies/heartbeats và provider config công khai, không keys |
 | GET | `/api/evidence/*` | Overview/runs/cases/detail/artifacts được allowlist |
@@ -108,4 +111,4 @@ Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkou
 | POST | `/api/lab/executions` | Chạy case tự động được cho phép hoặc ALL; chỉ lab cục bộ |
 | POST | `/api/lab/cleanup` | Dọn DLQ cũ và archive jobs khi hệ thống rảnh; giữ evidence |
 
-Fault/crash control chỉ dành cho fixture/mock có `LAB_TEST_ENABLED=true` và header `X-Lab-Token` đúng. Chọn V3 trên UI không kích hoạt crash. Browser không có endpoint chạy shell hoặc Docker.
+Fault/crash control chỉ dành cho jobs lab có `LAB_TEST_ENABLED=true`, run đã đăng ký và header `X-Lab-Token` đúng. Fixture ở đây là danh tính/input của case; nhánh thành công vẫn lấy phụ đề YouTube và gọi provider thật. Chọn V3 ở trang tóm tắt không kích hoạt crash. Browser không có endpoint chạy shell hoặc Docker.

@@ -54,11 +54,20 @@
   }
   async function run(caseId) {
     if (busy || state?.active) return;
+    if (
+      !$("lab-video-url").reportValidity() ||
+      !$("lab-call-budget").reportValidity()
+    )
+      return;
     busy = true;
     buttons();
     $("dashboard-error").hidden = true;
     try {
-      execution = await api("/api/lab/executions", { case_id: caseId });
+      execution = await api("/api/lab/executions", {
+        case_id: caseId,
+        youtube_url: $("lab-video-url").value,
+        max_real_calls: Number($("lab-call-budget").value),
+      });
       selectExecution(execution.id);
       await load();
     } catch (e) {
@@ -71,7 +80,9 @@
   function buttons() {
     const disabled = busy || !!state?.active || !state?.enabled;
     $("run-all").disabled = disabled;
-    $("cleanup").disabled = disabled;
+    $("cleanup").disabled = busy || !!state?.active || !state?.controls_enabled;
+    $("lab-video-url").disabled = busy || !!state?.active;
+    $("lab-call-budget").disabled = busy || !!state?.active;
     document
       .querySelectorAll("[data-run-case]")
       .forEach((b) => (b.disabled = disabled));
@@ -90,6 +101,13 @@
         node("span", `${c.id} · ${c.mode}`, "eyebrow"),
         node("h3", c.title),
         node("p", c.description, "muted help"),
+      );
+      card.append(
+        node(
+          "p",
+          `API thật: tối thiểu ${c.minimum_real_calls} lời gọi thành công.`,
+          "muted small",
+        ),
       );
       if (c.kind === "auto") {
         const button = node("button", "Chạy bài này");
@@ -138,7 +156,7 @@
         ? `Đã xong ${completed}/${total} bài.${current ? ` Đang kiểm tra: ${current.title.toLowerCase()} (${current.id}).` : " Đang chuẩn bị…"}`
         : execution.message;
     $("execution-time").textContent =
-      `Bắt đầu ${time(execution.created_at)}${execution.finished_at ? ` · Kết thúc ${time(execution.finished_at)}` : " · Bạn có thể tải lại trang để tiếp tục theo dõi."}`;
+      `Bắt đầu ${time(execution.created_at)}${execution.finished_at ? ` · Kết thúc ${time(execution.finished_at)}` : " · Bạn có thể tải lại trang để tiếp tục theo dõi."}${execution.youtube_url ? ` · Video: ${execution.youtube_url} · Giới hạn: ${execution.max_real_calls} lời gọi thật` : ""}`;
     const resultsKey = JSON.stringify([execution.id, execution.results]);
     if (resultsKey === renderedResults) return;
     renderedResults = resultsKey;
@@ -165,7 +183,8 @@
     const h = overview.health;
     const unhealthy =
       !h ||
-      ["api", "postgres", "rabbitmq", "mock"].some((k) => h[k] !== "ok") ||
+      ["api", "postgres", "rabbitmq"].some((k) => h[k] !== "ok") ||
+      !h.llm?.configured ||
       h.workers?.filter((w) => w.healthy).length < 2;
     $("health-summary").textContent = unhealthy
       ? "Hệ thống chưa sẵn sàng hoàn toàn. Kiểm tra kết nối và worker trước khi chạy."
@@ -234,7 +253,7 @@
         node("strong", status),
         node(
           "span",
-          `${m.provider_mode === "mock" ? "Video mẫu" : "Video YouTube"} · ${m.execution_mode} · ${time(m.activity_at)}`,
+          `${m.provider_mode === "mock" ? "Lịch sử mock" : "API thật"} · ${m.execution_mode} · ${time(m.activity_at)}`,
           "muted small",
         ),
       );
@@ -264,6 +283,13 @@
       ]);
       const catalogChanged = !state;
       state = next;
+      if (catalogChanged) {
+        $("lab-video-url").value = state.default_video_url;
+        $("lab-call-budget").value = state.default_call_budget;
+      }
+      $("lab-provider").textContent = state.provider.configured
+        ? `Provider: ${state.provider.base_url} · Model: ${state.provider.model}. Dùng key mặc định của server.`
+        : "Chưa có API key thật. Hãy cấu hình OPENAI_API_KEY trong .env rồi khởi động lại stack.";
       overview = o;
       if (state.active?.kind === "TEST") selectExecution(state.active.id);
       execution = selectedId
@@ -272,6 +298,10 @@
           : await api(`/api/lab/executions/${encodeURIComponent(selectedId)}`)
         : state.execution;
       if (execution && !selectedId) selectExecution(execution.id);
+      if (execution?.status === "RUNNING") {
+        $("lab-video-url").value = execution.youtube_url;
+        $("lab-call-budget").value = execution.max_real_calls;
+      }
       if (catalogChanged) renderCases();
       renderExecution();
       renderOverview(m);
@@ -289,7 +319,10 @@
       if (generation !== detailGeneration) return;
       $("detail").hidden = false;
       $("detail-title").textContent = `${r.case_id} · ${labels[r.status]}`;
-      $("detail-provider").textContent = "Dữ liệu mock";
+      $("detail-provider").textContent =
+        r.provider_mode === "real"
+          ? "API thật · xem llm_invocations trong snapshots"
+          : "Lịch sử mock (trước khi chuyển sang API thật)";
       $("detail-id").textContent = `${time(r.created_at)} · ${r.run_id}`;
       $("expected").textContent = JSON.stringify(r.expected, null, 2);
       $("actual").textContent = JSON.stringify(r.actual, null, 2);
@@ -342,7 +375,7 @@
       for (const r of runs) {
         const option = node(
           "option",
-          `${r.case_id} · ${labels[r.status]} · ${time(r.created_at)}`,
+          `${r.case_id} · ${labels[r.status]} · ${r.provider_mode === "real" ? "API thật" : "mock lịch sử"} · ${time(r.created_at)}`,
         );
         option.value = r.run_id;
         $("history-run").append(option);

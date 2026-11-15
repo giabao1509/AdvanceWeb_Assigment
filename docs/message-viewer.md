@@ -30,6 +30,6 @@ Tham khảo [RabbitMQ HTTP API](https://www.rabbitmq.com/docs/http-api-reference
 
 ## Kiểm chứng
 
-`pnpm.cmd test:messages` kiểm tra các phiên cũ/mới trong cùng DB, lọc ID/thời gian/mode, phân trang, auth/allowlist/giới hạn snapshot, consumer guard và số message DLQ giữ nguyên sau khi đọc rồi trả lại. Chỉ fixture/mock; không gọi LLM.
+`pnpm.cmd test:messages` kiểm tra các phiên cũ/mới trong cùng DB, lọc ID/thời gian/mode, phân trang, auth/allowlist/giới hạn snapshot, consumer guard và số message DLQ giữ nguyên sau khi đọc rồi trả lại. Chỉ tạo hàng audit và delivery metadata để kiểm tra, không publish job cho worker và không gọi LLM.
 
 `pnpm.cmd test:ui` kiểm tra menu header, lọc message, reload bộ lọc, snapshot thủ công, refresh không replay thao tác broker và desktop/mobile.

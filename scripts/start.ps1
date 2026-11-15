@@ -26,7 +26,7 @@ if (Get-Command pnpm.cmd -ErrorAction SilentlyContinue) {
     if (!(Get-Command node -ErrorAction SilentlyContinue)) { throw 'Install Node.js 24 and pnpm 9.15.4, then retry.' }
     throw 'Install pnpm 9.15.4, then retry.'
 }
-docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait
+docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait --remove-orphans
 if ($LASTEXITCODE -ne 0) { throw 'Docker startup failed. See README.md for custom HTTPS CA configuration.' }
 Write-Host 'Summarizer: http://127.0.0.1:3000/'
 Write-Host 'Evidence:   http://127.0.0.1:3000/dashboard'

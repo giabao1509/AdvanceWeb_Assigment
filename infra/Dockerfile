@@ -11,12 +11,11 @@ ENV PATH="/opt/ytdlp/bin:$PATH"
 ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/package.json
-COPY apps/mock-llm/package.json apps/mock-llm/package.json
 COPY packages/shared/package.json packages/shared/package.json
 COPY packages/database/package.json packages/database/package.json
 COPY packages/messaging/package.json packages/messaging/package.json
 COPY apps/worker/package.json apps/worker/package.json
 RUN NODE_EXTRA_CA_CERTS=/usr/local/share/build-ca.pem pnpm install --frozen-lockfile && test -s node_modules/tsx/dist/cli.mjs && test -s node_modules/typescript/lib/typescript.js
 COPY . .
-RUN test -s apps/api/src/main.ts && test -s apps/mock-llm/src/main.ts && test -s apps/api/public/dashboard.html
+RUN test -s apps/api/src/main.ts && test -s apps/api/public/dashboard.html
 CMD ["pnpm", "dev"]

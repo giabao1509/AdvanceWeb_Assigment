@@ -2,7 +2,8 @@ import "dotenv/config";
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 import { pool } from "../packages/database/src/db.js";
-import { until } from "../tests/helpers/lab.js";
+import { requireRealRun, until } from "../tests/helpers/lab.js";
+requireRealRun();
 const base = process.env.API_URL || "http://127.0.0.1:3000";
 const checks: { name: string; passed: boolean }[] = [];
 const issues: string[] = [];
@@ -119,7 +120,7 @@ try {
     () =>
       fetch(`${base}/api/lab/executions/${execution.id}`).then((r) => r.json()),
     (x) => x.status !== "RUNNING",
-    120000,
+    1800000,
   );
   record(
     "all eight cases finish with recorded assertions",
@@ -256,7 +257,11 @@ try {
   ).rows;
   record(
     "cleanup preserves real jobs and summaries",
-    JSON.stringify(realBefore) === JSON.stringify(realAfter),
+    realBefore.every((before) =>
+      realAfter.some(
+        (after) => JSON.stringify(before) === JSON.stringify(after),
+      ),
+    ),
   );
   record(
     "cleanup keeps historical jobs",

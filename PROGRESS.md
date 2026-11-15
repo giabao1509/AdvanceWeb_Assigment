@@ -15,6 +15,16 @@ Các giới hạn được giữ có chủ đích: F6 orphan QUEUED không tự 
 
 Git commit/tag cục bộ đã được người dùng cho phép; không push.
 
+## Chuyển các case sang API thật — 15/11/2026
+
+- Đã gỡ app/service/script/dependency workspace của Mock-LLM và cổng 4001. Stack mới có 5 services; worker không còn nhánh tạo câu trả lời mock. Job mới bắt buộc `provider_mode=real`; job mock cũ chỉ là lịch sử, không tự biến thành lời gọi có phí.
+- Case thành công lấy phụ đề YouTube và gọi provider mặc định thật. Dashboard cho chọn URL video và ngân sách gọi chung; CLI generation yêu cầu `--allow-paid`. Bộ 8 case tối thiểu 26 lời gọi thành công với video ngắn.
+- F2/F4 dùng lỗi được chèn trước provider; F3/NO_TRANSCRIPT dùng lỗi đầu vào được chèn. Events và số lần gọi thật được ghi riêng, không gắn nhãn phản hồi giả là phản hồi provider. F7 dùng barrier chờ bản mới commit rồi cho bản cũ tiếp tục, vẫn gọi provider thật cho cả hai bản.
+- Giới hạn gọi chung dùng advisory transaction lock; contract đã kiểm tra hai job ở hai run cùng execution chỉ lấy được một reservation khi ngân sách bằng 1. Failure dừng các case tiếp theo; refresh không phát sinh generation.
+- Đã kiểm chứng offline: TypeScript, format, 22 unit tests, 4 BYOK checks, 10 contract checks (gồm trigger chặn mock mới), 15 message API checks và 18 UI checks PASS, không generation. Unit bổ sung bảo đảm tắt lab và job mock cũ không rơi vào generation thật.
+- F3 và NO_TRANSCRIPT đã chạy qua UI ở pipeline mới: 10 kiểm tra smoke PASS, 0 lời gọi provider, dọn queue/DLQ sau test. Chưa đánh PASS các case generation của phiên bản mới khi chưa có smoke có phí được cho phép.
+- Bằng chứng chuyển đổi ở `docs/evidence/real-provider-transition/`; bộ lịch sử giữ nguyên. Smoke có generation H0/F2/F4 đã chuẩn bị giới hạn 1 lời gọi mỗi lượt, chờ câu trả lời về ngân sách trước khi chạy.
+
 ## Bổ sung UI 14/11/2026
 
 - Giữ chung dữ liệu, thêm message audit có Run/Message/Job ID, timestamps GMT+7, bộ lọc thời gian và phân trang; không tạo môi trường riêng hay xóa lịch sử.

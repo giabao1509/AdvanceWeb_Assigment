@@ -33,7 +33,7 @@ export async function getTranscript(job: Job): Promise<Transcript> {
     const video = (
       await pool.query("SELECT * FROM videos WHERE id=$1", [job.video_id])
     ).rows[0];
-    const { canonical } = youtubeUrl(video.canonical_url);
+    const { canonical, id: youtubeId } = youtubeUrl(video.canonical_url);
     const dir = await mkdtemp(join(tmpdir(), "broker-job-"));
     const common = [
       "--ignore-config",
@@ -74,7 +74,7 @@ export async function getTranscript(job: Job): Promise<Transcript> {
           meta.title,
           meta.channel,
           meta.duration,
-          `https://i.ytimg.com/vi/${video.external_video_id}/hqdefault.jpg`,
+          `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
         ],
       );
       let selected: { language: string; auto: boolean } | undefined;

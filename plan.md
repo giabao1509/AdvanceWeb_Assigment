@@ -1,5 +1,7 @@
 # IMPLEMENTATION PLAN — YOUTUBE VIDEO SUMMARIZER + MESSAGE BROKER EVIDENCE
 
+> Điều chỉnh theo yêu cầu người dùng ngày 15/11/2026: bản hiện tại bỏ Mock-LLM, các case thành công lấy phụ đề YouTube và gọi API provider thật. Các kịch bản retry chèn lỗi trước provider, ghi riêng bằng chứng; không tạo câu trả lời giả. Các mục mock bên dưới thuộc kế hoạch gốc và các tag/evidence lịch sử. Xem `README.md`, `docs/dashboard.md` và `PROGRESS.md` cho cách chạy, giới hạn phí và trạng thái kiểm chứng hiện tại.
+
 > **Điều chỉnh theo người dùng 14/11/2026:** Không có transcript/phụ đề khả dụng ⇒ `PermanentError(NO_TRANSCRIPT)`, **không retry**, thông báo cụ thể. **Không tải audio/không ASR fallback.** Quyết định này thay thế các mục audio fallback/ASR và acceptance tương ứng bên dưới; giữ phần mô tả cũ để truy vết kế hoạch ban đầu.
 
 > **Bổ sung theo người dùng 14/11/2026:** LLM adapter hỗ trợ Responses và Chat Completions tương thích OpenAI. Cấu hình `.env` là mặc định; người dùng có thể đưa key/provider/model riêng theo job. Provider mặc định được xác nhận là `https://api.river.ai/v1`, model `deepseek-ai/DeepSeek-V4.1-Flash`. Key riêng lưu mã hóa để worker retry/restart, không có trong message hay browser storage, xóa khi DONE. Chi tiết thực tế và nghiệm thu xem `PROGRESS.md`, `docs/providers.md`.

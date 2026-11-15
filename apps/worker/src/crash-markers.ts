@@ -6,7 +6,8 @@ export async function crashMarker(job: Job, marker: string, worker: string) {
   if (
     !config.testEnabled ||
     job.execution_mode !== "V3" ||
-    job.provider_mode !== "mock" ||
+    job.provider_mode !== "real" ||
+    job.test_config.lab_run !== true ||
     !job.test_run_id ||
     job.test_config.crash_marker !== marker
   )

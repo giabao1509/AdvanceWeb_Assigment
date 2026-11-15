@@ -7,6 +7,7 @@ try {
 } catch {
   content = await readFile(".env.example", "utf8");
 }
+content = content.replace(/^MOCK_LLM_URL=.*(?:\r?\n|$)/gm, "");
 const env = parse(content);
 function set(name: string, value: string) {
   if (content.match(new RegExp(`^${name}=.*$`, "m")))

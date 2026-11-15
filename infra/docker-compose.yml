@@ -39,7 +39,7 @@ services:
       RABBITMQ_URL: amqp://broker:broker@rabbitmq:5672
       RABBITMQ_MANAGEMENT_URL: http://rabbitmq:15672
       TEST_RUNS_DIR: /app/test-results
-      MOCK_LLM_URL: http://mock-llm:4001
+      LAB_VIDEO_URL: ${LAB_VIDEO_URL:-https://www.youtube.com/watch?v=JnfBXjWm7hc}
       LAB_TEST_ENABLED: ${LAB_TEST_ENABLED:-true}
       LAB_TEST_TOKEN: ${LAB_TEST_TOKEN:-local-lab-only}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -57,7 +57,6 @@ services:
     volumes: ["../test-results:/app/test-results"]
     depends_on:
       postgres: { condition: service_healthy }
-      mock-llm: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
     healthcheck:
       test:
@@ -100,27 +99,6 @@ services:
     depends_on:
       api: { condition: service_healthy }
     healthcheck: *workerhealth
-  mock-llm:
-    build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
-    command: ["pnpm", "mock"]
-    environment:
-      <<: *appenv
-      OPENAI_API_KEY: ""
-      CREDENTIAL_ENCRYPTION_KEY: ""
-    ports: ["127.0.0.1:4001:4001"]
-    depends_on:
-      postgres: { condition: service_healthy }
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:4001/mock/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
-        ]
-      interval: 3s
-      timeout: 5s
-      retries: 40
 volumes:
   pgdata:
   rabbitdata:

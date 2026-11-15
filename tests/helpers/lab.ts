@@ -2,6 +2,16 @@ import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { pool } from "../../packages/database/src/db.js";
+import { youtubeUrl } from "../../packages/shared/src/validation.js";
+export function requireRealRun() {
+  if (
+    process.env.LAB_ALLOW_PAID !== "true" &&
+    !process.argv.includes("--allow-paid")
+  )
+    throw new Error(
+      "Các case dùng API thật. Thêm --allow-paid để chạy có chủ đích; unit/contract không generation vẫn chạy offline.",
+    );
+}
 import {
   queueSnapshot,
   openBroker,
@@ -14,7 +24,7 @@ export async function request(path: string, body?: unknown) {
     method: body === undefined ? "GET" : "POST",
     headers: { "content-type": "application/json", "x-lab-token": token },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(360000),
   });
   return {
     status: response.status,
@@ -26,25 +36,20 @@ export async function faults(
   runId: string,
   policy: Record<string, unknown> = {},
 ) {
-  const r = await fetch(
-    `${process.env.MOCK_LLM_URL || "http://127.0.0.1:4001"}/mock/faults`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-lab-token": token },
-      body: JSON.stringify({
-        run_id: runId,
-        statuses: [200],
-        delay_ms: 200,
-        ...policy,
-      }),
-    },
+  await pool.query(
+    "INSERT INTO lab_runs(run_id,execution_id,policy,max_real_calls) VALUES($1,$2,$3,$4) ON CONFLICT(run_id) DO UPDATE SET policy=excluded.policy",
+    [
+      runId,
+      process.env.TEST_EXECUTION_ID || null,
+      { statuses: [200], ...policy },
+      Number(process.env.LAB_MAX_REAL_CALLS || 30),
+    ],
   );
-  if (!r.ok) throw new Error("Fault setup failed");
 }
 export async function until<T>(
   fn: () => Promise<T>,
   check: (value: T) => boolean,
-  timeout = 45000,
+  timeout = 1200000,
 ): Promise<T> {
   const start = Date.now();
   for (;;) {
@@ -52,7 +57,7 @@ export async function until<T>(
     if (check(v)) return v;
     if (Date.now() - start > timeout)
       throw new Error("Timed out waiting for observed state");
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 500));
   }
 }
 export async function done(id: string) {
@@ -62,9 +67,12 @@ export async function done(id: string) {
   );
 }
 export async function video(id: string, audio = true) {
+  const url = youtubeUrl(
+    process.env.LAB_VIDEO_URL || "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+  );
   await pool.query(
-    "INSERT INTO videos(id,source,external_video_id,title,has_audio,duration_sec) VALUES($1,'fixture',$1,$1,$2,60) ON CONFLICT(id) DO NOTHING",
-    [id, audio],
+    "INSERT INTO videos(id,source,external_video_id,title,has_audio,duration_sec,canonical_url) VALUES($1,'fixture',$1,$1,$2,60,$3) ON CONFLICT(id) DO NOTHING",
+    [id, audio, url.canonical],
   );
   return id;
 }
@@ -74,6 +82,15 @@ export async function submit(
   videoId = "V1",
   extra = {},
 ) {
+  requireRealRun();
+  if (["V1", "V7", "V9", "V_NO_TRANSCRIPT"].includes(videoId)) {
+    const template = videoId;
+    videoId = await video(`${runId}:${template}`, template !== "V9");
+    if (template === "V_NO_TRANSCRIPT")
+      await pool.query("UPDATE videos SET has_transcript=false WHERE id=$1", [
+        videoId,
+      ]);
+  }
   return request("/summaries", {
     video_id: videoId,
     execution_mode: execution,
@@ -115,10 +132,10 @@ export async function dbSnapshot(ids: string[]) {
     ).rows,
   };
 }
-export async function mockSnapshot(ids: string[]) {
+export async function providerSnapshot(ids: string[]) {
   return (
     await pool.query(
-      "SELECT * FROM mock_calls WHERE job_id=ANY($1::text[]) ORDER BY id",
+      "SELECT * FROM llm_invocations WHERE job_id=ANY($1::text[]) ORDER BY id",
       [ids],
     )
   ).rows;
@@ -219,7 +236,19 @@ export class Evidence {
     this.snapshots[name] = {
       db: await dbSnapshot(this.ids),
       queues: await queues(),
-      mock: await mockSnapshot(this.ids),
+      real_provider: await providerSnapshot(this.ids),
+      transcripts: (
+        await pool.query(
+          "SELECT job_id,source_type,language,char_length(text) AS chars,content_hash FROM transcripts WHERE job_id=ANY($1::text[])",
+          [this.ids],
+        )
+      ).rows,
+      injected_faults: (
+        await pool.query(
+          "SELECT * FROM process_events WHERE job_id=ANY($1::text[]) AND event='LAB_FAULT_INJECTED' ORDER BY id",
+          [this.ids],
+        )
+      ).rows,
       captured_at: new Date().toISOString(),
     };
   }
@@ -246,7 +275,13 @@ export class Evidence {
       case_id: this.case_id,
       application_version: this.execution_mode,
       execution_mode: this.execution_mode,
-      provider_mode: "mock",
+      provider_mode: "real",
+      input_source: (this.snapshots.final as any)?.transcripts?.length
+        ? "youtube_captions"
+        : "not_loaded",
+      fault_source: (this.snapshots.final as any)?.injected_faults?.length
+        ? "lab_injection_before_provider"
+        : "none",
       status,
       created_at: this.created_at,
       finished_at: new Date().toISOString(),

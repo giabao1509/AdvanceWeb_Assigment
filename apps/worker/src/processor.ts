@@ -8,7 +8,7 @@ import {
   LabError,
 } from "../../../packages/shared/src/errors.js";
 import { publish } from "../../../packages/messaging/src/broker.js";
-import { mockGenerate } from "../../api/src/baseline.js";
+import { labInputCheck, beforeRealProvider } from "./lab-controls.js";
 import { getTranscript, stage } from "./transcripts/youtube.js";
 import { realGenerate } from "./summarizers/openai.js";
 import { crashMarker } from "./crash-markers.js";
@@ -90,18 +90,20 @@ export async function processJob(
   }, 1000);
   try {
     let result: { content: string; provider: string; model: string };
-    let source = "fixture";
+    let source = "";
     try {
+      if (job.provider_mode !== "real")
+        throw new LabError(
+          "LEGACY_MOCK_JOB",
+          "Job mock cũ chỉ được giữ làm lịch sử; không tự chuyển sang API có phí.",
+        );
+      await labInputCheck(job);
+      const transcript = await getTranscript(job);
+      source = transcript.source;
       await stage(job, "SUMMARIZING");
-      if (job.provider_mode === "mock") {
-        await crashMarker(job, "before_llm_call", worker);
-        result = await mockGenerate(job);
-      } else {
-        const transcript = await getTranscript(job);
-        source = transcript.source;
-        await stage(job, "SUMMARIZING");
-        result = await realGenerate(job, transcript, attempt.id);
-      }
+      await beforeRealProvider(job);
+      await crashMarker(job, "before_llm_call", worker);
+      result = await realGenerate(job, transcript, attempt.id);
     } catch (e) {
       return { ok: false as const, error: typedError(e) };
     }

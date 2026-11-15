@@ -1,0 +1,153 @@
+{
+    "enabled":  true,
+    "provider":  {
+                     "api_style":  "responses",
+                     "base_url":  "https://api.river.ai/v1",
+                     "model":  "deepseek-ai/DeepSeek-V4.1-Flash",
+                     "credential_source":  "server",
+                     "configured":  true
+                 },
+    "default_video_url":  "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+    "default_call_budget":  40,
+    "catalog":  [
+                    {
+                        "id":  "H0",
+                        "mode":  "V1",
+                        "kind":  "auto",
+                        "title":  "Gửi một yêu cầu",
+                        "description":  "API nhận yêu cầu ngay; worker tạo đúng một bản tóm tắt và xác nhận sau khi lưu.",
+                        "minimum_real_calls":  1
+                    },
+                    {
+                        "id":  "H1",
+                        "mode":  "V1",
+                        "kind":  "auto",
+                        "title":  "Xử lý nhiều yêu cầu",
+                        "description":  "Gửi 20 công việc cho hai worker, gọi API AI thật. Gửi lại message đã hoàn tất không làm gọi AI thêm.",
+                        "minimum_real_calls":  20
+                    },
+                    {
+                        "id":  "F2",
+                        "mode":  "V2",
+                        "kind":  "auto",
+                        "title":  "Tự thử lại khi dịch vụ bận",
+                        "description":  "Chèn 429 → 429 trước provider; chờ 1 rồi 3 giây. Lần thứ ba gọi API thật, không tạo câu trả lời giả.",
+                        "minimum_real_calls":  1
+                    },
+                    {
+                        "id":  "F3",
+                        "mode":  "V2",
+                        "kind":  "auto",
+                        "title":  "Dừng ngay khi lỗi vĩnh viễn",
+                        "description":  "Chèn lỗi đầu vào NO_AUDIO: chỉ thử một lần, không gọi AI, chuyển message sang DLQ. Bằng chứng ghi rõ nguồn lỗi kiểm thử.",
+                        "minimum_real_calls":  0
+                    },
+                    {
+                        "id":  "F4",
+                        "mode":  "V2",
+                        "kind":  "auto",
+                        "title":  "Thử đủ số lần rồi xử lý lại",
+                        "description":  "Chèn 503 trước provider ở 4 lần thử, chuyển DLQ. Gỡ lỗi và replay đúng message để gọi API thật.",
+                        "minimum_real_calls":  1
+                    },
+                    {
+                        "id":  "F7",
+                        "mode":  "V1",
+                        "kind":  "auto",
+                        "title":  "Giữ bản tóm tắt mới nhất",
+                        "description":  "Bản mới xử lý xong trước bản cũ. Kết quả hiện tại vẫn phải là bản mới.",
+                        "minimum_real_calls":  2
+                    },
+                    {
+                        "id":  "NO_TRANSCRIPT",
+                        "mode":  "V2",
+                        "kind":  "auto",
+                        "title":  "Thông báo video thiếu phụ đề",
+                        "description":  "Chèn lỗi đầu vào thiếu phụ đề trên V0–V3: báo NO_TRANSCRIPT rõ ràng, không thử lại và không gọi AI.",
+                        "minimum_real_calls":  0
+                    },
+                    {
+                        "id":  "MODE_POLICY",
+                        "mode":  "V1",
+                        "kind":  "auto",
+                        "title":  "Kiểm tra quy tắc từng phiên bản",
+                        "description":  "Chèn lỗi tạm thời ở V1 để kiểm tra không retry/replay. Yêu cầu V3 bình thường gọi API thật và không tự gây crash.",
+                        "minimum_real_calls":  1
+                    },
+                    {
+                        "id":  "F2_MIXED",
+                        "mode":  "V2",
+                        "kind":  "auto",
+                        "variant":  true,
+                        "title":  "Biến thể: bận rồi lỗi dịch vụ",
+                        "description":  "Chèn 429 → 503 trước provider, sau đó gọi API thật để kiểm tra hai loại lỗi tạm thời.",
+                        "minimum_real_calls":  1
+                    },
+                    {
+                        "id":  "F1",
+                        "mode":  "V3",
+                        "kind":  "demo",
+                        "title":  "Worker dừng trước khi gọi AI",
+                        "description":  "Kill worker thật trước lời gọi AI; broker giao lại message, chỉ có một lời gọi thành công.",
+                        "steps":  [
+                                      "Mở terminal tại thư mục dự án.",
+                                      "Chạy pnpm.cmd exec tsx tests/demos.ts F1 --allow-paid.",
+                                      "Theo dõi worker mất kết nối rồi khởi động lại. Mở bằng chứng để kiểm tra redelivery và số lần gọi AI."
+                                  ],
+                        "minimum_real_calls":  1
+                    },
+                    {
+                        "id":  "F5",
+                        "mode":  "V3",
+                        "kind":  "demo",
+                        "title":  "Worker dừng sau khi lưu kết quả",
+                        "description":  "Kill sau commit, trước ACK. Message được giao lại nhưng không tạo thêm tóm tắt hoặc gọi AI.",
+                        "steps":  [
+                                      "Chạy pnpm.cmd exec tsx tests/demos.ts F5 --allow-paid trong terminal.",
+                                      "Quan sát worker phục hồi và sự kiện DUPLICATE.",
+                                      "Kiểm tra bằng chứng: một bản tóm tắt, một lời gọi AI."
+                                  ],
+                        "minimum_real_calls":  1
+                    },
+                    {
+                        "id":  "F6",
+                        "mode":  "V3",
+                        "kind":  "demo",
+                        "title":  "Broker khởi động lại và khoảng trống publish",
+                        "description":  "Kiểm tra message bền vững qua restart, lỗi 503 và job đã lưu nhưng chưa publish.",
+                        "steps":  [
+                                      "Chạy pnpm.cmd exec tsx tests/demos.ts F6 --allow-paid trong terminal.",
+                                      "Theo dõi broker dừng và hoạt động lại; không gửi yêu cầu thật trong lúc demo.",
+                                      "Mở bằng chứng để xem 5 message được giữ lại và job chưa publish."
+                                  ],
+                        "minimum_real_calls":  5
+                    },
+                    {
+                        "id":  "F8",
+                        "mode":  "V3",
+                        "kind":  "demo",
+                        "title":  "Worker dừng sau khi AI trả lời",
+                        "description":  "Kill trước commit có thể làm gọi AI lần nữa; cuối cùng vẫn chỉ lưu một bản tóm tắt.",
+                        "steps":  [
+                                      "Chạy pnpm.cmd exec tsx tests/demos.ts F8 --allow-paid trong terminal.",
+                                      "Quan sát lần giao lại sau khi worker dừng.",
+                                      "Kiểm tra bằng chứng: hai lời gọi AI và một bản tóm tắt."
+                                  ],
+                        "minimum_real_calls":  2
+                    }
+                ],
+    "default_minimum_calls":  26,
+    "controls_enabled":  true,
+    "default_cases":  [
+                          "H0",
+                          "H1",
+                          "F2",
+                          "F3",
+                          "F4",
+                          "F7",
+                          "NO_TRANSCRIPT",
+                          "MODE_POLICY"
+                      ],
+    "execution":  null,
+    "active":  null
+}

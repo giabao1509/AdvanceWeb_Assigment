@@ -1,9 +1,13 @@
 import "dotenv/config";
 import { mkdir, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+import { requireRealRun, faults } from "../tests/helpers/lab.js";
+import { pool } from "../packages/database/src/db.js";
+requireRealRun();
 const runId = `B0-${randomUUID()}`;
 const base = process.env.API_URL || "http://127.0.0.1:3000";
 const samples = [];
+await faults(runId);
 for (let i = 0; i < 5; i++) {
   const start = performance.now();
   const res = await fetch(`${base}/baseline/summaries`, {
@@ -32,7 +36,7 @@ const result = {
   case_id: "B0",
   application_version: "V0",
   execution_mode: "V0",
-  provider_mode: "mock",
+  provider_mode: "real",
   status: passed ? "PASS" : "FAIL",
   created_at: new Date().toISOString(),
   samples,
@@ -51,3 +55,5 @@ console.log(
   }),
 );
 if (!passed) process.exitCode = 1;
+
+await pool.end();

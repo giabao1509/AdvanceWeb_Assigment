@@ -13,7 +13,7 @@ export const labCases = [
     kind: "auto",
     title: "Xử lý nhiều yêu cầu",
     description:
-      "Gửi 20 công việc cho hai worker. Gửi lại message đã hoàn tất không làm gọi AI thêm.",
+      "Gửi 20 công việc cho hai worker, gọi API AI thật. Gửi lại message đã hoàn tất không làm gọi AI thêm.",
   },
   {
     id: "F2",
@@ -21,7 +21,7 @@ export const labCases = [
     kind: "auto",
     title: "Tự thử lại khi dịch vụ bận",
     description:
-      "AI trả 429 → 429 → 200. Hệ thống chờ 1 rồi 3 giây và hoàn tất ở lần thứ ba.",
+      "Chèn 429 → 429 trước provider; chờ 1 rồi 3 giây. Lần thứ ba gọi API thật, không tạo câu trả lời giả.",
   },
   {
     id: "F3",
@@ -29,7 +29,7 @@ export const labCases = [
     kind: "auto",
     title: "Dừng ngay khi lỗi vĩnh viễn",
     description:
-      "Video mẫu không có âm thanh: chỉ thử một lần, không gọi AI, chuyển message sang DLQ.",
+      "Chèn lỗi đầu vào NO_AUDIO: chỉ thử một lần, không gọi AI, chuyển message sang DLQ. Bằng chứng ghi rõ nguồn lỗi kiểm thử.",
   },
   {
     id: "F4",
@@ -37,7 +37,7 @@ export const labCases = [
     kind: "auto",
     title: "Thử đủ số lần rồi xử lý lại",
     description:
-      "Dịch vụ lỗi liên tục: thử tối đa 4 lần, chuyển DLQ, rồi replay đúng message khi dịch vụ hoạt động lại.",
+      "Chèn 503 trước provider ở 4 lần thử, chuyển DLQ. Gỡ lỗi và replay đúng message để gọi API thật.",
   },
   {
     id: "F7",
@@ -53,7 +53,7 @@ export const labCases = [
     kind: "auto",
     title: "Thông báo video thiếu phụ đề",
     description:
-      "Kiểm tra V0–V3: báo NO_TRANSCRIPT rõ ràng, không thử lại và không gọi AI.",
+      "Chèn lỗi đầu vào thiếu phụ đề trên V0–V3: báo NO_TRANSCRIPT rõ ràng, không thử lại và không gọi AI.",
   },
   {
     id: "MODE_POLICY",
@@ -61,7 +61,7 @@ export const labCases = [
     kind: "auto",
     title: "Kiểm tra quy tắc từng phiên bản",
     description:
-      "V1 không retry hoặc replay; yêu cầu V3 thông thường không tự gây crash.",
+      "Chèn lỗi tạm thời ở V1 để kiểm tra không retry/replay. Yêu cầu V3 bình thường gọi API thật và không tự gây crash.",
   },
   {
     id: "F2_MIXED",
@@ -70,7 +70,7 @@ export const labCases = [
     variant: true,
     title: "Biến thể: bận rồi lỗi dịch vụ",
     description:
-      "Giữ biến thể 429 → 503 → 200 để kiểm tra hai loại lỗi tạm thời.",
+      "Chèn 429 → 503 trước provider, sau đó gọi API thật để kiểm tra hai loại lỗi tạm thời.",
   },
   {
     id: "F1",
@@ -81,7 +81,7 @@ export const labCases = [
       "Kill worker thật trước lời gọi AI; broker giao lại message, chỉ có một lời gọi thành công.",
     steps: [
       "Mở terminal tại thư mục dự án.",
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F1.",
+      "Chạy pnpm.cmd exec tsx tests/demos.ts F1 --allow-paid.",
       "Theo dõi worker mất kết nối rồi khởi động lại. Mở bằng chứng để kiểm tra redelivery và số lần gọi AI.",
     ],
   },
@@ -93,7 +93,7 @@ export const labCases = [
     description:
       "Kill sau commit, trước ACK. Message được giao lại nhưng không tạo thêm tóm tắt hoặc gọi AI.",
     steps: [
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F5 trong terminal.",
+      "Chạy pnpm.cmd exec tsx tests/demos.ts F5 --allow-paid trong terminal.",
       "Quan sát worker phục hồi và sự kiện DUPLICATE.",
       "Kiểm tra bằng chứng: một bản tóm tắt, một lời gọi AI.",
     ],
@@ -106,7 +106,7 @@ export const labCases = [
     description:
       "Kiểm tra message bền vững qua restart, lỗi 503 và job đã lưu nhưng chưa publish.",
     steps: [
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F6 trong terminal.",
+      "Chạy pnpm.cmd exec tsx tests/demos.ts F6 --allow-paid trong terminal.",
       "Theo dõi broker dừng và hoạt động lại; không gửi yêu cầu thật trong lúc demo.",
       "Mở bằng chứng để xem 5 message được giữ lại và job chưa publish.",
     ],
@@ -119,7 +119,7 @@ export const labCases = [
     description:
       "Kill trước commit có thể làm gọi AI lần nữa; cuối cùng vẫn chỉ lưu một bản tóm tắt.",
     steps: [
-      "Chạy pnpm.cmd exec tsx tests/demos.ts F8 trong terminal.",
+      "Chạy pnpm.cmd exec tsx tests/demos.ts F8 --allow-paid trong terminal.",
       "Quan sát lần giao lại sau khi worker dừng.",
       "Kiểm tra bằng chứng: hai lời gọi AI và một bản tóm tắt.",
     ],
@@ -128,3 +128,19 @@ export const labCases = [
 export const defaultCases = labCases
   .filter((c) => c.kind === "auto" && !("variant" in c))
   .map((c) => c.id);
+
+export const minimumRealCalls: Record<string, number> = {
+  H0: 1,
+  H1: 20,
+  F1: 1,
+  F2: 1,
+  F3: 0,
+  F4: 1,
+  F5: 1,
+  F6: 5,
+  F7: 2,
+  F8: 2,
+  NO_TRANSCRIPT: 0,
+  MODE_POLICY: 1,
+  F2_MIXED: 1,
+};

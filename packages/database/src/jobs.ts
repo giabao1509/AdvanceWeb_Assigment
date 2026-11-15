@@ -13,6 +13,13 @@ export async function createJob(
   testConfig = {},
   credential?: { config: LlmConfig; apiKey: string } | null,
 ) {
+  if (provider !== "real")
+    throw new LabError(
+      "REAL_PROVIDER_REQUIRED",
+      "Job mới phải dùng provider thật.",
+      false,
+      400,
+    );
   return transaction(async (c) => {
     const video = (
       await c.query(

@@ -135,8 +135,7 @@ async function enqueue(job: Job) {
 }
 async function health() {
   let postgres = "unavailable",
-    rabbitmq = "unavailable",
-    mock = "unavailable";
+    rabbitmq = "unavailable";
   let queues: unknown = [];
   try {
     await pool.query("SELECT 1");
@@ -145,12 +144,6 @@ async function health() {
   try {
     queues = await queueSnapshot();
     rabbitmq = "ok";
-  } catch {}
-  try {
-    const r = await fetch(`${config.mockUrl}/mock/health`, {
-      signal: AbortSignal.timeout(2000),
-    });
-    mock = r.ok ? "ok" : "unavailable";
   } catch {}
   const workers =
     postgres === "ok"
@@ -164,7 +157,7 @@ async function health() {
     api: "ok",
     postgres,
     rabbitmq,
-    mock,
+    llm: { configured: Boolean(process.env.OPENAI_API_KEY), ...serverLlm() },
     workers,
     queues,
     application_version: "V3",
@@ -185,9 +178,10 @@ app.post("/baseline/summaries", async (req) => {
     await createJob(
       b.video_id,
       "V0",
-      "mock",
+      "real",
       options(b.options),
       b.test_run_id,
+      { lab_run: true },
     ),
   );
 });
@@ -200,7 +194,8 @@ app.post("/summaries", async (req, reply) => {
     throw new LabError("VIDEO_NOT_FOUND", "Không tìm thấy video.", false, 404);
   if (video.source === "fixture") testAccess(req);
   const execution = mode(b.execution_mode, false);
-  let testConfig = {};
+  let testConfig: Record<string, unknown> =
+    video.source === "fixture" ? { lab_run: true } : {};
   if (video.source === "fixture" && b.test_config) {
     if (
       execution !== "V3" ||
@@ -214,17 +209,17 @@ app.post("/summaries", async (req, reply) => {
     )
       throw new LabError(
         "INVALID_CRASH_CONFIG",
-        "Crash hook chỉ dùng trong V3 mock test.",
+        "Crash hook chỉ dùng trong V3 lab test (provider thật).",
         false,
         400,
       );
-    testConfig = { crash_marker: b.test_config.crash_marker };
+    testConfig = { lab_run: true, crash_marker: b.test_config.crash_marker };
   }
   const credential = video.source === "fixture" ? null : userLlm(b.llm);
   const job = await createJob(
     video.id,
     execution,
-    video.source === "fixture" ? "mock" : "real",
+    "real",
     options(b.options),
     video.source === "fixture" ? b.test_run_id : undefined,
     testConfig,

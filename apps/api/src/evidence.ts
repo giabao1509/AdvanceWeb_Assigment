@@ -133,6 +133,7 @@ export async function evidenceRoutes(
         const run = all.find(
           (r) =>
             r.case_id === case_id &&
+            r.provider_mode === "real" &&
             (!q.version || r.application_version === q.version),
         );
         return {

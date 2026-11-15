@@ -1,5 +1,6 @@
 import { pool } from "../packages/database/src/db.js";
 import {
+  requireRealRun,
   Evidence,
   request,
   faults,
@@ -7,11 +8,12 @@ import {
   done,
   until,
   dbSnapshot,
-  mockSnapshot,
+  providerSnapshot,
   pendingMessages,
   queues,
 } from "./helpers/lab.js";
 import { docker, inspect } from "./helpers/docker.js";
+requireRealRun();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function workersReady() {
   await until(
@@ -75,7 +77,7 @@ async function crash(e: Evidence, marker: string) {
     );
     await e.snapshot("container_killed");
     const before = await dbSnapshot(e.ids),
-      beforeCalls = await mockSnapshot(e.ids);
+      beforeCalls = await providerSnapshot(e.ids);
     const isCommitted = marker === "after_commit_before_ack";
     e.assert(
       "container actually killed with SIGKILL",
@@ -91,12 +93,12 @@ async function crash(e: Evidence, marker: string) {
       {
         status: isCommitted ? "DONE" : "QUEUED",
         summaries: isCommitted ? 1 : 0,
-        mock_calls: marker === "before_llm_call" ? 0 : 1,
+        real_calls: marker === "before_llm_call" ? 0 : 1,
       },
       {
         status: before.jobs[0].status,
         summaries: before.summaries.length,
-        mock_calls: beforeCalls.length,
+        real_calls: beforeCalls.length,
       },
     );
     await docker(e, ["start", "worker-2"]);
@@ -112,7 +114,7 @@ async function crash(e: Evidence, marker: string) {
       (d) => d.events.some((x) => x.event === "ACK_SENT"),
     );
     const after = await dbSnapshot(e.ids),
-      calls = await mockSnapshot(e.ids);
+      calls = await providerSnapshot(e.ids);
     const expectedCalls = marker === "after_llm_before_commit" ? 2 : 1;
     e.expected = {
       marker,
@@ -135,7 +137,7 @@ async function crash(e: Evidence, marker: string) {
       e.actual,
     );
     e.assert(
-      "mock calls expose external-call boundary",
+      "real provider calls expose external-call boundary",
       calls.length === expectedCalls,
       expectedCalls,
       calls.length,
@@ -304,9 +306,8 @@ const cases: Record<string, (e: Evidence) => Promise<void>> = {
 };
 let passed = true;
 try {
-  for (const name of process.argv.slice(2).length
-    ? process.argv.slice(2)
-    : ["F1", "F5", "F6", "F8"]) {
+  const selected = process.argv.slice(2).filter((x) => x !== "--allow-paid");
+  for (const name of selected.length ? selected : ["F1", "F5", "F6", "F8"]) {
     if (!cases[name]) throw new Error(`Unknown demo ${name}`);
     const e = new Evidence(name, "V3");
     let error;

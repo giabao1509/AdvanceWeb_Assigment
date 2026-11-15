@@ -1,0 +1,23 @@
+api running healthy
+postgres running healthy
+rabbitmq running healthy
+worker-1 running healthy
+worker-2 running healthy
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged
+summaries.retry	0	0
+summaries.retry.9s	0	0
+summaries.retry.3s	0	0
+summaries	0	0
+summaries.dlq	0	0
+ visible_jobs 
+--------------
+            0
+(1 row)
+
+ provider_mode | count 
+---------------+-------
+ real          |    10
+(1 row)
+

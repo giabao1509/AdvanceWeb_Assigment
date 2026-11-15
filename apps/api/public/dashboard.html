@@ -57,14 +57,38 @@
           <div>
             <h2>Kiểm thử tự động</h2>
             <p class="muted help">
-              Dùng video mẫu và AI giả lập, không mất phí. Có thể chạy từng bài
-              bên dưới.
+              Các bước thành công gọi API AI thật và có thể phát sinh phí. Case
+              lỗi chèn lỗi có kiểm soát trước provider, được ghi riêng trong
+              bằng chứng.
             </p>
           </div>
           <button id="run-all" class="primary" type="button" disabled>
             Chạy toàn bộ
           </button>
         </div>
+        <p id="lab-provider" class="muted help"></p>
+        <div class="lab-settings">
+          <label
+            >Video YouTube có phụ đề<input
+              id="lab-video-url"
+              type="url"
+              required
+          /></label>
+          <label
+            >Tối đa lời gọi API thật<input
+              id="lab-call-budget"
+              type="number"
+              min="1"
+              max="100"
+              value="40"
+              required
+          /></label>
+        </div>
+        <p class="muted help">
+          Chạy đủ 8 bài cần tối thiểu 26 lời gọi thành công với video ngắn. H1
+          dùng 20 jobs; giới hạn trên áp dụng chung cả lượt và tính cả lần gọi
+          lỗi. Refresh không gọi lại API AI.
+        </p>
         <div id="execution" hidden aria-live="polite">
           <div class="row">
             <h3 id="execution-title"></h3>
@@ -152,7 +176,7 @@
         <h3>File bằng chứng</h3>
         <div id="artifacts" class="artifact-links"></div>
         <details>
-          <summary>Raw snapshots: DB · RabbitMQ · Mock · Process</summary>
+          <summary>Snapshots: DB · RabbitMQ · API thật · Lỗi được chèn</summary>
           <pre id="raw"></pre>
         </details>
       </section>

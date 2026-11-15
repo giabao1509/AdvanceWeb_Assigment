@@ -1,6 +1,7 @@
 import { pool } from "../packages/database/src/db.js";
 import { publish } from "../packages/messaging/src/broker.js";
 import {
+  requireRealRun,
   Evidence,
   request,
   faults,
@@ -9,9 +10,10 @@ import {
   until,
   video,
   dbSnapshot,
-  mockSnapshot,
+  providerSnapshot,
   dlqMessages,
 } from "./helpers/lab.js";
+requireRealRun();
 const cases: Record<
   string,
   { mode: string; run: (e: Evidence) => Promise<void> }
@@ -29,7 +31,7 @@ const cases: Record<
         (s) => s.events.some((x) => x.event === "ACK_SENT"),
       );
       const db = await dbSnapshot(e.ids),
-        calls = await mockSnapshot(e.ids);
+        calls = await providerSnapshot(e.ids);
       e.actual = {
         http_status: response.status,
         response_latency_ms: response.latency_ms,
@@ -83,12 +85,16 @@ const cases: Record<
         Array.from({ length: 20 }, () => submit(e.run_id)),
       );
       e.ids = responses.map((r) => r.body.job_id);
-      await Promise.all(e.ids.map(done));
+      await until(
+        () => dbSnapshot(e.ids),
+        (s) =>
+          s.jobs.length === 20 && s.jobs.every((j) => j.status !== "QUEUED"),
+      );
       await until(
         () => dbSnapshot(e.ids),
         (s) => s.events.filter((x) => x.event === "ACK_SENT").length === 20,
       );
-      const before = await mockSnapshot(e.ids),
+      const before = await providerSnapshot(e.ids),
         raw = (await pool.query("SELECT * FROM jobs WHERE id=$1", [e.ids[0]]))
           .rows[0];
       await publish(raw);
@@ -97,7 +103,7 @@ const cases: Record<
         (s) => s.attempts.some((x) => x.result === "DUPLICATE"),
       );
       const db = await dbSnapshot(e.ids),
-        calls = await mockSnapshot(e.ids),
+        calls = await providerSnapshot(e.ids),
         workers = [
           ...new Set(
             db.attempts
@@ -154,7 +160,7 @@ const cases: Record<
     mode: "V1",
     run: async (e) => {
       const id = await video(`V7-${e.run_id}`);
-      await faults(e.run_id, { version_delays: { "1": 2500, "2": 200 } });
+      await faults(e.run_id, { wait_for_newer_version: true });
       const first = await submit(e.run_id, "V1", id),
         second = await submit(e.run_id, "V1", id);
       e.ids = [first.body.job_id, second.body.job_id];
@@ -203,7 +209,7 @@ cases.F2 = {
     e.ids = [response.body.job_id];
     await done(e.ids[0]);
     const db = await dbSnapshot(e.ids),
-      calls = await mockSnapshot(e.ids);
+      calls = await providerSnapshot(e.ids);
     const delays = db.attempts
       .slice(1)
       .map(
@@ -222,7 +228,11 @@ cases.F2 = {
       job_status: db.jobs[0].status,
       llm_call_count: calls.length,
       retry_delays_ms: delays,
-      faults: calls.map((c) => c.status),
+      faults: db.attempts.map((a) =>
+        a.error_code?.startsWith("LAB_INJECTED_")
+          ? Number(a.error_code.split("_").at(-1))
+          : calls.find((c) => c.attempt_id === a.id)?.http_status,
+      ),
     };
     e.assert(
       "two transient errors then success",
@@ -242,17 +252,18 @@ cases.F2 = {
       delays,
     );
     e.assert(
-      "one summary and three mock calls",
-      db.summaries.length === 1 && calls.length === 3,
-      [1, 3],
+      "one summary from one successful real provider call",
+      db.summaries.length === 1 &&
+        calls.length === 1 &&
+        calls[0].outcome === "SUCCEEDED",
+      [1, 1],
       [db.summaries.length, calls.length],
     );
     e.assert(
-      "mock returned the configured status sequence",
-      JSON.stringify(calls.map((c) => c.status)) ===
-        JSON.stringify(e.expected.faults),
+      "injected errors followed by real provider success",
+      JSON.stringify(e.actual.faults) === JSON.stringify(e.expected.faults),
       e.expected.faults,
-      calls.map((c) => c.status),
+      e.actual.faults,
     );
   },
 };
@@ -269,7 +280,7 @@ cases.F3 = {
         d.events.some((x) => x.event === "ACK_SENT"),
     );
     const db = await dbSnapshot(e.ids),
-      calls = await mockSnapshot(e.ids),
+      calls = await providerSnapshot(e.ids),
       messages = (await dlqMessages()).filter(
         (m) => m.message_id === r.body.message_id,
       );
@@ -320,7 +331,7 @@ cases.F4 = {
         d.events.some((x) => x.event === "ACK_SENT"),
     );
     const exhausted = await dbSnapshot(e.ids),
-      calls = await mockSnapshot(e.ids),
+      calls = await providerSnapshot(e.ids),
       dlq = await dlqMessages();
     const target = dlq.filter((m) => m.message_id === r.body.message_id);
     e.snapshots.dlq_before_replay = dlq;
@@ -335,10 +346,10 @@ cases.F4 = {
     e.assert(
       "four attempts then DLQ",
       exhausted.attempts.length === 4 &&
-        calls.length === 4 &&
+        calls.length === 0 &&
         target.length === 1 &&
         target[0].headers?.attempt_count === 4,
-      [4, 4, 1],
+      [4, 0, 1],
       [exhausted.attempts.length, calls.length, target.length],
     );
     e.assert(
@@ -355,6 +366,7 @@ cases.F4 = {
       reason: "F4 controlled recovery",
     });
     await done(e.ids[0]);
+    const realCalls = await providerSnapshot(e.ids);
     const after = await dbSnapshot(e.ids),
       remaining = await dlqMessages();
     e.snapshots.dlq_after_replay = remaining;
@@ -369,6 +381,7 @@ cases.F4 = {
       attempts_after_replay: after.attempts.length,
       replay_generation: after.jobs[0].replay_generation,
       job_status: after.jobs[0].status,
+      real_calls_after_replay: realCalls.length,
     };
     e.assert(
       "replay preserves ID, history and increments generation",
@@ -377,7 +390,9 @@ cases.F4 = {
         after.attempts.length === 5 &&
         after.attempts[4].attempt_no === 5 &&
         after.attempts[4].replay_generation === 1 &&
-        after.jobs[0].status === "DONE",
+        after.jobs[0].status === "DONE" &&
+        realCalls.length === 1 &&
+        realCalls[0].outcome === "SUCCEEDED",
       true,
       replay.body,
     );
@@ -395,6 +410,7 @@ cases.F4 = {
 cases.NO_TRANSCRIPT = {
   mode: "V2",
   run: async (e) => {
+    await faults(e.run_id);
     const synchronous = await request("/baseline/summaries", {
       video_id: "V_NO_TRANSCRIPT",
       test_run_id: e.run_id,
@@ -431,7 +447,7 @@ cases.NO_TRANSCRIPT = {
           d.events.some((x) => x.event === "ACK_SENT"),
       );
       const db = await dbSnapshot([r.body.job_id]),
-        calls = await mockSnapshot([r.body.job_id]);
+        calls = await providerSnapshot([r.body.job_id]);
       e.assert(
         `${execution}: NO_TRANSCRIPT permanent, one attempt, no LLM or retry`,
         db.attempts.length === 1 &&
@@ -460,17 +476,17 @@ cases.MODE_POLICY = {
         d.events.some((x) => x.event === "ACK_SENT"),
     );
     const db = await dbSnapshot(e.ids),
-      calls = await mockSnapshot(e.ids);
+      calls = await providerSnapshot(e.ids);
     const replay = await request(
       `/admin/dlq/${failed.body.message_id}/replay`,
       { reason: "V1 should not expose replay" },
     );
     e.assert(
-      "V1 transient failure terminates after one call without retry",
+      "V1 injected failure terminates without provider call or retry",
       db.attempts.length === 1 &&
-        calls.length === 1 &&
+        calls.length === 0 &&
         !db.events.some((x) => x.event === "RETRY_CONFIRMED"),
-      [1, 1, 0],
+      [1, 0, 0],
       [
         db.attempts.length,
         calls.length,
@@ -507,8 +523,9 @@ cases.MODE_POLICY = {
   },
 };
 cases.F2_MIXED = cases.F2;
-const selected = process.argv.slice(2).length
-  ? process.argv.slice(2)
+const args = process.argv.slice(2).filter((x) => x !== "--allow-paid");
+const selected = args.length
+  ? args
   : ["H0", "F2", "F3", "F4", "F7", "NO_TRANSCRIPT", "MODE_POLICY"];
 let passed = true;
 try {

@@ -28,8 +28,8 @@ async function inspect(
 try {
   await video(fixture);
   const options = { language: "vi" as const, length: "short" as const };
-  const old = await createJob(fixture, "V1", "mock", options, `${run}-old`);
-  const recent = await createJob(fixture, "V3", "mock", options, `${run}-new`);
+  const old = await createJob(fixture, "V1", "real", options, `${run}-old`);
+  const recent = await createJob(fixture, "V3", "real", options, `${run}-new`);
   await pool.query(
     "UPDATE jobs SET created_at=now()-interval '2 days',updated_at=now()-interval '2 days' WHERE id=$1",
     [old.id],

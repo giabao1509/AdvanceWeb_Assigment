@@ -7,8 +7,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 const latest = JSON.parse(await readFile("test-results/latest.json", "utf8"));
-const root = "docs/evidence/final";
-await mkdir(root, { recursive: true });
+const root = "docs/evidence/real-provider-suite";
 const cases = [
   "MODE_POLICY",
   "H0",
@@ -23,6 +22,13 @@ const cases = [
   "F8",
   "NO_TRANSCRIPT",
 ];
+for (const name of cases) {
+  if (latest[name]?.provider_mode !== "real")
+    throw new Error(
+      `Missing real-provider evidence for ${name}. Historical mock results are not exported as real results.`,
+    );
+}
+await mkdir(root, { recursive: true });
 const manifest: Record<string, unknown> = {
   captured_at: new Date().toISOString(),
   source: "Executed test-runner artifacts; not inferred from live job state",
@@ -59,9 +65,9 @@ const baselines = await Promise.all(
       ),
     ),
 );
-const baseline = baselines.sort(
-  (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at),
-)[0];
+const baseline = baselines
+  .filter((b) => b.provider_mode === "real")
+  .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
 if (baseline) {
   await mkdir(join(root, "B0"), { recursive: true });
   await copyFile(

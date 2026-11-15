@@ -13,9 +13,15 @@ import {
   submit,
   until,
   dbSnapshot,
-  mockSnapshot,
+  providerSnapshot,
 } from "./helpers/lab.js";
 const checks: { name: string; passed: boolean }[] = [];
+import { claim } from "../apps/worker/src/processor.js";
+import { reserveInvocation } from "../apps/worker/src/summarizers/openai.js";
+import { createJob } from "../packages/database/src/jobs.js";
+import { video } from "./helpers/lab.js";
+const cleanupJobs: string[] = [];
+let budgetExecution: string | undefined;
 const runId = `CONTRACT-${randomUUID()}`;
 try {
   const unauth = await fetch("http://127.0.0.1:3000/summaries", {
@@ -98,26 +104,97 @@ try {
   } finally {
     await broker.connection.close();
   }
-  await faults(runId, { delay_ms: 1500 });
-  const accepted = await submit(runId, "V1");
-  const ids = [accepted.body.job_id];
-  await until(
-    () => dbSnapshot(ids),
-    (s) => s.attempts.length === 1,
-  );
-  const job = (await pool.query("SELECT * FROM jobs WHERE id=$1", ids)).rows[0];
-  await Promise.all([publish(job), publish(job)]);
-  const final = await until(
-    () => dbSnapshot(ids),
-    (s) => s.attempts.length === 3 && s.attempts.every((a) => a.finished_at),
-  );
-  const calls = await mockSnapshot(ids);
+  await faults(runId);
+  const fixture = await video(`contract-${runId}`);
+  const rejectedId = randomUUID();
+  cleanupJobs.push(rejectedId);
+  let mockInsertRejected = false;
+  try {
+    await pool.query(
+      "INSERT INTO jobs(id,message_id,video_id,version,execution_mode,provider_mode,options,correlation_id) VALUES($1,$2,$3,99999,'V1','mock',$4,$5)",
+      [
+        rejectedId,
+        randomUUID(),
+        fixture,
+        { language: "vi", length: "short" },
+        randomUUID(),
+      ],
+    );
+  } catch (e) {
+    mockInsertRejected = (e as Error).message.includes(
+      "New jobs must use a real provider",
+    );
+  }
   checks.push({
-    name: "concurrent duplicate deliveries share one claim and one LLM call",
+    name: "database rejects new mock jobs while preserving history",
+    passed: mockInsertRejected,
+  });
+  const job = await createJob(
+    fixture,
+    "V1",
+    "real",
+    { language: "vi", length: "short" },
+    runId,
+    { lab_run: true },
+  );
+  cleanupJobs.push(job.id);
+  const claims = await Promise.all([
+    claim(job.id, "contract-a", false),
+    claim(job.id, "contract-b", false),
+  ]);
+  checks.push({
+    name: "concurrent deliveries share one database claim without generation",
     passed:
-      final.summaries.length === 1 &&
-      calls.length === 1 &&
-      final.attempts.filter((a) => a.result === "DUPLICATE").length === 2,
+      claims.filter((x) => x.kind === "claimed").length === 1 &&
+      claims.filter((x) => x.kind === "busy").length === 1,
+  });
+  const claimed = claims.find((x) => x.kind === "claimed")!;
+  await pool.query("UPDATE lab_runs SET max_real_calls=1 WHERE run_id=$1", [
+    runId,
+  ]);
+  budgetExecution = `budget-${randomUUID()}`;
+  await pool.query(
+    "INSERT INTO lab_executions(id,kind,status,max_real_calls,finished_at) VALUES($1,'CLEANUP','PASS',1,now())",
+    [budgetExecution],
+  );
+  const siblingRun = runId + "-sibling";
+  await faults(siblingRun);
+  await pool.query(
+    "UPDATE lab_runs SET execution_id=$1 WHERE run_id=ANY($2::text[])",
+    [budgetExecution, [runId, siblingRun]],
+  );
+  const sibling = await createJob(
+    fixture,
+    "V1",
+    "real",
+    { language: "vi", length: "short" },
+    siblingRun,
+    { lab_run: true },
+  );
+  cleanupJobs.push(sibling.id);
+  const siblingClaim = await claim(sibling.id, "contract-sibling", false);
+  const reservations = await Promise.allSettled([
+    reserveInvocation(
+      job,
+      claimed.attempt!.id,
+      "offline-reservation.invalid",
+      "offline-no-generation",
+    ),
+    reserveInvocation(
+      sibling,
+      siblingClaim.kind === "claimed" ? siblingClaim.attempt.id : 0,
+      "offline-reservation.invalid",
+      "offline-no-generation",
+    ),
+  ]);
+  checks.push({
+    name: "shared execution budget allows only one reservation across jobs and runs",
+    passed:
+      reservations.filter((x) => x.status === "fulfilled").length === 1 &&
+      reservations.some(
+        (x) =>
+          x.status === "rejected" && x.reason.code === "LAB_CALL_BUDGET_LIMIT",
+      ),
   });
 } catch (error) {
   checks.push({
@@ -125,6 +202,27 @@ try {
     passed: false,
   });
 } finally {
+  if (cleanupJobs.length) {
+    await pool.query(
+      "DELETE FROM llm_invocations WHERE job_id=ANY($1::text[])",
+      [cleanupJobs],
+    );
+    await pool.query(
+      "DELETE FROM processing_attempts WHERE job_id=ANY($1::text[])",
+      [cleanupJobs],
+    );
+    await pool.query("DELETE FROM jobs WHERE id=ANY($1::text[])", [
+      cleanupJobs,
+    ]);
+  }
+  if (budgetExecution) {
+    await pool.query("DELETE FROM lab_runs WHERE execution_id=$1", [
+      budgetExecution,
+    ]);
+    await pool.query("DELETE FROM lab_executions WHERE id=$1", [
+      budgetExecution,
+    ]);
+  }
   await pool.end();
 }
 const result = {

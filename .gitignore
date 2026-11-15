@@ -9,6 +9,7 @@ tmp/
 test-results/runs/
 test-results/latest.json
 test-results/real/
+test-results/real-lab/
 test-results/ui/
 test-results/contracts.json
 test-results/message-viewer/
