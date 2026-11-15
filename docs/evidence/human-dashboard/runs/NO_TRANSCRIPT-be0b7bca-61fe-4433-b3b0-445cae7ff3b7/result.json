@@ -1,0 +1,95 @@
+{
+  "run_id": "NO_TRANSCRIPT-be0b7bca-61fe-4433-b3b0-445cae7ff3b7",
+  "execution_id": "98724cf2-4603-4ed0-9ec5-f50dac08be44",
+  "case_id": "NO_TRANSCRIPT",
+  "application_version": "V2",
+  "execution_mode": "V2",
+  "provider_mode": "real",
+  "input_source": "not_loaded",
+  "fault_source": "lab_injection_before_provider",
+  "status": "PASS",
+  "created_at": "2026-11-15T15:46:33.055Z",
+  "finished_at": "2026-11-15T15:46:35.138Z",
+  "expected": {
+    "policy": "PermanentError(NO_TRANSCRIPT), no retry, no ASR"
+  },
+  "actual": {
+    "validated_modes": [
+      "V0",
+      "V1",
+      "V2",
+      "V3"
+    ]
+  },
+  "assertions": [
+    {
+      "name": "V0: permanent NO_TRANSCRIPT returned synchronously without broker",
+      "passed": true,
+      "expected": [
+        422,
+        "NO_TRANSCRIPT",
+        1
+      ],
+      "actual": [
+        422,
+        "NO_TRANSCRIPT",
+        1
+      ]
+    },
+    {
+      "name": "V1: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+      "passed": true,
+      "expected": [
+        1,
+        "NO_TRANSCRIPT",
+        0
+      ],
+      "actual": [
+        1,
+        "NO_TRANSCRIPT",
+        0
+      ]
+    },
+    {
+      "name": "V2: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+      "passed": true,
+      "expected": [
+        1,
+        "NO_TRANSCRIPT",
+        0
+      ],
+      "actual": [
+        1,
+        "NO_TRANSCRIPT",
+        0
+      ]
+    },
+    {
+      "name": "V3: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+      "passed": true,
+      "expected": [
+        1,
+        "NO_TRANSCRIPT",
+        0
+      ],
+      "actual": [
+        1,
+        "NO_TRANSCRIPT",
+        0
+      ]
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "fb8d47bf-fa76-4402-9029-7402ca34ade0",
+      "b8a5eb04-9daa-4918-9fa7-3ff918200ec7",
+      "c30304e3-6aaf-4384-bb02-f55bfb6deef9",
+      "355d6969-d12f-4244-8122-d265717e623a"
+    ],
+    "process_events": [],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}

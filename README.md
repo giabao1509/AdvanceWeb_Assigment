@@ -1,6 +1,6 @@
 # Block 8 — YouTube Summarizer & Message Broker
 
-Hai trang HTML/CSS/JavaScript thuần: [Summarizer](http://127.0.0.1:3000/) và [Evidence Dashboard](http://127.0.0.1:3000/dashboard). Nhập link YouTube, chọn V0–V3, nhận bản tóm tắt từ transcript thật. Dashboard đọc assertions/snapshots do test runner thực thi.
+Hai trang HTML/CSS/JavaScript thuần: [Summarizer](http://127.0.0.1:3000/) và [Messages Dashboard](http://127.0.0.1:3000/dashboard). Nhập link YouTube, chọn V0–V3, nhận bản tóm tắt từ transcript thật. Dashboard theo dõi message và đối chiếu mong đợi của từng ca với kiểm chứng thực tế.
 
 **Chính sách đã điều chỉnh theo người dùng:** Không có transcript/phụ đề khả dụng là `PermanentError(NO_TRANSCRIPT)`, không retry, không tải audio hoặc ASR. Có adapter Responses/Chat Completions; `.env` là cấu hình mặc định, người dùng có thể nhập API key/provider/model riêng cho từng job. Xem [provider và BYOK](docs/providers.md).
 
@@ -46,9 +46,9 @@ flowchart LR
 
 V0 trả `200` sau xử lý, không broker message/ACK. V1–V3 trả `202` sau mandatory routing + publisher confirm, sau đó polling bằng Job ID. Browser refresh tại `/?job=<id>` tiếp tục quan sát, không gửi lại mutation. Mode selector chỉ tác động job mới; dashboard filters chỉ chọn dữ liệu xem.
 
-Bộ chọn version nằm trong menu gọn trên header. Mở `/dashboard`, chọn video có phụ đề và giới hạn lời gọi thật, rồi bấm **Chạy toàn bộ 8 bài** hoặc chạy riêng từng bài. Bước thành công gọi provider thật. F2/F4 chèn lỗi trước provider và ghi riêng trong events; F3/NO_TRANSCRIPT chèn lỗi đầu vào, không gọi provider. Không có câu trả lời giả được dùng để đánh PASS. H1 gửi 20 jobs; bộ mặc định cần tối thiểu 26 lời gọi thành công cho video ngắn. Xem [hướng dẫn dashboard](docs/dashboard.md).
+Bộ chọn version nằm trong menu gọn trên header. Mở `/dashboard`, chọn ca bên trái để đọc mong đợi, cấu hình video và giới hạn lời gọi thật, rồi bấm **Chạy ca này** hoặc **Chạy bộ 8 ca**. Bước thành công gọi provider thật. F2/F4 chèn lỗi trước provider và ghi riêng trong events; F3/NO_TRANSCRIPT chèn lỗi đầu vào, không gọi provider. Không có câu trả lời giả được dùng để đánh PASS. H1 gửi 20 jobs; bộ mặc định cần tối thiểu 26 lời gọi thành công cho video ngắn. Xem [hướng dẫn dashboard](docs/dashboard.md).
 
-Phần theo dõi dùng câu trạng thái dễ hiểu, có số message chờ, đang xử lý, retry và DLQ. Message/Job/Run ID, timestamp và snapshot broker nằm trong **Chi tiết kỹ thuật**; xem [hướng dẫn message viewer](docs/message-viewer.md). Nút **Dọn dữ liệu cũ** lấy message cũ đã terminal ra khỏi DLQ và chuyển jobs cũ vào lịch sử, giữ nguyên bản tóm tắt và evidence. Không cần tạo queue hoặc môi trường riêng cho từng lượt.
+Message và thời gian cập nhật nằm giữa trang; chọn một dòng để đọc diễn biến bên phải. **Mong đợi / Đã ghi nhận** giúp đối chiếu từng bước, tách lỗi công việc khỏi kết quả ca kiểm thử. Mã đối chiếu và tài liệu kỹ thuật chỉ mở khi cần. **Lưu lần chạy này** hoặc **Lưu tất cả hoạt động** lấy delivery lỗi đã terminal ra khỏi DLQ và chuyển jobs vào lịch sử, giữ bản tóm tắt và evidence. Không cần tạo queue riêng; xem [cách đọc message](docs/message-viewer.md).
 
 Worker claim job có lease và ghi attempt trước external call. Success commit summary + DONE + attempt trong transaction, sau đó ACK. `UNIQUE(job_id)` chặn summary trùng; job DONE được giao lại ghi DUPLICATE và không gọi LLM. Summary version cấp bằng atomic UPDATE trong transaction; current là version cao nhất DONE, độc lập thứ tự hoàn thành.
 
@@ -85,7 +85,7 @@ pnpm.cmd test:real --allow-paid --byok https://www.youtube.com/watch?v=JnfBXjWm7
 
 Bỏ `--byok` để kiểm tra key mặc định. Smoke dùng V1 để không tự gọi lại khi lỗi; không đưa lệnh này vào test mặc định. Kết quả ở `test-results/real/`, chỉ lưu metadata/hash/usage, không key hoặc transcript đầy đủ.
 
-Raw runs: `test-results/runs/<run_id>/{result.json,snapshots.json}`; latest index: `test-results/latest.json`. Dashboard chỉ hiển thị Đạt/Chưa đạt từ assertions. Fresh clone chưa có live runs sẽ mời chạy kiểm thử; evidence đã chụp nằm ở [docs/evidence](docs/evidence/), [tiến độ nghiệm thu](PROGRESS.md). RabbitMQ Management metrics có độ trễ; crash tests bổ sung `rabbitmqctl` snapshot tại boundary.
+Raw runs: `test-results/runs/<run_id>/{result.json,snapshots.json}`; latest index: `test-results/latest.json`. Dashboard đối chiếu từ assertions, không suy ra PASS từ job hoàn thành. Fresh clone chưa có live runs sẽ mời chạy kiểm thử; evidence đã chụp nằm ở [docs/evidence](docs/evidence/), [tiến độ nghiệm thu](PROGRESS.md). RabbitMQ Management metrics có độ trễ; crash tests bổ sung `rabbitmqctl` snapshot tại boundary.
 
 Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkout tag. V0 có B0; V1 có H0/H1/F7; V2 có retry/DLQ/transcript policy; V3 bổ sung kill/restart, dashboard, adapters/BYOK và smoke thật. Gates của tag cũ phản ánh thời điểm đó; nghiệm thu cuối ghi trong `PROGRESS.md`.
 

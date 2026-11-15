@@ -83,34 +83,34 @@ try {
     fullPage: true,
   });
   await page.goto(root + "/dashboard");
-  await page
-    .locator("#auto-cases .case-card")
-    .first()
-    .waitFor({ state: "attached" });
+  await page.locator('#case-list [data-case-id="H0"]').waitFor();
   record(
-    "dashboard exposes real provider and video selection",
-    (await page.locator("#lab-video-url").inputValue()) !== "" &&
-      (await page.locator("#lab-provider").innerText()).includes("Provider:"),
+    "real provider and video configured",
+    (await page.locator("#lab-video-url").inputValue()).startsWith(
+      "https://",
+    ) &&
+      (await page.locator("#lab-provider").textContent())!.includes("river.ai"),
   );
   record(
-    "real call budget visible",
-    (await page.locator("#lab-call-budget").inputValue()) === "40",
+    "fourteen cases including baseline and demos",
+    (await page.locator("#case-list [data-case-id]").count()) === 14,
   );
   record(
-    "eight automatic cases from catalog",
-    (await page.locator("#auto-cases .case-card").count()) === 8,
+    "snapshot controls removed from normal workflow",
+    (await page.locator('[id*="snapshot"],input[type="password"]').count()) ===
+      0,
+  );
+  await page.locator('[data-case-id="F2"]').click();
+  await page.locator("#expected-steps li").first().waitFor();
+  record(
+    "expectations visible before running",
+    (await page.locator("#expected-steps .pending").count()) === 3 &&
+      (await page.locator("#case-conclusion").isHidden()),
   );
   record(
-    "technical details collapsed",
-    !(await page
-      .locator("#advanced")
-      .evaluate((n) => (n as HTMLDetailsElement).open)),
+    "fault sequence disclosed",
+    (await page.locator("#expected-steps").innerText()).includes("429"),
   );
-  record(
-    "fault source disclosed",
-    (await page.locator('[data-case-id="F2"]').textContent())!.includes("Chèn"),
-  );
-  await page.locator("#individual-cases > summary").click();
   let runnerBody: any;
   await page.route("**/api/lab/executions", async (route) => {
     runnerBody = route.request().postDataJSON();
@@ -118,43 +118,46 @@ try {
       status: 400,
       contentType: "application/json",
       body: JSON.stringify({
-        message: "Offline UI submit check; no test started",
+        message: "Offline submit check; no test started",
       }),
     });
   });
+  await page.locator("#settings-menu > summary").click();
   await page.locator("#lab-call-budget").fill("1");
-  await page.locator('[data-run-case="H0"]').click();
+  await page.locator("#run-case:not([disabled])").click();
   await page.locator("#dashboard-error").waitFor({ state: "visible" });
   record(
-    "case selection sends video and paid-call limit",
-    runnerBody?.case_id === "H0" &&
+    "run sends selected case, video and shared call budget",
+    runnerBody?.case_id === "F2" &&
       runnerBody.max_real_calls === 1 &&
-      runnerBody.youtube_url.startsWith("https://www.youtube.com/"),
+      runnerBody.youtube_url.startsWith("https://"),
   );
   let mutations = 0;
   page.on("request", (r) => {
     if (r.method() === "POST") mutations++;
   });
   await page.reload();
-  await page
-    .locator("#auto-cases .case-card")
-    .first()
-    .waitFor({ state: "attached" });
-  record("refresh does not rerun paid cases", mutations === 0);
+  await page.locator('#case-list [data-case-id="H0"]').waitFor();
+  record("refresh never replays actions", mutations === 0);
   await page.locator("#version-menu > summary").click();
   await page.locator("#version").selectOption("V2");
-  record(
-    "version filter stays read only",
-    (await page.locator("#auto-cases .eyebrow").allTextContents()).every((x) =>
-      x.includes("V2"),
-    ),
+  await page.waitForFunction(
+    () => document.querySelectorAll("#case-list [data-case-id]").length === 5,
   );
+  record(
+    "compact version filter is read only",
+    mutations === 0 &&
+      (await page
+        .locator("#version-menu")
+        .evaluate((n) => !(n as HTMLDetailsElement).open)),
+  );
+  await page.locator("#version-menu > summary").click();
   await page.locator("#version-menu > summary").press("Escape");
   record(
-    "Escape closes version menu",
-    !(await page
+    "Escape closes header menu",
+    await page
       .locator("#version-menu")
-      .evaluate((n) => (n as HTMLDetailsElement).open)),
+      .evaluate((n) => !(n as HTMLDetailsElement).open),
   );
   await page.screenshot({
     path: "test-results/ui/dashboard-desktop.png",

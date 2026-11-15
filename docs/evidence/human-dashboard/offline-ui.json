@@ -1,0 +1,81 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T15:54:52.017Z",
+  "scope": "offline browser contract and real UI metadata; no provider generation",
+  "paid_generation_calls": 0,
+  "checks": [
+    {
+      "name": "default V3 mode visible",
+      "passed": true
+    },
+    {
+      "name": "mode preference restored",
+      "passed": true
+    },
+    {
+      "name": "invalid YouTube rejected without provider generation",
+      "passed": true
+    },
+    {
+      "name": "BYOK wire contract remains per request",
+      "passed": true
+    },
+    {
+      "name": "key cleared and never stored",
+      "passed": true
+    },
+    {
+      "name": "reload clears private credential",
+      "passed": true
+    },
+    {
+      "name": "real provider and video configured",
+      "passed": true
+    },
+    {
+      "name": "fourteen cases including baseline and demos",
+      "passed": true
+    },
+    {
+      "name": "snapshot controls removed from normal workflow",
+      "passed": true
+    },
+    {
+      "name": "expectations visible before running",
+      "passed": true
+    },
+    {
+      "name": "fault sequence disclosed",
+      "passed": true
+    },
+    {
+      "name": "run sends selected case, video and shared call budget",
+      "passed": true
+    },
+    {
+      "name": "refresh never replays actions",
+      "passed": true
+    },
+    {
+      "name": "compact version filter is read only",
+      "passed": true
+    },
+    {
+      "name": "Escape closes header menu",
+      "passed": true
+    },
+    {
+      "name": "summarizer fits mobile",
+      "passed": true
+    },
+    {
+      "name": "dashboard fits mobile",
+      "passed": true
+    },
+    {
+      "name": "no browser errors",
+      "passed": true
+    }
+  ],
+  "issues": []
+}

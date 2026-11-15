@@ -22,14 +22,15 @@ try {
   for (const caseId of selected) {
     await page.goto(base + "/dashboard");
     await page.locator("#run-all:not([disabled])").waitFor();
+    await page.locator("#settings-menu > summary").click();
     await page.locator("#lab-call-budget").fill("1");
-    await page.locator("#individual-cases > summary").click();
+    await page.locator(`[data-case-id="${caseId}"]`).click();
     const pending = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" &&
         r.url().endsWith("/api/lab/executions"),
     );
-    await page.locator(`[data-run-case="${caseId}"]`).click();
+    await page.locator("#run-case:not([disabled])").click();
     const response = await pending,
       accepted = await response.json();
     if (response.status() !== 202)
@@ -87,10 +88,13 @@ try {
       `${caseId}: no new mock jobs`,
       modes.length === 1 && modes[0].provider_mode === "real",
     );
-    await page
-      .locator("#execution-status")
-      .filter({ hasText: finished.status === "PASS" ? "Đạt" : "Chưa đạt" })
-      .waitFor();
+    await page.waitForFunction(
+      (status) =>
+        document.getElementById("execution-status")?.textContent === status,
+      finished.status === "PASS"
+        ? "\u0110\u00fang nh\u01b0 mong \u0111\u1ee3i"
+        : "Kh\u00e1c mong \u0111\u1ee3i",
+    );
     await page.screenshot({ path: `${dir}/${caseId}.png`, fullPage: true });
     if (finished.status !== "PASS")
       throw new Error(
@@ -106,6 +110,7 @@ try {
       ),
     15000,
   );
+  await page.locator("#all-messages").click();
   await page.locator("#cleanup:not([disabled])").waitFor();
   const clearing = page.waitForResponse(
     (r) =>
@@ -114,11 +119,13 @@ try {
   await page.locator("#cleanup").click();
   const cleaned = await clearing;
   record("cleanup succeeds after testing", cleaned.ok());
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll("#metrics strong")].every(
-      (n) => n.textContent === "0",
-    ),
+  await page.locator("#message-empty").waitFor({ state: "visible" });
+  const queues = await until(
+    () => fetch(base + "/api/evidence/overview").then((r) => r.json()),
+    (r) => r.queues?.every((q: any) => q.ready === 0 && q.unacked === 0),
+    15000,
   );
+  record("all broker queues empty", queues.queues.length === 5);
   await page.screenshot({ path: `${dir}/clean.png`, fullPage: true });
   record("browser has no runtime errors", issues.length === 0);
 } catch (e) {

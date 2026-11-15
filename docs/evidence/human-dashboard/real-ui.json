@@ -1,0 +1,423 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T15:48:52.403Z",
+  "scope": "real provider calls from UI, H0/F2/F4, one-call budget per execution",
+  "actual_provider_calls": 3,
+  "checks": [
+    {
+      "name": "H0: refresh restores same execution without resubmitting",
+      "passed": true
+    },
+    {
+      "name": "H0: real runner assertions pass",
+      "passed": true
+    },
+    {
+      "name": "H0: actual provider call count matches scope",
+      "passed": true
+    },
+    {
+      "name": "H0: no new mock jobs",
+      "passed": true
+    },
+    {
+      "name": "F2: refresh restores same execution without resubmitting",
+      "passed": true
+    },
+    {
+      "name": "F2: real runner assertions pass",
+      "passed": true
+    },
+    {
+      "name": "F2: actual provider call count matches scope",
+      "passed": true
+    },
+    {
+      "name": "F2: no new mock jobs",
+      "passed": true
+    },
+    {
+      "name": "F4: refresh restores same execution without resubmitting",
+      "passed": true
+    },
+    {
+      "name": "F4: real runner assertions pass",
+      "passed": true
+    },
+    {
+      "name": "F4: actual provider call count matches scope",
+      "passed": true
+    },
+    {
+      "name": "F4: no new mock jobs",
+      "passed": true
+    },
+    {
+      "name": "cleanup succeeds after testing",
+      "passed": true
+    },
+    {
+      "name": "all broker queues empty",
+      "passed": true
+    },
+    {
+      "name": "browser has no runtime errors",
+      "passed": true
+    }
+  ],
+  "issues": [],
+  "results": [
+    {
+      "id": "a487b80e-bbb2-4645-ace8-d2754ab35c48",
+      "kind": "TEST",
+      "status": "PASS",
+      "case_ids": [
+        "H0"
+      ],
+      "current_case": null,
+      "results": [
+        {
+          "actual": {
+            "job_status": "DONE",
+            "http_status": 202,
+            "attempt_count": 1,
+            "llm_call_count": 1,
+            "status_at_response": "QUEUED",
+            "response_latency_ms": 127.61349199999995
+          },
+          "run_id": "H0-3b8c053b-ad33-453d-8737-9c4edc24bab7",
+          "status": "PASS",
+          "case_id": "H0",
+          "evidence": {
+            "job_ids": [
+              "ea48f33c-651e-422c-811d-0bf0dd2a06ee"
+            ],
+            "artifacts": [
+              "snapshots.json",
+              "result.json"
+            ],
+            "process_events": []
+          },
+          "expected": {
+            "http_status": 202,
+            "attempt_count": 1,
+            "summary_count": 1,
+            "llm_call_count": 1
+          },
+          "assertions": [
+            {
+              "name": "202 before work completes",
+              "actual": [
+                202,
+                "QUEUED"
+              ],
+              "passed": true,
+              "expected": "202 / QUEUED"
+            },
+            {
+              "name": "publisher confirmed",
+              "actual": [
+                "PUBLISH_CONFIRMED",
+                "SUMMARY_COMMITTED",
+                "ACK_SENT"
+              ],
+              "passed": true,
+              "expected": true
+            },
+            {
+              "name": "one successful attempt / summary / call",
+              "actual": [
+                1,
+                1,
+                1
+              ],
+              "passed": true,
+              "expected": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "ACK after commit",
+              "actual": [
+                "1305",
+                "1306"
+              ],
+              "passed": true,
+              "expected": true
+            }
+          ],
+          "created_at": "2026-11-15T15:47:40.969Z",
+          "finished_at": "2026-11-15T15:47:49.837Z",
+          "execution_id": "a487b80e-bbb2-4645-ace8-d2754ab35c48",
+          "fault_source": "none",
+          "input_source": "youtube_captions",
+          "provider_mode": "real",
+          "execution_mode": "V1",
+          "application_version": "V1"
+        }
+      ],
+      "message": "Đã đạt 1/1 bài kiểm thử.",
+      "created_at": "2026-11-15T15:47:40.249Z",
+      "finished_at": "2026-11-15T15:47:49.907Z",
+      "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "max_real_calls": 1,
+      "provider_calls": [
+        {
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "outcome": "SUCCEEDED",
+          "http_status": 200,
+          "input_tokens": 1328,
+          "output_tokens": 441,
+          "provider_request_id": "resp_6af9d4272db78"
+        }
+      ]
+    },
+    {
+      "id": "b6cccb80-aa69-445e-8123-908ae36f4973",
+      "kind": "TEST",
+      "status": "PASS",
+      "case_ids": [
+        "F2"
+      ],
+      "current_case": null,
+      "results": [
+        {
+          "actual": {
+            "faults": [
+              429,
+              429,
+              200
+            ],
+            "job_status": "DONE",
+            "attempt_count": 3,
+            "llm_call_count": 1,
+            "retry_delays_ms": [
+              1085,
+              3126
+            ]
+          },
+          "run_id": "F2-eb39865b-1790-4236-ba15-37e30ca983bd",
+          "status": "PASS",
+          "case_id": "F2",
+          "evidence": {
+            "job_ids": [
+              "1274b87b-f680-4511-84ee-ed4a161a66ff"
+            ],
+            "artifacts": [
+              "snapshots.json",
+              "result.json"
+            ],
+            "process_events": []
+          },
+          "expected": {
+            "faults": [
+              429,
+              429,
+              200
+            ],
+            "job_status": "DONE",
+            "attempt_count": 3,
+            "retry_delays_ms": [
+              1000,
+              3000
+            ]
+          },
+          "assertions": [
+            {
+              "name": "two transient errors then success",
+              "actual": [
+                "TRANSIENT_ERROR",
+                "TRANSIENT_ERROR",
+                "SUCCEEDED"
+              ],
+              "passed": true,
+              "expected": [
+                "TRANSIENT_ERROR",
+                "TRANSIENT_ERROR",
+                "SUCCEEDED"
+              ]
+            },
+            {
+              "name": "retry delays follow TTL without busy loop",
+              "actual": [
+                1085,
+                3126
+              ],
+              "passed": true,
+              "expected": [
+                1000,
+                3000
+              ]
+            },
+            {
+              "name": "one summary from one successful real provider call",
+              "actual": [
+                1,
+                1
+              ],
+              "passed": true,
+              "expected": [
+                1,
+                1
+              ]
+            },
+            {
+              "name": "injected errors followed by real provider success",
+              "actual": [
+                429,
+                429,
+                200
+              ],
+              "passed": true,
+              "expected": [
+                429,
+                429,
+                200
+              ]
+            }
+          ],
+          "created_at": "2026-11-15T15:47:51.711Z",
+          "finished_at": "2026-11-15T15:48:04.620Z",
+          "execution_id": "b6cccb80-aa69-445e-8123-908ae36f4973",
+          "fault_source": "lab_injection_before_provider",
+          "input_source": "youtube_captions",
+          "provider_mode": "real",
+          "execution_mode": "V2",
+          "application_version": "V2"
+        }
+      ],
+      "message": "Đã đạt 1/1 bài kiểm thử.",
+      "created_at": "2026-11-15T15:47:51.002Z",
+      "finished_at": "2026-11-15T15:48:04.711Z",
+      "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "max_real_calls": 1,
+      "provider_calls": [
+        {
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "outcome": "SUCCEEDED",
+          "http_status": 200,
+          "input_tokens": 1328,
+          "output_tokens": 485,
+          "provider_request_id": "resp_6af9d4352d8d2"
+        }
+      ]
+    },
+    {
+      "id": "481a0826-6b7a-4c54-8787-773237a5c6d1",
+      "kind": "TEST",
+      "status": "PASS",
+      "case_ids": [
+        "F4"
+      ],
+      "current_case": null,
+      "results": [
+        {
+          "actual": {
+            "job_status": "DONE",
+            "retry_delays_ms": [
+              1081,
+              3122,
+              9089
+            ],
+            "replay_generation": 1,
+            "attempts_after_replay": 5,
+            "attempts_before_replay": 4,
+            "real_calls_after_replay": 1
+          },
+          "run_id": "F4-be5a6ce3-111e-4d2e-8201-6d18bb54f5ba",
+          "status": "PASS",
+          "case_id": "F4",
+          "evidence": {
+            "job_ids": [
+              "a667f104-c354-49f5-82cd-5a17f45a74a1"
+            ],
+            "artifacts": [
+              "snapshots.json",
+              "result.json"
+            ],
+            "process_events": []
+          },
+          "expected": {
+            "message_id_preserved": true,
+            "attempts_after_replay": 5,
+            "attempts_before_replay": 4
+          },
+          "assertions": [
+            {
+              "name": "four attempts then DLQ",
+              "actual": [
+                4,
+                0,
+                1
+              ],
+              "passed": true,
+              "expected": [
+                4,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "1/3/9s backoff",
+              "actual": [
+                1081,
+                3122,
+                9089
+              ],
+              "passed": true,
+              "expected": [
+                1000,
+                3000,
+                9000
+              ]
+            },
+            {
+              "name": "replay preserves ID, history and increments generation",
+              "actual": {
+                "job_id": "a667f104-c354-49f5-82cd-5a17f45a74a1",
+                "message_id": "784e2287-c058-4345-8ed8-e2c9e581bcd6",
+                "replay_generation": 1
+              },
+              "passed": true,
+              "expected": true
+            },
+            {
+              "name": "replay removes only target DLQ delivery",
+              "actual": [],
+              "passed": true,
+              "expected": true
+            }
+          ],
+          "created_at": "2026-11-15T15:48:15.459Z",
+          "finished_at": "2026-11-15T15:48:38.478Z",
+          "execution_id": "481a0826-6b7a-4c54-8787-773237a5c6d1",
+          "fault_source": "lab_injection_before_provider",
+          "input_source": "youtube_captions",
+          "provider_mode": "real",
+          "execution_mode": "V2",
+          "application_version": "V2"
+        }
+      ],
+      "message": "Đã đạt 1/1 bài kiểm thử.",
+      "created_at": "2026-11-15T15:48:14.754Z",
+      "finished_at": "2026-11-15T15:48:38.558Z",
+      "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "max_real_calls": 1,
+      "provider_calls": [
+        {
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "outcome": "SUCCEEDED",
+          "http_status": 200,
+          "input_tokens": 1328,
+          "output_tokens": 475,
+          "provider_request_id": "resp_6af9d4572da10"
+        }
+      ]
+    }
+  ]
+}

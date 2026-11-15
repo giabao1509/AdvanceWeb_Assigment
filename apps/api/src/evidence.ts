@@ -43,7 +43,7 @@ export async function readResult(id: string) {
   if (result.run_id !== id) throw new Error("Mismatched run ID");
   return result;
 }
-async function runs() {
+export async function runs() {
   let names: string[] = [];
   try {
     names = (await readdir(root, { withFileTypes: true }))

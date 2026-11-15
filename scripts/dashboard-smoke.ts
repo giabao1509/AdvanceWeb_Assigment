@@ -69,16 +69,9 @@ try {
   await page.goto(base + "/dashboard");
   await page.locator("#run-all:not([disabled])").waitFor();
   record(
-    "technical tables collapsed by default",
-    !(await page
-      .locator("#advanced")
-      .evaluate((n) => (n as HTMLDetailsElement).open)),
-  );
-  record(
-    "single-case selector collapsed by default",
-    !(await page
-      .locator("#individual-cases")
-      .evaluate((n) => (n as HTMLDetailsElement).open)),
+    "case list and messages visible",
+    (await page.locator("#case-list [data-case-id]").count()) === 14 &&
+      (await page.locator("#message-search").isVisible()),
   );
   const accepted = page.waitForResponse(
     (r) =>
@@ -157,42 +150,45 @@ try {
     f3.status === "PASS" &&
       permanent.every((j) => j.status === "DEAD_LETTERED"),
   );
-  await page.locator("#execution-status").filter({ hasText: "Đạt" }).waitFor();
-  await page.locator("#activity details").first().locator("summary").click();
-  const openedJob = await page
-    .locator("#activity details[open]")
-    .first()
-    .getAttribute("data-job-id");
-  const updateBefore = await page.locator("#updated").textContent();
+  await page.waitForFunction(
+    () =>
+      document.getElementById("execution-status")?.textContent ===
+      "\u0110\u00fang nh\u01b0 mong \u0111\u1ee3i",
+  );
+  await page.locator("#messages .message-title").first().click();
+  await page.locator("#message-focus").waitFor({ state: "visible" });
+  const openedJob = new URL(page.url()).searchParams.get("message");
+  await page
+    .locator("#message-identifiers")
+    .evaluate((n) => ((n.parentElement as HTMLDetailsElement).open = true));
+  const before = await page.locator("#updated").textContent();
   await page.waitForFunction(
     (previous) => document.getElementById("updated")?.textContent !== previous,
-    updateBefore,
+    before,
   );
   record(
-    "live polling keeps expanded activity readable",
-    !!openedJob &&
+    "polling preserves selected message and expanded details",
+    new URL(page.url()).searchParams.get("message") === openedJob &&
       (await page
-        .locator(`#activity details[data-job-id="${openedJob}"]`)
+        .locator(".identifiers")
         .evaluate((n) => (n as HTMLDetailsElement).open)),
   );
-  await page.locator("#execution-results button").first().click();
-  await page.locator("#timeline .attempt").first().waitFor();
   record(
-    "results open real attempts and artifacts",
-    (await page.locator("#artifacts a").count()) === 2,
+    "recorded timeline and reports available",
+    (await page.locator("#story li").count()) > 0 &&
+      (await page.locator("#report-links a").count()) === 2,
   );
   await page.screenshot({
     path: "test-results/dashboard/completed-desktop.png",
     fullPage: true,
   });
-  await page.locator("#individual-cases > summary").click();
-  await page.locator("#variants > summary").click();
+  await page.locator('[data-case-id="F2_MIXED"]').click();
   const variantResponse = page.waitForResponse(
     (r) =>
       r.request().method() === "POST" &&
       r.url().endsWith("/api/lab/executions"),
   );
-  await page.locator('[data-run-case="F2_MIXED"]').click();
+  await page.locator("#run-case:not([disabled])").click();
   const variant = await (await variantResponse).json();
   const variantDone = await until(
     () =>
@@ -206,9 +202,8 @@ try {
       JSON.stringify(variantDone.results[0].expected.faults) ===
         "[429,503,200]",
   );
-  await page.waitForFunction(
-    () => !(document.getElementById("cleanup") as HTMLButtonElement).disabled,
-  );
+  await page.locator("#all-messages").click();
+  await page.locator("#cleanup:not([disabled])").waitFor();
   // Wait for RabbitMQ management sampling to catch up after the last delivery.
   await until(
     () => fetch(base + "/api/evidence/overview").then((r) => r.json()),
@@ -230,12 +225,10 @@ try {
     "cleanup button removes old messages",
     cleanup.ok() && cleared.removed_messages > 0 && cleared.archived_jobs > 0,
   );
-  await page.locator("#activity .empty").waitFor();
+  await page.locator("#message-empty").waitFor({ state: "visible" });
   record(
-    "monitor is clean for next test",
-    (await page.locator("#activity").innerText()).includes(
-      "Chưa có hoạt động mới",
-    ),
+    "monitor clean for next run",
+    (await page.locator("#messages tr").count()) === 0,
   );
   await page.reload();
   await page.locator("#run-all:not([disabled])").waitFor();
@@ -252,13 +245,6 @@ try {
     "all real broker queues and DLQ empty",
     queueAfter.queues.length === 5 &&
       queueAfter.queues.every((q: any) => q.ready === 0 && q.unacked === 0),
-  );
-  await page.waitForFunction(
-    () =>
-      [...document.querySelectorAll("#metrics strong")].length === 4 &&
-      [...document.querySelectorAll("#metrics strong")].every(
-        (n) => n.textContent === "0",
-      ),
   );
   const realAfter = (
     await pool.query(

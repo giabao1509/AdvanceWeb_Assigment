@@ -1,0 +1,46 @@
+
+> block8-broker-lab@0.0.0 test:all E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> pnpm check && pnpm test && pnpm test:byok && pnpm test:contracts && pnpm test:messages && pnpm test:monitor && pnpm test:ui
+
+
+> block8-broker-lab@0.0.0 check E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsc --noEmit
+
+
+> block8-broker-lab@0.0.0 test E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> vitest run
+
+
+ RUN  v4.1.12 E:/AdvanceWeb/Block-8/AdvanceWeb_Assigment
+
+
+ Test Files  6 passed (6)
+      Tests  38 passed (38)
+   Start at  22:45:40
+   Duration  1.79s (transform 686ms, setup 0ms, import 2.04s, tests 90ms, environment 1ms)
+
+
+> block8-broker-lab@0.0.0 test:byok E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/byok.ts
+
+{"status":"PASS","checks":[{"name":"DB stores authenticated ciphertext, not key","passed":true},{"name":"worker reload selects user key and per-job endpoint/model","passed":true},{"name":"public job never exposes key/ciphertext","passed":true},{"name":"job provider config immutable in DB","passed":true}],"external_generation_calls":0}
+
+> block8-broker-lab@0.0.0 test:contracts E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/contracts.ts
+
+{"status":"PASS","created_at":"2026-11-15T15:45:46.687Z","checks":[{"name":"fixture creation protected from public request","passed":true},{"name":"broker contract rejects V0","passed":true},{"name":"user endpoint cannot inherit server API key","passed":true},{"name":"private provider URL rejected before generation","passed":true},{"name":"artifact allowlist prevents arbitrary file reads","passed":true},{"name":"provider metadata omits secrets","passed":true},{"name":"mandatory return rejected despite publisher confirm","passed":true},{"name":"database rejects new mock jobs while preserving history","passed":true},{"name":"concurrent deliveries share one database claim without generation","passed":true},{"name":"shared execution budget allows only one reservation across jobs and runs","passed":true}],"paid_generation_calls":0}
+
+> block8-broker-lab@0.0.0 test:messages E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/message-viewer.ts
+
+{"status":"PASS","captured_at":"2026-11-15T15:45:48.804Z","checks":[{"name":"history distinguishes old and new runs in shared storage","passed":true},{"name":"audit source is explicit and never claimed as broker membership","passed":true},{"name":"timestamps identify older message without modifying history","passed":true},{"name":"time range excludes previous run","passed":true},{"name":"mode filter remains read-only","passed":true},{"name":"stale pagination returns first existing page","passed":true},{"name":"invalid timestamp rejected","passed":true},{"name":"reversed time range rejected","passed":true},{"name":"message page size bounded","passed":true},{"name":"broker inspection requires test token","passed":true},{"name":"queue allowlist prevents arbitrary queue access","passed":true},{"name":"broker read count bounded","passed":true},{"name":"active consumers prevent queue inspection","passed":true},{"name":"broker snapshot reads ready messages and returns them","passed":true},{"name":"snapshot preserves payload timestamps and omits sensitive payload","passed":true}],"paid_calls":0}
+
+> block8-broker-lab@0.0.0 test:monitor E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx tests/monitor.ts
+
+{"status":"PASS","created_at":"2026-11-15T15:45:51.654Z","scope":"offline read-model fixtures and actual broker archival, no generation or synthetic PASS evidence","checks":[{"name":"lists a tracked message with a natural state and video title","passed":true},{"name":"scope counts and filters refer to the selected run","passed":true},{"name":"finds messages by video title","passed":true},{"name":"rejects invalid status and case filters","passed":true},{"name":"a run with no recorded assertions never appears as PASS","passed":true},{"name":"retry requires the local-action header","passed":true},{"name":"permanent caption failure has a human explanation and no retry action","passed":true},{"name":"permanent failures cannot be retried through the manager","passed":true},{"name":"archiving one run acknowledges only that run delivery","passed":true},{"name":"archiving preserves job status and leaves other runs visible","passed":true},{"name":"archived rows stay searchable in history","passed":true},{"name":"GET views do not create provider calls","passed":true}],"provider_calls":0}
+
+> block8-broker-lab@0.0.0 test:ui E:\AdvanceWeb\Block-8\AdvanceWeb_Assigment
+> tsx scripts/ui-smoke.ts
+
+{"status":"PASS","created_at":"2026-11-15T15:45:57.953Z","scope":"offline browser contract and real UI metadata; no provider generation","paid_generation_calls":0,"checks":[{"name":"default V3 mode visible","passed":true},{"name":"mode preference restored","passed":true},{"name":"invalid YouTube rejected without provider generation","passed":true},{"name":"BYOK wire contract remains per request","passed":true},{"name":"key cleared and never stored","passed":true},{"name":"reload clears private credential","passed":true},{"name":"real provider and video configured","passed":true},{"name":"fourteen cases including baseline and demos","passed":true},{"name":"snapshot controls removed from normal workflow","passed":true},{"name":"expectations visible before running","passed":true},{"name":"fault sequence disclosed","passed":true},{"name":"run sends selected case, video and shared call budget","passed":true},{"name":"refresh never replays actions","passed":true},{"name":"compact version filter is read only","passed":true},{"name":"Escape closes header menu","passed":true},{"name":"summarizer fits mobile","passed":true},{"name":"dashboard fits mobile","passed":true},{"name":"no browser errors","passed":true}],"issues":[]}

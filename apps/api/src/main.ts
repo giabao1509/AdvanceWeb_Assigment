@@ -31,6 +31,7 @@ import { crashMarker } from "../../worker/src/crash-markers.js";
 import { evidenceRoutes } from "./evidence.js";
 import { labRoutes } from "./lab.js";
 import { messageRoutes } from "./messages.js";
+import { monitorRoutes } from "./monitor.js";
 import {
   serverLlm,
   userLlm,
@@ -321,5 +322,6 @@ await app.register(fastifyStatic, {
 await evidenceRoutes(app, health);
 await messageRoutes(app);
 await labRoutes(app);
+await monitorRoutes(app);
 app.get("/dashboard", async (_req, reply) => reply.sendFile("dashboard.html"));
 await app.listen({ port: config.port, host: "0.0.0.0" });

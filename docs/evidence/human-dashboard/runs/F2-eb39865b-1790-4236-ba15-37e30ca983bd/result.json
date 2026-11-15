@@ -1,0 +1,104 @@
+{
+  "run_id": "F2-eb39865b-1790-4236-ba15-37e30ca983bd",
+  "execution_id": "b6cccb80-aa69-445e-8123-908ae36f4973",
+  "case_id": "F2",
+  "application_version": "V2",
+  "execution_mode": "V2",
+  "provider_mode": "real",
+  "input_source": "youtube_captions",
+  "fault_source": "lab_injection_before_provider",
+  "status": "PASS",
+  "created_at": "2026-11-15T15:47:51.711Z",
+  "finished_at": "2026-11-15T15:48:04.620Z",
+  "expected": {
+    "attempt_count": 3,
+    "job_status": "DONE",
+    "faults": [
+      429,
+      429,
+      200
+    ],
+    "retry_delays_ms": [
+      1000,
+      3000
+    ]
+  },
+  "actual": {
+    "attempt_count": 3,
+    "job_status": "DONE",
+    "llm_call_count": 1,
+    "retry_delays_ms": [
+      1085,
+      3126
+    ],
+    "faults": [
+      429,
+      429,
+      200
+    ]
+  },
+  "assertions": [
+    {
+      "name": "two transient errors then success",
+      "passed": true,
+      "expected": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "SUCCEEDED"
+      ],
+      "actual": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "SUCCEEDED"
+      ]
+    },
+    {
+      "name": "retry delays follow TTL without busy loop",
+      "passed": true,
+      "expected": [
+        1000,
+        3000
+      ],
+      "actual": [
+        1085,
+        3126
+      ]
+    },
+    {
+      "name": "one summary from one successful real provider call",
+      "passed": true,
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "injected errors followed by real provider success",
+      "passed": true,
+      "expected": [
+        429,
+        429,
+        200
+      ],
+      "actual": [
+        429,
+        429,
+        200
+      ]
+    }
+  ],
+  "evidence": {
+    "job_ids": [
+      "1274b87b-f680-4511-84ee-ed4a161a66ff"
+    ],
+    "process_events": [],
+    "artifacts": [
+      "snapshots.json",
+      "result.json"
+    ]
+  }
+}

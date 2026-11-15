@@ -1,0 +1,266 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T15:46:41.534Z",
+  "scope": "real pipeline with injected permanent inputs, zero generation",
+  "actual_provider_calls": 0,
+  "checks": [
+    {
+      "name": "F3: refresh restores same execution without resubmitting",
+      "passed": true
+    },
+    {
+      "name": "F3: real runner assertions pass",
+      "passed": true
+    },
+    {
+      "name": "F3: actual provider call count matches scope",
+      "passed": true
+    },
+    {
+      "name": "F3: no new mock jobs",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: refresh restores same execution without resubmitting",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: real runner assertions pass",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: actual provider call count matches scope",
+      "passed": true
+    },
+    {
+      "name": "NO_TRANSCRIPT: no new mock jobs",
+      "passed": true
+    },
+    {
+      "name": "cleanup succeeds after testing",
+      "passed": true
+    },
+    {
+      "name": "all broker queues empty",
+      "passed": true
+    },
+    {
+      "name": "browser has no runtime errors",
+      "passed": true
+    }
+  ],
+  "issues": [],
+  "results": [
+    {
+      "id": "b1a90b85-05f9-49ff-9180-562718e774c6",
+      "kind": "TEST",
+      "status": "PASS",
+      "case_ids": [
+        "F3"
+      ],
+      "current_case": null,
+      "results": [
+        {
+          "actual": {
+            "job_status": "DEAD_LETTERED",
+            "attempt_count": 1,
+            "llm_call_count": 0,
+            "dlq_message_count": 1
+          },
+          "run_id": "F3-49274399-5f51-4758-bb6c-07cb5f8a5e9c",
+          "status": "PASS",
+          "case_id": "F3",
+          "evidence": {
+            "job_ids": [
+              "dba85bf8-c317-4238-b754-87b10d8920eb"
+            ],
+            "artifacts": [
+              "snapshots.json",
+              "result.json"
+            ],
+            "process_events": []
+          },
+          "expected": {
+            "error_code": "NO_AUDIO",
+            "attempt_count": 1,
+            "llm_call_count": 0,
+            "dlq_message_count": 1
+          },
+          "assertions": [
+            {
+              "name": "permanent NO_AUDIO without LLM",
+              "actual": [
+                1,
+                "NO_AUDIO",
+                0
+              ],
+              "passed": true,
+              "expected": [
+                1,
+                "NO_AUDIO",
+                0
+              ]
+            },
+            {
+              "name": "DLQ contains persistent message and error metadata",
+              "actual": [
+                {
+                  "headers": {
+                    "error_code": "NO_AUDIO",
+                    "error_type": "PermanentError",
+                    "attempt_count": 1,
+                    "correlation_id": "4816c196-ba57-4940-a79d-6a6cf9dbc20b",
+                    "replay_generation": 0
+                  },
+                  "payload": {
+                    "job_id": "dba85bf8-c317-4238-b754-87b10d8920eb",
+                    "options": {
+                      "length": "short",
+                      "language": "vi"
+                    },
+                    "version": 1,
+                    "video_id": "F3-49274399-5f51-4758-bb6c-07cb5f8a5e9c:V9",
+                    "created_at": "2026-11-15T15:46:30.018Z",
+                    "message_id": "6bd2109c-070a-4cb9-b921-34e596a54cb1",
+                    "correlation_id": "4816c196-ba57-4940-a79d-6a6cf9dbc20b",
+                    "execution_mode": "V2"
+                  },
+                  "message_id": "6bd2109c-070a-4cb9-b921-34e596a54cb1",
+                  "persistent": true
+                }
+              ],
+              "passed": true,
+              "expected": true
+            }
+          ],
+          "created_at": "2026-11-15T15:46:29.768Z",
+          "finished_at": "2026-11-15T15:46:30.648Z",
+          "execution_id": "b1a90b85-05f9-49ff-9180-562718e774c6",
+          "fault_source": "lab_injection_before_provider",
+          "input_source": "not_loaded",
+          "provider_mode": "real",
+          "execution_mode": "V2",
+          "application_version": "V2"
+        }
+      ],
+      "message": "Đã đạt 1/1 bài kiểm thử.",
+      "created_at": "2026-11-15T15:46:29.173Z",
+      "finished_at": "2026-11-15T15:46:30.753Z",
+      "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "max_real_calls": 1,
+      "provider_calls": []
+    },
+    {
+      "id": "98724cf2-4603-4ed0-9ec5-f50dac08be44",
+      "kind": "TEST",
+      "status": "PASS",
+      "case_ids": [
+        "NO_TRANSCRIPT"
+      ],
+      "current_case": null,
+      "results": [
+        {
+          "actual": {
+            "validated_modes": [
+              "V0",
+              "V1",
+              "V2",
+              "V3"
+            ]
+          },
+          "run_id": "NO_TRANSCRIPT-be0b7bca-61fe-4433-b3b0-445cae7ff3b7",
+          "status": "PASS",
+          "case_id": "NO_TRANSCRIPT",
+          "evidence": {
+            "job_ids": [
+              "fb8d47bf-fa76-4402-9029-7402ca34ade0",
+              "b8a5eb04-9daa-4918-9fa7-3ff918200ec7",
+              "c30304e3-6aaf-4384-bb02-f55bfb6deef9",
+              "355d6969-d12f-4244-8122-d265717e623a"
+            ],
+            "artifacts": [
+              "snapshots.json",
+              "result.json"
+            ],
+            "process_events": []
+          },
+          "expected": {
+            "policy": "PermanentError(NO_TRANSCRIPT), no retry, no ASR"
+          },
+          "assertions": [
+            {
+              "name": "V0: permanent NO_TRANSCRIPT returned synchronously without broker",
+              "actual": [
+                422,
+                "NO_TRANSCRIPT",
+                1
+              ],
+              "passed": true,
+              "expected": [
+                422,
+                "NO_TRANSCRIPT",
+                1
+              ]
+            },
+            {
+              "name": "V1: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+              "actual": [
+                1,
+                "NO_TRANSCRIPT",
+                0
+              ],
+              "passed": true,
+              "expected": [
+                1,
+                "NO_TRANSCRIPT",
+                0
+              ]
+            },
+            {
+              "name": "V2: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+              "actual": [
+                1,
+                "NO_TRANSCRIPT",
+                0
+              ],
+              "passed": true,
+              "expected": [
+                1,
+                "NO_TRANSCRIPT",
+                0
+              ]
+            },
+            {
+              "name": "V3: NO_TRANSCRIPT permanent, one attempt, no LLM or retry",
+              "actual": [
+                1,
+                "NO_TRANSCRIPT",
+                0
+              ],
+              "passed": true,
+              "expected": [
+                1,
+                "NO_TRANSCRIPT",
+                0
+              ]
+            }
+          ],
+          "created_at": "2026-11-15T15:46:33.055Z",
+          "finished_at": "2026-11-15T15:46:35.138Z",
+          "execution_id": "98724cf2-4603-4ed0-9ec5-f50dac08be44",
+          "fault_source": "lab_injection_before_provider",
+          "input_source": "not_loaded",
+          "provider_mode": "real",
+          "execution_mode": "V2",
+          "application_version": "V2"
+        }
+      ],
+      "message": "Đã đạt 1/1 bài kiểm thử.",
+      "created_at": "2026-11-15T15:46:32.491Z",
+      "finished_at": "2026-11-15T15:46:35.300Z",
+      "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "max_real_calls": 1,
+      "provider_calls": []
+    }
+  ]
+}

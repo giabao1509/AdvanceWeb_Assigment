@@ -3,6 +3,8 @@ import { pool } from "../../../packages/database/src/db.js";
 import { config } from "../../../packages/shared/src/config.js";
 import { LabError } from "../../../packages/shared/src/errors.js";
 import { inspectMessages } from "../../../packages/messaging/src/inspect.js";
+import { statusLabels } from "./presentation.js";
+import { scenarios } from "../../../packages/shared/src/scenarios.js";
 
 export async function messageActivity(query: Record<string, unknown>) {
   const state = String(query.state || "active");
@@ -35,6 +37,37 @@ export async function messageActivity(query: Record<string, unknown>) {
     values.push(value);
     return `$${values.length}`;
   };
+  if (query.view) {
+    if (!Object.hasOwn(statusLabels, String(query.view)))
+      throw new LabError(
+        "INVALID_MESSAGE_FILTER",
+        "Trạng thái xem không hợp lệ.",
+        false,
+        400,
+      );
+    filters.push(`view_state=${bind(query.view)}`);
+  }
+  if (query.run_id) {
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(query.run_id)))
+      throw new LabError(
+        "INVALID_RUN_ID",
+        "Lần chạy không hợp lệ.",
+        false,
+        400,
+      );
+    filters.push(`test_run_id=${bind(query.run_id)}`);
+  }
+  if (query.case_id) {
+    if (!Object.hasOwn(scenarios, String(query.case_id)))
+      throw new LabError(
+        "INVALID_CASE",
+        "Ca kiểm thử không hợp lệ.",
+        false,
+        400,
+      );
+    const p = bind(query.case_id);
+    filters.push(`left(test_run_id,length(${p})+1)=${p}||'-'`);
+  }
   if (state === "active") filters.push("status IN ('QUEUED','DEAD_LETTERED')");
   else if (state !== "all")
     filters.push(
@@ -56,7 +89,7 @@ export async function messageActivity(query: Record<string, unknown>) {
   if (search) {
     const p = bind(search);
     filters.push(
-      `(strpos(message_id,${p})>0 OR strpos(job_id,${p})>0 OR strpos(coalesce(test_run_id,''),${p})>0 OR strpos(video_id,${p})>0)`,
+      `(strpos(lower(coalesce(message_id,'')),lower(${p}))>0 OR strpos(lower(job_id),lower(${p}))>0 OR strpos(lower(coalesce(test_run_id,'')),lower(${p}))>0 OR strpos(lower(video_id),lower(${p}))>0 OR strpos(lower(coalesce(video_title,'')),lower(${p}))>0)`,
     );
   }
   for (const field of ["since", "until"])
@@ -89,11 +122,15 @@ export async function messageActivity(query: Record<string, unknown>) {
   const result = await pool.query(
     `WITH activity AS (
     SELECT j.id AS job_id,j.message_id,j.video_id,j.version AS summary_version,j.execution_mode,j.provider_mode,j.test_run_id,j.correlation_id,
-      j.status,j.stage,j.created_at,j.published_at,j.last_error->>'code' AS error_code,j.replay_generation,
+      j.status,j.stage,j.created_at,j.published_at,j.archived_at,j.last_error->>'code' AS error_code,j.replay_generation,
+      v.title AS video_title,v.canonical_url AS video_url,v.source AS video_source,
+      (coalesce(a.has_open_attempt,false) AND j.lease_until>now() AND j.status='QUEUED') AS is_processing,
+      CASE WHEN j.status='DONE' THEN 'done' WHEN j.status='DEAD_LETTERED' THEN 'attention' WHEN j.stage='RETRY_WAIT' THEN 'retrying' WHEN coalesce(a.has_open_attempt,false) AND j.lease_until>now() THEN 'processing' WHEN j.published_at IS NULL AND coalesce(a.attempt_count,0)=0 AND j.execution_mode<>'V0' THEN 'unconfirmed' ELSE 'waiting' END AS view_state,
       a.attempt_count,a.delivered_at,a.redelivered,e.confirmed_at,e.dlq_at,e.ack_at,e.summary_committed_at,r.replayed_at,
       greatest(j.updated_at,coalesce(e.last_event_at,j.created_at),coalesce(a.delivered_at,j.created_at),coalesce(r.replayed_at,j.created_at)) AS activity_at
     FROM jobs j
-    LEFT JOIN LATERAL (SELECT count(*)::int AS attempt_count,max(started_at) AS delivered_at,bool_or(redelivered) AS redelivered FROM processing_attempts WHERE job_id=j.id) a ON true
+    JOIN videos v ON v.id=j.video_id
+    LEFT JOIN LATERAL (SELECT count(*)::int AS attempt_count,max(started_at) AS delivered_at,bool_or(redelivered) AS redelivered,bool_or(finished_at IS NULL) AS has_open_attempt FROM processing_attempts WHERE job_id=j.id) a ON true
     LEFT JOIN LATERAL (SELECT max(created_at) AS last_event_at,
       max(created_at) FILTER(WHERE event='PUBLISH_CONFIRMED') AS confirmed_at,
       max(created_at) FILTER(WHERE event='DLQ_CONFIRMED') AS dlq_at,
@@ -101,7 +138,14 @@ export async function messageActivity(query: Record<string, unknown>) {
       max(created_at) FILTER(WHERE event='ACK_SENT') AS ack_at FROM process_events WHERE job_id=j.id) e ON true
     LEFT JOIN LATERAL (SELECT max(triggered_at) AS replayed_at FROM replay_events WHERE job_id=j.id) r ON true
     WHERE ${query.include_sync === "1" ? "true" : "j.message_id IS NOT NULL"} ${query.include_archived === "1" ? "" : "AND j.archived_at IS NULL"}
-  ) SELECT *,count(*) OVER()::int AS total FROM activity ${filters.length ? "WHERE " + filters.join(" AND ") : ""}
+  ) SELECT *,count(*) OVER()::int AS total,
+    count(*) FILTER(WHERE view_state='waiting') OVER()::int AS count_waiting,
+    count(*) FILTER(WHERE view_state='processing') OVER()::int AS count_processing,
+    count(*) FILTER(WHERE view_state='retrying') OVER()::int AS count_retrying,
+    count(*) FILTER(WHERE view_state='attention') OVER()::int AS count_attention,
+    count(*) FILTER(WHERE view_state='done') OVER()::int AS count_done,
+    count(*) FILTER(WHERE view_state='unconfirmed') OVER()::int AS count_unconfirmed
+    FROM activity ${filters.length ? "WHERE " + filters.join(" AND ") : ""}
     ORDER BY activity_at DESC,job_id DESC LIMIT ${limitParam} OFFSET ${offsetParam}`,
     values,
   );
@@ -114,6 +158,12 @@ export async function messageActivity(query: Record<string, unknown>) {
     limit,
     offset,
     total: result.rows[0]?.total || 0,
+    status_counts: Object.fromEntries(
+      Object.keys(statusLabels).map((k) => [
+        k,
+        result.rows[0]?.[`count_${k}`] || 0,
+      ]),
+    ),
     messages: result.rows.map(({ total, ...row }) => row),
   };
 }

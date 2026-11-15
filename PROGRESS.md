@@ -51,3 +51,12 @@ Git commit/tag cục bộ đã được người dùng cho phép; không push.
 - Nghiệm thu: 8 case tự động PASS với 27 assertions, F2_MIXED PASS với 4 assertions; 27 checks luồng dashboard mới, 27 UI regression, 15 message API, 8 contract và 19 unit tests PASS. TypeScript/format PASS, không gọi LLM có phí.
 - Dọn dữ liệu qua UI sau kiểm thử: lượt đầu lấy 29 message DLQ và archive 209 jobs; lượt kiểm tra cuối lấy thêm 5 message và archive 33 jobs. RabbitMQ xác nhận trực tiếp cả 5 queue có ready=0, unacked=0; dashboard sạch. Giữ 6 real DONE, 1 real DEAD_LETTERED và 4 mock orphan QUEUED, không xóa summaries hoặc evidence.
 - Evidence tại `docs/evidence/dashboard/`: kết quả, execution, cleanup, screenshots desktop/mobile và 9 bộ result/snapshots đối chiếu SHA-256. Các bộ evidence cũ giữ nguyên.
+
+## Thiết kế lại dashboard để đọc message — 15/11/2026
+
+- Thay layout cũ bằng ba vùng: ca kiểm thử, bảng message, mong đợi/diễn biến; trắng/xám và xanh dương, mobile chuyển tab. Tên video, trạng thái tự nhiên và timestamp là thông tin chính; mã/JSON chỉ mở khi cần. Bỏ snapshot/token khỏi giao diện thường, giữ API nội bộ.
+- Thêm API trình bày dùng dữ liệu DB/events/calls và assertions thật. Có thể xem mong đợi trước khi chạy; không suy ra PASS từ job DONE hoặc báo cáo thiếu điều kiện. F3/NO_TRANSCRIPT vẫn có thể đạt dù công việc lỗi vĩnh viễn. Sắp xếp sự kiện giữ độ chính xác mili giây.
+- Lọc ca/lần chạy/tên video/trạng thái, giữ lựa chọn qua refresh, polling không chạy lại thao tác. Lưu riêng một lần chạy không lấy delivery của lần khác khỏi DLQ. Chỉ cho gửi lại lỗi tạm thời V2/V3 đủ điều kiện, giữ giới hạn gọi và lịch sử; lỗi phụ đề không retry.
+- TypeScript/Prettier, 38 unit, 4 BYOK, 10 contract, 15 message API, 13 monitor API và 18 UI offline checks PASS. Xem lại lịch sử thật bằng UI: 37 checks PASS trên desktop/mobile; không generation.
+- Chạy mới H0/F2/F4 qua UI: 15 checks PASS, 3 lời gọi River thật HTTP 200. F3/NO_TRANSCRIPT: 11 checks PASS, 0 lời gọi. Không chạy lại H1 hoặc kill/restart vì lượt này sửa dashboard; giữ và kiểm tra cách hiển thị evidence thật trước đó.
+- Đã dọn message qua UI, giữ toàn bộ kết quả/lịch sử/orphan. 0 message hiện tại; cả 5 queue ready=0, unacked=0 và 5 dịch vụ healthy. Evidence riêng tại `docs/evidence/human-dashboard/`; bộ trước giữ nguyên.

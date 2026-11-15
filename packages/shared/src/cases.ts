@@ -1,5 +1,16 @@
 export const labCases = [
   {
+    id: "B0",
+    mode: "V0",
+    kind: "demo",
+    title: "Xử lý trực tiếp",
+    description: "Đo 5 yêu cầu xử lý trực tiếp bằng API thật.",
+    steps: [
+      "Chạy pnpm.cmd baseline --allow-paid trong terminal.",
+      "Chờ đủ 5 kết quả và xem thời gian phản hồi trong lịch sử.",
+    ],
+  },
+  {
     id: "H0",
     mode: "V1",
     kind: "auto",
@@ -82,7 +93,7 @@ export const labCases = [
     steps: [
       "Mở terminal tại thư mục dự án.",
       "Chạy pnpm.cmd exec tsx tests/demos.ts F1 --allow-paid.",
-      "Theo dõi worker mất kết nối rồi khởi động lại. Mở bằng chứng để kiểm tra redelivery và số lần gọi AI.",
+      "Theo dõi bộ xử lý mất kết nối rồi khởi động lại. Chọn lần chạy trong Lịch sử để xem message được giao lại và số lần gọi AI.",
     ],
   },
   {
@@ -94,8 +105,8 @@ export const labCases = [
       "Kill sau commit, trước ACK. Message được giao lại nhưng không tạo thêm tóm tắt hoặc gọi AI.",
     steps: [
       "Chạy pnpm.cmd exec tsx tests/demos.ts F5 --allow-paid trong terminal.",
-      "Quan sát worker phục hồi và sự kiện DUPLICATE.",
-      "Kiểm tra bằng chứng: một bản tóm tắt, một lời gọi AI.",
+      "Quan sát bộ xử lý phục hồi và nhận ra message đã hoàn tất.",
+      "Chọn lần chạy trong Lịch sử: vẫn chỉ một bản tóm tắt và một lời gọi AI.",
     ],
   },
   {
@@ -108,7 +119,7 @@ export const labCases = [
     steps: [
       "Chạy pnpm.cmd exec tsx tests/demos.ts F6 --allow-paid trong terminal.",
       "Theo dõi broker dừng và hoạt động lại; không gửi yêu cầu thật trong lúc demo.",
-      "Mở bằng chứng để xem 5 message được giữ lại và job chưa publish.",
+      "Chọn lần chạy trong Lịch sử để xem 5 message được giữ lại và các yêu cầu chưa gửi được.",
     ],
   },
   {
@@ -121,7 +132,7 @@ export const labCases = [
     steps: [
       "Chạy pnpm.cmd exec tsx tests/demos.ts F8 --allow-paid trong terminal.",
       "Quan sát lần giao lại sau khi worker dừng.",
-      "Kiểm tra bằng chứng: hai lời gọi AI và một bản tóm tắt.",
+      "Chọn lần chạy trong Lịch sử: hai lời gọi AI nhưng chỉ một bản tóm tắt.",
     ],
   },
 ] as const;
@@ -130,6 +141,7 @@ export const defaultCases = labCases
   .map((c) => c.id);
 
 export const minimumRealCalls: Record<string, number> = {
+  B0: 5,
   H0: 1,
   H1: 20,
   F1: 1,

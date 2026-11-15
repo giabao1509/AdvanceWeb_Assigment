@@ -19,7 +19,7 @@ import { serverLlm } from "../../../packages/shared/src/providers.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const output = resolve(process.env.TEST_RUNS_DIR || "test-results");
-function actionAccess(req: FastifyRequest) {
+export function actionAccess(req: FastifyRequest) {
   // Fixed local lab actions, never arbitrary commands. The internal test token stays on the server.
   const host = String(req.headers.host || "");
   const origin = req.headers.origin;
@@ -190,7 +190,7 @@ async function execute(id: string, ids: string[], videoUrl: string) {
   }
 }
 
-async function cleanup(id: string, cutoff: Date) {
+async function cleanup(id: string, cutoff: Date, runId?: string) {
   const lock = await pool.connect();
   let broker: Awaited<ReturnType<typeof openBroker>> | undefined;
   let locked = false;
@@ -235,7 +235,7 @@ async function cleanup(id: string, cutoff: Date) {
       if (!m) break;
       const job = (
         await pool.query(
-          "SELECT id,message_id,status,provider_mode,created_at FROM jobs WHERE message_id=$1 AND created_at<=$2 AND status IN ('DONE','DEAD_LETTERED')",
+          "SELECT id,message_id,status,provider_mode,created_at,test_run_id FROM jobs WHERE message_id=$1 AND created_at<=$2 AND status IN ('DONE','DEAD_LETTERED')",
           [m.properties.messageId || "", cutoff],
         )
       ).rows[0];
@@ -246,11 +246,13 @@ async function cleanup(id: string, cutoff: Date) {
           false,
           409,
         );
+      if (runId && job.test_run_id !== runId) continue;
       deliveries.push({ delivery: m, job });
     }
     const report = {
       id,
       captured_at: new Date().toISOString(),
+      run_id: runId || null,
       queues_before: before,
       messages: deliveries.map((x) => ({
         message_id: x.job.message_id,
@@ -270,12 +272,13 @@ async function cleanup(id: string, cutoff: Date) {
     await broker.channel.close();
     const archived = await transaction(async (c) => {
       const rows = await c.query(
-        "UPDATE jobs SET archived_at=now() WHERE archived_at IS NULL AND created_at<=$1 AND (status IN ('DONE','DEAD_LETTERED') OR ((provider_mode='mock' OR (test_run_id IS NOT NULL AND test_config->>'lab_run'='true')) AND status='QUEUED' AND published_at IS NULL AND (lease_until IS NULL OR lease_until<now()))) RETURNING id",
-        [cutoff],
+        "UPDATE jobs SET archived_at=now() WHERE archived_at IS NULL AND created_at<=$1 AND ($2::text IS NULL OR test_run_id=$2) AND (status IN ('DONE','DEAD_LETTERED') OR ((provider_mode='mock' OR (test_run_id IS NOT NULL AND test_config->>'lab_run'='true')) AND status='QUEUED' AND published_at IS NULL AND (lease_until IS NULL OR lease_until<now()))) RETURNING id",
+        [cutoff, runId || null],
       );
-      await c.query(
-        "INSERT INTO lab_display_state(id,cleared_at) VALUES(1,now()) ON CONFLICT(id) DO UPDATE SET cleared_at=excluded.cleared_at",
-      );
+      if (!runId)
+        await c.query(
+          "INSERT INTO lab_display_state(id,cleared_at) VALUES(1,now()) ON CONFLICT(id) DO UPDATE SET cleared_at=excluded.cleared_at",
+        );
       return rows.rowCount;
     });
     await finish(
@@ -418,9 +421,20 @@ export async function labRoutes(app: FastifyInstance) {
   });
   app.post("/api/lab/cleanup", async (req) => {
     actionAccess(req);
+    const runId = (req.body as { run_id?: string } | undefined)?.run_id;
+    if (
+      runId !== undefined &&
+      (typeof runId !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(runId))
+    )
+      throw new LabError(
+        "INVALID_RUN_ID",
+        "Lần chạy không hợp lệ.",
+        false,
+        400,
+      );
     const row = await start("CLEANUP", []);
     try {
-      return await cleanup(row.id, row.created_at);
+      return await cleanup(row.id, row.created_at, runId);
     } catch (e) {
       await finish(
         row.id,

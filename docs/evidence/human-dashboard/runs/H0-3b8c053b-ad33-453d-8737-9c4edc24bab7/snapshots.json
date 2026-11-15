@@ -1,0 +1,229 @@
+{
+  "final": {
+    "db": {
+      "jobs": [
+        {
+          "id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+          "message_id": "e118976e-0669-4058-8af3-332634754529",
+          "video_id": "H0-3b8c053b-ad33-453d-8737-9c4edc24bab7:V1",
+          "version": 1,
+          "execution_mode": "V1",
+          "provider_mode": "real",
+          "status": "DONE",
+          "stage": "DONE",
+          "options": {
+            "length": "short",
+            "language": "vi"
+          },
+          "correlation_id": "182fe0e4-db33-43af-b364-3294d49968f8",
+          "lease_owner": null,
+          "lease_until": null,
+          "replay_generation": 0,
+          "test_run_id": "H0-3b8c053b-ad33-453d-8737-9c4edc24bab7",
+          "test_config": {
+            "lab_run": true
+          },
+          "last_error": null,
+          "published_at": "2026-11-15T15:47:41.112Z",
+          "created_at": "2026-11-15T15:47:41.028Z",
+          "updated_at": "2026-11-15T15:47:49.688Z",
+          "llm_config": {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "base_url": "https://api.river.ai/v1",
+            "api_style": "responses",
+            "credential_source": "server"
+          },
+          "archived_at": null
+        }
+      ],
+      "summaries": [
+        {
+          "id": "4f464dcb-9d9b-4c3e-b6a0-9cf2a2118655",
+          "job_id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+          "video_id": "H0-3b8c053b-ad33-453d-8737-9c4edc24bab7:V1",
+          "version": 1,
+          "content": "## Tổng quan\n\nDiễn giả kể lại trải nghiệm thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà triết học Mỹ Morgan Spurlock, để làm điều gì đó mới mẻ sau khi cảm thấy cuộc sống nhàm chán.\n\n## Ý chính\n\n- **Ý tưởng:** Nghĩ về điều luôn muốn làm suốt đời và thử thực hiện trong 30 ngày tới.\n- **Thời gian 30 ngày** đủ để thêm hoặc bỏ một thói quen, như xem tin tức.\n- **Bài học thứ nhất:** Thời gian trở nên đáng nhớ hơn, ví dụ qua thử thách chụp ảnh mỗi ngày.\n- **Bài học thứ hai:** Sự tự tin tăng lên khi thực hiện nhiều thử thách 30 ngày; diễn giả chuyển từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- **Bài học thứ ba:** Nếu đủ khát khao, có thể làm mọi việc trong 30 ngày — như viết tiểu thuyết 500.000 từ bằng cách viết 1.667 từ mỗi ngày.\n- **Bài học cuối:** Những thay đổi nhỏ, dễ duy trì dễ thành thói quen hơn thử thách lớn lao.\n\n## Kết luận\n\nDiễn giả khuyến khích khán giả đừng chờ đợi: 30 ngày tới sẽ qua đi dù muốn hay không, vậy hãy bắt đầu điều mình luôn muốn thử trong 30 ngày tới.",
+          "language": "vi",
+          "provider": "api.river.ai",
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "transcript_source": "youtube_manual",
+          "created_at": "2026-11-15T15:47:49.688Z"
+        }
+      ],
+      "attempts": [
+        {
+          "id": "450",
+          "job_id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+          "message_id": "e118976e-0669-4058-8af3-332634754529",
+          "attempt_no": 1,
+          "replay_generation": 0,
+          "worker_id": "worker-1",
+          "redelivered": false,
+          "started_at": "2026-11-15T15:47:41.112Z",
+          "finished_at": "2026-11-15T15:47:49.688Z",
+          "result": "SUCCEEDED",
+          "error_type": null,
+          "error_code": null
+        }
+      ],
+      "events": [
+        {
+          "id": "1304",
+          "job_id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+          "worker_id": "api",
+          "event": "PUBLISH_CONFIRMED",
+          "detail": {},
+          "created_at": "2026-11-15T15:47:41.113Z"
+        },
+        {
+          "id": "1305",
+          "job_id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+          "worker_id": "worker-1",
+          "event": "SUMMARY_COMMITTED",
+          "detail": {
+            "attempt_id": "450"
+          },
+          "created_at": "2026-11-15T15:47:49.696Z"
+        },
+        {
+          "id": "1306",
+          "job_id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+          "worker_id": "worker-1",
+          "event": "ACK_SENT",
+          "detail": {},
+          "created_at": "2026-11-15T15:47:49.698Z"
+        }
+      ],
+      "replays": []
+    },
+    "queues": {
+      "captured_at": "2026-11-15T15:47:49.830Z",
+      "amqp": [
+        {
+          "name": "summaries",
+          "queue": "summaries",
+          "messageCount": 0,
+          "consumerCount": 2
+        },
+        {
+          "name": "summaries.dlq",
+          "queue": "summaries.dlq",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry",
+          "queue": "summaries.retry",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.3s",
+          "queue": "summaries.retry.3s",
+          "messageCount": 0,
+          "consumerCount": 0
+        },
+        {
+          "name": "summaries.retry.9s",
+          "queue": "summaries.retry.9s",
+          "messageCount": 0,
+          "consumerCount": 0
+        }
+      ],
+      "management": [
+        {
+          "name": "summaries",
+          "messages_ready": 0,
+          "messages_unacknowledged": 1,
+          "messages": 1,
+          "consumers": 2,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.dlq",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 1000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.3s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 3000,
+            "x-queue-type": "classic"
+          }
+        },
+        {
+          "name": "summaries.retry.9s",
+          "messages_ready": 0,
+          "messages_unacknowledged": 0,
+          "messages": 0,
+          "consumers": 0,
+          "durable": true,
+          "arguments": {
+            "x-dead-letter-exchange": "summaries.exchange",
+            "x-dead-letter-routing-key": "summaries",
+            "x-message-ttl": 9000,
+            "x-queue-type": "classic"
+          }
+        }
+      ]
+    },
+    "real_provider": [
+      {
+        "id": "83",
+        "job_id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+        "attempt_id": "450",
+        "provider": "api.river.ai",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+        "request_started_at": "2026-11-15T15:47:45.842Z",
+        "request_finished_at": "2026-11-15T15:47:49.686Z",
+        "outcome": "SUCCEEDED",
+        "input_tokens": 1328,
+        "output_tokens": 441,
+        "estimated_cost": null,
+        "provider_request_id": "resp_6af9d4272db78",
+        "http_status": 200
+      }
+    ],
+    "transcripts": [
+      {
+        "job_id": "ea48f33c-651e-422c-811d-0bf0dd2a06ee",
+        "source_type": "youtube_manual",
+        "language": "vi",
+        "chars": 2960,
+        "content_hash": "c732fdf97731a1db7ec5e9f7d2cae3d09e81108a6bf218eaf50d7c335aa2cb9a"
+      }
+    ],
+    "injected_faults": [],
+    "captured_at": "2026-11-15T15:47:49.834Z"
+  }
+}
