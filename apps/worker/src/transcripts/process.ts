@@ -6,7 +6,20 @@ export function youtubeToolError(diagnostics: string) {
   if (/HTTP Error 429|Too Many Requests/i.test(diagnostics))
     return new LabError(
       "YOUTUBE_RATE_LIMITED",
-      "YouTube trả lỗi 429: đang giới hạn truy cập phụ đề. Đây là lỗi truy cập tạm thời, không phải video thiếu transcript.",
+      "YouTube trả lỗi 429: đang giới hạn truy cập phụ đề. Hệ thống sẽ chờ trước khi thử lại nếu dùng V2/V3. Không cần gửi lại liên tục; đây không phải lỗi thiếu transcript.",
+      true,
+      503,
+      Math.max(
+        60000,
+        Number(diagnostics.match(/RETRY_AFTER_SECONDS=(\d+)/)?.[1] || 0) * 1000,
+      ),
+    );
+  if (/CAPTION_SIZE_LIMIT/.test(diagnostics))
+    return new LabError("TRANSCRIPT_LIMIT", "Bản phụ đề vượt giới hạn 8 MB.");
+  if (/YOUTUBE_NETWORK_TEMPORARY/.test(diagnostics))
+    return new LabError(
+      "YOUTUBE_NETWORK_TEMPORARY",
+      "Kết nối tới YouTube tạm thời bị gián đoạn.",
       true,
       503,
     );
@@ -107,11 +120,7 @@ export async function run(
                 .catch(() => 0),
             ),
           );
-          if (
-            sizes.reduce((a, b) => a + b, 0) >
-            Number(process.env.MAX_AUDIO_TOTAL_MB || 200) * 1_000_000 +
-              10_000_000
-          ) {
+          if (sizes.reduce((a, b) => a + b, 0) > 16_000_000) {
             error = new LabError(
               "TEMP_DISK_LIMIT",
               "Dữ liệu tạm khi lấy phụ đề vượt giới hạn dung lượng.",

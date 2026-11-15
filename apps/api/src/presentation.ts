@@ -56,6 +56,11 @@ export function humanError(code: string | null | undefined) {
     VIDEO_DURATION_LIMIT:
       "Video quá dài, đang phát trực tiếp hoặc chưa xác định được thời lượng.",
     YTDLP_TIMEOUT: "Lấy phụ đề mất quá nhiều thời gian.",
+    YOUTUBE_RATE_LIMITED:
+      "YouTube đang giới hạn truy cập phụ đề (429). Cần chờ trước khi thử lại; chưa thể kết luận video thiếu transcript.",
+    YOUTUBE_BUSY:
+      "Đang chờ yêu cầu lấy phụ đề khác hoàn tất để tránh truy cập trùng.",
+    YOUTUBE_NETWORK_TEMPORARY: "Kết nối tới YouTube tạm thời bị gián đoạn.",
     PUBLISH_UNCONFIRMED: "Yêu cầu đã lưu nhưng chưa xác nhận gửi vào hàng đợi.",
     LEGACY_MOCK_JOB: "Đây là công việc của bộ kiểm thử cũ, chỉ giữ để tra cứu.",
     LAB_DISABLED:
@@ -229,6 +234,15 @@ export function timeline(
           : humanError(e.detail?.code),
         "attention",
       );
+    else if (e.event === "TRANSCRIPT_CACHE_HIT")
+      add(
+        `event-${e.id}`,
+        e.created_at,
+        "Dùng lại phụ đề đã lấy gần đây",
+        "Không gửi thêm yêu cầu phụ đề tới YouTube.",
+      );
+    else if (e.event === "YOUTUBE_FETCH_STARTED")
+      add(`event-${e.id}`, e.created_at, "Đang lấy phụ đề từ YouTube");
     else if (e.event === "CRASH_MARKER")
       add(
         `event-${e.id}`,

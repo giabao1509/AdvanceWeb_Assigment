@@ -4,6 +4,7 @@ export class LabError extends Error {
     message: string,
     public transient = false,
     public status = 422,
+    public retryAfterMs?: number,
   ) {
     super(message);
     this.name = transient ? "TransientError" : "PermanentError";
@@ -83,6 +84,11 @@ export function typedError(error: unknown): LabError {
   );
 }
 export function errorRecord(e: LabError) {
-  return { type: e.name, code: e.code, message: e.message };
+  return {
+    type: e.name,
+    code: e.code,
+    message: e.message,
+    ...(e.retryAfterMs ? { retry_after_ms: e.retryAfterMs } : {}),
+  };
 }
 import { APIConnectionError } from "openai";

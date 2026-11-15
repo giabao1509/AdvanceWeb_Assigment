@@ -212,19 +212,26 @@ export async function handoffFailure(
       "UPDATE jobs SET stage='RETRY_WAIT',last_error=$2 WHERE id=$1",
       [job.id, errorRecord(error)],
     );
-    const route = [
-      "summaries.retry",
-      "summaries.retry.3s",
-      "summaries.retry.9s",
-    ][count - 1];
-    await publish(job, route, {
-      ...errorRecord(error),
-      attempt_count: count,
-      correlation_id: job.correlation_id,
-      replay_generation: job.replay_generation,
-    });
+    const delayMs = error.retryAfterMs || [1000, 3000, 9000][count - 1];
+    const route = error.retryAfterMs
+      ? "summaries.retry.youtube"
+      : ["summaries.retry", "summaries.retry.3s", "summaries.retry.9s"][
+          count - 1
+        ];
+    await publish(
+      job,
+      route,
+      {
+        ...errorRecord(error),
+        attempt_count: count,
+        correlation_id: job.correlation_id,
+        replay_generation: job.replay_generation,
+      },
+      error.retryAfterMs,
+    );
     await event(job.id, worker, "RETRY_CONFIRMED", {
-      delay_ms: [1000, 3000, 9000][count - 1],
+      delay_ms: delayMs,
+      queue: route,
       attempt_id: attempt.id,
     });
     await pool.query(

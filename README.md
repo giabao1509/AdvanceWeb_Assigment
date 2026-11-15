@@ -55,7 +55,9 @@ Tab **Demo & messages** có F1/F5/F6/F8 và các nút **Dừng/Khởi động** 
 
 Worker claim job có lease và ghi attempt trước external call. Success commit summary + DONE + attempt trong transaction, sau đó ACK. `UNIQUE(job_id)` chặn summary trùng; job DONE được giao lại ghi DUPLICATE và không gọi LLM. Summary version cấp bằng atomic UPDATE trong transaction; current là version cao nhất DONE, độc lập thứ tự hoàn thành.
 
-V1 lỗi một lần rồi terminal, không tự retry/replay. V2/V3 retry transient qua TTL queues 1/3/9 giây, tối đa 4 attempts cho mỗi replay generation. Permanent/hết budget vào DLQ. Replay lấy delivery thật, giữ message ID và toàn bộ history, bảo toàn delivery khác; có channel-close barrier sau ACK.
+V1 lỗi một lần rồi terminal, không tự retry/replay. V2/V3 retry transient qua TTL queues 1/3/9 giây, tối đa 4 attempts cho mỗi replay generation. Riêng YouTube 429 dùng queue `summaries.retry.youtube`, chờ tối thiểu 60 giây, tăng dần và tôn trọng `Retry-After`; F2/F4 vẫn giữ nhịp cũ. Hiện có 6 queue vật lý. Permanent/hết budget vào DLQ. Replay lấy delivery thật, giữ message ID và toàn bộ history, bảo toàn delivery khác; có channel-close barrier sau ACK.
+
+Metadata YouTube chỉ truyền các trường cần dùng; không xuất toàn bộ danh sách formats/phụ đề ra stdout. Mỗi lần lấy chỉ extract metadata một lần và tải một bản VTT. Phụ đề thật được cache chung 24 giờ theo video/ngôn ngữ; worker và V0 dùng chung khóa PostgreSQL, giãn lượt lấy mới tối thiểu 3 giây và cùng chờ khi gặp 429. Xem [xử lý lỗi YouTube](docs/youtube-errors.md).
 
 Không có outbox: DB commit và broker publish không atomic. F6 chủ động giữ orphan QUEUED làm bằng chứng; F8 ghi nhận LLM bị gọi hai lần khi crash trước commit. Không tuyên bố exactly-once LLM. Video private/không truy cập được hoặc giới hạn YouTube có thể thất bại; không vượt CAPTCHA/sign-in. Chỉ tóm tắt lời nói/phụ đề.
 

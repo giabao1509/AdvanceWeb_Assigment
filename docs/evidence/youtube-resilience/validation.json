@@ -1,0 +1,40 @@
+{
+  "date_local": "2026-11-16",
+  "scope": "YouTube extraction, rate-limit resilience and environment cleanup; no paid generation",
+  "real_metadata_probe": {
+    "youtube_url": "https://www.youtube.com/watch?v=9U1itR0Og_4",
+    "exit_code": 0,
+    "previous_stdout_bytes": 11662550,
+    "compact_stdout_bytes": 166,
+    "duration_sec": 615,
+    "selected_language": "vi",
+    "selected_source": "youtube_auto",
+    "caption_downloaded": false,
+    "llm_calls": 0
+  },
+  "real_caption_probe": {
+    "youtube_url": "https://www.youtube.com/watch?v=gQ1DVM9kZxE",
+    "status": "SUCCESS",
+    "tries": 1,
+    "characters": 25509,
+    "source": "youtube_auto",
+    "sha256": "868b537374d67b3680027a406008678f54cb447cd913b900318f4eb8e70ef04f",
+    "events": ["YOUTUBE_FETCH_STARTED"],
+    "llm_calls": 0,
+    "broker_publications": 0,
+    "temporary_job_removed": true
+  },
+  "environment": {
+    "removed_names": ["PORT", "DATABASE_URL", "RABBITMQ_URL", "RABBITMQ_MANAGEMENT_URL", "RABBITMQ_USER", "RABBITMQ_PASSWORD", "AUDIO_FALLBACK_ENABLED", "MAX_YOUTUBE_DURATION_SEC", "MAX_TRANSCRIPT_CHARS", "MAX_LLM_CALLS_PER_JOB", "MAX_AUDIO_TOTAL_MB", "YTDLP_TIMEOUT_SEC", "DEFAULT_EXECUTION_MODE", "TEST_RUNS_DIR"],
+    "existing_key_and_encryption_key_preserved": true,
+    "provider_configuration_preserved": true,
+    "custom_build_ca_preserved": true,
+    "secret_values_recorded": false
+  },
+  "limitations": [
+    "Real caption success is a point-in-time observation, not a guarantee that YouTube will not rate limit again.",
+    "The 429 path was checked offline against real PostgreSQL and RabbitMQ, without intentionally triggering a live rate limit.",
+    "No real AI generation was performed for these fixes.",
+    "Existing user failures and history were retained; only scoped test fixtures and temporary vhosts were removed."
+  ]
+}

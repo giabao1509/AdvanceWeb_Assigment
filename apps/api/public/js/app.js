@@ -404,10 +404,13 @@
     const [status, cls] = runStatus(r);
     $("run-status").textContent = status;
     $("run-status").className = "status " + cls;
-    const error = j?.status === "DEAD_LETTERED" ? j.last_error : r.error;
+    const error =
+      j && (j.status === "DEAD_LETTERED" || j.stage === "RETRY_WAIT")
+        ? j.last_error
+        : r.error;
     $("run-error").hidden = !error;
     $("run-error").textContent = error
-      ? `${error.message || "Chưa thể hoàn tất yêu cầu."}${error.code ? " [" + error.code + "]" : ""}`
+      ? `${error.message || "Chưa thể hoàn tất yêu cầu."}${error.code ? " [" + error.code + "]" : ""}${j?.youtube_retry_at ? " Có thể truy cập YouTube lại từ " + time(j.youtube_retry_at) + "." : ""}`
       : "";
     $("clear-fault").hidden = !(r.case_id === "F4" && r.faults_enabled);
     $("fault-note").textContent = ["F2", "F4"].includes(r.case_id)

@@ -63,6 +63,11 @@ export async function workspaceDetail(id: string) {
   ]);
   const faultsEnabled =
     policy.rows[0]?.policy.statuses?.some((s: number) => s !== 200) || false;
+  const cooldownUntil = (
+    await pool.query(
+      "SELECT cooldown_until FROM youtube_access WHERE id=1 AND cooldown_until>now()",
+    )
+  ).rows[0]?.cooldown_until;
   for (const j of jobs) {
     j.attempts = a.rows.filter((x) => x.job_id === j.id).length;
     j.state = activityStatus({ ...j, attempt_count: j.attempts });
@@ -79,11 +84,14 @@ export async function workspaceDetail(id: string) {
       boundary?.worker_id ||
       a.rows.filter((x) => x.job_id === j.id).at(-1)?.worker_id;
     j.marker_at = boundary?.created_at;
+    j.youtube_retry_at =
+      j.last_error?.code === "YOUTUBE_RATE_LIMITED" ? cooldownUntil : null;
     j.can_retry =
       j.status === "DEAD_LETTERED" &&
       j.last_error?.type === "TransientError" &&
       ["V2", "V3"].includes(j.execution_mode) &&
       !faultsEnabled &&
+      !j.youtube_retry_at &&
       j.calls < Number(process.env.MAX_LLM_CALLS_PER_JOB || 12) &&
       c.rows.length < (policy.rows[0]?.max_real_calls || 0);
   }

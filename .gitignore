@@ -20,6 +20,9 @@ test-results/human-dashboard/
 test-results/demo-ui/
 test-results/demo-controls/
 test-results/workspace/
+test-results/youtube-resilience/
+__pycache__/
+*.pyc
 !test-results/.gitkeep
 *.log
 !docs/evidence/**/*.log

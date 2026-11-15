@@ -20,6 +20,8 @@ Muốn chạy dữ liệu mẫu, chọn đúng một mẫu ở **Nội dung mu�
 
 Nguồn dữ liệu mẫu nằm trong `packages/shared/src/workspace.ts`. Video thiếu transcript là lỗi vĩnh viễn `NO_TRANSCRIPT`, không retry và không gọi AI. Lỗi YouTube 403/429/private/xác minh truy cập và lỗi provider được phân biệt theo dữ liệu nhận được; không dùng chúng để kết luận video không có âm thanh hay phụ đề.
 
+Nếu YouTube trả 429, hệ thống dùng cache phụ đề nếu có hoặc chờ tối thiểu 60 giây trước lượt tiếp theo ở V2/V3; thời điểm chờ hiện cạnh lỗi. Không cần bấm gửi lại liên tục. Chi tiết ở [xử lý lỗi YouTube](youtube-errors.md).
+
 ## Demo & messages
 
 Tab này có form gửi yêu cầu và bốn service card: **API**, **RabbitMQ**, **Worker 1**, **Worker 2**. Nút **Dừng** dừng tiến trình thật; nút **Khởi động** chỉ chạy khi bạn bấm. Các nút độc lập, không có trình chạy từng bước và không tự bật service khác sau khi dừng.

@@ -9,6 +9,7 @@ export const queues = [
   "summaries.retry",
   "summaries.retry.3s",
   "summaries.retry.9s",
+  "summaries.retry.youtube",
 ];
 export async function openBroker() {
   const connection = await amqp.connect(config.rabbitUrl, {
@@ -33,10 +34,10 @@ export async function openBroker() {
     )[q];
     await channel.assertQueue(q, {
       durable: true,
-      ...(ttl
+      ...(ttl || q === "summaries.retry.youtube"
         ? {
             arguments: {
-              "x-message-ttl": ttl,
+              ...(ttl ? { "x-message-ttl": ttl } : {}),
               "x-dead-letter-exchange": exchange,
               "x-dead-letter-routing-key": "summaries",
             },
@@ -65,6 +66,7 @@ export async function publishOn(
   body: unknown,
   messageId: string,
   headers = {},
+  delayMs?: number,
 ) {
   // Dedicated channel: mandatory returns cannot be attributed to a concurrent publish.
   await new Promise<void>((resolve, reject) => {
@@ -100,6 +102,7 @@ export async function publishOn(
           type: "SummarizeVideo",
           messageId,
           headers,
+          ...(delayMs ? { expiration: String(Math.ceil(delayMs)) } : {}),
         },
         (err) =>
           finish(err || (returned ? new Error("Unroutable message") : null)),
@@ -109,7 +112,12 @@ export async function publishOn(
     }
   });
 }
-export async function publish(job: Job, route = "summaries", headers = {}) {
+export async function publish(
+  job: Job,
+  route = "summaries",
+  headers = {},
+  delayMs?: number,
+) {
   let broker: Awaited<ReturnType<typeof openBroker>> | undefined;
   try {
     broker = await openBroker();
@@ -119,6 +127,7 @@ export async function publish(job: Job, route = "summaries", headers = {}) {
       messageFor(job),
       job.message_id!,
       headers,
+      delayMs,
     );
   } catch {
     throw new LabError(

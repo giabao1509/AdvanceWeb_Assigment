@@ -16,6 +16,8 @@ Mỗi lần chạy có link YouTube gốc và một hoặc nhiều yêu cầu. C
 
 Thiếu transcript báo `NO_TRANSCRIPT`, không retry. Lỗi truy cập YouTube, lỗi model/key hoặc giới hạn truy cập AI không được đổi thành lỗi thiếu âm thanh/phụ đề. F2/F4 ghi rõ lỗi được chèn cho mẫu, tách khỏi số lời gọi provider thật.
 
+Có 6 queue: `summaries`, `summaries.dlq`, ba queue retry 1/3/9 giây và `summaries.retry.youtube` dành cho thời gian chờ dài sau YouTube 429. Số đang chờ thử lại gộp cả bốn queue retry. Timeline phân biệt dùng lại phụ đề từ cache với lấy phụ đề mới từ YouTube.
+
 Giờ hiển thị theo Việt Nam. Số message trong dải thống kê là số liệu broker; bảng và timeline là lịch sử ghi nhận từ DB, không khẳng định từng delivery vẫn còn trong RabbitMQ. Khởi động API sau khoảng trống commit/publish không tự gửi lại orphan.
 
 Gateway phục vụ `GET /api/workspace/history`, `/runs/:id`, `/requests/:id` và `/state` trực tiếp từ DB/Docker/broker, nên vẫn xem được lịch sử và khởi động lại API khi API đang dừng. `POST /api/services/:service/:operation` chỉ nhận thao tác cố định có kiểm tra quyền cục bộ, khóa thao tác và request ID chống lặp. Refresh chỉ gọi GET.

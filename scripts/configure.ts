@@ -1,13 +1,15 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { parse } from "dotenv";
+import { compactEnv } from "./env-cleanup.js";
 let content: string;
 try {
   content = await readFile(".env", "utf8");
 } catch {
   content = await readFile(".env.example", "utf8");
 }
-content = content.replace(/^MOCK_LLM_URL=.*(?:\r?\n|$)/gm, "");
+const original = parse(content);
+content = compactEnv(content);
 const env = parse(content);
 function set(name: string, value: string) {
   if (content.match(new RegExp(`^${name}=.*$`, "m")))
@@ -34,7 +36,20 @@ if (styleIndex >= 0) {
     throw new Error("Expected responses or chat_completions");
   set("LLM_API_STYLE", value);
 }
+const cleaned = parse(content);
+for (const key of [
+  "OPENAI_API_KEY",
+  "CREDENTIAL_ENCRYPTION_KEY",
+  "LAB_TEST_TOKEN",
+])
+  if (original[key] && original[key] !== cleaned[key])
+    throw new Error(
+      `Environment cleanup unexpectedly changed ${key}; file not written.`,
+    );
 await writeFile(".env", content, { mode: 0o600 });
+const removed = Object.keys(original).filter((key) => !(key in cleaned));
+if (removed.length)
+  console.log("Removed unused/default settings: " + removed.join(", "));
 console.log(
   "Local environment ready; existing API key preserved; encryption key is not printed.",
 );
