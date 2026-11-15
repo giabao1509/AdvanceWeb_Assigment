@@ -1,0 +1,58 @@
+{
+  "id": "F6-db020c52-fb96-4249-9b6f-ebc94e1e52a0",
+  "request_id": "3352a962-3020-4044-80ec-ec20eac3053e",
+  "tab": "demo",
+  "case_id": "F6",
+  "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+  "execution_mode": "V3",
+  "submission_state": "FAILED",
+  "error": {
+    "code": "PUBLISH_UNCONFIRMED",
+    "type": "TransientError",
+    "message": "Broker chưa xác nhận nhận message. Job có thể đã được lưu; kiểm tra Job ID trước khi gửi yêu cầu mới. Job ID: 3dfd73b8-649f-4b15-a79a-9591746d3826"
+  },
+  "created_at": "2026-11-15T18:25:15.307Z",
+  "jobs": [
+    {
+      "id": "3dfd73b8-649f-4b15-a79a-9591746d3826",
+      "message_id": "c2b93efd-ab4e-4b68-bec4-beb94205e929",
+      "status": "QUEUED",
+      "stage": "QUEUED",
+      "version": 1,
+      "execution_mode": "V3",
+      "video_id": "workspace:F6-db020c52-fb96-4249-9b6f-ebc94e1e52a0",
+      "created_at": "2026-11-15T18:25:15.310Z",
+      "updated_at": "2026-11-15T18:25:15.310Z",
+      "published_at": null,
+      "last_error": {
+        "code": "PUBLISH_UNCONFIRMED",
+        "type": "TransientError",
+        "message": "Broker chưa xác nhận nhận message. Job có thể đã được lưu; kiểm tra Job ID trước khi gửi yêu cầu mới."
+      },
+      "video_title": null,
+      "video_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "summary": null,
+      "marker": null,
+      "pause_release": null,
+      "is_processing": null,
+      "attempts": 0,
+      "state": "unconfirmed",
+      "status_label": "Chưa xác nhận gửi",
+      "calls": 0,
+      "held": false,
+      "can_retry": false
+    }
+  ],
+  "faults_enabled": false,
+  "calls": 0,
+  "story": [
+    {
+      "id": "created-3dfd73b8-649f-4b15-a79a-9591746d3826",
+      "at": "2026-11-15T18:25:15.310Z",
+      "text": "Yêu cầu đã được lưu",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "3dfd73b8-649f-4b15-a79a-9591746d3826"
+    }
+  ]
+}

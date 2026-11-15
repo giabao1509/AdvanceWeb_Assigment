@@ -36,6 +36,8 @@ export function humanError(code: string | null | undefined) {
       "Video không có phụ đề. Cần chọn video khác; lỗi này không được tự thử lại.",
     EXTERNAL_TEMPORARY:
       "Dịch vụ bên ngoài đang bận hoặc kết nối tạm thời gặp lỗi.",
+    LLM_RATE_LIMITED: "Dịch vụ AI trả lỗi 429 do giới hạn truy cập.",
+    LLM_SERVICE_UNAVAILABLE: "Dịch vụ AI trả lỗi máy chủ (HTTP 5xx).",
     PROVIDER_DNS_TEMPORARY:
       "Kết nối mạng tới dịch vụ AI đang gặp lỗi tạm thời.",
     PROVIDER_DNS_FAILED:

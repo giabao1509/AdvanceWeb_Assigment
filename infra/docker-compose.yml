@@ -53,7 +53,6 @@ services:
       MAX_LLM_CALLS_PER_JOB: ${MAX_LLM_CALLS_PER_JOB:-12}
       YTDLP_TIMEOUT_SEC: ${YTDLP_TIMEOUT_SEC:-120}
       DEFAULT_EXECUTION_MODE: ${DEFAULT_EXECUTION_MODE:-V3}
-    ports: ["127.0.0.1:3000:3000"]
     volumes: ["../test-results:/app/test-results"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -92,6 +91,7 @@ services:
     cpus: 0.5
     build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
     command: ["pnpm", "exec", "tsx", "apps/operator/src/main.ts"]
+    ports: ["127.0.0.1:3000:3001"]
     environment:
       <<: *appenv
       OPENAI_API_KEY: ""
@@ -107,7 +107,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+          "fetch('http://127.0.0.1:3001/operator-health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 5s
       timeout: 5s

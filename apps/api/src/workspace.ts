@@ -1,0 +1,309 @@
+import type { FastifyInstance } from "fastify";
+import { randomUUID } from "node:crypto";
+import { pool, transaction } from "../../../packages/database/src/db.js";
+import { createJob, event } from "../../../packages/database/src/jobs.js";
+import { config } from "../../../packages/shared/src/config.js";
+import { LabError, errorRecord } from "../../../packages/shared/src/errors.js";
+import {
+  youtubeUrl,
+  mode,
+  options,
+} from "../../../packages/shared/src/validation.js";
+import { userLlm } from "../../../packages/shared/src/providers.js";
+import {
+  workspaceCases,
+  workspaceMarkers,
+} from "../../../packages/shared/src/workspace.js";
+import type { Job } from "../../../packages/shared/src/types.js";
+import { actionAccess } from "./lab.js";
+import { activityStatus, statusLabels, timeline } from "./presentation.js";
+import { replay } from "../../../packages/messaging/src/replay.js";
+type Row = Record<string, any>;
+export async function workspaceHistory(tab?: string) {
+  return (
+    await pool.query(
+      `SELECT w.*,v.title AS video_title,a.jobs,a.done,a.failed,a.latest_at,a.unpublished FROM workspace_runs w LEFT JOIN LATERAL(SELECT count(*)::int AS jobs,count(*) FILTER(WHERE status='DONE')::int AS done,count(*) FILTER(WHERE status='DEAD_LETTERED')::int AS failed,count(*) FILTER(WHERE published_at IS NULL AND execution_mode<>'V0')::int AS unpublished,max(updated_at) AS latest_at,max(video_id) AS video_id FROM jobs WHERE test_run_id=w.id) a ON true LEFT JOIN videos v ON v.id=a.video_id WHERE ($1::text IS NULL OR w.tab=$1) ORDER BY w.created_at DESC LIMIT 100`,
+      [tab || null],
+    )
+  ).rows;
+}
+export async function workspaceDetail(id: string) {
+  const run = (
+    await pool.query("SELECT * FROM workspace_runs WHERE id=$1", [id])
+  ).rows[0];
+  if (!run)
+    throw new LabError("RUN_NOT_FOUND", "Không tìm thấy lần chạy.", false, 404);
+  const jobs = (
+    await pool.query(
+      `SELECT j.id,j.message_id,j.status,j.stage,j.version,j.execution_mode,j.video_id,j.created_at,j.updated_at,j.published_at,j.last_error,v.title AS video_title,v.canonical_url AS video_url,s.content AS summary,j.test_config->>'crash_marker' AS marker,j.test_config->>'pause_release' AS pause_release,(j.lease_until>now()) AS is_processing FROM jobs j JOIN videos v ON v.id=j.video_id LEFT JOIN summaries s ON s.job_id=j.id WHERE j.test_run_id=$1 ORDER BY j.version DESC,j.created_at DESC`,
+      [id],
+    )
+  ).rows;
+  const ids = jobs.map((j) => j.id);
+  const [a, e, c, r, policy] = await Promise.all([
+    pool.query(
+      "SELECT id,job_id,attempt_no,result,error_code,worker_id,redelivered,started_at,finished_at FROM processing_attempts WHERE job_id=ANY($1::text[]) ORDER BY id",
+      [ids],
+    ),
+    pool.query(
+      "SELECT id,job_id,event,worker_id,detail,created_at FROM process_events WHERE job_id=ANY($1::text[]) ORDER BY id",
+      [ids],
+    ),
+    pool.query(
+      "SELECT id,job_id,outcome,http_status,request_started_at,request_finished_at FROM llm_invocations WHERE job_id=ANY($1::text[]) ORDER BY id",
+      [ids],
+    ),
+    pool.query(
+      "SELECT id,job_id,outcome,triggered_at FROM replay_events WHERE job_id=ANY($1::text[]) ORDER BY id",
+      [ids],
+    ),
+    pool.query("SELECT policy,max_real_calls FROM lab_runs WHERE run_id=$1", [
+      id,
+    ]),
+  ]);
+  const faultsEnabled =
+    policy.rows[0]?.policy.statuses?.some((s: number) => s !== 200) || false;
+  for (const j of jobs) {
+    j.attempts = a.rows.filter((x) => x.job_id === j.id).length;
+    j.state = activityStatus({ ...j, attempt_count: j.attempts });
+    j.status_label = statusLabels[j.state];
+    j.calls = c.rows.filter((x) => x.job_id === j.id).length;
+    j.held =
+      e.rows.some((x) => x.job_id === j.id && x.event === "CRASH_MARKER") &&
+      !j.pause_release &&
+      !a.rows.some((x) => x.job_id === j.id && x.redelivered);
+    const boundary = e.rows
+      .filter((x) => x.job_id === j.id && x.event === "CRASH_MARKER")
+      .at(-1);
+    j.worker =
+      boundary?.worker_id ||
+      a.rows.filter((x) => x.job_id === j.id).at(-1)?.worker_id;
+    j.marker_at = boundary?.created_at;
+    j.can_retry =
+      j.status === "DEAD_LETTERED" &&
+      j.last_error?.type === "TransientError" &&
+      ["V2", "V3"].includes(j.execution_mode) &&
+      !faultsEnabled &&
+      j.calls < Number(process.env.MAX_LLM_CALLS_PER_JOB || 12) &&
+      c.rows.length < (policy.rows[0]?.max_real_calls || 0);
+  }
+  return {
+    ...run,
+    jobs,
+    faults_enabled: faultsEnabled,
+    calls: c.rows.length,
+    story: jobs
+      .flatMap((j) =>
+        timeline(
+          [j],
+          a.rows.filter((x) => x.job_id === j.id),
+          e.rows.filter((x) => x.job_id === j.id),
+          c.rows.filter((x) => x.job_id === j.id),
+          r.rows.filter((x) => x.job_id === j.id),
+        ).map((x) => ({ ...x, job_id: j.id })),
+      )
+      .sort(
+        (a: Row, b: Row) => new Date(a.at).getTime() - new Date(b.at).getTime(),
+      )
+      .slice(-160),
+  };
+}
+export async function workspaceRoutes(
+  app: FastifyInstance,
+  processing: {
+    inline: (job: Job) => Promise<any>;
+    enqueue: (job: Job) => Promise<any>;
+  },
+) {
+  app.post("/api/workspace/runs", async (req, reply) => {
+    const b = req.body as Row;
+    const spec = workspaceCases.find((c) => c.id === (b.case_id || "CUSTOM"));
+    if (!spec)
+      throw new LabError("INVALID_CASE", "Chọn ca mẫu hợp lệ.", false, 400);
+    const url = youtubeUrl(b.youtube_url);
+    const execution = spec.id === "CUSTOM" ? mode(b.execution_mode) : spec.mode;
+    const opts = options(b.options),
+      credential = userLlm(b.llm);
+    const cap = Number(b.max_real_calls ?? 40),
+      count = spec.tab === "demo" ? Number(b.count ?? spec.count) : spec.count;
+    if (
+      !Number.isInteger(cap) ||
+      cap < 1 ||
+      cap > 100 ||
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > 20 ||
+      cap < count
+    )
+      throw new LabError(
+        "INVALID_CALL_BUDGET",
+        "Số yêu cầu phải từ 1–20 và giới hạn gọi AI phải đủ, tối đa 100.",
+        false,
+        400,
+      );
+    const marker =
+      spec.tab === "demo"
+        ? String(b.marker ?? ("marker" in spec ? spec.marker : ""))
+        : "";
+    if (!workspaceMarkers.includes(marker))
+      throw new LabError(
+        "INVALID_MARKER",
+        "Điểm giữ không hợp lệ.",
+        false,
+        400,
+      );
+    const requestId = String(b.request_id || "");
+    if (!/^[a-f0-9-]{36}$/.test(requestId))
+      throw new LabError(
+        "INVALID_REQUEST_ID",
+        "Mã gửi yêu cầu không hợp lệ.",
+        false,
+        400,
+      );
+    const existing = (
+      await pool.query("SELECT id FROM workspace_runs WHERE request_id=$1", [
+        requestId,
+      ])
+    ).rows[0];
+    if (existing)
+      return reply.code(200).send({ run_id: existing.id, reused: true });
+    let lease = (
+      await pool.query(
+        "SELECT l.execution_id FROM workspace_lease l JOIN lab_executions e ON e.id=l.execution_id WHERE e.status='RUNNING'",
+      )
+    ).rows[0];
+    const active = (
+      await pool.query(
+        "SELECT id,kind FROM lab_executions WHERE status='RUNNING'",
+      )
+    ).rows[0];
+    if (active && lease?.execution_id !== active.id)
+      throw new LabError(
+        "LAB_BUSY",
+        "Một bộ kiểm chứng nội bộ đang dùng hạ tầng. Hãy chờ hoàn tất trước khi gửi yêu cầu.",
+        false,
+        409,
+      );
+    if (spec.tab === "demo" && !lease)
+      throw new LabError(
+        "DEMO_LEASE_REQUIRED",
+        "Mở quyền điều khiển demo trước khi gửi yêu cầu.",
+        false,
+        409,
+      );
+    const id = `${spec.id === "CUSTOM" ? "RUN" : spec.id}-${randomUUID()}`;
+    const policy = {
+      statuses:
+        spec.id === "F2"
+          ? [429, 429, 200]
+          : spec.id === "F4"
+            ? [503, 503, 503, 503]
+            : [200],
+      ...(spec.id === "F7" ? { wait_for_newer_version: true } : {}),
+    };
+    const videoId = spec.id === "CUSTOM" ? `yt:${url.id}` : `workspace:${id}`;
+    await transaction(async (c) => {
+      await c.query(
+        "INSERT INTO lab_runs(run_id,policy,max_real_calls) VALUES($1,$2,$3)",
+        [id, policy, cap],
+      );
+      await c.query(
+        "INSERT INTO workspace_runs(id,request_id,tab,case_id,youtube_url,execution_mode) VALUES($1,$2,$3,$4,$5,$6)",
+        [id, requestId, spec.tab, spec.id, url.canonical, execution],
+      );
+      await c.query(
+        "INSERT INTO videos(id,source,external_video_id,canonical_url) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO NOTHING",
+        [
+          videoId,
+          spec.id === "CUSTOM" ? "youtube" : "fixture",
+          spec.id === "CUSTOM" ? url.id : videoId,
+          url.canonical,
+        ],
+      );
+    });
+    const jobs: Job[] = [];
+    try {
+      for (let i = 0; i < count; i++)
+        jobs.push(
+          await createJob(
+            videoId,
+            execution,
+            "real",
+            opts,
+            id,
+            { lab_run: true, ...(marker ? { crash_marker: marker } : {}) },
+            credential,
+          ),
+        );
+      if (execution === "V0") await processing.inline(jobs[0]);
+      else for (const job of jobs) await processing.enqueue(job);
+      await pool.query(
+        "UPDATE workspace_runs SET submission_state='ACCEPTED' WHERE id=$1",
+        [id],
+      );
+      return reply
+        .code(execution === "V0" ? 200 : 202)
+        .send({ run_id: id, job_ids: jobs.map((j) => j.id) });
+    } catch (e) {
+      const err =
+        e instanceof LabError
+          ? e
+          : new LabError(
+              "SUBMISSION_FAILED",
+              "Yêu cầu chưa gửi xong. Công việc đã tạo vẫn được giữ trong lịch sử.",
+              false,
+              503,
+            );
+      await pool.query(
+        "UPDATE workspace_runs SET submission_state='FAILED',error=$2 WHERE id=$1",
+        [id, errorRecord(err)],
+      );
+      return reply.code(err.status).send({ ...errorRecord(err), run_id: id });
+    }
+  });
+  app.post<{ Params: { id: string } }>(
+    "/api/workspace/runs/:id/clear-fault",
+    async (req) => {
+      actionAccess(req);
+      const r = await workspaceDetail(req.params.id);
+      if (r.case_id !== "F4")
+        throw new LabError(
+          "INVALID_CASE",
+          "Chỉ gỡ lỗi được chèn cho mẫu F4.",
+          false,
+          400,
+        );
+      await pool.query(
+        "UPDATE lab_runs SET policy=jsonb_set(policy,'{statuses}','[200]') WHERE run_id=$1",
+        [r.id],
+      );
+      return {
+        message: "Đã gỡ lỗi 503 của mẫu. Bạn có thể tự gửi lại message lỗi.",
+      };
+    },
+  );
+  app.post<{ Params: { id: string } }>(
+    "/api/workspace/jobs/:id/retry",
+    async (req) => {
+      actionAccess(req);
+      const j = (
+        await pool.query("SELECT test_run_id FROM jobs WHERE id=$1", [
+          req.params.id,
+        ])
+      ).rows[0];
+      const d = j ? await workspaceDetail(j.test_run_id) : null;
+      const job = d?.jobs.find((x: Row) => x.id === req.params.id);
+      if (!job?.can_retry)
+        throw new LabError(
+          "RETRY_NOT_ALLOWED",
+          "Không thể thử lại yêu cầu này. Lỗi vĩnh viễn như thiếu transcript không được gửi lại.",
+          false,
+          409,
+        );
+      return replay(
+        job.message_id,
+        "Người dùng tự yêu cầu xử lý lại từ giao diện",
+      );
+    },
+  );
+}

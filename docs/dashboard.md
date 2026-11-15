@@ -1,55 +1,54 @@
-# Chạy và theo dõi kiểm thử
+# Một ứng dụng, hai tab
 
-Khởi động bằng `pnpm.cmd docker:up`, mở <http://localhost:3000/dashboard>.
+Mở <http://127.0.0.1:3000/>. Đường dẫn `/dashboard` cũ chuyển sang tab **Demo & messages** của cùng ứng dụng.
 
-Dashboard có ba vùng: **Ca kiểm thử** bên trái, **Messages** ở giữa, **Mong đợi / Đã ghi nhận** bên phải. Trên điện thoại, ba vùng chuyển thành các tab. Menu **Lọc phiên bản** nằm trên header; chọn phiên bản chỉ lọc dữ liệu đang xem.
+## Tóm tắt video
 
-## Chạy một ca
+Chọn **Link của bạn**, nhập URL YouTube rồi bấm **Tóm tắt video**. Ngôn ngữ, độ dài và kết nối AI riêng vẫn dùng như bình thường. Cấu hình phiên bản V0–V3 và giới hạn lời gọi nằm trong phần thu gọn.
 
-1. Chọn ca bên trái. Đọc **Điều cần xảy ra** bên phải trước khi chạy. Các bước lúc này là **Chờ đối chiếu**.
-2. Mở **Cấu hình chạy** để chọn video YouTube có phụ đề và giới hạn lời gọi AI thật. Dashboard dùng key mặc định của server; key riêng vẫn nhập ở trang tóm tắt.
-3. Bấm **Chạy ca này**, hoặc **Chạy bộ 8 ca** để chạy bộ tự động. H1 gửi 20 yêu cầu; bộ mặc định cần tối thiểu 26 lời gọi thành công với video ngắn. Giới hạn tính cả lời gọi lỗi, retries và replay; video dài có thể cần nhiều lần gọi hơn.
-4. Theo dõi message xuất hiện trong bảng. Bấm một dòng để xem **Đã ghi nhận**: tình trạng, số lượt xử lý, số lời gọi AI thật, lỗi cụ thể và diễn biến theo thời gian. Bản tóm tắt và mã đối chiếu nằm trong phần có thể mở thêm.
-5. Khi runner hoàn tất, các bước mong đợi được đối chiếu với kết quả kiểm tra thực tế. **Đúng như mong đợi** chỉ xuất hiện khi có đủ kiểm chứng; trạng thái công việc hoàn thành không tự làm ca đạt. F3 có thể đạt dù message **Cần xử lý lỗi**, vì đó chính là hành vi cần kiểm tra.
+Muốn chạy dữ liệu mẫu, chọn đúng một mẫu ở **Nội dung muốn chạy**. Link, phiên bản và số yêu cầu được điền theo mẫu; chọn mẫu chưa chạy hoặc gọi AI. Không có nút chạy cả bộ.
 
-F2 mặc định chèn `429 → 429`, chờ khoảng 1 rồi 3 giây, sau đó gọi AI thật. Biến thể F2_MIXED dùng `429 → 503`. F4 chèn lỗi để kiểm tra hết lượt thử và gửi lại; F3/NO_TRANSCRIPT chèn lỗi đầu vào và không gọi AI. Giao diện ghi rõ lỗi kiểm thử, tách khỏi lời gọi provider thật. Không còn dịch vụ Mock-LLM hoặc câu trả lời giả để đánh dấu thành công.
-
-Refresh chỉ đọc dữ liệu, khôi phục ca/lần chạy/message từ URL và PostgreSQL. Nó không gửi lại lệnh chạy, lưu lịch sử hoặc xử lý lại. Một lượt tự động, demo hoặc lưu lịch sử được giữ quyền thao tác tại một thời điểm, kể cả khi demo đang chờ bạn bấm tiếp. API restart giữa lượt tự động sẽ đánh dấu gián đoạn; demo do bộ điều khiển riêng quản lý nên tiếp tục quan sát được sau khi API khởi động lại. Ca tự động thất bại dừng các ca tiếp theo, nhưng vẫn giữ các công việc đã gửi để theo dõi.
-
-## Xem lịch sử và quản lý message
-
-Bấm **Lịch sử** để gồm cả dữ liệu đã lưu, rồi chọn **Lần chạy**. Bộ lọc trạng thái, tên video hoặc mã message áp dụng trong phạm vi đang xem. Giờ hiển thị theo Việt Nam; đưa chuột lên thời gian để xem cả ngày.
-
-**Lưu lần chạy này** chỉ lưu ca đang chọn. Tại **Tất cả messages**, **Lưu tất cả hoạt động** áp dụng cho hoạt động hiện tại. Thao tác lấy các delivery lỗi đã kết thúc ra khỏi DLQ và ẩn công việc khỏi bảng mặc định; giữ kết quả, lịch sử và yêu cầu chưa gửi được để đối chiếu. Nó từ chối nếu còn công việc/lease/delivery đang hoạt động và không purge toàn bộ broker. Nếu gặp message không xác định, thao tác dừng và trả lại message.
-
-**Thử xử lý lại** chỉ có ở lỗi tạm thời đủ điều kiện trên V2/V3, giữ cùng Message ID và lịch sử. Lỗi vĩnh viễn, đặc biệt video thiếu phụ đề, không có thao tác này. Giới hạn gọi AI vẫn áp dụng. Công việc đã lưu vào lịch sử không được gửi lại từ màn hình này.
-
-Các trạng thái là diễn biến được ứng dụng ghi nhận, không phải thao tác lấy từng delivery từ RabbitMQ. Menu **Hệ thống sẵn sàng** có số liệu tổng của broker và tình trạng kết nối khi cần kiểm tra sâu. Xem [ý nghĩa trạng thái message](message-viewer.md).
-
-## Demo hạ tầng
-
-Chọn B0, F1, F5, F6 hoặc F8, mở **Các bước trình diễn trên UI** nếu muốn đọc trước, rồi bấm **Bắt đầu demo**. Thao tác này chỉ mở phiên, chưa gửi job hoặc dừng thành phần. Sau đó tự bấm nút của từng bước. Mỗi nút có điều cần quan sát và kết quả thật được ghi lại bên dưới.
-
-| Ca | Cách trình diễn trên UI |
+| Mẫu | Dữ liệu và hành vi |
 | --- | --- |
-| B0 | Bấm gửi lần lượt 5 yêu cầu trực tiếp, quan sát thời gian chờ và bản tóm tắt; không có message qua hàng đợi. |
-| F1 | Gửi yêu cầu, giữ trước lời gọi AI → dừng đột ngột bộ xử lý 1 → bật bộ xử lý 2 để nhận lại → khôi phục và kết thúc. |
-| F5 | Giữ sau khi lưu kết quả nhưng trước xác nhận → dừng bộ xử lý 1 → bật bộ xử lý 2; không gọi AI thêm → kết thúc. |
-| F8 | Giữ sau khi AI trả lời nhưng trước lúc lưu → dừng bộ xử lý 1 → bật bộ xử lý 2; thấy hai lời gọi AI và một bản tóm tắt → kết thúc. |
-| F6 | Dừng hai bộ xử lý, gửi 5 message → dừng broker → gửi thêm để thấy 503 → bật broker và đối chiếu 5 message → bật workers → giữ yêu cầu mới trước khi gửi → dừng/khởi động API → đối chiếu hai yêu cầu chưa gửi được. |
+| B0 | Một video có phụ đề, xử lý trực tiếp, không message qua broker. |
+| H0 | Một video ngắn có phụ đề, một yêu cầu qua hàng đợi. |
+| H1 | Cùng video có phụ đề, 20 yêu cầu thật. Có thể phát sinh ít nhất 20 lời gọi AI. |
+| F2 | Video có phụ đề; chèn hai lỗi 429 có nhãn trước provider để quan sát retry. Lần thành công gọi API thật. |
+| F3 | `aqz-KE-bpKQ`: tại lần kiểm tra metadata thật ngày 16/11/2026, video có âm thanh nhưng không có subtitles/automatic captions. Ứng dụng kiểm tra lại YouTube thật, không gán lỗi giả hoặc đổi thành lỗi âm thanh. Nếu video thay đổi thì hiển thị đúng kết quả mới. |
+| F4 | Video có phụ đề; chèn 503 đến hết 4 lượt. Bấm **Gỡ lỗi 503 của mẫu**, rồi chủ động bấm **Thử xử lý lại message**. Gỡ lỗi không tự replay. |
+| F7 | Hai phiên bản cùng video có phụ đề, bản mới hoàn tất trước; kết quả hiện tại chọn bản mới nhất. |
 
-Các điểm giữ là cơ chế trình diễn có chủ đích, giúp bạn chọn đúng thời điểm dừng tiến trình thật. Kết quả AI vẫn từ provider thật; không giả lập phản hồi thành công. Chưa bấm bước tiếp theo thì demo tiếp tục chờ, không tự chạy thành một bài test. Tải lại trang không lặp lệnh gửi, kill hoặc khởi động.
+Nguồn dữ liệu mẫu nằm trong `packages/shared/src/workspace.ts`. Video thiếu transcript là lỗi vĩnh viễn `NO_TRANSCRIPT`, không retry và không gọi AI. Lỗi YouTube 403/429/private/xác minh truy cập và lỗi provider được phân biệt theo dữ liệu nhận được; không dùng chúng để kết luận video không có âm thanh hay phụ đề.
 
-Trong F6, nút dừng API cũng yêu cầu bộ điều khiển độc lập khởi động API trở lại; trang có thể mất kết nối chốc lát rồi tự cập nhật. Nếu muốn dừng giữa chừng, bấm **Khôi phục hạ tầng và dừng demo**. Hạ tầng hoạt động trở lại, công việc đã gửi có thể tiếp tục xử lý; không xóa jobs, kết quả hoặc orphan. Nếu bộ điều khiển bị khởi động lại giữa thao tác, demo báo gián đoạn và yêu cầu khôi phục, không tự lặp bước.
+## Demo & messages
 
-Khi kết thúc, dashboard đối chiếu những dữ liệu đã quan sát và lưu báo cáo có nguồn `interactive_demo`. Bấm **Lịch sử** để xem lại. Các lệnh CLI chỉ là công cụ kiểm chứng của lập trình viên, không phải thao tác người trình diễn phải chạy.
+Tab này có form gửi yêu cầu và bốn service card: **API**, **RabbitMQ**, **Worker 1**, **Worker 2**. Nút **Dừng** dừng tiến trình thật; nút **Khởi động** chỉ chạy khi bạn bấm. Các nút độc lập, không có trình chạy từng bước và không tự bật service khác sau khi dừng.
 
-Bộ điều khiển nằm trong mạng Docker, có token nội bộ và chỉ cho phép start/stop/kill `api`, `rabbitmq`, `worker-1`, `worker-2` đúng project lab. Giao diện không nhận tên container, shell command hoặc Docker arguments tùy ý. Nó không nhận API key của provider; các lời gọi AI vẫn đi qua API/worker và giới hạn hiện có.
+Bạn có thể dừng service khi job đang chạy. Mỗi lần chỉ một thao tác hạ tầng được nhận; refresh không gửi lại thao tác. **Khôi phục tất cả** là thao tác chủ động bật các service và bỏ điểm giữ còn mở, không lưu hay xóa kết quả.
 
-## Kiểm chứng và giới hạn truy cập
+| Ca | Cách tự trình diễn |
+| --- | --- |
+| F1 | Có thể dừng Worker 2 trước. Gửi yêu cầu với điểm giữ trước lời gọi AI; xem worker nào đang giữ message rồi tự dừng worker đó. Message về hàng đợi. Tự bật một worker để quan sát nhận lại và hoàn thành. |
+| F5 | Gửi yêu cầu, giữ sau khi lưu trước xác nhận. Tự dừng worker đang giữ, rồi tự bật worker để nhận lại; bản tóm tắt giữ nguyên và không gọi AI thêm. |
+| F8 | Gửi yêu cầu, giữ sau khi AI trả lời trước lúc lưu. Tự dừng worker rồi tự bật để thấy trường hợp gọi AI lần nữa, cuối cùng vẫn một summary. |
+| F6 | Tự dừng hai worker, gửi 5 yêu cầu. Tự dừng RabbitMQ, gửi thêm 1 yêu cầu để xem lỗi publish thật. Tự khởi động RabbitMQ và workers để hoàn tất 5 yêu cầu đã gửi. Sau đó chọn điểm giữ trước khi API gửi, gửi 1 yêu cầu, tự dừng API và quan sát công việc chưa publish; tự bấm khởi động API để thấy nó không được tự gửi lại. |
 
-`pnpm.cmd test:all` kiểm tra kiểu, unit, BYOK, API, message, lưu riêng lần chạy, quyền demo/khôi phục và UI; không tạo nội dung AI. `pnpm.cmd exec tsx scripts/human-dashboard-smoke.ts` xem lại evidence API thật đã lưu, kiểm tra đối chiếu và desktop/mobile; cần dữ liệu lần nghiệm thu tương ứng trong DB và `test-results/runs`. `pnpm.cmd demo:verify-ui --allow-paid` dùng trình duyệt kiểm chứng các nút demo B0/F1/F5/F8/F6, có gọi AI thật; đây là công cụ phát triển, không được gọi bởi ứng dụng khi bấm demo.
+Các điểm giữ chỉ giúp chọn đúng thời điểm để thao tác, không giả lập kill hoặc kết quả AI. Nếu muốn tiếp tục mà không dừng tiến trình, bấm **Tiếp tục xử lý** ở yêu cầu đang giữ.
 
-Kiểm chứng có phí: `pnpm.cmd exec tsx scripts/real-lab-smoke.ts --allow-paid` chạy H0/F2/F4 qua UI, giới hạn một lời gọi thật mỗi lượt rồi dọn message. Thêm `--negative-only` để chạy F3/NO_TRANSCRIPT không generation. `pnpm.cmd test:dashboard --allow-paid` chạy toàn bộ tám ca tự động và biến thể.
+Giao diện do gateway độc lập phục vụ ở cổng 3000, API chỉ nằm trong mạng Docker. Vì vậy API có thể dừng hẳn trong khi trang, lịch sử và nút khởi động vẫn hoạt động. Không có tự khởi động API sau lệnh dừng. Gateway chỉ điều khiển bốn service cố định của project lab, không nhận shell hoặc Docker arguments tùy ý. Quyền thao tác được kiểm tra ở gateway và chuyển nội bộ có token; không đưa token vào browser.
 
-Thao tác quản lý chỉ bật khi `LAB_TEST_ENABLED=true`, có token nội bộ, truy cập localhost/127.0.0.1 cùng origin và header `X-Lab-Action: 1`. Browser không cần nhận hoặc nhập token. UI đọc danh mục và mong đợi từ API; kết quả đến từ jobs/events/calls và assertions của runner, không gán sẵn PASS.
+## Lịch sử, bản tóm tắt và lỗi
+
+Lần chạy được ghi vào PostgreSQL ngay lúc tiếp nhận, trước khi gọi AI. Không cần bấm lưu, kể cả khi bị lỗi hoặc API dừng giữa chừng. Bảng hiển thị 100 lần gần nhất của từng tab; dữ liệu cũ vẫn được giữ trong DB.
+
+Chọn một dòng để thấy **link YouTube đã gửi**, thời gian, trạng thái và bản tóm tắt cạnh nhau. Lần có nhiều yêu cầu cho phép chọn từng yêu cầu. Nếu lỗi, vùng kết quả hiển thị đúng mã và thông báo lỗi của lần đó. Refresh khôi phục theo Run/Request ID từ URL, không gửi lại yêu cầu.
+
+Trong tab demo, số message chờ/đã giao/chờ retry/DLQ lấy từ broker thật. Bảng message và timeline là các diễn biến ứng dụng đã ghi nhận, không phải thao tác lấy rồi trả message khỏi queue. Không dùng snapshot broker khi cập nhật trang.
+
+Lịch sử được lưu độc lập với việc dọn queue sau kiểm thử. Công cụ kiểm thử nội bộ có thể dọn delivery đã terminal, nhưng không xóa jobs, summaries, orphan hoặc các lần chạy khỏi lịch sử.
+
+## Kiểm chứng của lập trình viên
+
+`pnpm.cmd test:all`: kiểu, unit, BYOK, contracts, audit, service controls và UI; không generation. Service controls kiểm tra dừng API thật, trang vẫn truy cập được và API chỉ khởi động khi có lệnh riêng.
+
+`pnpm.cmd test:workspace:real --allow-paid` kiểm chứng các mẫu trên tab tóm tắt bằng browser. `pnpm.cmd demo:verify-ui --allow-paid` bấm những nút service độc lập như người dùng và quan sát DB/broker/provider thật. Hai lệnh này chỉ là công cụ kiểm chứng, không được ứng dụng gọi khi người dùng gửi video hoặc bấm service.

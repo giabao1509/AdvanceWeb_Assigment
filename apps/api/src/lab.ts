@@ -26,6 +26,14 @@ export function actionAccess(req: FastifyRequest) {
   const host = String(req.headers.host || "");
   const origin = req.headers.origin;
   if (
+    config.testEnabled &&
+    config.testToken &&
+    host === "api:3000" &&
+    req.headers["x-lab-action"] === "1" &&
+    req.headers["x-lab-gateway"] === config.testToken
+  )
+    return;
+  if (
     !config.testEnabled ||
     !config.testToken ||
     !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ||
@@ -45,6 +53,7 @@ export async function start(
   ids: string[],
   settings?: { youtube_url: string; max_real_calls: number },
   setup?: (client: PoolClient, row: any) => Promise<void>,
+  allowLiveJobs = false,
 ) {
   return transaction(async (c) => {
     await c.query("SELECT pg_advisory_xact_lock(80003)");
@@ -61,7 +70,7 @@ export async function start(
     const busy = await c.query(
       "SELECT 1 FROM jobs WHERE archived_at IS NULL AND ((lease_until>now()) OR (status='QUEUED' AND (published_at IS NOT NULL OR (provider_mode='real' AND NOT (test_run_id IS NOT NULL AND coalesce(test_config->>'lab_run','false')='true'))))) LIMIT 1",
     );
-    if (busy.rowCount)
+    if (busy.rowCount && !allowLiveJobs)
       throw new LabError(
         "JOBS_BUSY",
         "Vẫn có công việc đang xử lý. Hãy chờ xong trước khi kiểm thử hoặc dọn dữ liệu.",

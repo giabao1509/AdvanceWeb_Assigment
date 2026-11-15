@@ -32,7 +32,7 @@ import { evidenceRoutes } from "./evidence.js";
 import { labRoutes } from "./lab.js";
 import { messageRoutes } from "./messages.js";
 import { monitorRoutes } from "./monitor.js";
-import { demoRoutes } from "./demos.js";
+import { workspaceRoutes } from "./workspace.js";
 import {
   serverLlm,
   userLlm,
@@ -48,7 +48,13 @@ setInterval(() => {
     .catch(() => {});
 }, 3600000).unref();
 const app = Fastify({
-  logger: { redact: ["req.headers.authorization", "req.headers.x-lab-token"] },
+  logger: {
+    redact: [
+      "req.headers.authorization",
+      "req.headers.x-lab-token",
+      "req.headers.x-lab-gateway",
+    ],
+  },
   bodyLimit: 16384,
   requestTimeout: 300000,
 });
@@ -324,6 +330,6 @@ await evidenceRoutes(app, health);
 await messageRoutes(app);
 await labRoutes(app);
 await monitorRoutes(app);
-await demoRoutes(app);
-app.get("/dashboard", async (_req, reply) => reply.sendFile("dashboard.html"));
+await workspaceRoutes(app, { inline, enqueue });
+app.get("/dashboard", async (_req, reply) => reply.redirect("/?tab=demo"));
 await app.listen({ port: config.port, host: "0.0.0.0" });

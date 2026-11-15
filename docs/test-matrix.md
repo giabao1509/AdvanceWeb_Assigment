@@ -1,5 +1,7 @@
 # Ma trận kiểm chứng
 
+**Giao diện hiện tại (16/11/2026):** một trang, hai tab; chọn một mẫu hoặc tự thao tác service. Mẫu F3 đọc video YouTube thật thiếu transcript và báo `NO_TRANSCRIPT`, không chèn lỗi âm thanh. B0 trên UI gửi một yêu cầu trực tiếp mỗi lần bấm. Bảng dưới đây mô tả bộ runner CLI/evidence lịch sử; UI mới và cách kiểm chứng ở [hướng dẫn](dashboard.md).
+
 Mỗi ca có run ID và job IDs riêng. Nhánh thành công dùng phụ đề YouTube và API AI thật. Artifacts tách `real_provider` (llm_invocations) khỏi `injected_faults` (LAB_FAULT_INJECTED); lỗi được chèn không phải phản hồi thật của provider. Các demos chạy tuần tự vì dừng/kill hạ tầng của stack `block8-broker`.
 
 | Ca | Mode | Điều kiện cần chứng minh |
@@ -22,7 +24,7 @@ Mỗi ca có run ID và job IDs riêng. Nhánh thành công dùng phụ đề Yo
 | UI | Browser | Selector/reload/polling, lỗi, dashboard filters/detail/artifacts và desktop/mobile |
 | REAL | V1 | Transcript YouTube thật → LLM thật; chạy riêng có cho phép; key BYOK bị xóa khi DONE |
 
-F2 mặc định khớp chuỗi trên slide; F2_MIXED giữ biến thể 503. H1 bao phủ cả yêu cầu 20 jobs của slides và duplicate trong plan. F6 bao phủ cả broker-down 503 và marker dual-write của plan. UI chạy H0/H1/F2/F3/F4/F7/NO_TRANSCRIPT/MODE_POLICY bằng nút **Chạy toàn bộ**; F2_MIXED chạy riêng. F1/F5/F6/F8 dùng terminal theo hướng dẫn trong dashboard.
+F2 mặc định khớp chuỗi trên slide; F2_MIXED giữ biến thể 503 trong runner. H1 bao phủ 20 jobs và kiểm tra duplicate ở runner. F6 bao phủ broker-down 503 và khoảng trống commit/publish. UI hiện chọn từng mẫu; F1/F5/F6/F8 dùng nút service độc lập, không chạy cả bộ hoặc yêu cầu terminal.
 
 Retry timing có dung sai cho lập lịch/confirm/DB; runner đo từ finished_at attempt trước đến started_at attempt sau. RabbitMQ Management API có độ trễ thống kê; crash boundary bổ sung snapshot `rabbitmqctl list_queues ... messages_unacknowledged` trực tiếp từ broker. `ACK_SENT` là bằng chứng thao tác ACK phía consumer, kết hợp queue observations; consumer ACK không có ACK-confirm protocol như publisher confirm.
 

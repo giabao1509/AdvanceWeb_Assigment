@@ -1,0 +1,99 @@
+{
+  "id": "RUN-5896d68e-a4a2-40f2-bcc7-ebee01c0f6df",
+  "request_id": "0296cd79-5ae9-42d2-9300-abb157b22c6a",
+  "tab": "normal",
+  "case_id": "CUSTOM",
+  "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+  "execution_mode": "V3",
+  "submission_state": "ACCEPTED",
+  "error": null,
+  "created_at": "2026-11-15T18:13:03.815Z",
+  "jobs": [
+    {
+      "id": "2982ba9d-bc20-48e9-afe7-7aa429319440",
+      "message_id": "d59a3a0b-623c-488b-b904-3506cc94bb05",
+      "status": "DONE",
+      "stage": "DONE",
+      "version": 13,
+      "execution_mode": "V3",
+      "video_id": "yt:JnfBXjWm7hc",
+      "created_at": "2026-11-15T18:13:03.834Z",
+      "updated_at": "2026-11-15T18:13:11.608Z",
+      "published_at": "2026-11-15T18:13:03.946Z",
+      "last_error": null,
+      "video_title": "Try something new for 30 days | Matt Cutts",
+      "video_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "summary": "## Tổng quan\nDiễn giả chia sẻ trải nghiệm cá nhân về thử thách 30 ngày — ý tưởng làm một điều gì đó mới hoặc loại bỏ một thói quen trong vòng 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock.\n\n## Ý chính\n- 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen.\n- Thử thách giúp thời gian trở nên đáng nhớ hơn thay vì trôi qua lãng quên, ví dụ qua thử thách chụp ảnh mỗi ngày.\n- Khi thực hiện nhiều thử thách 30 ngày hơn, sự tự tin của diễn giả tăng lên: từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, bạn có thể làm mọi việc trong 30 ngày — như viết tiểu thuyết 500.000 từ bằng cách viết 1.667 từ mỗi ngày trong tháng 11.\n- Tác phẩm của diễn giả không phải tiểu thuyết vĩ đại, nhưng nhờ đó có thể tự gọi mình là \"tiểu thuyết gia\".\n- Thay đổi nhỏ và dễ duy trì dễ trở thành thói quen hơn so với thử thách lớn lao.\n\n## Kết luận\nDiễn giả khuyến khích khán giả nghĩ về điều họ luôn muốn thử và bắt đầu thực hiện trong 30 ngày tới, vì 30 ngày ấy sẽ trôi qua dù muốn hay không.",
+      "marker": null,
+      "pause_release": null,
+      "is_processing": null,
+      "attempts": 1,
+      "state": "done",
+      "status_label": "Hoàn thành",
+      "calls": 1,
+      "held": false,
+      "worker": "worker-1",
+      "can_retry": false
+    }
+  ],
+  "faults_enabled": false,
+  "calls": 1,
+  "story": [
+    {
+      "id": "created-2982ba9d-bc20-48e9-afe7-7aa429319440",
+      "at": "2026-11-15T18:13:03.834Z",
+      "text": "Yêu cầu đã được lưu",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "2982ba9d-bc20-48e9-afe7-7aa429319440"
+    },
+    {
+      "id": "event-1428",
+      "at": "2026-11-15T18:13:03.949Z",
+      "text": "Yêu cầu đã được gửi vào hàng đợi",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "2982ba9d-bc20-48e9-afe7-7aa429319440"
+    },
+    {
+      "id": "start-486",
+      "at": "2026-11-15T18:13:03.949Z",
+      "text": "Bộ xử lý 1 nhận việc",
+      "description": "Lượt xử lý 1.",
+      "tone": "neutral",
+      "job_id": "2982ba9d-bc20-48e9-afe7-7aa429319440"
+    },
+    {
+      "id": "call-104",
+      "at": "2026-11-15T18:13:08.312Z",
+      "text": "Gửi yêu cầu đến AI thật",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "2982ba9d-bc20-48e9-afe7-7aa429319440"
+    },
+    {
+      "id": "response-104",
+      "at": "2026-11-15T18:13:11.607Z",
+      "text": "AI đã trả về nội dung tóm tắt",
+      "description": "",
+      "tone": "positive",
+      "job_id": "2982ba9d-bc20-48e9-afe7-7aa429319440"
+    },
+    {
+      "id": "event-1429",
+      "at": "2026-11-15T18:13:11.613Z",
+      "text": "Bản tóm tắt đã được lưu",
+      "description": "",
+      "tone": "positive",
+      "job_id": "2982ba9d-bc20-48e9-afe7-7aa429319440"
+    },
+    {
+      "id": "event-1430",
+      "at": "2026-11-15T18:13:11.615Z",
+      "text": "Đã xác nhận với bộ phân phối",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "2982ba9d-bc20-48e9-afe7-7aa429319440"
+    }
+  ]
+}

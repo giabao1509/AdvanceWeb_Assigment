@@ -23,5 +23,14 @@ export async function crashMarker(job: Job, marker: string, worker: string) {
     return;
   await event(job.id, worker, "CRASH_MARKER", { marker, pid: process.pid });
   // The driver kills the actual container. No exception simulates a crash.
-  await new Promise<void>(() => {});
+  for (;;) {
+    const row = (
+      await pool.query(
+        "SELECT test_config->>'pause_release' AS released FROM jobs WHERE id=$1",
+        [job.id],
+      )
+    ).rows[0];
+    if (row?.released === "true") return;
+    await new Promise<void>((resolve) => setTimeout(resolve, 500));
+  }
 }

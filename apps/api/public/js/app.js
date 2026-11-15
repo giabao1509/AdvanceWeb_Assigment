@@ -1,259 +1,704 @@
-const $ = (id) => document.getElementById(id);
-const hints = {
-  V0: "Xử lý trực tiếp trong request. Có thể phải chờ lâu; kết quả trả về khi hoàn tất.",
-  V1: "Hàng đợi → worker → lưu kết quả → xác nhận. Không tự thử lại khi lỗi.",
-  V2: "Xử lý qua hàng đợi. Lỗi tạm thời thử lại sau 1 / 3 / 9 giây, tối đa 4 lần.",
-  V3: "Như V2, thêm quan sát và kiểm chứng khôi phục khi worker bị gián đoạn.",
-};
-let currentJob = null,
-  pollGeneration = 0,
-  summaryContent = "";
-let providerSettings = null;
-function llmInput() {
-  if ($("credential-source").value !== "user") return undefined;
-  return {
-    base_url: $("provider-url").value,
-    api_style: $("api-style").value,
-    model: $("provider-model").value,
-    api_key: $("provider-key").value,
+(() => {
+  const $ = (id) => document.getElementById(id),
+    node = (tag, text, cls) => {
+      const n = document.createElement(tag);
+      if (text != null) n.textContent = String(text);
+      if (cls) n.className = cls;
+      return n;
+    };
+  const params = new URLSearchParams(location.search);
+  const view = {
+    tab: params.get("tab") === "demo" ? "demo" : "normal",
+    caseId: params.get("case") || "CUSTOM",
+    run: params.get("run"),
+    request: params.get("request"),
+    job: params.get("job"),
   };
-}
-function chooseProvider() {
-  const p = providerSettings?.presets.find(
-    (p) => p.id === $("provider-preset").value,
-  );
-  if (p) {
-    $("provider-url").value = p.base_url;
-    $("api-style").value = p.api_style;
-    $("provider-model").value = p.model;
+  let catalog = [],
+    state = null,
+    detail = null,
+    provider = null,
+    loading = false,
+    again = false,
+    busy = false,
+    controlPending = false,
+    revision = 0,
+    summary = "",
+    selectedPerTab = { normal: "CUSTOM", demo: "F1" };
+  let historyKey = "",
+    detailKey = "",
+    servicesKey = "";
+  const time = (v) =>
+    v
+      ? new Date(v).toLocaleString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+          hour12: false,
+        })
+      : "—";
+  const clock = (v) =>
+    v
+      ? new Date(v).toLocaleTimeString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+          hour12: false,
+        })
+      : "—";
+  function url() {
+    const p = new URLSearchParams();
+    if (view.tab === "demo") p.set("tab", "demo");
+    if (view.caseId !== "CUSTOM") p.set("case", view.caseId);
+    if (view.run) p.set("run", view.run);
+    if (view.request) p.set("request", view.request);
+    if (view.job) p.set("job", view.job);
+    history.replaceState(null, "", p.size ? "/?" + p : "/");
   }
-}
-$("credential-source").addEventListener("change", () => {
-  $("byok-fields").hidden = $("credential-source").value !== "user";
-  for (const id of ["provider-url", "provider-model", "provider-key"])
-    $(id).required = $("credential-source").value === "user";
-});
-$("provider-preset").addEventListener("change", chooseProvider);
-void fetch("/api/providers")
-  .then((r) => r.json())
-  .then((p) => {
-    providerSettings = p;
-    $("default-provider").textContent =
-      `${new URL(p.defaults.base_url).hostname} · ${p.defaults.model}`;
-    for (const preset of p.presets) {
-      const opt = document.createElement("option");
-      opt.value = preset.id;
-      opt.textContent = preset.name;
-      $("provider-preset").append(opt);
-    }
-    const custom = document.createElement("option");
-    custom.value = "custom";
-    custom.textContent = "Endpoint tương thích khác";
-    $("provider-preset").append(custom);
-    $("provider-preset").value =
-      p.presets.find((x) => x.base_url === p.defaults.base_url)?.id || "openai";
-    chooseProvider();
-  })
-  .catch(() => {});
-const saved = localStorage.getItem("execution_mode");
-if (hints[saved])
-  document.querySelector(`input[value="${saved}"]`).checked = true;
-function selectedMode() {
-  return document.querySelector('input[name="mode"]:checked').value;
-}
-function hint() {
-  $("mode-hint").textContent = hints[selectedMode()];
-  $("mode-current").textContent = selectedMode();
-  localStorage.setItem("execution_mode", selectedMode());
-}
-document.querySelectorAll('input[name="mode"]').forEach((x) =>
-  x.addEventListener("change", () => {
-    hint();
-    $("mode-menu").open = false;
-  }),
-);
-hint();
-async function api(path, init) {
-  const res = await fetch(path, init);
-  let body;
-  try {
-    body = await res.json();
-  } catch {
-    throw new Error(
-      "Server chưa trả kết quả. Request V0 có thể vẫn đang xử lý; kiểm tra lại trước khi gửi mới.",
-    );
-  }
-  if (!res.ok)
-    throw new Error(body.message || body.code || `HTTP ${res.status}`);
-  return body;
-}
-function failure(error) {
-  $("error").textContent = error.message;
-  $("error").hidden = false;
-}
-function markdown(text) {
-  const fragment = document.createDocumentFragment();
-  for (const line of text.split("\n")) {
-    const heading = /^#{1,3} /.test(line);
-    const node = document.createElement(heading ? "h2" : "p");
-    node.textContent = heading
-      ? line.replace(/^#{1,3} /, "")
-      : line.replace(/^[-*] /, "• ");
-    fragment.append(node);
-  }
-  return fragment;
-}
-async function render(job) {
-  currentJob = job.job_id || job.id;
-  $("job-panel").hidden = false;
-  $("job-status").textContent = job.status;
-  $("job-mode").textContent =
-    `${job.execution_mode} · Bản #${job.summary_version ?? job.version}`;
-  $("job-id").textContent = `Job ${currentJob}`;
-  $("progress").textContent =
-    {
-      QUEUED: "Đang chờ worker…",
-      FETCHING_TRANSCRIPT: "Đang lấy phụ đề…",
-      TRANSCRIBING_AUDIO: "Đang chuyển audio thành văn bản…",
-      SUMMARIZING: "Đang tóm tắt nội dung…",
-      RETRY_WAIT: "Dịch vụ tạm bận. Đang chờ lần thử tiếp theo…",
-      DONE: "Đã hoàn tất.",
-      DEAD_LETTERED: "Không thể hoàn tất xử lý.",
-    }[job.stage || job.status] || job.stage;
-  if (job.last_error && job.status === "DEAD_LETTERED")
-    failure(new Error(`${job.last_error.message} (${job.last_error.code})`));
-  if (job.summary) {
-    summaryContent = job.summary.content;
-    $("summary-text").replaceChildren(markdown(summaryContent));
-    $("result").hidden = false;
-  }
-  if (job.video_id)
+  async function api(path, body) {
+    let r;
     try {
-      const v = await api(`/videos/${encodeURIComponent(job.video_id)}`);
-      if (v.title) {
-        const box = $("metadata");
-        box.replaceChildren();
-        if (v.thumbnail_url?.startsWith("https://i.ytimg.com/")) {
-          const img = document.createElement("img");
-          img.src = v.thumbnail_url;
-          img.alt = "Ảnh đại diện video";
-          box.append(img);
-        }
-        const div = document.createElement("div"),
-          title = document.createElement("strong"),
-          detail = document.createElement("p");
-        title.textContent = v.title;
-        detail.textContent = `${v.channel || ""} · ${Math.round(v.duration_sec || 0)} giây`;
-        div.append(title, detail);
-        box.append(div);
-      }
-      if (v.canonical_url && !$("youtube-url").value)
-        $("youtube-url").value = v.canonical_url;
-    } catch {}
-}
-async function poll(id) {
-  const generation = ++pollGeneration,
-    start = Date.now();
-  $("resume").hidden = true;
-  try {
-    while (generation === pollGeneration) {
-      const job = await api(`/summaries/${encodeURIComponent(id)}`);
-      if (generation !== pollGeneration) return;
-      await render(job);
-      if (job.status !== "QUEUED") return;
-      if (Date.now() - start > 600000) {
-        $("progress").textContent =
-          "Quá thời gian chờ giao diện. Job vẫn có thể đang chạy; kiểm tra lại theo Job ID.";
-        $("resume").hidden = false;
-        return;
-      }
-      await new Promise((r) => setTimeout(r, 1500));
+      r = await fetch(path, {
+        method: body === undefined ? "GET" : "POST",
+        headers:
+          body === undefined
+            ? {}
+            : { "content-type": "application/json", "x-lab-action": "1" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(360000),
+      });
+    } catch {
+      throw new Error(
+        "Chưa nhận được phản hồi. Hãy xem lịch sử trước khi gửi lại; yêu cầu trước có thể đã được tiếp nhận.",
+      );
     }
-  } catch (e) {
-    failure(e);
-    $("resume").hidden = false;
+    const d = await r.json();
+    if (!r.ok) {
+      const e = new Error(d.message || "Chưa thực hiện được thao tác.");
+      e.payload = d;
+      throw e;
+    }
+    return d;
   }
-}
-$("summary-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  ++pollGeneration;
-  $("error").hidden = true;
-  $("result").hidden = true;
-  $("metadata").replaceChildren();
-  $("transcript-panel").hidden = true;
-  $("submit").disabled = true;
-  const execution_mode = selectedMode();
-  $("job-panel").hidden = false;
-  $("progress").textContent =
-    execution_mode === "V0"
-      ? "Đang xử lý đồng bộ. Giữ trang mở trong khi chờ…"
-      : "Đang gửi yêu cầu…";
-  $("job-status").textContent = execution_mode;
-  $("job-id").textContent = "";
-  try {
-    const job = await api("/youtube/summaries", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        youtube_url: $("youtube-url").value,
-        execution_mode,
-        options: { language: $("language").value, length: $("length").value },
-        llm: llmInput(),
-      }),
-    });
-    currentJob = job.job_id;
-    history.replaceState(null, "", `/?job=${encodeURIComponent(currentJob)}`);
-    await render(job);
-    if (job.status === "QUEUED") void poll(currentJob);
-  } catch (error) {
-    failure(error);
-  } finally {
-    $("submit").disabled = false;
-    $("provider-key").value = "";
+  function notice(message) {
+    $("notice").textContent = message || "";
+    $("notice").hidden = !message;
   }
-});
-$("resume").addEventListener("click", () => currentJob && poll(currentJob));
-$("again").addEventListener("click", () => $("summary-form").requestSubmit());
-$("copy").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(summaryContent);
-    $("copy").textContent = "Đã copy";
-    setTimeout(() => ($("copy").textContent = "Copy"), 1500);
-  } catch {
-    failure(
-      new Error(
-        "Trình duyệt không cho phép copy. Bạn có thể chọn và sao chép văn bản.",
-      ),
+  function caseSpec() {
+    return (
+      catalog.find((c) => c.id === view.caseId) ||
+      catalog.find((c) => c.tab === view.tab)
     );
   }
-});
-$("show-transcript").addEventListener("click", async () => {
-  try {
-    const t = await api(
-      `/summaries/${encodeURIComponent(currentJob)}/transcript`,
-    );
-    $("transcript-text").textContent = t.text;
-    $("transcript-panel").hidden = false;
-    $("transcript-panel").open = true;
-    $("timestamps").replaceChildren();
-    const job = await api(`/summaries/${encodeURIComponent(currentJob)}`);
-    const id = job.video_id.slice(3);
-    if (/^[\w-]{11}$/.test(id))
-      for (const s of t.segments.filter((_, i) => i % 10 === 0).slice(0, 40)) {
-        const a = document.createElement("a"),
-          sec = Math.floor(s.start_ms / 1000);
-        a.href = `https://www.youtube.com/watch?v=${id}&t=${sec}s`;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-        $("timestamps").append(a);
+  function selectCase(id, prefill = true) {
+    const c = catalog.find((c) => c.id === id);
+    if (!c) return;
+    view.caseId = id;
+    selectedPerTab[view.tab] = id;
+    $("case").value = id;
+    $("case-note").textContent = c.note;
+    $("version").value = c.mode;
+    $("version").disabled = id !== "CUSTOM";
+    if (prefill) {
+      $("youtube-url").value = c.url;
+      $("count").value = c.count;
+      $("marker").value = c.marker || "";
+    }
+    buttons();
+    url();
+  }
+  function setTab(tab) {
+    view.tab = tab;
+    revision++;
+    view.run = null;
+    view.request = null;
+    view.job = null;
+    detail = null;
+    detailKey = "";
+    historyKey = "";
+    renderTab();
+    url();
+    void load();
+  }
+  function renderTab() {
+    const demo = view.tab === "demo";
+    $("normal-tab").setAttribute("aria-selected", String(!demo));
+    $("demo-tab").setAttribute("aria-selected", String(demo));
+    $("demo-inputs").hidden = !demo;
+    $("services-panel").hidden = !demo;
+    $("queue-strip").hidden = !demo;
+    $("section-eyebrow").textContent = demo
+      ? "TỰ THAO TÁC · QUAN SÁT THỰC TẾ"
+      : "YOUTUBE → Ý CHÍNH";
+    $("section-title").textContent = demo
+      ? "Bạn điều khiển dịch vụ."
+      : "Tóm tắt một video.";
+    $("section-description").textContent = demo
+      ? "Chọn mẫu, gửi yêu cầu rồi tự dừng hoặc bật dịch vụ bên dưới."
+      : "Dán link, chọn độ dài và đọc những ý chính từ phụ đề.";
+    $("case").replaceChildren();
+    for (const c of catalog.filter((c) => c.tab === view.tab)) {
+      const o = node("option", c.title);
+      o.value = c.id;
+      $("case").append(o);
+    }
+    const wanted = catalog.find(
+      (c) => c.id === view.caseId && c.tab === view.tab,
+    )
+      ? view.caseId
+      : selectedPerTab[view.tab];
+    selectCase(wanted, true);
+    renderDetail();
+  }
+  function runStatus(r) {
+    if (r.jobs?.length !== undefined && Array.isArray(r.jobs)) {
+      const js = r.jobs;
+      if (js.length && js.every((j) => j.status === "DONE"))
+        return ["Hoàn thành", ""];
+      if (js.some((j) => j.status === "DEAD_LETTERED"))
+        return ["Có yêu cầu lỗi", "error"];
+      if (r.error)
+        return [
+          r.error.code === "API_CONNECTION_LOST"
+            ? "Kết nối bị gián đoạn"
+            : "Chưa gửi được",
+          "error",
+        ];
+      if (js.some((j) => j.stage === "RETRY_WAIT"))
+        return ["Chờ thử lại", "waiting"];
+      return [js.length ? "Đang xử lý" : "Đang tiếp nhận", "waiting"];
+    }
+    if (r.jobs > 0 && r.done === r.jobs) return ["Hoàn thành", ""];
+    if (r.failed > 0) return ["Có yêu cầu lỗi", "error"];
+    if (r.error) return ["Chưa gửi được", "error"];
+    return [r.jobs ? "Đang xử lý" : "Đang tiếp nhận", "waiting"];
+  }
+  function buttons() {
+    const c = caseSpec();
+    $("submit").disabled = busy;
+    $("submit").textContent = busy
+      ? "Đang gửi…"
+      : view.tab === "demo"
+        ? `Gửi ${$("count").value || 1} yêu cầu`
+        : c?.id === "CUSTOM"
+          ? "Tóm tắt video"
+          : `Chạy mẫu ${c?.id || ""}${c?.count > 1 ? ` · ${c.count} yêu cầu` : ""}`;
+    const running = state?.actions?.some((a) => a.status === "RUNNING");
+    document
+      .querySelectorAll("[data-service]")
+      .forEach(
+        (b) => (b.disabled = controlPending || running || !state?.lab_enabled),
+      );
+    $("restore-services").disabled =
+      controlPending || running || !state?.lab_enabled;
+  }
+  function renderServices() {
+    if (!state) return;
+    $("connection").textContent = state.services.find(
+      (s) => s.service === "api",
+    )?.running
+      ? "API đang hoạt động"
+      : "API đang dừng · vẫn xem được lịch sử";
+    const key = JSON.stringify([
+      state.services,
+      state.actions?.map((a) => [a.id, a.status]),
+    ]);
+    if (key !== servicesKey) {
+      servicesKey = key;
+      $("services").replaceChildren();
+      for (const s of state.services) {
+        const n = node(
+            "div",
+            null,
+            `service ${s.running ? "running" : "stopped"}`,
+          ),
+          text = node("div"),
+          name = {
+            api: "API",
+            rabbitmq: "RabbitMQ",
+            "worker-1": "Worker 1",
+            "worker-2": "Worker 2",
+          }[s.service];
+        text.append(
+          node("span", name, "service-name"),
+          node(
+            "span",
+            s.running === null
+              ? "Chưa xác định"
+              : s.running
+                ? "Đang hoạt động"
+                : "Đã dừng",
+            "service-state",
+          ),
+        );
+        const b = node("button", s.running ? "Dừng" : "Khởi động");
+        b.dataset.service = s.service;
+        b.dataset.operation = s.running
+          ? s.service === "rabbitmq"
+            ? "stop"
+            : "kill"
+          : "start";
+        b.addEventListener(
+          "click",
+          () => void serviceAction(s.service, b.dataset.operation),
+        );
+        n.append(text, b);
+        $("services").append(n);
       }
-  } catch (e) {
-    failure(e);
+      $("service-actions").replaceChildren();
+      for (const a of state.actions) {
+        $("service-actions").append(
+          node(
+            "li",
+            `${clock(a.created_at)} · ${a.service === "all" ? "Tất cả dịch vụ" : a.service} · ${{ kill: "Dừng đột ngột", stop: "Dừng", start: "Khởi động", restore: "Khôi phục" }[a.operation]} · ${{ RUNNING: "Đang thực hiện", SUCCEEDED: "Đã thực hiện", FAILED: "Không thành công", INTERRUPTED: "Bị gián đoạn" }[a.status]}${a.error ? " — " + a.error : ""}`,
+          ),
+        );
+      }
+    }
+    const q = state.queues;
+    $("queue-strip").replaceChildren();
+    if (q) {
+      const main = q.find((x) => x.name === "summaries"),
+        dlq = q.find((x) => x.name === "summaries.dlq"),
+        retry = q
+          .filter((x) => x.name.startsWith("summaries.retry"))
+          .reduce((n, q) => n + (q.ready || 0), 0);
+      for (const [label, value] of [
+        ["Chờ giao", main?.ready],
+        ["Đã giao, chưa xác nhận", main?.unacked],
+        ["Chờ thử lại", retry],
+        ["Trong DLQ", dlq?.ready],
+      ]) {
+        const item = node("span");
+        item.append(
+          node("strong", value ?? "—"),
+          document.createTextNode(label),
+        );
+        $("queue-strip").append(item);
+      }
+    } else
+      $("queue-strip").append(
+        node(
+          "span",
+          state.services.find((s) => s.service === "rabbitmq")?.running ===
+            false
+            ? "RabbitMQ đang dừng — chưa đọc được số message."
+            : "Chưa đọc được số message từ RabbitMQ.",
+        ),
+      );
+    const failed = state.actions.find((a) => a.status === "FAILED");
+    $("service-notice").textContent =
+      state.actions[0]?.status === "RUNNING"
+        ? "Đang thực hiện thao tác bạn vừa chọn…"
+        : failed && failed.id === state.actions[0]?.id
+          ? failed.error
+          : "";
+    buttons();
   }
-});
-const restored = new URLSearchParams(location.search).get("job");
-if (restored) {
-  currentJob = restored;
-  void poll(restored);
-}
+  async function serviceAction(service, operation) {
+    if (controlPending) return;
+    controlPending = true;
+    buttons();
+    notice("");
+    try {
+      await api(`/api/services/${service}/${operation}`, {
+        request_id: crypto.randomUUID(),
+        ...(detail?.id ? { run_id: detail.id } : {}),
+      });
+      await load();
+    } catch (e) {
+      notice(e.message);
+    } finally {
+      controlPending = false;
+      buttons();
+    }
+  }
+  function renderHistory(rows) {
+    const key = JSON.stringify([rows, view.run]);
+    if (key === historyKey) return;
+    historyKey = key;
+    $("history").replaceChildren();
+    $("history-empty").hidden = rows.length > 0;
+    for (const r of rows) {
+      const tr = node("tr");
+      tr.classList.toggle("selected", r.id === view.run);
+      tr.tabIndex = 0;
+      tr.dataset.runId = r.id;
+      const a = node("td", time(r.created_at)),
+        b = node("td"),
+        title = node(
+          "button",
+          r.video_title || "Video YouTube",
+          "history-title",
+        );
+      b.append(title, node("span", r.youtube_url, "history-url"));
+      const c = node(
+          "td",
+          catalog.find((x) => x.id === r.case_id)?.title || r.case_id,
+        ),
+        d = node("td"),
+        [text, cls] = runStatus(r);
+      d.append(node("span", text, "status " + cls));
+      tr.append(a, b, c, d);
+      tr.addEventListener("click", () => chooseRun(r.id));
+      tr.addEventListener("keydown", (e) => {
+        if (e.target === tr && e.key === "Enter") chooseRun(r.id);
+      });
+      $("history").append(tr);
+    }
+  }
+  function chooseRun(id) {
+    revision++;
+    view.run = id;
+    view.request = null;
+    view.job = null;
+    detailKey = "";
+    url();
+    void load();
+  }
+  function renderMarkdown(text) {
+    const f = document.createDocumentFragment();
+    for (const line of text.split("\n")) {
+      const h = /^#{1,3}\s/.test(line);
+      f.append(
+        node(
+          h ? "h3" : "p",
+          h ? line.replace(/^#{1,3}\s/, "") : line.replace(/^[-*]\s/, "• "),
+        ),
+      );
+    }
+    return f;
+  }
+  function jobHeld(j) {
+    if (!j?.held) return false;
+    const service = state?.services?.find((s) => s.service === j.worker);
+    return (
+      !!service?.running &&
+      (!j.marker_at ||
+        new Date(service.started_at).getTime() <=
+          new Date(j.marker_at).getTime())
+    );
+  }
+  function renderDetail() {
+    const r = detail;
+    $("reading-empty").hidden = !!r;
+    $("run-panel").hidden = !r;
+    if (!r) return;
+    const key = JSON.stringify([
+      r,
+      view.job,
+      view.tab,
+      state?.services?.map((s) => [s.service, s.running]),
+    ]);
+    if (key === detailKey) return;
+    detailKey = key;
+    const jobs = r.jobs || [],
+      j =
+        jobs.find((j) => j.id === view.job) ||
+        jobs.find((j) => j.summary) ||
+        jobs[0];
+    summary = j?.summary || "";
+    $("run-label").textContent =
+      `${catalog.find((c) => c.id === r.case_id)?.title || r.case_id} · ${r.execution_mode}`;
+    $("video-title").textContent = j?.video_title || "Video YouTube";
+    $("video-link").textContent = r.youtube_url;
+    $("video-link").href = r.youtube_url;
+    $("run-time").textContent =
+      `${time(r.created_at)} · Đã tự lưu${r.calls ? ` · ${r.calls} lời gọi AI thật` : ""}`;
+    const [status, cls] = runStatus(r);
+    $("run-status").textContent = status;
+    $("run-status").className = "status " + cls;
+    const error = j?.status === "DEAD_LETTERED" ? j.last_error : r.error;
+    $("run-error").hidden = !error;
+    $("run-error").textContent = error
+      ? `${error.message || "Chưa thể hoàn tất yêu cầu."}${error.code ? " [" + error.code + "]" : ""}`
+      : "";
+    $("clear-fault").hidden = !(r.case_id === "F4" && r.faults_enabled);
+    $("fault-note").textContent = ["F2", "F4"].includes(r.case_id)
+      ? r.faults_enabled
+        ? "Lỗi của mẫu được chèn trước lời gọi AI và được ghi rõ trong diễn biến."
+        : "Đã gỡ lỗi của mẫu. Việc xử lý lại do bạn chủ động chọn."
+      : "";
+    $("job-picker").hidden = jobs.length <= 1;
+    $("selected-job").replaceChildren();
+    for (const x of jobs) {
+      const o = node(
+        "option",
+        `Bản ${x.version} · ${x.status_label} · ${x.calls} lời gọi AI`,
+      );
+      o.value = x.id;
+      $("selected-job").append(o);
+    }
+    $("selected-job").value = j?.id || "";
+    $("copy").hidden = !summary;
+    $("summary-text").hidden = !summary;
+    $("result-empty").hidden = !!summary;
+    $("summary-text").replaceChildren(
+      ...(summary ? [renderMarkdown(summary)] : []),
+    );
+    $("result-caption").textContent = summary ? "BẢN TÓM TẮT" : "KẾT QUẢ";
+    $("result-empty").textContent = error
+      ? "Chưa có bản tóm tắt cho yêu cầu này."
+      : j && jobHeld(j)
+        ? `Yêu cầu đang giữ ở ${j.worker}. Bạn có thể tự dừng dịch vụ hoặc bấm tiếp tục xử lý.`
+        : j?.state === "unconfirmed"
+          ? "Yêu cầu đã lưu nhưng chưa xác nhận gửi vào hàng đợi. Khởi động dịch vụ không tự gửi lại yêu cầu này."
+          : "Đang chờ xử lý và lưu bản tóm tắt…";
+    $("retry-job").hidden = !j?.can_retry;
+    $("retry-job").dataset.jobId = j?.id || "";
+    $("release-job").hidden = !jobHeld(j);
+    $("release-job").dataset.jobId = j?.id || "";
+    $("messages-panel").hidden = view.tab !== "demo";
+    $("message-count").textContent = `${jobs.length} message/yêu cầu`;
+    $("messages").replaceChildren();
+    for (const x of jobs) {
+      const tr = node("tr");
+      tr.dataset.jobId = x.id;
+      const held = jobHeld(x);
+      tr.append(
+        node(
+          "td",
+          x.message_id ? "…" + x.message_id.slice(-8) : "Xử lý trực tiếp",
+          "mono",
+        ),
+        node(
+          "td",
+          held
+            ? x.worker === "api"
+              ? "Giữ tại API · chưa gửi"
+              : "Đang giữ tại worker"
+            : x.status_label,
+        ),
+        node("td", x.worker || "—"),
+        node("td", clock(x.updated_at)),
+      );
+      tr.addEventListener("click", () => {
+        view.job = x.id;
+        detailKey = "";
+        url();
+        renderDetail();
+      });
+      $("messages").append(tr);
+    }
+    $("story").replaceChildren();
+    for (const e of r.story || []) {
+      const li = node("li");
+      li.append(node("time", time(e.at)), node("strong", e.text));
+      if (e.description) li.append(node("p", e.description));
+      $("story").append(li);
+    }
+  }
+  async function load() {
+    if (loading) {
+      again = true;
+      return;
+    }
+    loading = true;
+    const gen = revision;
+    try {
+      const [s, h] = await Promise.all([
+        api("/api/workspace/state"),
+        api(
+          "/api/workspace/history" +
+            (view.tab === "normal" ? "?tab=normal" : ""),
+        ),
+      ]);
+      if (gen !== revision) return;
+      state = s;
+      if (view.request) {
+        try {
+          const found = await api(
+            "/api/workspace/requests/" + encodeURIComponent(view.request),
+          );
+          if (gen !== revision) return;
+          view.run = found.run_id;
+          view.request = null;
+          url();
+        } catch {}
+      }
+      const d = view.run
+        ? await api("/api/workspace/runs/" + encodeURIComponent(view.run))
+        : null;
+      if (gen !== revision) return;
+      detail = d;
+      renderServices();
+      renderHistory(h);
+      renderDetail();
+    } catch (e) {
+      notice(e.message);
+    } finally {
+      loading = false;
+      if (again) {
+        again = false;
+        void load();
+      }
+    }
+  }
+  function llmInput() {
+    if ($("credential-source").value !== "user") return undefined;
+    return {
+      base_url: $("provider-url").value,
+      api_style: $("api-style").value,
+      model: $("provider-model").value,
+      api_key: $("provider-key").value,
+    };
+  }
+  async function submit(e) {
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    buttons();
+    notice("");
+    const requestId = crypto.randomUUID(),
+      snapshot = {
+        request_id: requestId,
+        case_id: view.caseId,
+        youtube_url: $("youtube-url").value,
+        execution_mode: $("version").value,
+        options: { language: $("language").value, length: $("length").value },
+        max_real_calls: Number($("budget").value),
+        ...(view.tab === "demo"
+          ? { marker: $("marker").value, count: Number($("count").value) }
+          : {}),
+        llm: llmInput(),
+      };
+    $("provider-key").value = "";
+    view.request = requestId;
+    view.run = null;
+    view.job = null;
+    revision++;
+    detail = null;
+    detailKey = "";
+    url();
+    renderDetail();
+    try {
+      if (view.tab === "demo") await api("/api/services/claim", {});
+      const result = await api("/api/workspace/runs", snapshot);
+      if (view.request === requestId) {
+        view.run = result.run_id;
+        view.request = null;
+        url();
+      }
+      await load();
+    } catch (e) {
+      if (e.payload?.run_id && view.request === requestId) {
+        view.run = e.payload.run_id;
+        view.request = null;
+        url();
+      } else if (e.payload && view.request === requestId) {
+        view.request = null;
+        url();
+      }
+      notice(e.message);
+      await load();
+    } finally {
+      busy = false;
+      $("provider-key").value = "";
+      buttons();
+    }
+  }
+  $("normal-tab").addEventListener("click", () => setTab("normal"));
+  $("demo-tab").addEventListener("click", () => setTab("demo"));
+  $("case").addEventListener("change", () => selectCase($("case").value));
+  $("count").addEventListener("input", buttons);
+  $("marker").addEventListener("change", () => {
+    if ($("marker").value === "after_job_commit_before_publish")
+      $("count").value = 1;
+    buttons();
+  });
+  $("summary-form").addEventListener("submit", submit);
+  $("refresh").addEventListener("click", () => void load());
+  $("restore-services").addEventListener(
+    "click",
+    () => void serviceAction("all", "restore"),
+  );
+  $("selected-job").addEventListener("change", () => {
+    view.job = $("selected-job").value;
+    detailKey = "";
+    url();
+    renderDetail();
+  });
+  $("clear-fault").addEventListener("click", async () => {
+    try {
+      await api(`/api/workspace/runs/${detail.id}/clear-fault`, {});
+      await load();
+    } catch (e) {
+      notice(e.message);
+    }
+  });
+  $("retry-job").addEventListener("click", async () => {
+    const b = $("retry-job");
+    b.disabled = true;
+    try {
+      await api(`/api/workspace/jobs/${b.dataset.jobId}/retry`, {});
+      await load();
+    } catch (e) {
+      notice(e.message);
+    } finally {
+      b.disabled = false;
+    }
+  });
+  $("release-job").addEventListener("click", async () => {
+    const b = $("release-job");
+    b.disabled = true;
+    try {
+      await api(`/api/services/jobs/${b.dataset.jobId}/release`, {});
+      await load();
+    } catch (e) {
+      notice(e.message);
+    } finally {
+      b.disabled = false;
+    }
+  });
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(summary);
+      $("copy").textContent = "Đã sao chép";
+      setTimeout(() => ($("copy").textContent = "Sao chép"), 1500);
+    } catch {
+      notice("Bạn có thể chọn và sao chép trực tiếp bản tóm tắt.");
+    }
+  });
+  $("credential-source").addEventListener("change", () => {
+    $("byok-fields").hidden = $("credential-source").value !== "user";
+    for (const id of ["provider-url", "provider-model", "provider-key"])
+      $(id).required = $("credential-source").value === "user";
+  });
+  function providerChosen() {
+    const p = provider?.presets.find(
+      (p) => p.id === $("provider-preset").value,
+    );
+    if (p) {
+      $("provider-url").value = p.base_url;
+      $("api-style").value = p.api_style;
+      $("provider-model").value = p.model;
+    }
+  }
+  $("provider-preset").addEventListener("change", providerChosen);
+  void api("/api/providers")
+    .then((p) => {
+      provider = p;
+      $("default-provider").textContent =
+        `${new URL(p.defaults.base_url).hostname} · ${p.defaults.model}`;
+      for (const x of [
+        ...p.presets,
+        { id: "custom", name: "Endpoint tương thích khác" },
+      ]) {
+        const o = node("option", x.name);
+        o.value = x.id;
+        $("provider-preset").append(o);
+      }
+      $("provider-preset").value =
+        p.presets.find((x) => x.base_url === p.defaults.base_url)?.id ||
+        "custom";
+      providerChosen();
+    })
+    .catch(() => {
+      $("default-provider").textContent =
+        "Cấu hình mặc định nằm trên server. Khởi động API để xem kết nối.";
+    });
+  void api("/api/workspace/catalog")
+    .then((c) => {
+      catalog = c;
+      renderTab();
+      void load();
+    })
+    .catch((e) => notice(e.message));
+  setInterval(() => void load(), 2500);
+})();

@@ -1,0 +1,140 @@
+{
+  "id": "F8-ffb90d9c-9076-493d-aec4-4cdb7c1b3451",
+  "request_id": "1cb2a899-cc70-4078-a2a5-0a700c4c93ae",
+  "tab": "demo",
+  "case_id": "F8",
+  "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+  "execution_mode": "V3",
+  "submission_state": "ACCEPTED",
+  "error": null,
+  "created_at": "2026-11-15T18:24:42.129Z",
+  "jobs": [
+    {
+      "id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0",
+      "message_id": "c4d73356-88dd-47a7-ba2c-672409a4d528",
+      "status": "DONE",
+      "stage": "DONE",
+      "version": 1,
+      "execution_mode": "V3",
+      "video_id": "workspace:F8-ffb90d9c-9076-493d-aec4-4cdb7c1b3451",
+      "created_at": "2026-11-15T18:24:42.132Z",
+      "updated_at": "2026-11-15T18:25:01.487Z",
+      "published_at": "2026-11-15T18:24:42.218Z",
+      "last_error": null,
+      "video_title": "Try something new for 30 days | Matt Cutts",
+      "video_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "summary": "## Tổng quan\nDiễn giả kể lại trải nghiệm thực hiện thử thách 30 ngày, lấy cảm hứng từ nhà làm phim Morgan Spurlock, nhằm thay đổi thói quen và khám phá điều mới trong cuộc sống.\n\n## Ý chính\n- 30 ngày là khoảng thời gian đủ để thêm hoặc loại bỏ một thói quen.\n- Thử thách giúp thời gian trở nên đáng nhớ hơn thay vì trôi qua lãng quên.\n- Việc liên tục thực hiện thử thách giúp tăng sự tự tin: từ nhân viên gắn với bàn làm việc chuyển sang đạp xe đi làm, leo đỉnh Kilimanjaro.\n- Nếu đủ khát khao, có thể hoàn thành mục tiêu trong 30 ngày, ví dụ viết tiểu thuyết 500.000 từ bằng cách viết 1.667 từ mỗi ngày.\n- Kết quả tiểu thuyết không xuất sắc nhưng mang lại danh xưng \"tiểu thuyết gia\".\n- Thay đổi nhỏ, dễ duy trì dễ trở thành thói quen hơn thử thách lớn lao.\n- Diễn giả khuyến khích bắt đầu điều mình luôn muốn thử trong 30 ngày tới.\n\n## Kết luận\n30 ngày tới sẽ trôi qua dù muốn hay không; hãy chọn thử một điều mới và bắt đầu ngay.",
+      "marker": "after_llm_before_commit",
+      "pause_release": "true",
+      "is_processing": null,
+      "attempts": 2,
+      "state": "done",
+      "status_label": "Hoàn thành",
+      "calls": 2,
+      "held": false,
+      "worker": "worker-1",
+      "marker_at": "2026-11-15T18:24:49.581Z",
+      "can_retry": false
+    }
+  ],
+  "faults_enabled": false,
+  "calls": 2,
+  "story": [
+    {
+      "id": "created-7e0d4f6a-c3db-4d09-9996-4207cc8672a0",
+      "at": "2026-11-15T18:24:42.132Z",
+      "text": "Yêu cầu đã được lưu",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "event-1558",
+      "at": "2026-11-15T18:24:42.219Z",
+      "text": "Yêu cầu đã được gửi vào hàng đợi",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "start-525",
+      "at": "2026-11-15T18:24:42.320Z",
+      "text": "Bộ xử lý 1 nhận việc",
+      "description": "Lượt xử lý 1.",
+      "tone": "neutral",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "call-133",
+      "at": "2026-11-15T18:24:46.532Z",
+      "text": "Gửi yêu cầu đến AI thật",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "response-133",
+      "at": "2026-11-15T18:24:49.578Z",
+      "text": "AI đã trả về nội dung tóm tắt",
+      "description": "",
+      "tone": "positive",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "event-1560",
+      "at": "2026-11-15T18:24:49.581Z",
+      "text": "Đã đến điểm dừng của bài demo",
+      "description": "Đang chờ thao tác dừng tiến trình thật.",
+      "tone": "attention",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "finish-525",
+      "at": "2026-11-15T18:24:58.384Z",
+      "text": "Bộ xử lý đã dừng trước khi xác nhận xong",
+      "description": "Công việc có thể được giao lại.",
+      "tone": "attention",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "start-526",
+      "at": "2026-11-15T18:24:58.384Z",
+      "text": "Bộ xử lý 2 nhận việc được giao lại",
+      "description": "Lượt xử lý 2.",
+      "tone": "neutral",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "call-134",
+      "at": "2026-11-15T18:24:58.411Z",
+      "text": "Gửi yêu cầu đến AI thật",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "response-134",
+      "at": "2026-11-15T18:25:01.484Z",
+      "text": "AI đã trả về nội dung tóm tắt",
+      "description": "",
+      "tone": "positive",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "event-1562",
+      "at": "2026-11-15T18:25:01.492Z",
+      "text": "Bản tóm tắt đã được lưu",
+      "description": "",
+      "tone": "positive",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    },
+    {
+      "id": "event-1563",
+      "at": "2026-11-15T18:25:01.495Z",
+      "text": "Đã xác nhận với bộ phân phối",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "7e0d4f6a-c3db-4d09-9996-4207cc8672a0"
+    }
+  ]
+}

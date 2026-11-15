@@ -3,179 +3,263 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>briefly. — Tóm tắt YouTube</title>
+    <title>briefly. · Tóm tắt YouTube</title>
     <link rel="stylesheet" href="/css/app.css" />
-    <script src="/js/header-menu.js" defer></script>
     <script src="/js/app.js" defer></script>
   </head>
   <body>
-    <header>
-      <a class="brand" href="/">▸ briefly.</a>
-      <nav class="header-actions" aria-label="Điều hướng">
-        <details id="mode-menu" class="version-menu" data-header-menu>
-          <summary aria-label="Chọn chế độ xử lý">
-            <span class="menu-caption">Chế độ</span>
-            <strong id="mode-current">V3</strong
-            ><span aria-hidden="true">⌄</span>
-          </summary>
-          <div class="version-popover">
-            <fieldset>
-              <legend>Chế độ cho yêu cầu tiếp theo</legend>
-              <div class="modes">
-                <label
-                  ><input type="radio" name="mode" value="V0" /><span
-                    >V0 <small>Đồng bộ</small></span
-                  ></label
-                >
-                <label
-                  ><input type="radio" name="mode" value="V1" /><span
-                    >V1 <small>Hàng đợi</small></span
-                  ></label
-                >
-                <label
-                  ><input type="radio" name="mode" value="V2" /><span
-                    >V2 <small>Thử lại</small></span
-                  ></label
-                >
-                <label
-                  ><input type="radio" name="mode" value="V3" checked /><span
-                    >V3 <small>Khôi phục</small></span
-                  ></label
-                >
-              </div>
-              <p id="mode-hint" class="hint"></p>
-              <p class="hint">Chỉ áp dụng cho job mới.</p>
-            </fieldset>
-          </div>
-        </details>
-        <a href="/dashboard">Dashboard ↗</a>
+    <header class="header">
+      <a class="brand" href="/">briefly<span>.</span></a>
+      <nav class="tabs" aria-label="Chức năng">
+        <button id="normal-tab" aria-selected="true">Tóm tắt video</button
+        ><button id="demo-tab" aria-selected="false">Demo & messages</button>
       </nav>
+      <span id="connection" class="connection">Đang kết nối…</span>
     </header>
     <main>
-      <section class="intro">
-        <span class="eyebrow">YOUTUBE → NHỮNG ĐIỀU CỐT LÕI</span>
-        <h1>Video dài.<br /><span>Ý chính gọn.</span></h1>
-        <p>
-          Từ lời nói và phụ đề đến bản tóm tắt dễ đọc.<br />Dành thời gian cho
-          những điều bạn muốn hiểu sâu hơn.
-        </p>
-      </section>
-      <div class="workspace">
-        <form id="summary-form">
-          <label for="youtube-url">Bạn muốn hiểu video nào?</label
-          ><input
-            id="youtube-url"
-            type="url"
-            placeholder="Dán đường dẫn YouTube tại đây…"
-            required
-            maxlength="2048"
-            autocomplete="url"
-          />
-          <details class="ai-settings">
-            <summary>
-              Kết nối AI
-              <span id="default-provider" class="hint"
-                >Dùng cấu hình mặc định</span
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div class="layout">
+        <section class="compose">
+          <div class="section-title">
+            <span id="section-eyebrow" class="eyebrow">YOUTUBE → Ý CHÍNH</span>
+            <h1 id="section-title">Tóm tắt một video.</h1>
+            <p id="section-description">
+              Dán link, chọn độ dài và đọc những ý chính từ phụ đề.
+            </p>
+          </div>
+          <form id="summary-form">
+            <label for="case">Nội dung muốn chạy</label
+            ><select id="case"></select>
+            <p id="case-note" class="hint"></p>
+            <label for="youtube-url">Link YouTube</label
+            ><input
+              id="youtube-url"
+              type="url"
+              required
+              maxlength="2048"
+              placeholder="https://www.youtube.com/watch?v=…"
+              autocomplete="url"
+            />
+            <div class="row">
+              <label
+                >Ngôn ngữ<select id="language">
+                  <option value="vi">Tiếng Việt</option>
+                  <option value="en">English</option>
+                </select></label
+              ><label
+                >Độ dài<select id="length">
+                  <option value="short">Ngắn gọn</option>
+                  <option value="detailed">Chi tiết</option>
+                </select></label
               >
-            </summary>
-            <label
-              >Nguồn API key<select id="credential-source">
-                <option value="server">
-                  Dùng cấu hình mặc định của website
-                </option>
-                <option value="user">Dùng API key của tôi</option>
-              </select></label
-            >
-            <div id="byok-fields" hidden>
-              <label>Nhà cung cấp<select id="provider-preset"></select></label>
-              <div class="provider-grid">
-                <label
+            </div>
+            <div id="demo-inputs" hidden>
+              <label
+                >Điểm giữ để tự dừng dịch vụ<select id="marker">
+                  <option value="">Không giữ</option>
+                  <option value="before_llm_call">Trước khi gọi AI</option>
+                  <option value="after_llm_before_commit">
+                    Sau khi AI trả lời, trước khi lưu
+                  </option>
+                  <option value="after_commit_before_ack">
+                    Sau khi lưu, trước xác nhận message
+                  </option>
+                  <option value="after_job_commit_before_publish">
+                    Trước khi API gửi message
+                  </option>
+                </select></label
+              ><label
+                >Số yêu cầu gửi<input
+                  id="count"
+                  type="number"
+                  min="1"
+                  max="20"
+                  value="1"
+              /></label>
+            </div>
+            <details class="settings" id="settings">
+              <summary>Cấu hình xử lý & kết nối AI</summary>
+              <label
+                >Phiên bản xử lý<select id="version">
+                  <option>V0</option>
+                  <option>V1</option>
+                  <option>V2</option>
+                  <option selected>V3</option>
+                </select></label
+              >
+              <label
+                >Giới hạn lời gọi AI cho lần chạy<input
+                  id="budget"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value="40"
+              /></label>
+              <p class="hint">
+                Mỗi lời gọi có thể phát sinh phí. Video dài có thể cần nhiều lời
+                gọi.
+              </p>
+              <label
+                >Nguồn API key<select id="credential-source">
+                  <option value="server">Cấu hình mặc định của ứng dụng</option>
+                  <option value="user">API key của tôi</option>
+                </select></label
+              >
+              <p id="default-provider" class="hint"></p>
+              <div id="byok-fields" hidden>
+                <label>Nhà cung cấp<select id="provider-preset"></select></label
+                ><label
                   >Base URL<input
                     id="provider-url"
                     type="url"
-                    placeholder="https://api.example.com/v1"
                     autocomplete="off" /></label
                 ><label
                   >API protocol<select id="api-style">
                     <option value="responses">Responses</option>
                     <option value="chat_completions">Chat Completions</option>
                   </select></label
-                >
+                ><label
+                  >Model<input
+                    id="provider-model"
+                    maxlength="200"
+                    autocomplete="off" /></label
+                ><label
+                  >API key<input
+                    id="provider-key"
+                    type="password"
+                    maxlength="512"
+                    autocomplete="new-password"
+                /></label>
+                <p class="hint">
+                  Key không lưu trong trình duyệt. Bản mã hóa trên server hết
+                  hạn sau 24 giờ và được xóa khi hoàn thành.
+                </p>
               </div>
-              <label
-                >Model<input
-                  id="provider-model"
-                  type="text"
-                  maxlength="200"
-                  autocomplete="off" /></label
-              ><label
-                >API key<input
-                  id="provider-key"
-                  type="password"
-                  autocomplete="new-password"
-                  spellcheck="false"
-                  maxlength="512"
-                  placeholder="API key riêng của bạn"
-              /></label>
-              <p class="hint">
-                Key không lưu trong trình duyệt. Server lưu bản mã hóa tối đa 24
-                giờ để xử lý lại khi cần và xóa khi job thành công. Chi phí
-                thuộc tài khoản của bạn.
-              </p>
-            </div>
-          </details>
-          <div class="options">
-            <label
-              >Ngôn ngữ<select id="language">
-                <option value="vi">Tiếng Việt</option>
-                <option value="en">English</option>
-              </select></label
-            ><label
-              >Độ dài<select id="length">
-                <option value="short">Ngắn gọn</option>
-                <option value="detailed">Chi tiết</option>
-              </select></label
-            ><button class="primary" id="submit" type="submit">
-              Tóm tắt video →
+            </details>
+            <button id="submit" class="primary" type="submit">
+              Tóm tắt video
             </button>
-          </div>
-          <p class="fineprint">
-            Chỉ tóm tắt lời nói và phụ đề; không phân tích hình ảnh. Video không
-            có transcript sẽ báo lỗi và không thử lại.
-          </p>
-        </form>
-        <section id="job-panel" class="panel" hidden aria-live="polite">
-          <div id="metadata" class="metadata"></div>
-          <div>
-            <span id="job-status" class="badge"></span>
-            <span id="job-mode"></span>
-          </div>
-          <p id="progress"></p>
-          <p id="job-id" class="mono"></p>
-          <button id="resume" type="button" hidden>Kiểm tra lại</button>
+            <p class="fineprint">
+              Mọi lần chạy tự lưu vào lịch sử. Chỉ dùng transcript/phụ đề; không
+              chuyển âm thanh thành văn bản.
+            </p>
+          </form>
+          <section id="services-panel" class="services-panel" hidden>
+            <div class="section-head">
+              <h2>Dịch vụ thật</h2>
+              <button id="restore-services" class="text-button">
+                Khôi phục tất cả
+              </button>
+            </div>
+            <p class="hint">
+              Bạn tự dừng hoặc khởi động từng dịch vụ. Dừng API không làm mất
+              trang này.
+            </p>
+            <div id="services" class="service-list"></div>
+            <p id="service-notice" class="hint" role="status"></p>
+            <details class="settings">
+              <summary>Thao tác dịch vụ gần đây</summary>
+              <ol id="service-actions" class="action-list"></ol>
+            </details>
+          </section>
         </section>
-        <p id="error" class="error" role="alert" hidden></p>
-        <section id="result" class="panel" hidden>
-          <div class="row">
-            <span class="eyebrow">BẢN TÓM TẮT CỦA BẠN</span
-            ><button id="copy" type="button">Copy</button>
+        <section class="reading">
+          <div id="queue-strip" class="queue-strip" hidden></div>
+          <div id="reading-empty" class="reading-empty">
+            <span class="empty-symbol">↗</span>
+            <h2>Bắt đầu từ một đường link.</h2>
+            <p>
+              Kết quả sẽ hiện ở đây. Chọn một lần chạy trong lịch sử để đọc lại
+              bất cứ lúc nào.
+            </p>
           </div>
-          <article id="summary-text"></article>
-          <div class="actions">
-            <button id="again" type="button">Tóm tắt lại ↻</button
-            ><button id="show-transcript" type="button">Xem transcript</button>
-          </div>
-          <details id="transcript-panel" hidden>
-            <summary>Transcript nguồn</summary>
-            <div id="timestamps"></div>
-            <pre id="transcript-text"></pre>
-          </details>
+          <article id="run-panel" hidden>
+            <div class="run-heading">
+              <div>
+                <span id="run-label" class="eyebrow"></span>
+                <h2 id="video-title"></h2>
+                <a
+                  id="video-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                ></a>
+                <p id="run-time" class="hint"></p>
+              </div>
+              <span id="run-status" class="status"></span>
+            </div>
+            <p id="run-error" class="error" role="alert" hidden></p>
+            <div id="run-actions" class="run-actions">
+              <button id="clear-fault" hidden>Gỡ lỗi 503 của mẫu</button
+              ><span id="fault-note" class="hint"></span>
+            </div>
+            <div id="job-picker" class="job-picker" hidden>
+              <label
+                >Yêu cầu trong lần chạy<select id="selected-job"></select
+              ></label>
+            </div>
+            <div class="result-toolbar">
+              <span id="result-caption" class="eyebrow">BẢN TÓM TẮT</span
+              ><button id="copy" class="text-button" hidden>Sao chép</button>
+            </div>
+            <div id="result-empty" class="result-empty">Đang chờ kết quả…</div>
+            <div id="summary-text" class="summary-text" hidden></div>
+            <div class="run-actions">
+              <button id="release-job" hidden>Tiếp tục xử lý</button
+              ><button id="retry-job" hidden>Thử xử lý lại message</button>
+            </div>
+            <section id="messages-panel" class="messages-panel" hidden>
+              <div class="section-head">
+                <h3>Messages của lần chạy</h3>
+                <span id="message-count" class="hint"></span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Message</th>
+                      <th>Trạng thái ghi nhận</th>
+                      <th>Worker</th>
+                      <th>Cập nhật</th>
+                    </tr>
+                  </thead>
+                  <tbody id="messages"></tbody>
+                </table>
+              </div>
+              <details id="story-details">
+                <summary>Diễn biến theo thời gian</summary>
+                <ol id="story" class="story"></ol>
+              </details>
+            </section>
+          </article>
         </section>
       </div>
-      <footer>
-        <span>Một đường link. Một góc nhìn rõ hơn.</span
-        ><span>Block 08 · Message Broker Lab</span>
-      </footer>
+      <section class="history-section">
+        <div class="section-head">
+          <div>
+            <h2>Lịch sử lần chạy</h2>
+            <p class="hint">
+              Tự lưu ngay khi tiếp nhận, kể cả lần chạy gặp lỗi.
+            </p>
+          </div>
+          <button id="refresh" class="text-button">Cập nhật ↻</button>
+        </div>
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Video đã gửi</th>
+                <th>Nội dung</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" class="hint">
+          Chưa có lần chạy nào trong tab này.
+        </p>
+      </section>
     </main>
   </body>
 </html>

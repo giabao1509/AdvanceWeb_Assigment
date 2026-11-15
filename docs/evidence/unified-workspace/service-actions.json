@@ -1,0 +1,644 @@
+[
+  {
+    "id": "3ac35202-2730-455f-aa85-b0ec939a8c4a",
+    "service": "api",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "9a201baa04c97b3bad097cb91f4f5746d85b614c94daeb4708bb12ce34ecf65c",
+      "running": false,
+      "service": "api",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:06:43.10420928Z",
+      "finished_at": "2026-11-15T18:08:15.425147358Z"
+    },
+    "created_at": "2026-11-15T18:08:15.303Z",
+    "finished_at": "2026-11-15T18:08:15.701Z",
+    "run_id": null
+  },
+  {
+    "id": "b2189847-5dcb-48d7-a9fd-3b7d39277f50",
+    "service": "api",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "9a201baa04c97b3bad097cb91f4f5746d85b614c94daeb4708bb12ce34ecf65c",
+      "running": true,
+      "service": "api",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:08:18.640981772Z",
+      "finished_at": "2026-11-15T18:08:15.425147358Z"
+    },
+    "created_at": "2026-11-15T18:08:18.556Z",
+    "finished_at": "2026-11-15T18:08:18.881Z",
+    "run_id": null
+  },
+  {
+    "id": "7d9f76d4-cfe7-4a86-a7ba-12acbc0d28a8",
+    "service": "all",
+    "operation": "restore",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": [
+      {
+        "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+        "running": true,
+        "service": "rabbitmq",
+        "exit_code": 0,
+        "started_at": "2026-11-15T16:37:14.624919022Z",
+        "finished_at": "2026-11-15T16:36:49.495696126Z"
+      },
+      {
+        "id": "9a201baa04c97b3bad097cb91f4f5746d85b614c94daeb4708bb12ce34ecf65c",
+        "running": true,
+        "service": "api",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:08:18.640981772Z",
+        "finished_at": "2026-11-15T18:08:15.425147358Z"
+      },
+      {
+        "id": "87e2e0f42d0736ccc13215f85cad3dd54f3428d23147b4b487d6639f20dbb32b",
+        "running": true,
+        "service": "worker-1",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:06:46.910032646Z",
+        "finished_at": "0001-01-01T00:00:00Z"
+      },
+      {
+        "id": "7c9f78b554a6abd6e4e85440a74171d6e2293bb11ad3a6b264cc7715e34392af",
+        "running": true,
+        "service": "worker-2",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:06:46.911923841Z",
+        "finished_at": "0001-01-01T00:00:00Z"
+      }
+    ],
+    "created_at": "2026-11-15T18:08:23.161Z",
+    "finished_at": "2026-11-15T18:08:23.489Z",
+    "run_id": null
+  },
+  {
+    "id": "7020b27d-4ccb-40cb-b5cc-79d2fcdfe186",
+    "service": "worker-2",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": false,
+      "service": "worker-2",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:20:27.528719354Z",
+      "finished_at": "2026-11-15T18:24:03.644519553Z"
+    },
+    "created_at": "2026-11-15T18:24:03.528Z",
+    "finished_at": "2026-11-15T18:24:04.003Z",
+    "run_id": null
+  },
+  {
+    "id": "18325650-3c83-4a83-b489-a30468dc0fe3",
+    "service": "worker-1",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+      "running": false,
+      "service": "worker-1",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:20:27.525045339Z",
+      "finished_at": "2026-11-15T18:24:10.000007927Z"
+    },
+    "created_at": "2026-11-15T18:24:09.896Z",
+    "finished_at": "2026-11-15T18:24:10.236Z",
+    "run_id": "F1-7f420e75-9950-410e-aeb5-3187841c04d9"
+  },
+  {
+    "id": "9cc6518e-815b-4fc2-91fe-aeba0eb36dfe",
+    "service": "worker-2",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": true,
+      "service": "worker-2",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:24:12.45364247Z",
+      "finished_at": "2026-11-15T18:24:03.644519553Z"
+    },
+    "created_at": "2026-11-15T18:24:12.344Z",
+    "finished_at": "2026-11-15T18:24:12.740Z",
+    "run_id": "F1-7f420e75-9950-410e-aeb5-3187841c04d9"
+  },
+  {
+    "id": "da4a1894-42c3-4d50-9a21-91c8735f41d4",
+    "service": "all",
+    "operation": "restore",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": [
+      {
+        "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+        "running": true,
+        "service": "rabbitmq",
+        "exit_code": 0,
+        "started_at": "2026-11-15T16:37:14.624919022Z",
+        "finished_at": "2026-11-15T16:36:49.495696126Z"
+      },
+      {
+        "id": "fc3b7ed2bf3a458986a0fac5fc0f8f250406d6d237664e21c55a010827975a82",
+        "running": true,
+        "service": "api",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:20:23.742981781Z",
+        "finished_at": "0001-01-01T00:00:00Z"
+      },
+      {
+        "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+        "running": true,
+        "service": "worker-1",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:24:25.172701736Z",
+        "finished_at": "2026-11-15T18:24:10.000007927Z"
+      },
+      {
+        "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+        "running": true,
+        "service": "worker-2",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:24:12.45364247Z",
+        "finished_at": "2026-11-15T18:24:03.644519553Z"
+      }
+    ],
+    "created_at": "2026-11-15T18:24:24.898Z",
+    "finished_at": "2026-11-15T18:24:25.510Z",
+    "run_id": "F1-7f420e75-9950-410e-aeb5-3187841c04d9"
+  },
+  {
+    "id": "b286fb6e-a900-4d5e-8549-222e2a5c99f9",
+    "service": "worker-2",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": false,
+      "service": "worker-2",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:24:12.45364247Z",
+      "finished_at": "2026-11-15T18:24:26.417470641Z"
+    },
+    "created_at": "2026-11-15T18:24:26.302Z",
+    "finished_at": "2026-11-15T18:24:26.695Z",
+    "run_id": null
+  },
+  {
+    "id": "f34268c9-ec1c-4653-8a01-34f138478feb",
+    "service": "worker-1",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+      "running": false,
+      "service": "worker-1",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:24:25.172701736Z",
+      "finished_at": "2026-11-15T18:24:35.350321262Z"
+    },
+    "created_at": "2026-11-15T18:24:35.230Z",
+    "finished_at": "2026-11-15T18:24:35.671Z",
+    "run_id": "F5-87b5f9f0-ea0a-4f02-9958-37d916ef510d"
+  },
+  {
+    "id": "46e9440c-3b6f-4a8d-b14a-8a3570f90c50",
+    "service": "worker-2",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": true,
+      "service": "worker-2",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:24:37.797265664Z",
+      "finished_at": "2026-11-15T18:24:26.417470641Z"
+    },
+    "created_at": "2026-11-15T18:24:37.694Z",
+    "finished_at": "2026-11-15T18:24:38.043Z",
+    "run_id": "F5-87b5f9f0-ea0a-4f02-9958-37d916ef510d"
+  },
+  {
+    "id": "6e513e0c-4b4a-4ff8-b28c-d657a33be3c8",
+    "service": "all",
+    "operation": "restore",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": [
+      {
+        "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+        "running": true,
+        "service": "rabbitmq",
+        "exit_code": 0,
+        "started_at": "2026-11-15T16:37:14.624919022Z",
+        "finished_at": "2026-11-15T16:36:49.495696126Z"
+      },
+      {
+        "id": "fc3b7ed2bf3a458986a0fac5fc0f8f250406d6d237664e21c55a010827975a82",
+        "running": true,
+        "service": "api",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:20:23.742981781Z",
+        "finished_at": "0001-01-01T00:00:00Z"
+      },
+      {
+        "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+        "running": true,
+        "service": "worker-1",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:24:40.263467233Z",
+        "finished_at": "2026-11-15T18:24:35.350321262Z"
+      },
+      {
+        "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+        "running": true,
+        "service": "worker-2",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:24:37.797265664Z",
+        "finished_at": "2026-11-15T18:24:26.417470641Z"
+      }
+    ],
+    "created_at": "2026-11-15T18:24:40.010Z",
+    "finished_at": "2026-11-15T18:24:40.615Z",
+    "run_id": "F5-87b5f9f0-ea0a-4f02-9958-37d916ef510d"
+  },
+  {
+    "id": "73852daa-9405-4d64-b69b-8933c001bd7a",
+    "service": "worker-2",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": false,
+      "service": "worker-2",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:24:37.797265664Z",
+      "finished_at": "2026-11-15T18:24:41.580384477Z"
+    },
+    "created_at": "2026-11-15T18:24:41.440Z",
+    "finished_at": "2026-11-15T18:24:41.887Z",
+    "run_id": null
+  },
+  {
+    "id": "d4ce6606-d870-4b9a-9e6b-a50897f0b874",
+    "service": "worker-1",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+      "running": false,
+      "service": "worker-1",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:24:40.263467233Z",
+      "finished_at": "2026-11-15T18:24:50.42283481Z"
+    },
+    "created_at": "2026-11-15T18:24:50.324Z",
+    "finished_at": "2026-11-15T18:24:50.658Z",
+    "run_id": "F8-ffb90d9c-9076-493d-aec4-4cdb7c1b3451"
+  },
+  {
+    "id": "3a8ba9e3-5fe5-4b92-8775-5a0e1d354760",
+    "service": "worker-2",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": true,
+      "service": "worker-2",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:24:52.846029875Z",
+      "finished_at": "2026-11-15T18:24:41.580384477Z"
+    },
+    "created_at": "2026-11-15T18:24:52.758Z",
+    "finished_at": "2026-11-15T18:24:53.164Z",
+    "run_id": "F8-ffb90d9c-9076-493d-aec4-4cdb7c1b3451"
+  },
+  {
+    "id": "b4e4515e-0b1e-4225-b6b0-2b5148a775dc",
+    "service": "all",
+    "operation": "restore",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": [
+      {
+        "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+        "running": true,
+        "service": "rabbitmq",
+        "exit_code": 0,
+        "started_at": "2026-11-15T16:37:14.624919022Z",
+        "finished_at": "2026-11-15T16:36:49.495696126Z"
+      },
+      {
+        "id": "fc3b7ed2bf3a458986a0fac5fc0f8f250406d6d237664e21c55a010827975a82",
+        "running": true,
+        "service": "api",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:20:23.742981781Z",
+        "finished_at": "0001-01-01T00:00:00Z"
+      },
+      {
+        "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+        "running": true,
+        "service": "worker-1",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:25:01.934471948Z",
+        "finished_at": "2026-11-15T18:24:50.42283481Z"
+      },
+      {
+        "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+        "running": true,
+        "service": "worker-2",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:24:52.846029875Z",
+        "finished_at": "2026-11-15T18:24:41.580384477Z"
+      }
+    ],
+    "created_at": "2026-11-15T18:25:01.642Z",
+    "finished_at": "2026-11-15T18:25:02.308Z",
+    "run_id": "F8-ffb90d9c-9076-493d-aec4-4cdb7c1b3451"
+  },
+  {
+    "id": "150f1e40-eb66-422f-b7cf-37a9fe340ba1",
+    "service": "worker-1",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+      "running": false,
+      "service": "worker-1",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:25:01.934471948Z",
+      "finished_at": "2026-11-15T18:25:03.236913826Z"
+    },
+    "created_at": "2026-11-15T18:25:03.103Z",
+    "finished_at": "2026-11-15T18:25:03.489Z",
+    "run_id": null
+  },
+  {
+    "id": "491cc42d-df98-40df-b7de-4f71bef44d57",
+    "service": "worker-2",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": false,
+      "service": "worker-2",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:24:52.846029875Z",
+      "finished_at": "2026-11-15T18:25:06.155206542Z"
+    },
+    "created_at": "2026-11-15T18:25:06.046Z",
+    "finished_at": "2026-11-15T18:25:06.458Z",
+    "run_id": null
+  },
+  {
+    "id": "1a57baf2-8b39-4eae-b390-d6f6eba4769f",
+    "service": "rabbitmq",
+    "operation": "stop",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+      "running": false,
+      "service": "rabbitmq",
+      "exit_code": 0,
+      "started_at": "2026-11-15T16:37:14.624919022Z",
+      "finished_at": "2026-11-15T18:25:11.501866443Z"
+    },
+    "created_at": "2026-11-15T18:25:10.045Z",
+    "finished_at": "2026-11-15T18:25:12.238Z",
+    "run_id": "F6-74d78e92-c20f-4543-bf32-7aa55acc3341"
+  },
+  {
+    "id": "af31dd6f-2625-4d9f-b136-4d97162e27d8",
+    "service": "rabbitmq",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+      "running": true,
+      "service": "rabbitmq",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:25:22.384229284Z",
+      "finished_at": "2026-11-15T18:25:11.501866443Z"
+    },
+    "created_at": "2026-11-15T18:25:22.255Z",
+    "finished_at": "2026-11-15T18:25:22.805Z",
+    "run_id": "F6-db020c52-fb96-4249-9b6f-ebc94e1e52a0"
+  },
+  {
+    "id": "16622f0b-b95b-4b8e-97a8-f4762bc5c684",
+    "service": "worker-1",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+      "running": true,
+      "service": "worker-1",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:25:37.23221907Z",
+      "finished_at": "2026-11-15T18:25:03.236913826Z"
+    },
+    "created_at": "2026-11-15T18:25:37.139Z",
+    "finished_at": "2026-11-15T18:25:37.487Z",
+    "run_id": "F6-db020c52-fb96-4249-9b6f-ebc94e1e52a0"
+  },
+  {
+    "id": "d8f16ab5-e15e-463c-b577-404c6886d43c",
+    "service": "worker-2",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+      "running": true,
+      "service": "worker-2",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:25:38.482678057Z",
+      "finished_at": "2026-11-15T18:25:06.155206542Z"
+    },
+    "created_at": "2026-11-15T18:25:38.373Z",
+    "finished_at": "2026-11-15T18:25:38.772Z",
+    "run_id": "F6-db020c52-fb96-4249-9b6f-ebc94e1e52a0"
+  },
+  {
+    "id": "f465a926-fd27-422b-aa23-c69802a25497",
+    "service": "api",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "fc3b7ed2bf3a458986a0fac5fc0f8f250406d6d237664e21c55a010827975a82",
+      "running": false,
+      "service": "api",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:20:23.742981781Z",
+      "finished_at": "2026-11-15T18:25:54.377400941Z"
+    },
+    "created_at": "2026-11-15T18:25:54.256Z",
+    "finished_at": "2026-11-15T18:25:54.682Z",
+    "run_id": null
+  },
+  {
+    "id": "c3d66e85-184e-44b8-a77f-0f960cf2200d",
+    "service": "api",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "fc3b7ed2bf3a458986a0fac5fc0f8f250406d6d237664e21c55a010827975a82",
+      "running": true,
+      "service": "api",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:25:57.110690708Z",
+      "finished_at": "2026-11-15T18:25:54.377400941Z"
+    },
+    "created_at": "2026-11-15T18:25:57.022Z",
+    "finished_at": "2026-11-15T18:25:57.314Z",
+    "run_id": "F6-59b90e04-9f54-4c60-9c5b-d7837f542167"
+  },
+  {
+    "id": "a7b130a8-3670-446b-a958-efd6bb394c24",
+    "service": "all",
+    "operation": "restore",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": [
+      {
+        "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+        "running": true,
+        "service": "rabbitmq",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:25:22.384229284Z",
+        "finished_at": "2026-11-15T18:25:11.501866443Z"
+      },
+      {
+        "id": "fc3b7ed2bf3a458986a0fac5fc0f8f250406d6d237664e21c55a010827975a82",
+        "running": true,
+        "service": "api",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:25:57.110690708Z",
+        "finished_at": "2026-11-15T18:25:54.377400941Z"
+      },
+      {
+        "id": "f1980ba44e1c25cd1764d994760fbac1a49105fd277cdfd8b337b8474f22ccb4",
+        "running": true,
+        "service": "worker-1",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:25:37.23221907Z",
+        "finished_at": "2026-11-15T18:25:03.236913826Z"
+      },
+      {
+        "id": "6f8253aa3b1f71497a3a2fa97c695c7cf6082cfa868c9034c0b197fe6d471fa6",
+        "running": true,
+        "service": "worker-2",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:25:38.482678057Z",
+        "finished_at": "2026-11-15T18:25:06.155206542Z"
+      }
+    ],
+    "created_at": "2026-11-15T18:25:59.323Z",
+    "finished_at": "2026-11-15T18:25:59.652Z",
+    "run_id": "F6-59b90e04-9f54-4c60-9c5b-d7837f542167"
+  },
+  {
+    "id": "86a23f92-bc84-469e-b68c-0df22e9c86e5",
+    "service": "api",
+    "operation": "kill",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "d2b7482028a58962c75a10837a34b23c76e5c20f29b7cce13651a742f293b9cd",
+      "running": false,
+      "service": "api",
+      "exit_code": 137,
+      "started_at": "2026-11-15T18:28:47.00916681Z",
+      "finished_at": "2026-11-15T18:30:15.429640082Z"
+    },
+    "created_at": "2026-11-15T18:30:15.319Z",
+    "finished_at": "2026-11-15T18:30:15.677Z",
+    "run_id": null
+  },
+  {
+    "id": "17776c4c-5ced-408e-bb1e-31b196e58637",
+    "service": "api",
+    "operation": "start",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": {
+      "id": "d2b7482028a58962c75a10837a34b23c76e5c20f29b7cce13651a742f293b9cd",
+      "running": true,
+      "service": "api",
+      "exit_code": 0,
+      "started_at": "2026-11-15T18:30:18.624198017Z",
+      "finished_at": "2026-11-15T18:30:15.429640082Z"
+    },
+    "created_at": "2026-11-15T18:30:18.533Z",
+    "finished_at": "2026-11-15T18:30:18.887Z",
+    "run_id": null
+  },
+  {
+    "id": "cac80aa7-de61-4e74-8fe5-02e09d1ad764",
+    "service": "all",
+    "operation": "restore",
+    "status": "SUCCEEDED",
+    "error": null,
+    "result": [
+      {
+        "id": "d11203506deb5e4e35d6602601e0c3dc182ece2c09856b5e7401120b2060b31b",
+        "running": true,
+        "service": "rabbitmq",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:25:22.384229284Z",
+        "finished_at": "2026-11-15T18:25:11.501866443Z"
+      },
+      {
+        "id": "d2b7482028a58962c75a10837a34b23c76e5c20f29b7cce13651a742f293b9cd",
+        "running": true,
+        "service": "api",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:30:18.624198017Z",
+        "finished_at": "2026-11-15T18:30:15.429640082Z"
+      },
+      {
+        "id": "1a7a3395463ce0b996bd84c30b7728665b34ddec926b9be586bae6b7073dccdb",
+        "running": true,
+        "service": "worker-1",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:28:50.753458292Z",
+        "finished_at": "0001-01-01T00:00:00Z"
+      },
+      {
+        "id": "156b7e3a45e70a615b199bf8ed6f8267889c99639c8746d34d2be7ee30aea7a9",
+        "running": true,
+        "service": "worker-2",
+        "exit_code": 0,
+        "started_at": "2026-11-15T18:28:50.755736409Z",
+        "finished_at": "0001-01-01T00:00:00Z"
+      }
+    ],
+    "created_at": "2026-11-15T18:30:23.135Z",
+    "finished_at": "2026-11-15T18:30:23.523Z",
+    "run_id": null
+  }
+]

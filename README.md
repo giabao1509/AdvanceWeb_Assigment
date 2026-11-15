@@ -1,6 +1,6 @@
 # Block 8 — YouTube Summarizer & Message Broker
 
-Hai trang HTML/CSS/JavaScript thuần: [Summarizer](http://127.0.0.1:3000/) và [Messages Dashboard](http://127.0.0.1:3000/dashboard). Nhập link YouTube, chọn V0–V3, nhận bản tóm tắt từ transcript thật. Dashboard theo dõi message và đối chiếu mong đợi của từng ca với kiểm chứng thực tế.
+Một ứng dụng HTML/CSS/JavaScript tại [briefly.](http://127.0.0.1:3000/) với hai tab: **Tóm tắt video** và **Demo & messages**. Nhập link riêng hoặc chọn một mẫu; mỗi lần chạy tự lưu lịch sử, link YouTube, kết quả và lỗi thực tế. Tab demo có nút dừng/khởi động service độc lập để người dùng tự thao tác và quan sát.
 
 **Chính sách đã điều chỉnh theo người dùng:** Không có transcript/phụ đề khả dụng là `PermanentError(NO_TRANSCRIPT)`, không retry, không tải audio hoặc ASR. Có adapter Responses/Chat Completions; `.env` là cấu hình mặc định, người dùng có thể nhập API key/provider/model riêng cho từng job. Xem [provider và BYOK](docs/providers.md).
 
@@ -17,19 +17,21 @@ pnpm.cmd install --frozen-lockfile
 pnpm.cmd docker:up
 ```
 
-API tự migrate/seed trước khi worker khởi động. Mở http://127.0.0.1:3000/ và http://127.0.0.1:3000/dashboard. Dashboard và các case sinh tóm tắt dùng API thật, cần key mặc định trong `.env`; đã gỡ app/service/cổng Mock-LLM. Các unit/DB/API/UI contract checks vẫn chạy không generation.
+API tự migrate/seed trước khi worker khởi động. Mở http://127.0.0.1:3000/; `/dashboard` cũ chuyển vào tab demo của cùng trang. Các lần tạo tóm tắt dùng API thật, cần key mặc định trong `.env` hoặc key riêng; đã gỡ Mock-LLM. Các kiểm tra unit/DB/API/UI mặc định không generation.
 
 Mặc định ví dụ `.env` dùng River Responses, `deepseek-ai/DeepSeek-V4.1-Flash`. Điền `OPENAI_API_KEY` của provider tương ứng hoặc dùng **Kết nối AI → API key của tôi** trên trang tóm tắt. Đổi model/endpoint bằng env rồi chạy lại `pnpm.cmd docker:up`; job đã tạo giữ config riêng. Không gửi API key vào chat hoặc commit.
 
 Nếu máy kiểm tra HTTPS qua CA riêng: export **public CA đã được máy tin cậy** ra PEM ngoài Git, đặt `BUILD_CA_FILE` trong `.env` (đường dẫn tính từ `infra/`). BuildKit dùng CA đó để xác thực TLS; không tắt certificate verification. Với Node local trên Windows, có thể đặt `$env:NODE_OPTIONS='--use-system-ca'`.
 
-Các cổng chỉ bind `127.0.0.1`: API 3000, PostgreSQL 54328, AMQP 56728, RabbitMQ Management 15678. Credentials DB/broker trong Compose chỉ dành cho lab. `pnpm.cmd docker:down` dừng stack và giữ data volumes. Startup dùng `--remove-orphans` để gỡ container mock cũ của riêng stack lab.
+Các cổng chỉ bind `127.0.0.1`: gateway/giao diện 3000, PostgreSQL 54328, AMQP 56728, RabbitMQ Management 15678. API nằm trong mạng Docker, nên có thể dừng hẳn API mà trang/lịch sử/nút khởi động vẫn hoạt động. Credentials DB/broker trong Compose chỉ dành cho lab. `pnpm.cmd docker:down` dừng stack và giữ data volumes.
 
 ## Luồng xử lý
 
 ```mermaid
 flowchart LR
-  UI[Summarizer] --> API[Fastify API]
+  UI[Hai tab trên cùng trang] --> Gateway[Gateway + service controls]
+  Gateway --> API[Fastify API]
+  Gateway -->|Lịch sử, cả khi API dừng| DB[(PostgreSQL)]
   API -->|V0 trực tiếp| Core[Transcript + LLM adapter]
   API -->|V1–V3 / publisher confirm| MQ[RabbitMQ durable]
   MQ --> W1[Worker 1 / prefetch 1]
@@ -38,19 +40,18 @@ flowchart LR
   W2 --> Core
   Core -->|real| YT[yt-dlp captions]
   YT --> LLM[Responses / Chat Completions]
-  Core --> DB[(PostgreSQL commit)]
+  Core --> DB
   DB --> ACK[Consumer ACK sau commit]
-  Runner[Test runner / Docker kill] --> Files[Evidence JSON]
-  Files --> Dashboard[Evidence Dashboard]
+  UI -->|Người dùng tự dừng / bật| Gateway
 ```
 
-V0 trả `200` sau xử lý, không broker message/ACK. V1–V3 trả `202` sau mandatory routing + publisher confirm, sau đó polling bằng Job ID. Browser refresh tại `/?job=<id>` tiếp tục quan sát, không gửi lại mutation. Mode selector chỉ tác động job mới; dashboard filters chỉ chọn dữ liệu xem.
+V0 trả `200` sau xử lý, không broker message/ACK. V1–V3 trả `202` sau mandatory routing + publisher confirm, sau đó polling. Giao diện khôi phục bằng Run/Request ID trong URL; refresh chỉ đọc, không gửi lại yêu cầu hoặc lệnh service.
 
-Bộ chọn version nằm trong menu gọn trên header. Mở `/dashboard`, chọn ca bên trái để đọc mong đợi, cấu hình video và giới hạn lời gọi thật, rồi bấm **Chạy ca này** hoặc **Chạy bộ 8 ca**. Bước thành công gọi provider thật. F2/F4 chèn lỗi trước provider và ghi riêng trong events; F3/NO_TRANSCRIPT chèn lỗi đầu vào, không gọi provider. Không có câu trả lời giả được dùng để đánh PASS. H1 gửi 20 jobs; bộ mặc định cần tối thiểu 26 lời gọi thành công cho video ngắn. Xem [hướng dẫn dashboard](docs/dashboard.md).
+Tab **Tóm tắt video** có luồng nhập link chính và từng mẫu B0/H0/H1/F2/F3/F4/F7. Mẫu điền sẵn dữ liệu phù hợp; chọn mẫu chưa thực thi. F2/F4 chèn lỗi có nhãn trước provider, bước thành công gọi AI thật. F3 dùng video thực sự không có phụ đề ở lần kiểm tra gần nhất và đọc YouTube thật; không gán NO_AUDIO. H1 gửi 20 jobs, có thể phát sinh ít nhất 20 lời gọi AI. Xem [hướng dẫn](docs/dashboard.md).
 
-Message và thời gian cập nhật nằm giữa trang; chọn một dòng để đọc diễn biến bên phải. **Mong đợi / Đã ghi nhận** giúp đối chiếu từng bước, tách lỗi công việc khỏi kết quả ca kiểm thử. Mã đối chiếu và tài liệu kỹ thuật chỉ mở khi cần. **Lưu lần chạy này** hoặc **Lưu tất cả hoạt động** lấy delivery lỗi đã terminal ra khỏi DLQ và chuyển jobs vào lịch sử, giữ bản tóm tắt và evidence. Không cần tạo queue riêng; xem [cách đọc message](docs/message-viewer.md).
+Lịch sử tự ghi vào DB trước lời gọi AI, kể cả lần lỗi hoặc API dừng giữa chừng. Chọn một lần chạy để thấy link YouTube cạnh bản tóm tắt hoặc lỗi thực tế. Không có phần “Mong đợi”, nút chạy cả bộ hay nút lưu thủ công; xem [message và lịch sử](docs/message-viewer.md).
 
-Các ca **B0/F1/F5/F6/F8** trình diễn trực tiếp trên dashboard: chọn ca → **Bắt đầu demo** → tự bấm từng bước gửi yêu cầu, dừng hoặc khởi động thành phần và quan sát message. Giao diện không gọi script test cho các ca này. Có **Khôi phục hạ tầng và dừng demo**; refresh giữ nguyên bước, không lặp thao tác. Bộ điều khiển độc lập khởi động lại được API trong F6; chỉ cho phép thao tác cố định với container của lab, không mở cổng điều khiển ra host.
+Tab **Demo & messages** có F1/F5/F6/F8 và các nút **Dừng/Khởi động** cho API, RabbitMQ, hai worker. Bạn tự quyết định thao tác nào, lúc nào; không có trình chạy bước hoặc tự khởi động service sau lệnh dừng. **Khôi phục tất cả** chỉ chạy khi bạn bấm. Gateway giới hạn thao tác vào các container cố định của lab, không nhận lệnh shell tùy ý.
 
 Worker claim job có lease và ghi attempt trước external call. Success commit summary + DONE + attempt trong transaction, sau đó ACK. `UNIQUE(job_id)` chặn summary trùng; job DONE được giao lại ghi DUPLICATE và không gọi LLM. Summary version cấp bằng atomic UPDATE trong transaction; current là version cao nhất DONE, độc lập thứ tự hoàn thành.
 
@@ -65,13 +66,11 @@ pnpm.cmd test:all    # TypeScript + unit + BYOK DB + API + UI offline; không ge
 pnpm.cmd exec playwright install chromium
 pnpm.cmd test:auto --allow-paid       # 8 bài, tối thiểu 26 lời gọi thành công
 pnpm.cmd test:demo --allow-paid       # công cụ kiểm chứng CLI cho lập trình viên; trình diễn dùng UI
-pnpm.cmd demo:verify-ui --allow-paid  # kiểm chứng các nút demo bằng trình duyệt, gọi AI thật
-pnpm.cmd test:dashboard --allow-paid  # bộ UI tự động + biến thể, rồi dọn dữ liệu
-pnpm.cmd exec tsx scripts/real-lab-smoke.ts --allow-paid # H0/F2/F4, mỗi lượt giới hạn 1 lời gọi thật
-pnpm.cmd exec tsx scripts/real-lab-smoke.ts --negative-only # F3/NO_TRANSCRIPT, kiểm tra 0 generation
+pnpm.cmd demo:verify-ui --allow-paid  # kiểm chứng các nút service độc lập qua browser
+pnpm.cmd test:workspace:real --allow-paid # kiểm chứng luồng thường và từng mẫu qua browser
 ```
 
-`test:all` **không** gọi YouTube/LLM thật và không phát sinh phí. BYOK DB test chỉ xác minh mã hóa/reload bằng key giả, không generation. Kiểm tra quyền demo mở phiên chưa gửi job, kiểm tra khóa và khôi phục, rồi dọn fixture riêng. Demo giữ khóa hạ tầng ngay cả khi đang chờ người thao tác; không chạy đồng thời với ca tự động, demo khác hoặc real job.
+`test:all` **không** gọi YouTube/LLM thật và không phát sinh phí. Service-control check dừng API thật, xác nhận API vẫn dừng và trang/lịch sử vẫn mở, rồi gửi lệnh khởi động riêng. Chạy các kiểm tra có thao tác hạ tầng tuần tự. Các script browser chỉ là công cụ kiểm chứng; ứng dụng không gọi chúng khi bạn dùng UI.
 
 Các lệnh riêng: `baseline --allow-paid` (5 requests thật), `test:v1 --allow-paid`, `test:byok`, `test:contracts`, `test:ui`, `format:check`. CLI generation yêu cầu `--allow-paid`; UI thể hiện provider/video/ngân sách trước nút chạy. [Ma trận ca kiểm thử](docs/test-matrix.md) mô tả số lời gọi thật và lỗi được chèn.
 
@@ -88,7 +87,7 @@ pnpm.cmd test:real --allow-paid --byok https://www.youtube.com/watch?v=JnfBXjWm7
 
 Bỏ `--byok` để kiểm tra key mặc định. Smoke dùng V1 để không tự gọi lại khi lỗi; không đưa lệnh này vào test mặc định. Kết quả ở `test-results/real/`, chỉ lưu metadata/hash/usage, không key hoặc transcript đầy đủ.
 
-Raw runs: `test-results/runs/<run_id>/{result.json,snapshots.json}`; latest index: `test-results/latest.json`. Dashboard đối chiếu từ assertions, không suy ra PASS từ job hoàn thành. Fresh clone chưa có live runs sẽ mời chạy kiểm thử; evidence đã chụp nằm ở [docs/evidence](docs/evidence/), [tiến độ nghiệm thu](PROGRESS.md). RabbitMQ Management metrics có độ trễ; crash tests bổ sung `rabbitmqctl` snapshot tại boundary.
+Lần chạy từ giao diện lưu trong `workspace_runs`, jobs/events/summary ở PostgreSQL. Evidence của công cụ kiểm chứng và các phiên bản trước vẫn ở [docs/evidence](docs/evidence/), [tiến độ](PROGRESS.md). Raw runner cũ: `test-results/runs/<run_id>/{result.json,snapshots.json}`. RabbitMQ Management metrics có độ trễ; bảng message dùng lịch sử đã ghi nhận, không tự lấy/trả delivery khi refresh.
 
 Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkout tag. V0 có B0; V1 có H0/H1/F7; V2 có retry/DLQ/transcript policy; V3 bổ sung kill/restart, dashboard, adapters/BYOK và smoke thật. Gates của tag cũ phản ánh thời điểm đó; nghiệm thu cuối ghi trong `PROGRESS.md`.
 
@@ -96,6 +95,11 @@ Git tags `v0`–`v3` là các mốc code thật; selector runtime không checkou
 
 | Method | Route | Ý nghĩa |
 |---|---|---|
+| POST | `/api/workspace/runs` | Gửi link hoặc mẫu, có request ID chống gửi trùng, tự lưu lịch sử |
+| GET | `/api/workspace/history`, `/runs/:id`, `/requests/:id` | Lịch sử, link, summary, lỗi và message; vẫn dùng được khi API dừng |
+| GET | `/api/workspace/state` | Trạng thái service thật, queue và thao tác gần đây |
+| POST | `/api/services/:service/:operation` | Dừng/khởi động độc lập, có kiểm tra quyền và chống lặp |
+| POST | `/api/services/jobs/:id/release` | Bỏ điểm giữ khi người dùng chọn tiếp tục |
 | POST | `/youtube/summaries` | URL + execution_mode + options + llm tùy chọn; V0 200, V1–V3 202 |
 | POST | `/summaries` | video_id đã lưu, async V1–V3; fixture cần X-Lab-Token |
 | GET | `/summaries/:job_id` | Public status/stage, summary hoặc typed error |

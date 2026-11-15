@@ -28,6 +28,5 @@ if (Get-Command pnpm.cmd -ErrorAction SilentlyContinue) {
 }
 docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait --remove-orphans
 if ($LASTEXITCODE -ne 0) { throw 'Docker startup failed. See README.md for custom HTTPS CA configuration.' }
-Write-Host 'Summarizer: http://127.0.0.1:3000/'
-Write-Host 'Evidence:   http://127.0.0.1:3000/dashboard'
+Write-Host 'Application (Summary + Demo tabs): http://127.0.0.1:3000/'
 Start-Process 'http://127.0.0.1:3000/'

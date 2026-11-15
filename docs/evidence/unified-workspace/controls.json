@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T18:30:23.757Z",
+  "scope": "Real independent API stop/start, no jobs or AI calls",
+  "checks": [
+    {
+      "name": "controls require the local action header",
+      "passed": true
+    },
+    {
+      "name": "cross-origin service mutation rejected",
+      "passed": true
+    },
+    {
+      "name": "database and arbitrary Docker operations cannot be controlled",
+      "passed": true
+    },
+    {
+      "name": "stop button really stops API",
+      "passed": true
+    },
+    {
+      "name": "API stays down until an explicit start",
+      "passed": true
+    },
+    {
+      "name": "page, history and controls remain available while API is stopped",
+      "passed": true
+    },
+    {
+      "name": "read-only refresh performs no service actions",
+      "passed": true
+    },
+    {
+      "name": "duplicate action id never kills again",
+      "passed": true
+    },
+    {
+      "name": "API starts only after its own start command",
+      "passed": true
+    }
+  ],
+  "actual_provider_calls": 0
+}

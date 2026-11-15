@@ -126,7 +126,7 @@ export async function getTranscript(job: Job): Promise<Transcript> {
       } else
         throw new LabError(
           "NO_TRANSCRIPT",
-          "Video không có phụ đề/transcript khả dụng. Hệ thống không xử lý audio thay thế và không tự thử lại. Hãy chọn video có phụ đề.",
+          "Video không có phụ đề/transcript khả dụng. Không thể tóm tắt và không tự thử lại. Hãy chọn video có phụ đề.",
         );
     } finally {
       await rm(dir, { recursive: true, force: true });

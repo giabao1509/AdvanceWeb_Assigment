@@ -1,0 +1,99 @@
+{
+  "id": "H0-f76f2209-4e52-4087-b30c-d27e6aec2613",
+  "request_id": "0645b339-5b40-4271-9fd9-fbe6fc8f4574",
+  "tab": "normal",
+  "case_id": "H0",
+  "youtube_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+  "execution_mode": "V1",
+  "submission_state": "ACCEPTED",
+  "error": null,
+  "created_at": "2026-11-15T18:13:12.191Z",
+  "jobs": [
+    {
+      "id": "6f5ed981-3dc4-422d-9f9f-95e46637d815",
+      "message_id": "858b9bcd-ecb6-4fe4-8a0d-af07bdfa5f51",
+      "status": "DONE",
+      "stage": "DONE",
+      "version": 1,
+      "execution_mode": "V1",
+      "video_id": "workspace:H0-f76f2209-4e52-4087-b30c-d27e6aec2613",
+      "created_at": "2026-11-15T18:13:12.196Z",
+      "updated_at": "2026-11-15T18:13:20.834Z",
+      "published_at": "2026-11-15T18:13:12.273Z",
+      "last_error": null,
+      "video_title": "Try something new for 30 days | Matt Cutts",
+      "video_url": "https://www.youtube.com/watch?v=JnfBXjWm7hc",
+      "summary": "## Tổng quan\n\nBản dịch của một bài nói TED về thử thách 30 ngày: tác giả kể lại việc mình đã thử làm những điều mới trong 30 ngày, lấy cảm hứng từ nhà triết học người Mĩ Morgan Spurlock, sau khi cảm thấy cuộc sống như đang \"sống mòn\".\n\n## Ý chính\n\n- 30 ngày là khoảng thời gian vừa đủ để thêm vào hoặc loại bỏ một thói quen trong cuộc sống.\n- Thời gian trở nên đáng nhớ hơn thay vì bị lãng quên; ví dụ: thử thách chụp mỗi ngày một bức ảnh trong một tháng.\n- Sự tự tin tăng lên khi thực hiện nhiều thử thách 30 ngày hơn: từ nhân viên máy tính thành người đạp xe đi làm, thậm chí leo đỉnh Kilimanjaro (ngọn núi cao nhất châu Phi).\n- Nếu đủ khát khao, có thể làm nhiều việc trong 30 ngày; ví dụ: viết tiểu thuyết 500.000 từ trong tháng 11 nhờ viết 1.667 từ mỗi ngày.\n- Bí quyết: không đi ngủ cho tới khi viết đủ số từ yêu cầu mỗi ngày; có thể thiếu ngủ nhưng sẽ hoàn thành tác phẩm.\n- Tác phẩm viết trong một tháng không phải tiểu thuyết vĩ đại, nhưng giúp tác giả có thể tự gọi mình là \"tiểu thuyết gia\".\n- Những thay đổi nhỏ, dễ duy trì dễ trở thành thói quen hơn; thử thách lớn lao thú vị nhưng khó duy trì.\n- Câu hỏi đặt ra: \"Bạn còn chờ đợi gì nữa?\" — 30 ngày tới sẽ qua đi dù muốn hay không, vậy hãy thử điều mình luôn muốn làm.\n\n## Kết luận\n\nBài nói khuyến khích bắt đầu một điều mới trong 30 ngày tới, nhấn mạnh rằng thử thách ngắn hạn có thể tạo thói quen, tăng tự tin và làm cuộc sống trở nên đáng nhớ hơn.",
+      "marker": null,
+      "pause_release": null,
+      "is_processing": null,
+      "attempts": 1,
+      "state": "done",
+      "status_label": "Hoàn thành",
+      "calls": 1,
+      "held": false,
+      "worker": "worker-2",
+      "can_retry": false
+    }
+  ],
+  "faults_enabled": false,
+  "calls": 1,
+  "story": [
+    {
+      "id": "created-6f5ed981-3dc4-422d-9f9f-95e46637d815",
+      "at": "2026-11-15T18:13:12.196Z",
+      "text": "Yêu cầu đã được lưu",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "6f5ed981-3dc4-422d-9f9f-95e46637d815"
+    },
+    {
+      "id": "event-1431",
+      "at": "2026-11-15T18:13:12.274Z",
+      "text": "Yêu cầu đã được gửi vào hàng đợi",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "6f5ed981-3dc4-422d-9f9f-95e46637d815"
+    },
+    {
+      "id": "start-487",
+      "at": "2026-11-15T18:13:12.275Z",
+      "text": "Bộ xử lý 2 nhận việc",
+      "description": "Lượt xử lý 1.",
+      "tone": "neutral",
+      "job_id": "6f5ed981-3dc4-422d-9f9f-95e46637d815"
+    },
+    {
+      "id": "call-105",
+      "at": "2026-11-15T18:13:16.695Z",
+      "text": "Gửi yêu cầu đến AI thật",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "6f5ed981-3dc4-422d-9f9f-95e46637d815"
+    },
+    {
+      "id": "response-105",
+      "at": "2026-11-15T18:13:20.832Z",
+      "text": "AI đã trả về nội dung tóm tắt",
+      "description": "",
+      "tone": "positive",
+      "job_id": "6f5ed981-3dc4-422d-9f9f-95e46637d815"
+    },
+    {
+      "id": "event-1432",
+      "at": "2026-11-15T18:13:20.839Z",
+      "text": "Bản tóm tắt đã được lưu",
+      "description": "",
+      "tone": "positive",
+      "job_id": "6f5ed981-3dc4-422d-9f9f-95e46637d815"
+    },
+    {
+      "id": "event-1433",
+      "at": "2026-11-15T18:13:20.841Z",
+      "text": "Đã xác nhận với bộ phân phối",
+      "description": "",
+      "tone": "neutral",
+      "job_id": "6f5ed981-3dc4-422d-9f9f-95e46637d815"
+    }
+  ]
+}

@@ -2,6 +2,67 @@ import { spawn } from "node:child_process";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { LabError } from "../../../../packages/shared/src/errors.js";
+export function youtubeToolError(diagnostics: string) {
+  if (/HTTP Error 429|Too Many Requests/i.test(diagnostics))
+    return new LabError(
+      "YOUTUBE_RATE_LIMITED",
+      "YouTube trả lỗi 429: đang giới hạn truy cập phụ đề. Đây là lỗi truy cập tạm thời, không phải video thiếu transcript.",
+      true,
+      503,
+    );
+  if (/Private video|This video is private/i.test(diagnostics))
+    return new LabError(
+      "VIDEO_PRIVATE",
+      "Video ở chế độ riêng tư nên không đọc được phụ đề.",
+      false,
+      422,
+    );
+  if (/not available in your country|geo.restricted/i.test(diagnostics))
+    return new LabError(
+      "VIDEO_REGION_RESTRICTED",
+      "Video bị giới hạn khu vực nên không đọc được phụ đề.",
+      false,
+      422,
+    );
+  if (/age.restricted|confirm your age/i.test(diagnostics))
+    return new LabError(
+      "VIDEO_AGE_RESTRICTED",
+      "Video yêu cầu xác minh độ tuổi nên không đọc được phụ đề.",
+      false,
+      422,
+    );
+  if (/not a bot|confirm you.re not|sign in to confirm/i.test(diagnostics))
+    return new LabError(
+      "YOUTUBE_VERIFICATION_REQUIRED",
+      "YouTube yêu cầu xác minh truy cập. Chưa thể đọc phụ đề của video này; không kết luận video thiếu transcript.",
+      false,
+      502,
+    );
+  if (
+    /Video unavailable|has been removed|video is not available/i.test(
+      diagnostics,
+    )
+  )
+    return new LabError(
+      "VIDEO_UNAVAILABLE",
+      "Video không còn khả dụng hoặc đã bị gỡ, nên không đọc được phụ đề.",
+      false,
+      422,
+    );
+  if (/HTTP Error 403|Forbidden/i.test(diagnostics))
+    return new LabError(
+      "YOUTUBE_ACCESS_DENIED",
+      "YouTube từ chối truy cập (403). Chưa thể đọc phụ đề; không kết luận video thiếu transcript.",
+      false,
+      502,
+    );
+  return new LabError(
+    "UNKNOWN_EXTERNAL_ERROR",
+    "Không đọc được dữ liệu YouTube. Chưa xác định được nguyên nhân; không kết luận video thiếu transcript hoặc âm thanh.",
+    false,
+    502,
+  );
+}
 export async function run(
   command: string,
   args: string[],
@@ -17,6 +78,7 @@ export async function run(
       detached: process.platform !== "win32",
     });
     let output = "",
+      diagnostics = "",
       bytes = 0,
       error: LabError | undefined;
     const kill = () => {
@@ -29,7 +91,7 @@ export async function run(
     const timer = setTimeout(() => {
       error = new LabError(
         "YTDLP_TIMEOUT",
-        "Quá thời gian lấy transcript/audio.",
+        "Quá thời gian lấy transcript/phụ đề từ YouTube.",
         true,
         503,
       );
@@ -52,7 +114,7 @@ export async function run(
           ) {
             error = new LabError(
               "TEMP_DISK_LIMIT",
-              "Audio vượt giới hạn dung lượng.",
+              "Dữ liệu tạm khi lấy phụ đề vượt giới hạn dung lượng.",
             );
             kill();
           }
@@ -71,6 +133,7 @@ export async function run(
       } else output += chunk.toString();
     });
     child.stderr.on("data", (chunk: Buffer) => {
+      diagnostics = (diagnostics + chunk.toString()).slice(-8192);
       bytes += chunk.length;
       if (bytes > maxBytes) {
         error = new LabError("OUTPUT_LIMIT", "Đầu ra công cụ vượt giới hạn.");
@@ -91,15 +154,7 @@ export async function run(
     child.on("close", (code) => {
       done();
       if (error) reject(error);
-      else if (code !== 0)
-        reject(
-          new LabError(
-            "UNKNOWN_EXTERNAL_ERROR",
-            "Không thể lấy nội dung YouTube: có thể do quyền truy cập hoặc lỗi mạng. Không vượt hạn chế của nền tảng.",
-            false,
-            502,
-          ),
-        );
+      else if (code !== 0) reject(youtubeToolError(diagnostics));
       else resolve(output);
     });
   });

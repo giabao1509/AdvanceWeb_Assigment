@@ -12,10 +12,22 @@ export class LabError extends Error {
 export function typedError(error: unknown): LabError {
   if (error instanceof LabError) return error;
   const e = error as { status?: number; code?: string; name?: string };
+  if (e.status === 429)
+    return new LabError(
+      "LLM_RATE_LIMITED",
+      "Dịch vụ AI trả lỗi 429: đã chạm giới hạn truy cập. Yêu cầu sẽ thử lại theo phiên bản đang dùng.",
+      true,
+      503,
+    );
+  if (e.status && e.status >= 500)
+    return new LabError(
+      "LLM_SERVICE_UNAVAILABLE",
+      `Dịch vụ AI trả lỗi HTTP ${e.status}. Đây là lỗi tạm thời từ nhà cung cấp.`,
+      true,
+      503,
+    );
   if (
     error instanceof APIConnectionError ||
-    e.status === 429 ||
-    (e.status && e.status >= 500) ||
     [
       "ETIMEDOUT",
       "ECONNRESET",
