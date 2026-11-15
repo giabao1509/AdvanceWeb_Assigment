@@ -16,7 +16,7 @@ for (let i = 0; i < 5; i++) {
       "content-type": "application/json",
       "x-lab-token": process.env.LAB_TEST_TOKEN || "",
     },
-    body: JSON.stringify({ video_id: "V1", test_run_id: runId }),
+    body: JSON.stringify({ video_id: "QUEUE", test_run_id: runId }),
   });
   const body = await res.json();
   samples.push({
@@ -34,8 +34,8 @@ const passed = samples.every(
 const result = {
   run_id: runId,
   case_id: "B0",
-  application_version: "V0",
-  execution_mode: "V0",
+  application_version: "SYNC",
+  execution_mode: "SYNC",
   provider_mode: "real",
   status: passed ? "PASS" : "FAIL",
   created_at: new Date().toISOString(),

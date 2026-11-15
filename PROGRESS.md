@@ -2,6 +2,18 @@
 
 Nguồn yêu cầu: `plan.md`. Chỉ đánh PASS sau khi chạy kiểm chứng thật.
 
+## Hiện tại — hai chế độ và dữ liệu từng lần chạy (16/11/2026)
+
+- Chỉ còn SYNC/QUEUE cho yêu cầu mới, mặc định QUEUE. SYNC gặp lỗi lưu FAILED, không dùng broker/DLQ. Bỏ queue retry YouTube riêng và cooldown dài; còn 5 queue. Lỗi tạm thời dùng chung lịch 1/3/9 giây, tối đa 4 lượt mỗi chu kỳ; Retry-After chỉ ghi chẩn đoán. DLQ phân biệt PERMANENT_ERROR với RETRIES_EXHAUSTED, giữ đúng lỗi gốc.
+- 429/503 và PostgreSQL 40P01 được retry. NO_TRANSCRIPT, fixture V9 không âm thanh và message thiếu job_id vào DLQ ngay. Message sai cấu trúc có confirmed publish và audit riêng. Job DONE nhận lại message ghi DUPLICATE/ACK, không thêm LLM call hoặc summary. Pending handoff phục hồi publish chưa xác nhận; worker mất lease không được ghi đè quyết định của chủ mới. UNIQUE(job_id), transaction và lease bảo vệ summary, không bảo đảm LLM chỉ bị gọi đúng một lần khi crash trước commit.
+- Hai tab và header chung được giữ gọn. Phần dữ liệu đóng/mở cho biết job/summary, từng lượt xử lý và quyết định retry/DLQ, AI calls thật, snapshot DB trước/sau replay. Kết quả mặc định chọn bản cao nhất đã hoàn thành; các bản có ngày giờ tạo/hoàn thành và thời gian chờ. Người dùng chọn bản cũ rồi có thể quay về bản mới nhất, kể cả khi bản đó thuộc lần chạy khác. Refresh chỉ đọc.
+- `pnpm test:all` PASS: TypeScript, 54 unit, 7 Python, 4 hợp đồng YouTube, 9 broker policy, 4 BYOK, 10 core contracts, 15 message API, 13 monitor, 14 workspace, 6 phiên bản, 9 service controls và 23 UI checks. PostgreSQL/RabbitMQ thật; fixture offline có nhãn, không generation trong bộ mặc định. Sau đó câu diễn giải được tinh chỉnh và unit/workspace/versions/UI chạy lại PASS; giữ lỗi gốc khi replay chưa confirm được kiểm tra TypeScript/core contracts. Prettier và diff check đạt.
+- Provider thật: 18 lần chạy, 41 jobs, 37 summaries, 38 invocation đều SUCCEEDED/HTTP 200. Bộ thường/mẫu đạt 27 calls; demo UI dừng/bật service thật F1/F5/F8/F6 đạt 23 checks với 9 calls. Lượt đầu CUSTOM/H0 dùng 2 calls và thất bại ở kiểm tra DOM lịch sử của harness, không phải xử lý AI; giữ artifact gốc, sửa harness chờ DOM và kiểm tra lại UI đạt. F3 thực tế NO_TRANSCRIPT; V9 là fixture được ghi rõ, không gán lỗi audio cho video thật.
+- Đã reset lịch sử cũ theo cho phép. Sau kiểm chứng, đối chiếu toàn bộ dữ liệu chỉ thuộc 18 lần chạy của agent rồi dọn 41 jobs/37 summaries/38 calls cùng lịch sử và broker message; giữ evidence và `.env` nguyên vẹn. Giao cuối: 0 jobs/runs/summaries/calls; 5 queue ready=0/unacked=0; 6 services healthy. Seed video vẫn sẵn sàng, refresh không tạo mutation.
+- Evidence hiện tại: `docs/evidence/two-modes/`. Tài liệu hiện hành: README, plan và docs/dashboard, message-viewer, test-matrix, youtube-errors, providers. Các mục dưới là lịch sử triển khai, không mô tả runtime hiện tại.
+
+## Lịch sử trước khi gộp chế độ
+
 - [x] V0: nền tảng PostgreSQL/Fastify/mock, baseline 5 requests. B0 PASS, HTTP 200, không message broker; trung bình 255.06 ms (mock delay 200 ms), 8 unit tests và TypeScript pass.
 - [x] V1: broker confirm, 2 workers, ACK sau commit, claim/lease, idempotency, highest DONE version; H0/H1/F7 PASS. Khi tạo tag V1, real smoke còn chờ cấu hình; gate real-path đã đóng ở bản cuối V3 qua River Responses.
 - [x] V2: retry, DLQ/replay, F2/F3/F4 PASS. NO_TRANSCRIPT regression PASS trên V1/V2/V3: mỗi job 1 permanent attempt, 0 LLM calls, không retry. Theo điều chỉnh 14/11: không ASR fallback. Replay đã kiểm chứng giữ ID/history và bảo toàn delivery DLQ khác.

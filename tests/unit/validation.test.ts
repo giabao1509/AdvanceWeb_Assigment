@@ -23,10 +23,10 @@ describe("request boundary", () => {
     "https://youtube.com/watch?v=dQw4w9WgXcQ&list=abc",
     "https://www.youtube.com:8443/watch?v=dQw4w9WgXcQ",
   ])("rejects %s", (url) => expect(() => youtubeUrl(url)).toThrow());
-  it("keeps V0 out of broker contract and rejects unsupported options", () => {
-    expect(() => mode("V0", false)).toThrow();
+  it("keeps SYNC out of broker contract and rejects unsupported options", () => {
+    expect(() => mode("SYNC", false)).toThrow();
     expect(() => mode("V4")).toThrow();
-    expect(mode("V2")).toBe("V2");
+    expect(mode("QUEUE")).toBe("QUEUE");
     expect(() => options({ language: "fr" })).toThrow();
     expect(options(undefined)).toEqual({ language: "vi", length: "short" });
   });

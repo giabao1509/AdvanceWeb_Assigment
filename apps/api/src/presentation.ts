@@ -10,11 +10,11 @@ export const statusLabels: Record<string, string> = {
 };
 export function activityStatus(row: Row) {
   if (row.status === "DONE") return "done";
-  if (row.status === "DEAD_LETTERED") return "attention";
+  if (["FAILED", "DEAD_LETTERED"].includes(row.status)) return "attention";
   if (row.stage === "RETRY_WAIT") return "retrying";
   if (row.is_processing) return "processing";
   if (!row.published_at && !Number(row.attempt_count))
-    return row.execution_mode === "V0" ? "waiting" : "unconfirmed";
+    return row.execution_mode === "SYNC" ? "waiting" : "unconfirmed";
   return "waiting";
 }
 export function caseIdFor(runId: unknown) {
@@ -56,6 +56,9 @@ export function humanError(code: string | null | undefined) {
     VIDEO_DURATION_LIMIT:
       "Video quá dài, đang phát trực tiếp hoặc chưa xác định được thời lượng.",
     YTDLP_TIMEOUT: "Lấy phụ đề mất quá nhiều thời gian.",
+    DB_DEADLOCK: "Database hủy transaction do deadlock; có thể thử lại.",
+    MISSING_JOB_ID: "Message thiếu job_id; không thể xác định công việc.",
+    INVALID_MESSAGE: "Message không khớp với công việc đã lưu.",
     YOUTUBE_RATE_LIMITED:
       "YouTube đang giới hạn truy cập phụ đề (429). Cần chờ trước khi thử lại; chưa thể kết luận video thiếu transcript.",
     YOUTUBE_BUSY:
@@ -176,7 +179,7 @@ export function timeline(
       `created-${j.id}`,
       j.created_at,
       "Yêu cầu đã được lưu",
-      j.execution_mode === "V0"
+      j.execution_mode === "SYNC"
         ? "Xử lý trực tiếp, không đưa qua hàng đợi."
         : "",
     );
@@ -195,7 +198,7 @@ export function timeline(
         a.finished_at,
         a.result === "CRASHED"
           ? "Bộ xử lý đã dừng trước khi xác nhận xong"
-          : "Lượt xử lý chưa hoàn tất",
+          : `Lượt ${a.attempt_no} gặp lỗi ${a.error_code === "DB_DEADLOCK" ? "deadlock database" : a.error_code?.includes("429") || a.error_code === "LLM_RATE_LIMITED" ? "429" : a.error_code?.includes("503") ? "503" : ""}`.trim(),
         a.result === "CRASHED"
           ? "Công việc có thể được giao lại."
           : humanError(a.error_code),
@@ -243,6 +246,16 @@ export function timeline(
       );
     else if (e.event === "YOUTUBE_FETCH_STARTED")
       add(`event-${e.id}`, e.created_at, "Đang lấy phụ đề từ YouTube");
+    else if (e.event === "DLQ_CONFIRMED")
+      add(
+        `event-${e.id}`,
+        e.created_at,
+        e.detail?.reason === "RETRIES_EXHAUSTED"
+          ? `Đã hết ${e.detail.attempt_count} lượt xử lý, chuyển vào hàng đợi lỗi`
+          : "Lỗi vĩnh viễn, chuyển vào hàng đợi lỗi",
+        humanError(e.detail?.error_code),
+        "attention",
+      );
     else if (e.event === "CRASH_MARKER")
       add(
         `event-${e.id}`,

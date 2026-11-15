@@ -3,6 +3,7 @@ import { event } from "../../../packages/database/src/jobs.js";
 import { config } from "../../../packages/shared/src/config.js";
 import { LabError } from "../../../packages/shared/src/errors.js";
 import type { Job } from "../../../packages/shared/src/types.js";
+import { provokeDeadlock } from "../../../packages/database/src/deadlock-demo.js";
 
 export function isLabJob(job: Job) {
   return (
@@ -93,6 +94,13 @@ export async function beforeRealProvider(job: Job) {
     ).rows[0].count,
   );
   const statuses = policy.statuses || [200];
+  if (policy.deadlock_once && attempts === 1) {
+    await event(job.id, "lab-controls", "LAB_DEADLOCK_STARTED", {
+      source: "postgresql",
+      provider_called: false,
+    });
+    await provokeDeadlock(job.id);
+  }
   const status =
     statuses[Math.min(Math.max(attempts - 1, 0), statuses.length - 1)];
   if (status === 200) return; // Success always proceeds to the real provider; no generated answer here.

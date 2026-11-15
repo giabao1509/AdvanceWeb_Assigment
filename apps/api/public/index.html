@@ -18,15 +18,13 @@
         <span id="connection" class="connection">Đang kết nối…</span>
         <details class="header-settings" id="settings">
           <summary>
-            Phiên bản & API <span id="settings-version">V3</span>
+            Xử lý & API <span id="settings-version">Hàng đợi</span>
           </summary>
           <div class="settings-popover">
             <label
-              >Phiên bản xử lý<select id="version" form="summary-form">
-                <option>V0</option>
-                <option>V1</option>
-                <option>V2</option>
-                <option selected>V3</option>
+              >Cách xử lý<select id="version" form="summary-form">
+                <option value="SYNC">Đồng bộ — chờ kết quả</option>
+                <option value="QUEUE" selected>Qua hàng đợi — xử lý nền</option>
               </select></label
             >
             <p id="version-note" class="hint">
@@ -241,9 +239,13 @@
             </div>
             <div id="job-picker" class="job-picker" hidden>
               <label
-                >Yêu cầu trong lần chạy<select id="selected-job"></select
+                >Bản tóm tắt trong lần chạy<select id="selected-job"></select
               ></label>
             </div>
+            <p id="result-meta" class="hint"></p>
+            <button id="view-latest" class="text-button" hidden>
+              Xem bản mới nhất
+            </button>
             <div class="result-toolbar">
               <span id="result-caption" class="eyebrow">BẢN TÓM TẮT</span
               ><button id="copy" class="text-button" hidden>Sao chép</button>
@@ -253,20 +255,74 @@
             <div id="message-actions" class="run-actions">
               <button id="release-job" hidden>Tiếp tục xử lý</button
               ><button id="retry-job" hidden>Thử xử lý lại message</button>
+              <button id="redeliver-job" hidden>Gửi lại message đã xong</button>
             </div>
             <details id="messages-panel" class="messages-panel" hidden>
-              <summary>Message và diễn biến của lần chạy</summary>
+              <summary>Dữ liệu và lịch sử xử lý</summary>
+              <dl id="job-data" class="job-data"></dl>
+              <details id="attempt-details">
+                <summary>
+                  Lịch sử xử lý <span id="attempt-count"></span>
+                </summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Lượt</th>
+                        <th>Bộ xử lý</th>
+                        <th>Bắt đầu</th>
+                        <th>Kết quả</th>
+                        <th>Bước tiếp theo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="attempt-rows"></tbody>
+                  </table>
+                </div>
+              </details>
+              <details id="calls-details">
+                <summary>
+                  Lời gọi AI thật <span id="calls-count"></span>
+                </summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Gửi lúc</th>
+                        <th>Phản hồi</th>
+                        <th>Kết quả</th>
+                      </tr>
+                    </thead>
+                    <tbody id="call-rows"></tbody>
+                  </table>
+                </div>
+                <p id="calls-empty" class="hint"></p>
+              </details>
+              <details id="replay-details" hidden>
+                <summary>Trước và sau khi xử lý lại</summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Thông tin</th>
+                        <th>Trước</th>
+                        <th>Sau</th>
+                      </tr>
+                    </thead>
+                    <tbody id="replay-rows"></tbody>
+                  </table>
+                </div>
+              </details>
               <div class="section-head">
-                <h3>Messages của lần chạy</h3>
+                <h3>Các yêu cầu trong lần chạy</h3>
                 <span id="message-count" class="hint"></span>
               </div>
               <div class="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Message</th>
+                      <th>Bản / Message</th>
                       <th>Trạng thái ghi nhận</th>
-                      <th>Worker</th>
+                      <th>Bộ xử lý</th>
                       <th>Cập nhật</th>
                     </tr>
                   </thead>

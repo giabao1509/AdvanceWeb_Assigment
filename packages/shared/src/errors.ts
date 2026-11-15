@@ -12,13 +12,37 @@ export class LabError extends Error {
 }
 export function typedError(error: unknown): LabError {
   if (error instanceof LabError) return error;
-  const e = error as { status?: number; code?: string; name?: string };
+  const e = (error || {}) as {
+    status?: number;
+    code?: string;
+    name?: string;
+    headers?: Headers | Record<string, string>;
+  };
+  const headers = e.headers;
+  const value =
+    headers &&
+    ("get" in headers && typeof headers.get === "function"
+      ? headers.get("retry-after")
+      : (headers as Record<string, string>)["retry-after"]);
+  const retryAfterMs = value
+    ? /^\d+$/.test(value)
+      ? Number(value) * 1000
+      : Math.max(0, Date.parse(value) - Date.now()) || undefined
+    : undefined;
+  if (e.code === "40P01")
+    return new LabError(
+      "DB_DEADLOCK",
+      "Database đã hủy transaction do deadlock. Đây là lỗi tạm thời, có thể thử lại.",
+      true,
+      503,
+    );
   if (e.status === 429)
     return new LabError(
       "LLM_RATE_LIMITED",
-      "Dịch vụ AI trả lỗi 429: đã chạm giới hạn truy cập. Yêu cầu sẽ thử lại theo phiên bản đang dùng.",
+      "Dịch vụ AI trả lỗi 429 do giới hạn truy cập.",
       true,
       503,
+      retryAfterMs,
     );
   if (e.status && e.status >= 500)
     return new LabError(
@@ -26,6 +50,7 @@ export function typedError(error: unknown): LabError {
       `Dịch vụ AI trả lỗi HTTP ${e.status}. Đây là lỗi tạm thời từ nhà cung cấp.`,
       true,
       503,
+      retryAfterMs,
     );
   if (
     error instanceof APIConnectionError ||

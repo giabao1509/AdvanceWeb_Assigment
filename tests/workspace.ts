@@ -39,7 +39,7 @@ try {
       [id, { statuses: [200] }],
     );
     await c.query(
-      "INSERT INTO workspace_runs(id,request_id,tab,case_id,youtube_url,execution_mode,submission_state) VALUES($1,$2,'normal','F3',$3,'V2','ACCEPTED')",
+      "INSERT INTO workspace_runs(id,request_id,tab,case_id,youtube_url,execution_mode,submission_state) VALUES($1,$2,'normal','F3',$3,'QUEUE','ACCEPTED')",
       [id, requestId, "https://www.youtube.com/watch?v=aqz-KE-bpKQ"],
     );
     await c.query(
@@ -53,7 +53,7 @@ try {
   });
   const job = await createJob(
     video,
-    "V2",
+    "QUEUE",
     "real",
     { language: "vi", length: "short" },
     id,
@@ -164,7 +164,7 @@ try {
         request_id: randomUUID(),
         case_id: "CUSTOM",
         youtube_url: "https://youtube.com.evil.org/watch?v=JnfBXjWm7hc",
-        execution_mode: "V3",
+        execution_mode: "QUEUE",
         max_real_calls: 1,
       })
     ).status === 400,

@@ -253,6 +253,28 @@ async function cleanup(id: string, cutoff: Date, runId?: string) {
           [m.properties.messageId || "", cutoff],
         )
       ).rows[0];
+      if (!job && runId) continue; // Scoped cleanup preserves unrelated malformed deliveries.
+      if (!job) {
+        const audit = (
+          await pool.query(
+            "SELECT id,message_id,job_id,created_at FROM broker_events WHERE message_id=$1 AND decision='DLQ' ORDER BY id DESC LIMIT 1",
+            [m.properties.messageId || ""],
+          )
+        ).rows[0];
+        if (audit) {
+          deliveries.push({
+            delivery: m,
+            job: {
+              id: null,
+              message_id: audit.message_id,
+              status: "INVALID_MESSAGE",
+              created_at: audit.created_at,
+            },
+            audit_id: audit.id,
+          });
+          continue;
+        }
+      }
       if (!job)
         throw new LabError(
           "UNTRACKED_MESSAGE",
@@ -284,6 +306,10 @@ async function cleanup(id: string, cutoff: Date, runId?: string) {
     );
     for (const item of deliveries) broker.channel.ack(item.delivery);
     await broker.channel.close();
+    await pool.query(
+      "UPDATE broker_events SET archived_at=now() WHERE id=ANY($1::bigint[])",
+      [deliveries.map((x) => x.audit_id).filter(Boolean)],
+    );
     const archived = await transaction(async (c) => {
       const rows = await c.query(
         "UPDATE jobs SET archived_at=now() WHERE archived_at IS NULL AND created_at<=$1 AND ($2::text IS NULL OR test_run_id=$2) AND (status IN ('DONE','DEAD_LETTERED') OR ((provider_mode='mock' OR (test_run_id IS NOT NULL AND test_config->>'lab_run'='true')) AND status='QUEUED' AND published_at IS NULL AND (lease_until IS NULL OR lease_until<now()))) RETURNING id",

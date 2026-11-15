@@ -33,7 +33,7 @@ try {
       !(await p.locator("#settings").getAttribute("open")),
   );
   await p.locator("#settings > summary").click();
-  await p.locator("#version").selectOption("V0");
+  await p.locator("#version").selectOption("SYNC");
   await p.locator("#credential-source").selectOption("user");
   await p
     .locator("#provider-preset option")
@@ -60,7 +60,7 @@ try {
     "normal submission uses shared version and BYOK without demo inputs",
     body.case_id === "CUSTOM" &&
       body.tab === "normal" &&
-      body.execution_mode === "V0" &&
+      body.execution_mode === "SYNC" &&
       body.count === undefined &&
       body.marker === undefined &&
       body.llm.api_key === "offline-key-for-contract" &&
@@ -103,7 +103,7 @@ try {
   await p.locator("#case").selectOption("CUSTOM");
   record(
     "settings are shared and custom mode restored",
-    (await p.locator("#version").inputValue()) === "V0" &&
+    (await p.locator("#version").inputValue()) === "SYNC" &&
       (await p.locator("#api-style").inputValue()) === "chat_completions" &&
       (await p.locator("#credential-source").inputValue()) === "user",
   );
@@ -116,7 +116,7 @@ try {
     "H1 keeps its preset inputs in demo",
     body.case_id === "H1" &&
       body.tab === "demo" &&
-      body.execution_mode === "V1" &&
+      body.execution_mode === "QUEUE" &&
       body.count === undefined &&
       body.marker === undefined &&
       !(await p.locator("#demo-inputs").isVisible()),
@@ -125,7 +125,7 @@ try {
   record(
     "normal draft and shared mode survive a tab switch",
     (await p.locator("#youtube-url").inputValue()).includes("JnfBXjWm7hc") &&
-      (await p.locator("#version").inputValue()) === "V0" &&
+      (await p.locator("#version").inputValue()) === "SYNC" &&
       !(await p.locator("#history-panel").isVisible()),
   );
   await p.goto(base + "/?tab=demo");

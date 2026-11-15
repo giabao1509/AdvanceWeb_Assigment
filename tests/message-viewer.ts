@@ -28,8 +28,14 @@ async function inspect(
 try {
   await video(fixture);
   const options = { language: "vi" as const, length: "short" as const };
-  const old = await createJob(fixture, "V1", "real", options, `${run}-old`);
-  const recent = await createJob(fixture, "V3", "real", options, `${run}-new`);
+  const old = await createJob(fixture, "QUEUE", "real", options, `${run}-old`);
+  const recent = await createJob(
+    fixture,
+    "QUEUE",
+    "real",
+    options,
+    `${run}-new`,
+  );
   await pool.query(
     "UPDATE jobs SET created_at=now()-interval '2 days',updated_at=now()-interval '2 days' WHERE id=$1",
     [old.id],
@@ -64,17 +70,17 @@ try {
     filtered.body.total === 1 && filtered.body.messages[0].job_id === recent.id,
   );
   const mode = await request(
-    `/api/evidence/messages?state=all&search=${run}&mode=V1`,
+    `/api/evidence/messages?state=all&search=${run}&mode=QUEUE`,
   );
   record(
     "mode filter remains read-only",
-    mode.body.messages.length === 1 &&
-      mode.body.messages[0].job_id === old.id &&
+    mode.body.messages.length === 2 &&
+      mode.body.messages.some((m: any) => m.job_id === old.id) &&
       (
         await pool.query("SELECT execution_mode FROM jobs WHERE id=$1", [
           recent.id,
         ])
-      ).rows[0].execution_mode === "V3",
+      ).rows[0].execution_mode === "QUEUE",
   );
   const lastPage = await request(
     `/api/evidence/messages?state=all&search=${run}&offset=100`,

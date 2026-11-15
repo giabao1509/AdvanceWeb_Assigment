@@ -102,7 +102,7 @@ function testAccess(req: { headers: Record<string, unknown> }) {
 }
 async function inline(job: Job) {
   const state = await claim(job.id, "api-v0", false);
-  if (state.kind !== "claimed") throw new Error("Cannot claim V0 job");
+  if (state.kind !== "claimed") throw new Error("Cannot claim synchronous job");
   const result = await processJob(job, state.attempt, state.owner, "api-v0");
   if (!result.ok) {
     await terminalFailure(job, state.attempt, result.error);
@@ -168,7 +168,7 @@ async function health() {
     llm: { configured: Boolean(process.env.OPENAI_API_KEY), ...serverLlm() },
     workers,
     queues,
-    application_version: "V3",
+    application_version: "QUEUE",
     real_provider_configured: Boolean(process.env.OPENAI_API_KEY),
   };
 }
@@ -185,7 +185,7 @@ app.post("/baseline/summaries", async (req) => {
   return inline(
     await createJob(
       b.video_id,
-      "V0",
+      "SYNC",
       "real",
       options(b.options),
       b.test_run_id,
@@ -206,7 +206,7 @@ app.post("/summaries", async (req, reply) => {
     video.source === "fixture" ? { lab_run: true } : {};
   if (video.source === "fixture" && b.test_config) {
     if (
-      execution !== "V3" ||
+      execution !== "QUEUE" ||
       !b.test_run_id ||
       ![
         "before_llm_call",
@@ -217,7 +217,7 @@ app.post("/summaries", async (req, reply) => {
     )
       throw new LabError(
         "INVALID_CRASH_CONFIG",
-        "Crash hook chỉ dùng trong V3 lab test (provider thật).",
+        "Điểm giữ chỉ dùng trong mẫu Qua hàng đợi với provider thật.",
         false,
         400,
       );
@@ -238,7 +238,7 @@ app.post("/summaries", async (req, reply) => {
 async function youtube(req: { body: unknown }, reply: any, baseline = false) {
   const b = req.body as any;
   const url = youtubeUrl(b?.youtube_url);
-  const execution = baseline ? "V0" : mode(b.execution_mode);
+  const execution = baseline ? "SYNC" : mode(b.execution_mode);
   const opts = options(b.options);
   await pool.query(
     "INSERT INTO videos(id,source,external_video_id,canonical_url) VALUES($1,'youtube',$2,$3) ON CONFLICT(source,external_video_id) DO NOTHING",
@@ -254,7 +254,7 @@ async function youtube(req: { body: unknown }, reply: any, baseline = false) {
     {},
     credential,
   );
-  return execution === "V0"
+  return execution === "SYNC"
     ? inline(job)
     : reply.code(202).send(await enqueue(job));
 }

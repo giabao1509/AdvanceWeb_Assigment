@@ -18,10 +18,15 @@ const defaults: Record<string, string> = {
   MAX_TRANSCRIPT_CHARS: "300000",
   MAX_LLM_CALLS_PER_JOB: "12",
   YTDLP_TIMEOUT_SEC: "120",
-  DEFAULT_EXECUTION_MODE: "V3",
+  DEFAULT_EXECUTION_MODE: "QUEUE",
   TEST_RUNS_DIR: "./test-results",
 };
 export function compactEnv(content: string) {
+  content = content.replace(
+    /^DEFAULT_EXECUTION_MODE=["']?V([0-3])["']?\s*$/gm,
+    (_line, value) =>
+      `DEFAULT_EXECUTION_MODE=${value === "0" ? "SYNC" : "QUEUE"}`,
+  );
   return (
     content
       .split(/\r?\n/)

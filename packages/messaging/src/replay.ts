@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { openBroker, publishOn, messageFor } from "./broker.js";
 import { pool, transaction } from "../../database/src/db.js";
 import { LabError } from "../../shared/src/errors.js";
+import { jobSnapshot } from "../../database/src/job-snapshot.js";
 export async function replay(messageId: string, reason: string) {
   const lock = await pool.connect();
   let broker: Awaited<ReturnType<typeof openBroker>> | undefined;
@@ -34,7 +35,7 @@ export async function replay(messageId: string, reason: string) {
       if (delivery.properties.messageId !== messageId) continue;
       const payload = JSON.parse(delivery.content.toString()),
         owner = `replay:${randomUUID()}`;
-      const job = await transaction(async (c) => {
+      const { job, before } = await transaction(async (c) => {
         const current = (
           await c.query("SELECT * FROM jobs WHERE id=$1 FOR UPDATE", [
             payload.job_id,
@@ -44,25 +45,33 @@ export async function replay(messageId: string, reason: string) {
           !current ||
           current.message_id !== messageId ||
           current.status !== "DEAD_LETTERED" ||
-          !["V2", "V3"].includes(current.execution_mode)
+          current.execution_mode !== "QUEUE" ||
+          current.last_error?.type !== "TransientError"
         )
           throw new LabError(
             "REPLAY_NOT_ALLOWED",
-            "Job không phải DLQ thuộc V2/V3.",
+            "Chỉ xử lý lại job hàng đợi đã dừng vì lỗi tạm thời. Lỗi vĩnh viễn không được thử lại.",
             false,
             409,
           );
+        const before = await jobSnapshot(current.id, c);
         const updated = (
           await c.query(
-            "UPDATE jobs SET status='QUEUED',stage='QUEUED',replay_generation=replay_generation+1,lease_owner=$2,lease_until=now()+interval '15 seconds',last_error=NULL,updated_at=now() WHERE id=$1 RETURNING *",
+            "UPDATE jobs SET status='QUEUED',stage='QUEUED',replay_generation=replay_generation+1,lease_owner=$2,lease_until=now()+interval '15 seconds',last_error=NULL,terminal_reason=NULL,retry_token=NULL,retry_at=NULL,handoff=NULL,updated_at=now() WHERE id=$1 RETURNING *",
             [current.id, owner],
           )
         ).rows[0];
         await c.query(
-          "INSERT INTO replay_events(message_id,job_id,generation,reason,outcome) VALUES($1,$2,$3,$4,'STARTED')",
-          [messageId, current.id, updated.replay_generation, reason],
+          "INSERT INTO replay_events(message_id,job_id,generation,reason,outcome,before_state) VALUES($1,$2,$3,$4,'STARTED',$5)",
+          [
+            messageId,
+            current.id,
+            updated.replay_generation,
+            reason,
+            { ...before, broker_location: "dlq_verified" },
+          ],
         );
-        return updated;
+        return { job: updated, before };
       });
       try {
         await publishOn(
@@ -92,8 +101,8 @@ export async function replay(messageId: string, reason: string) {
         };
       } catch (e) {
         await pool.query(
-          "UPDATE jobs SET status='DEAD_LETTERED',stage='DEAD_LETTERED',lease_owner=NULL,lease_until=NULL WHERE id=$1 AND lease_owner=$2",
-          [job.id, owner],
+          "UPDATE jobs SET status='DEAD_LETTERED',stage='DEAD_LETTERED',last_error=$3,terminal_reason=$4,lease_owner=NULL,lease_until=NULL WHERE id=$1 AND lease_owner=$2",
+          [job.id, owner, before.job.last_error, before.job.terminal_reason],
         );
         await pool.query(
           "UPDATE replay_events SET outcome='UNCONFIRMED' WHERE job_id=$1 AND generation=$2",

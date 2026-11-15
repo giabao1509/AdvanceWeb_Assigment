@@ -39,7 +39,7 @@ try {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       youtube_url: url.canonical,
-      execution_mode: "V1",
+      execution_mode: "QUEUE",
       options: { language: "vi", length: "short" },
       llm,
     }),

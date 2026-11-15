@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T23:11:22.859Z",
+  "scope": "Isolated read-model fixture, no broker publication or AI generation",
+  "checks": [
+    {
+      "name": "only user link remains in normal catalog",
+      "passed": true
+    },
+    {
+      "name": "run is immediately in history without archive/save",
+      "passed": true
+    },
+    {
+      "name": "detail contains original link and exact error",
+      "passed": true
+    },
+    {
+      "name": "message monitor uses recorded activity and shows the actual error",
+      "passed": true
+    },
+    {
+      "name": "message monitor never returns credential configuration",
+      "passed": true
+    },
+    {
+      "name": "message monitor rejects unknown filters",
+      "passed": true
+    },
+    {
+      "name": "credential material never enters workspace read models",
+      "passed": true
+    },
+    {
+      "name": "missing transcript retry is blocked through gateway",
+      "passed": true
+    },
+    {
+      "name": "forged gateway header from browser is not trusted",
+      "passed": true
+    },
+    {
+      "name": "cross-origin retry denied at public gateway",
+      "passed": true
+    },
+    {
+      "name": "repeating request ID returns the existing run",
+      "passed": true
+    },
+    {
+      "name": "request recovery resolves persisted run",
+      "passed": true
+    },
+    {
+      "name": "invalid YouTube input rejected before execution",
+      "passed": true
+    },
+    {
+      "name": "no new job or AI invocation on duplicate/read/denied retry",
+      "passed": true
+    }
+  ],
+  "actual_provider_calls": 0
+}

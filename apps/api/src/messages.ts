@@ -74,7 +74,7 @@ export async function messageActivity(query: Record<string, unknown>) {
       `status=${bind({ queued: "QUEUED", dlq: "DEAD_LETTERED", done: "DONE" }[state])}`,
     );
   if (query.mode) {
-    if (!["V0", "V1", "V2", "V3"].includes(String(query.mode)))
+    if (!["SYNC", "QUEUE"].includes(String(query.mode)))
       throw new LabError("INVALID_MODE", "Mode không hợp lệ.", false, 400);
     filters.push(`execution_mode=${bind(query.mode)}`);
   }
@@ -125,7 +125,7 @@ export async function messageActivity(query: Record<string, unknown>) {
       j.status,j.stage,j.created_at,j.published_at,j.archived_at,j.last_error->>'code' AS error_code,j.replay_generation,
       v.title AS video_title,v.canonical_url AS video_url,v.source AS video_source,
       (coalesce(a.has_open_attempt,false) AND j.lease_until>now() AND j.status='QUEUED') AS is_processing,
-      CASE WHEN j.status='DONE' THEN 'done' WHEN j.status='DEAD_LETTERED' THEN 'attention' WHEN j.stage='RETRY_WAIT' THEN 'retrying' WHEN coalesce(a.has_open_attempt,false) AND j.lease_until>now() THEN 'processing' WHEN j.published_at IS NULL AND coalesce(a.attempt_count,0)=0 AND j.execution_mode<>'V0' THEN 'unconfirmed' ELSE 'waiting' END AS view_state,
+      CASE WHEN j.status='DONE' THEN 'done' WHEN j.status='DEAD_LETTERED' THEN 'attention' WHEN j.stage='RETRY_WAIT' THEN 'retrying' WHEN coalesce(a.has_open_attempt,false) AND j.lease_until>now() THEN 'processing' WHEN j.published_at IS NULL AND coalesce(a.attempt_count,0)=0 AND j.execution_mode<>'SYNC' THEN 'unconfirmed' ELSE 'waiting' END AS view_state,
       a.attempt_count,a.delivered_at,a.redelivered,e.confirmed_at,e.dlq_at,e.ack_at,e.summary_committed_at,r.replayed_at,
       greatest(j.updated_at,coalesce(e.last_event_at,j.created_at),coalesce(a.delivered_at,j.created_at),coalesce(r.replayed_at,j.created_at)) AS activity_at
     FROM jobs j

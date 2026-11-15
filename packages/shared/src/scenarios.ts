@@ -70,19 +70,16 @@ export const scenarios: Record<string, Scenario> = {
     goal: "Thiếu phụ đề là lỗi vĩnh viễn: báo rõ lý do và dừng.",
     steps: [
       step("Xử lý trực tiếp: trả lỗi thiếu phụ đề, không đưa qua hàng đợi.", 0),
-      step("Phiên bản V1: chỉ xử lý một lượt, không gọi AI.", 1),
-      step("Phiên bản V2: không tự thử lại lỗi thiếu phụ đề.", 2),
-      step("Phiên bản V3: vẫn giữ quy tắc dừng ngay.", 3),
+      step("Qua hàng đợi: chỉ xử lý một lượt, không gọi AI hoặc retry.", 1),
     ],
   },
   MODE_POLICY: {
-    goal: "Mỗi phiên bản tuân thủ đúng quy tắc thử lại và phục hồi.",
+    goal: "Chính sách hàng đợi giới hạn retry và cho xử lý lại khi đã gỡ lỗi.",
     steps: [
-      step("V1 dừng sau lỗi kiểm thử đầu tiên, không tự thử lại.", 0),
-      step("V1 không cho xử lý lại message lỗi.", 1),
+      step("Qua hàng đợi: thử tối đa bốn lượt rồi vào DLQ.", 0),
       step(
-        "Yêu cầu V3 bình thường gọi AI thật và không tự dừng tiến trình.",
-        2,
+        "Gỡ lỗi rồi chủ động gửi lại, giữ đúng message và một kết quả cuối cùng.",
+        1,
       ),
     ],
   },

@@ -27,7 +27,7 @@
     summary = "",
     selectedPerTab = { normal: "CUSTOM", demo: "B0" },
     drafts = {},
-    customMode = "V3";
+    customMode = "QUEUE";
   let historyKey = "",
     detailKey = "",
     servicesKey = "";
@@ -45,6 +45,16 @@
           hour12: false,
         })
       : "—";
+  const modeLabel = (v) => (v === "SYNC" ? "Đồng bộ" : "Qua hàng đợi");
+  const savedStateLabel = (state) =>
+    ({
+      DONE: "Hoàn thành",
+      DEAD_LETTERED: "Đã chuyển vào hàng đợi lỗi",
+      FAILED: "Đã dừng vì lỗi",
+      QUEUED: "Đang chờ hoặc xử lý",
+    })[state] ||
+    state ||
+    "—";
   function url() {
     const p = new URLSearchParams();
     if (view.tab === "demo") p.set("tab", "demo");
@@ -105,11 +115,12 @@
     $("case-note").textContent = c.note;
     $("version").value = id === "CUSTOM" ? customMode : c.mode;
     $("version").disabled = id !== "CUSTOM";
-    $("settings-version").textContent = $("version").value;
+    $("settings-version").textContent =
+      $("version").value === "SYNC" ? "Đồng bộ" : "Hàng đợi";
     $("version-note").textContent =
       id === "CUSTOM"
         ? "Dùng cho link của bạn ở cả hai tab."
-        : `Mẫu ${id} dùng ${c.mode}. Chọn Link của bạn để tự đổi phiên bản.`;
+        : `Mẫu ${id} dùng ${modeLabel(c.mode)}. Chọn Link của bạn để tự đổi cách xử lý.`;
     $("demo-inputs").hidden = !manualCase();
     if (prefill) {
       $("youtube-url").value = c.url;
@@ -196,13 +207,15 @@
       const js = r.jobs;
       if (js.length && js.every((j) => j.status === "DONE"))
         return ["Hoàn thành", ""];
-      if (js.some((j) => j.status === "DEAD_LETTERED"))
+      if (js.some((j) => ["FAILED", "DEAD_LETTERED"].includes(j.status)))
         return ["Có yêu cầu lỗi", "error"];
       if (r.error)
         return [
           r.error.code === "API_CONNECTION_LOST"
             ? "Kết nối bị gián đoạn"
-            : "Chưa gửi được",
+            : r.case_id === "INVALID_MESSAGE"
+              ? "Message không hợp lệ"
+              : "Chưa hoàn tất",
           "error",
         ];
       if (js.some((j) => j.stage === "RETRY_WAIT"))
@@ -211,7 +224,7 @@
     }
     if (r.jobs > 0 && r.done === r.jobs) return ["Hoàn thành", ""];
     if (r.failed > 0) return ["Có yêu cầu lỗi", "error"];
-    if (r.error) return ["Chưa gửi được", "error"];
+    if (r.error) return ["Chưa hoàn tất", "error"];
     return [r.jobs ? "Đang xử lý" : "Đang tiếp nhận", "waiting"];
   }
   function buttons() {
@@ -411,7 +424,9 @@
         item.video_title || "Video YouTube",
         "history-title",
       );
-      button.addEventListener("click", () => chooseRun(item.run_id));
+      if (item.run_id)
+        button.addEventListener("click", () => chooseRun(item.run_id));
+      else button.disabled = true;
       video.append(
         button,
         node(
@@ -483,7 +498,7 @@
     $("run-label").textContent =
       view.tab === "normal"
         ? "Ý CHÍNH TỪ PHỤ ĐỀ"
-        : `${catalog.find((c) => c.id === r.case_id)?.title || r.case_id} · ${r.execution_mode}`;
+        : `${catalog.find((c) => c.id === r.case_id)?.title || r.case_id} · ${modeLabel(r.execution_mode)}`;
     $("video-title").textContent = j?.video_title || "Video YouTube";
     $("video-link").textContent = r.youtube_url;
     $("video-link").href = r.youtube_url;
@@ -495,12 +510,14 @@
     $("run-status").textContent = status;
     $("run-status").className = "status " + cls;
     const error =
-      j && (j.status === "DEAD_LETTERED" || j.stage === "RETRY_WAIT")
+      j &&
+      (["FAILED", "DEAD_LETTERED"].includes(j.status) ||
+        j.stage === "RETRY_WAIT")
         ? j.last_error
         : r.error;
     $("run-error").hidden = !error;
     $("run-error").textContent = error
-      ? `${error.message || "Chưa thể hoàn tất yêu cầu."}${error.code ? " [" + error.code + "]" : ""}${j?.youtube_retry_at ? " Có thể truy cập YouTube lại từ " + time(j.youtube_retry_at) + "." : ""}`
+      ? `${j?.notice || error.message || "Chưa thể hoàn tất yêu cầu."}${error.code ? " [" + error.code + "]" : ""}`
       : "";
     $("clear-fault").hidden = !(r.case_id === "F4" && r.faults_enabled);
     $("fault-note").textContent = ["F2", "F4"].includes(r.case_id)
@@ -513,12 +530,16 @@
     for (const x of jobs) {
       const o = node(
         "option",
-        `Bản ${x.version} · ${x.status_label} · ${x.calls} lời gọi AI`,
+        `Bản ${x.version}${x.id === r.latest_job_id && x.summary ? " · Mới nhất" : ""} · ${time(x.summary_at || x.created_at)} · ${x.status_label}`,
       );
       o.value = x.id;
       $("selected-job").append(o);
     }
     $("selected-job").value = j?.id || "";
+    $("result-meta").textContent = j
+      ? `Bản ${j.version}${j.id === r.latest_job_id && j.summary ? " · Mới nhất đã hoàn thành" : ""} · Tạo: ${time(j.created_at)}${j.summary_at ? " · Hoàn thành: " + time(j.summary_at) + " · Sau " + Math.max(0, Math.round((new Date(j.summary_at) - new Date(j.created_at)) / 1000)) + " giây" : ""}`
+      : "";
+    $("view-latest").hidden = !j || j.id === r.latest_job_id;
     $("copy").hidden = !summary;
     $("summary-text").hidden = !summary;
     $("result-empty").hidden = !!summary;
@@ -537,6 +558,12 @@
     $("retry-job").dataset.jobId = j?.id || "";
     $("release-job").hidden = !jobHeld(j);
     $("release-job").dataset.jobId = j?.id || "";
+    $("redeliver-job").hidden = !(
+      view.tab === "demo" &&
+      r.case_id === "DUPLICATE" &&
+      j?.status === "DONE"
+    );
+    $("redeliver-job").dataset.jobId = j?.id || "";
     $("messages-panel").hidden = view.tab !== "demo";
     $("message-count").textContent = `${jobs.length} message/yêu cầu`;
     $("messages").replaceChildren();
@@ -547,7 +574,8 @@
       tr.append(
         node(
           "td",
-          x.message_id ? "…" + x.message_id.slice(-8) : "Xử lý trực tiếp",
+          `Bản ${x.version} · ` +
+            (x.message_id ? "…" + x.message_id.slice(-8) : "Đồng bộ"),
           "mono",
         ),
         node(
@@ -575,6 +603,131 @@
       li.append(node("time", time(e.at)), node("strong", e.text));
       if (e.description) li.append(node("p", e.description));
       $("story").append(li);
+    }
+    renderJobData(j, r);
+  }
+  function renderJobData(j, r) {
+    $("job-data").replaceChildren();
+    const fields = j
+      ? [
+          ["Công việc", j.id],
+          ["Message", j.message_id || "Không qua broker"],
+          ["Trạng thái", j.status_label],
+          ["Kết quả", j.summary ? "Đã có bản tóm tắt" : "Chưa có bản tóm tắt"],
+          [
+            "Lý do dừng",
+            j.status === "DONE"
+              ? "—"
+              : j.terminal_reason === "RETRIES_EXHAUSTED"
+                ? "Đã hết lượt thử lại"
+                : j.terminal_reason === "PERMANENT_ERROR"
+                  ? "Lỗi vĩnh viễn"
+                  : j.terminal_reason === "SYNC_FAILURE"
+                    ? "Đồng bộ gặp lỗi"
+                    : "—",
+          ],
+          ["Số lần gọi AI thật", j.calls],
+        ]
+      : [
+          ["Công việc", "Chưa xác định (message không hợp lệ)"],
+          ["Message", r.broker_events?.[0]?.message_id || "Đang chờ broker"],
+          ["Lý do", r.error?.message || "Đang tiếp nhận"],
+        ];
+    for (const [label, value] of fields)
+      $("job-data").append(node("dt", label), node("dd", value));
+    $("attempt-rows").replaceChildren();
+    $("attempt-count").textContent = `· ${j?.attempt_rows?.length || 0} lượt`;
+    for (const a of j?.attempt_rows || []) {
+      const tr = node("tr"),
+        decision = a.decision;
+      tr.append(
+        node(
+          "td",
+          a.result === "DUPLICATE"
+            ? "Nhận lại"
+            : `${a.turn_no}/${j.max_attempts || r.max_attempts}${a.replay_generation ? " · Sau gửi lại" : ""}`,
+        ),
+        node("td", a.worker_id === "api-v0" ? "API" : a.worker_id),
+        node("td", time(a.started_at)),
+        node(
+          "td",
+          a.result === "SUCCEEDED"
+            ? "Thành công"
+            : a.result === "DUPLICATE"
+              ? "Đã xong trước đó"
+              : a.result === "CRASHED"
+                ? "Tiến trình đã dừng"
+                : a.error_label || a.error_code || "Đang xử lý",
+        ),
+        node(
+          "td",
+          decision?.event === "RETRY_CONFIRMED"
+            ? `Đã hẹn thử lại sau ${decision.detail.delay_ms / 1000} giây`
+            : decision?.event === "DLQ_CONFIRMED"
+              ? "Đã chuyển vào hàng đợi lỗi"
+              : ["SUCCEEDED", "DUPLICATE"].includes(a.result)
+                ? "Xác nhận hoàn tất"
+                : "—",
+        ),
+      );
+      $("attempt-rows").append(tr);
+    }
+    $("call-rows").replaceChildren();
+    $("calls-count").textContent = `· ${j?.calls || 0}`;
+    $("calls-empty").textContent = j?.calls
+      ? ""
+      : "Chưa gọi AI thật. Lượt lỗi kiểm thử được ghi riêng trong diễn biến.";
+    for (const c of j?.call_rows || []) {
+      const tr = node("tr");
+      tr.append(
+        node("td", time(c.request_started_at)),
+        node("td", c.http_status || "Chưa có phản hồi"),
+        node(
+          "td",
+          c.outcome === "SUCCEEDED"
+            ? "Thành công"
+            : c.outcome === "FAILED"
+              ? "Không thành công"
+              : "Đang chờ kết quả",
+        ),
+      );
+      $("call-rows").append(tr);
+    }
+    const replay = j?.replays?.at(-1);
+    $("replay-details").hidden = !replay;
+    $("replay-rows").replaceChildren();
+    if (replay) {
+      const b = replay.before_state,
+        a = replay.after_state;
+      for (const [label, before, after] of [
+        ["Công việc", b?.job?.id, a?.job?.id],
+        ["Message", b?.job?.message_id, a?.job?.message_id],
+        [
+          "Trạng thái",
+          savedStateLabel(b?.job?.status),
+          a ? savedStateLabel(a.job?.status) : "Đang xử lý",
+        ],
+        [
+          "Bản tóm tắt",
+          b?.summary ? "Đã có" : "Chưa có",
+          a ? (a.summary ? "Đã có" : "Chưa có") : "Đang xử lý",
+        ],
+        ["Lượt xử lý", b?.attempts, a?.attempts],
+        ["Lời gọi AI thật", b?.calls, a?.calls],
+        [
+          "Ghi nhận lúc",
+          time(b?.captured_at),
+          a ? time(a.captured_at) : "Chưa hoàn tất",
+        ],
+      ]) {
+        const tr = node("tr");
+        tr.append(
+          node("td", label),
+          node("td", before ?? "—"),
+          node("td", after ?? "Đang xử lý"),
+        );
+        $("replay-rows").append(tr);
+      }
     }
   }
   async function load() {
@@ -613,7 +766,21 @@
       detail = d;
       renderServices();
       if (h) renderHistory(h);
-      if (messages) renderQueueMessages(messages.items);
+      if (messages)
+        renderQueueMessages([
+          ...messages.items,
+          ...messages.invalid_messages.map((m) => ({
+            ...m,
+            video_title: "Message không hợp lệ",
+            label: "Đã chuyển vào hàng đợi lỗi",
+            last_error: {
+              message:
+                m.error_code === "MISSING_JOB_ID"
+                  ? "Message thiếu job_id; không thử lại."
+                  : "Message sai cấu trúc; không thử lại.",
+            },
+          })),
+        ]);
       renderDetail();
     } catch (e) {
       notice(e.message);
@@ -694,7 +861,8 @@
   $("case").addEventListener("change", () => selectCase($("case").value));
   $("version").addEventListener("change", () => {
     customMode = $("version").value;
-    $("settings-version").textContent = customMode;
+    $("settings-version").textContent =
+      customMode === "SYNC" ? "Đồng bộ" : "Hàng đợi";
   });
   for (const id of ["queue-panel", "history-panel"])
     $(id).addEventListener("toggle", () => {
@@ -731,6 +899,32 @@
     detailKey = "";
     url();
     renderDetail();
+  });
+  $("view-latest").addEventListener("click", () => {
+    if (detail?.latest_run_id && detail.latest_run_id !== detail.id) {
+      chooseRun(detail.latest_run_id);
+      return;
+    }
+    view.job = null;
+    detailKey = "";
+    url();
+    renderDetail();
+  });
+  $("redeliver-job").addEventListener("click", async () => {
+    const button = $("redeliver-job");
+    button.disabled = true;
+    try {
+      const r = await api(
+        `/api/workspace/jobs/${button.dataset.jobId}/redeliver`,
+        {},
+      );
+      notice(r.message);
+      await load();
+    } catch (e) {
+      notice(e.message);
+    } finally {
+      button.disabled = false;
+    }
   });
   $("clear-fault").addEventListener("click", async () => {
     try {

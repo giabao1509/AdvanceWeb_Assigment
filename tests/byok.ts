@@ -18,7 +18,7 @@ try {
   })!;
   const job = await createJob(
     id,
-    "V3",
+    "QUEUE",
     "real",
     { language: "vi", length: "short" },
     undefined,

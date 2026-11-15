@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "Isolated real RabbitMQ vhost and PostgreSQL; controlled faults and seeded completed result, no external AI or YouTube",
+  "checks": [
+    "429/503 classified transient; controlled provider faults pass through real retry queues at 1/3/9 seconds, then DLQ after four turns",
+    "Real PostgreSQL 40P01 deadlock is rolled back and retried through the broker; subsequent controlled 503 turns exhaust safely",
+    "V9 known no-audio fixture reaches DLQ immediately, without retry or AI",
+    "Concurrent duplicate deliveries of a DONE job are logged and ACKed, retaining one summary and making zero AI calls",
+    "Message missing job_id is confirmed in DLQ, audited without fake job or secret payload, and never retried",
+    "Synchronous failure is FAILED without a message or DLQ delivery",
+    "Exactly five expected DLQ messages; no dropped malformed message and no duplicate/synchronous message in DLQ",
+    "Unconfirmed retry publish leaves the original unacked; redelivery resumes the saved handoff without consuming another processing turn",
+    "A stale worker cannot overwrite the new owner with a retry or DLQ decision"
+  ],
+  "paid_calls": 0,
+  "fixtures_cleaned": true
+}

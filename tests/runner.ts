@@ -19,7 +19,7 @@ const cases: Record<
   { mode: string; run: (e: Evidence) => Promise<void> }
 > = {
   H0: {
-    mode: "V1",
+    mode: "QUEUE",
     run: async (e) => {
       await faults(e.run_id);
       const response = await submit(e.run_id);
@@ -78,7 +78,7 @@ const cases: Record<
     },
   },
   H1: {
-    mode: "V1",
+    mode: "QUEUE",
     run: async (e) => {
       await faults(e.run_id);
       const responses = await Promise.all(
@@ -157,12 +157,12 @@ const cases: Record<
     },
   },
   F7: {
-    mode: "V1",
+    mode: "QUEUE",
     run: async (e) => {
       const id = await video(`V7-${e.run_id}`);
       await faults(e.run_id, { wait_for_newer_version: true });
-      const first = await submit(e.run_id, "V1", id),
-        second = await submit(e.run_id, "V1", id);
+      const first = await submit(e.run_id, "QUEUE", id),
+        second = await submit(e.run_id, "QUEUE", id);
       e.ids = [first.body.job_id, second.body.job_id];
       await done(e.ids[1]);
       const interim = await request(`/videos/${id}/summary`);
@@ -200,12 +200,12 @@ const cases: Record<
   },
 };
 cases.F2 = {
-  mode: "V2",
+  mode: "QUEUE",
   run: async (e) => {
     await faults(e.run_id, {
       statuses: [429, e.case_id === "F2_MIXED" ? 503 : 429, 200],
     });
-    const response = await submit(e.run_id, "V2");
+    const response = await submit(e.run_id, "QUEUE");
     e.ids = [response.body.job_id];
     await done(e.ids[0]);
     const db = await dbSnapshot(e.ids),
@@ -267,11 +267,11 @@ cases.F2 = {
     );
   },
 };
-cases.F3 = {
-  mode: "V2",
+cases.V9 = {
+  mode: "QUEUE",
   run: async (e) => {
     await faults(e.run_id);
-    const r = await submit(e.run_id, "V2", "V9");
+    const r = await submit(e.run_id, "QUEUE", "V9");
     e.ids = [r.body.job_id];
     await until(
       () => dbSnapshot(e.ids),
@@ -318,11 +318,62 @@ cases.F3 = {
     );
   },
 };
+cases.F3 = {
+  mode: "QUEUE",
+  run: async (e) => {
+    await faults(e.run_id);
+    const r = await submit(e.run_id, "QUEUE", "V_NO_TRANSCRIPT");
+    e.ids = [r.body.job_id];
+    await until(
+      () => dbSnapshot(e.ids),
+      (d) =>
+        d.jobs[0].stage === "DEAD_LETTERED" &&
+        d.events.some((x) => x.event === "ACK_SENT"),
+    );
+    const db = await dbSnapshot(e.ids),
+      calls = await providerSnapshot(e.ids),
+      messages = (await dlqMessages()).filter(
+        (m) => m.message_id === r.body.message_id,
+      );
+    e.snapshots.dlq = messages;
+    e.expected = {
+      attempt_count: 1,
+      llm_call_count: 0,
+      error_code: "NO_TRANSCRIPT",
+      dlq_message_count: 1,
+    };
+    e.actual = {
+      job_status: db.jobs[0].status,
+      attempt_count: db.attempts.length,
+      llm_call_count: calls.length,
+      dlq_message_count: messages.length,
+    };
+    e.assert(
+      "permanent NO_TRANSCRIPT without LLM",
+      db.attempts.length === 1 &&
+        db.attempts[0].result === "PERMANENT_ERROR" &&
+        db.attempts[0].error_code === "NO_TRANSCRIPT" &&
+        calls.length === 0,
+      [1, "NO_TRANSCRIPT", 0],
+      [db.attempts.length, db.attempts[0].error_code, calls.length],
+    );
+    e.assert(
+      "DLQ contains persistent message and error metadata",
+      messages.length === 1 &&
+        messages[0].persistent &&
+        messages[0].headers?.error_code === "NO_TRANSCRIPT" &&
+        messages[0].headers?.attempt_count === 1 &&
+        Boolean(messages[0].headers?.correlation_id),
+      true,
+      messages,
+    );
+  },
+};
 cases.F4 = {
-  mode: "V2",
+  mode: "QUEUE",
   run: async (e) => {
     await faults(e.run_id, { statuses: [503] });
-    const r = await submit(e.run_id, "V2");
+    const r = await submit(e.run_id, "QUEUE");
     e.ids = [r.body.job_id];
     await until(
       () => dbSnapshot(e.ids),
@@ -408,7 +459,7 @@ cases.F4 = {
   },
 };
 cases.NO_TRANSCRIPT = {
-  mode: "V2",
+  mode: "QUEUE",
   run: async (e) => {
     await faults(e.run_id);
     const synchronous = await request("/baseline/summaries", {
@@ -417,14 +468,14 @@ cases.NO_TRANSCRIPT = {
     });
     const inlineJob = (
       await pool.query(
-        "SELECT id FROM jobs WHERE test_run_id=$1 AND execution_mode='V0'",
+        "SELECT id FROM jobs WHERE test_run_id=$1 AND execution_mode='SYNC'",
         [e.run_id],
       )
     ).rows[0];
     e.ids.push(inlineJob.id);
     const inlineSnapshot = await dbSnapshot([inlineJob.id]);
     e.assert(
-      "V0: permanent NO_TRANSCRIPT returned synchronously without broker",
+      "SYNC: permanent NO_TRANSCRIPT returned synchronously without broker",
       synchronous.status === 422 &&
         synchronous.body.code === "NO_TRANSCRIPT" &&
         inlineSnapshot.attempts.length === 1 &&
@@ -436,7 +487,7 @@ cases.NO_TRANSCRIPT = {
         inlineSnapshot.attempts.length,
       ],
     );
-    for (const execution of ["V1", "V2", "V3"]) {
+    for (const execution of ["QUEUE"]) {
       await faults(e.run_id);
       const r = await submit(e.run_id, execution, "V_NO_TRANSCRIPT");
       e.ids.push(r.body.job_id);
@@ -460,65 +511,43 @@ cases.NO_TRANSCRIPT = {
       );
     }
     e.expected = { policy: "PermanentError(NO_TRANSCRIPT), no retry, no ASR" };
-    e.actual = { validated_modes: ["V0", "V1", "V2", "V3"] };
+    e.actual = { validated_modes: ["SYNC", "QUEUE"] };
   },
 };
 cases.MODE_POLICY = {
-  mode: "V1",
+  mode: "QUEUE",
   run: async (e) => {
     await faults(e.run_id, { statuses: [503] });
-    const failed = await submit(e.run_id, "V1");
+    const failed = await submit(e.run_id, "QUEUE");
     e.ids = [failed.body.job_id];
-    await until(
-      () => dbSnapshot(e.ids),
-      (d) =>
-        d.jobs[0].stage === "DEAD_LETTERED" &&
-        d.events.some((x) => x.event === "ACK_SENT"),
-    );
-    const db = await dbSnapshot(e.ids),
-      calls = await providerSnapshot(e.ids);
-    const replay = await request(
-      `/admin/dlq/${failed.body.message_id}/replay`,
-      { reason: "V1 should not expose replay" },
-    );
+    await done(e.ids[0]);
+    const db = await dbSnapshot(e.ids);
     e.assert(
-      "V1 injected failure terminates without provider call or retry",
-      db.attempts.length === 1 &&
-        calls.length === 0 &&
-        !db.events.some((x) => x.event === "RETRY_CONFIRMED"),
-      [1, 0, 0],
-      [
-        db.attempts.length,
-        calls.length,
-        db.events.filter((x) => x.event === "RETRY_CONFIRMED").length,
-      ],
-    );
-    e.assert(
-      "V1 replay not enabled",
-      replay.status === 409,
-      409,
-      replay.status,
+      "QUEUE uses four turns and three retries",
+      db.attempts.length === 4 &&
+        db.events.filter((x) => x.event === "RETRY_CONFIRMED").length === 3,
+      4,
+      db.attempts.length,
     );
     await faults(e.run_id, { statuses: [200] });
-    const healthy = await submit(e.run_id, "V3");
-    e.ids.push(healthy.body.job_id);
-    await done(healthy.body.job_id);
-    const safe = await dbSnapshot([healthy.body.job_id]);
-    e.assert(
-      "ordinary V3 request has no crash injection",
-      safe.jobs[0].status === "DONE" &&
-        !safe.events.some((x) => x.event === "CRASH_MARKER"),
-      true,
-      safe.jobs[0].status,
+    const replay = await request(
+      `/admin/dlq/${failed.body.message_id}/replay`,
+      { reason: "Policy check: clear transient fault" },
     );
-    e.expected = {
-      V1: "single attempt, no replay",
-      V3: "no crash for ordinary request",
-    };
+    await done(e.ids[0]);
+    const after = await dbSnapshot(e.ids);
+    e.assert(
+      "QUEUE replay retains job and completes",
+      replay.status === 200 &&
+        after.jobs[0].status === "DONE" &&
+        after.summaries.length === 1,
+      true,
+      after.jobs[0].status,
+    );
+    e.expected = { modes: ["SYNC", "QUEUE"], queue_retry: true };
     e.actual = {
-      V1_attempt_count: db.attempts.length,
-      V1_replay_http: replay.status,
-      V3_status: safe.jobs[0].status,
+      attempts: after.attempts.length,
+      status: after.jobs[0].status,
     };
   },
 };

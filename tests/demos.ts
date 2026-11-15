@@ -26,7 +26,7 @@ async function crash(e: Evidence, marker: string) {
   try {
     await faults(e.run_id);
     await docker(e, ["stop", "-t", "1", "worker-2"]);
-    const r = await submit(e.run_id, "V3", "V1", {
+    const r = await submit(e.run_id, "QUEUE", "QUEUE", {
       test_config: { crash_marker: marker },
     });
     if (r.status !== 202) throw new Error(`Submission ${r.status}`);
@@ -161,7 +161,7 @@ async function f6(e: Evidence) {
     await docker(e, ["stop", "-t", "1", "worker-1", "worker-2"]);
     const accepted = [];
     for (let i = 0; i < 5; i++) {
-      const r = await submit(e.run_id, "V3");
+      const r = await submit(e.run_id, "QUEUE");
       if (r.status !== 202) throw new Error("Pending job not confirmed");
       accepted.push(r.body);
       e.ids.push(r.body.job_id);
@@ -172,7 +172,7 @@ async function f6(e: Evidence) {
     await inspect(e, "rabbitmq");
     await docker(e, ["stop", "-t", "2", "rabbitmq"]);
     await inspect(e, "rabbitmq");
-    const unavailable = await submit(e.run_id, "V3");
+    const unavailable = await submit(e.run_id, "QUEUE");
     const downJob = (
       await pool.query(
         "SELECT * FROM jobs WHERE test_run_id=$1 AND NOT(id=ANY($2::text[])) ORDER BY created_at DESC LIMIT 1",
@@ -222,7 +222,7 @@ async function f6(e: Evidence) {
       5,
       finished.summaries.length,
     );
-    const pendingRequest = submit(e.run_id, "V3", "V1", {
+    const pendingRequest = submit(e.run_id, "QUEUE", "QUEUE", {
       test_config: { crash_marker: "after_job_commit_before_publish" },
     }).catch((err) => ({
       status: 0,
@@ -309,7 +309,7 @@ try {
   const selected = process.argv.slice(2).filter((x) => x !== "--allow-paid");
   for (const name of selected.length ? selected : ["F1", "F5", "F6", "F8"]) {
     if (!cases[name]) throw new Error(`Unknown demo ${name}`);
-    const e = new Evidence(name, "V3");
+    const e = new Evidence(name, "QUEUE");
     let error;
     try {
       await workersReady();

@@ -1,10 +1,10 @@
 import { LabError } from "./errors.js";
 import type { Mode, Options } from "./types.js";
-export function mode(value: unknown, allowV0 = true): Mode {
-  const selected = value ?? process.env.DEFAULT_EXECUTION_MODE ?? "V3";
+export function mode(value: unknown, allowSync = true): Mode {
+  const selected = value ?? process.env.DEFAULT_EXECUTION_MODE ?? "QUEUE";
   if (
-    !["V0", "V1", "V2", "V3"].includes(String(selected)) ||
-    (!allowV0 && selected === "V0")
+    !["SYNC", "QUEUE"].includes(String(selected)) ||
+    (!allowSync && selected === "SYNC")
   )
     throw new LabError(
       "INVALID_MODE",

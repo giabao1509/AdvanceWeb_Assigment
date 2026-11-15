@@ -55,16 +55,55 @@ try {
     let d = await until(
       () => run(id),
       (r) =>
-        r.jobs?.length > 0 && r.jobs.every((j: any) => j.status !== "QUEUED"),
+        c === "INVALID_MESSAGE"
+          ? r.broker_events?.length > 0
+          : r.jobs?.length > 0 &&
+            r.jobs.every((j: any) => j.status !== "QUEUED"),
       900000,
     );
-    const expectedFailure = c === "F3" || c === "F4";
+    const expectedFailure = c === "F3" || c === "F4" || c === "V9";
     record(
       c + ": actual outcome matches input",
       d.jobs.every(
         (j: any) => j.status === (expectedFailure ? "DEAD_LETTERED" : "DONE"),
       ),
     );
+    if (c === "INVALID_MESSAGE")
+      record(
+        "missing job_id enters DLQ with a real broker audit and zero provider calls",
+        d.error?.code === "MISSING_JOB_ID" &&
+          d.calls === 0 &&
+          d.broker_events.length === 1,
+      );
+    if (c === "V9")
+      record(
+        "known V9 fixture fails permanently before provider",
+        d.jobs[0].last_error.code === "NO_AUDIO" &&
+          d.jobs[0].attempts === 1 &&
+          d.calls === 0,
+      );
+    if (c === "DEADLOCK")
+      record(
+        "actual SQL deadlock is retried before successful real generation",
+        d.jobs[0].attempt_rows[0].error_code === "DB_DEADLOCK" &&
+          d.jobs[0].attempts >= 2 &&
+          d.calls >= 1,
+      );
+    if (c === "DUPLICATE") {
+      const calls = d.calls;
+      await p.locator("#redeliver-job").waitFor();
+      await p.locator("#redeliver-job").click();
+      d = await until(
+        () => run(id),
+        (r) =>
+          r.jobs[0].attempt_rows.some((a: any) => a.result === "DUPLICATE"),
+        30000,
+      );
+      record(
+        "manual duplicate delivery makes no additional provider call or summary",
+        d.calls === calls && d.jobs.length === 1 && !!d.jobs[0].summary,
+      );
+    }
     if (c === "F3") {
       record(
         "F3: genuine missing captions never report missing audio",
@@ -115,7 +154,9 @@ try {
     if (c === "H1")
       record(
         "H1: all twenty actual requests complete",
-        d.jobs.length === 20 && d.calls === 20,
+        d.jobs.length === 20 &&
+          d.calls >= 20 &&
+          d.jobs.every((j: any) => !!j.summary),
       );
     if (c === "F7")
       record(
@@ -137,6 +178,9 @@ try {
       c + ": YouTube link is visible beside result",
       (await p.locator("#video-link").textContent()) === d.youtube_url,
     );
+    await p
+      .locator(`#history [data-run-id="${id}"]`)
+      .waitFor({ state: "attached" });
     record(
       c + ": automatically present in history",
       (await p.locator(`#history [data-run-id="${id}"]`).count()) === 1,

@@ -108,7 +108,7 @@ export async function evidenceRoutes(
       ]);
     return {
       captured_at: new Date().toISOString(),
-      application_version: "V3",
+      application_version: "QUEUE",
       health: dependencies.status === "fulfilled" ? dependencies.value : null,
       jobs: statuses.status === "fulfilled" ? statuses.value.rows : null,
       recent_jobs: recent.status === "fulfilled" ? recent.value.rows : [],

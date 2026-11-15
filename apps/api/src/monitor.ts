@@ -238,7 +238,7 @@ async function retryRule(job: Row, calls: Row[]) {
     return deny("Công việc cũ chỉ được giữ để tra cứu.");
   if (job.status !== "DEAD_LETTERED")
     return deny("Chỉ xử lý lại công việc đã dừng với lỗi.");
-  if (!["V2", "V3"].includes(job.execution_mode))
+  if (!["QUEUE"].includes(job.execution_mode))
     return deny("Phiên bản này không hỗ trợ xử lý lại.");
   if (job.last_error?.type !== "TransientError")
     return deny(

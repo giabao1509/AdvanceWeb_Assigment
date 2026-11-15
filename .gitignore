@@ -21,6 +21,7 @@ test-results/demo-ui/
 test-results/demo-controls/
 test-results/workspace/
 test-results/youtube-resilience/
+test-results/broker-policy/
 __pycache__/
 *.pyc
 !test-results/.gitkeep

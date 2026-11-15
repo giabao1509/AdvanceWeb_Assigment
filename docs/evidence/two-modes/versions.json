@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "Explicit offline DB fixtures and actual gateway/browser, no generated summary or external calls",
+  "checks": [
+    "DB read model picks highest completed version even when version 1 completed later",
+    "UI defaults to latest version and labels creation/completion dates and duration",
+    "Old versions remain selectable and one action returns to latest",
+    "Before/after replay uses saved database snapshots and preserves message/job IDs",
+    "Polling automatically selects a newly completed higher version without pinning the older result",
+    "Refresh creates no mutation; selected result remains latest and fits mobile"
+  ],
+  "paid_calls": 0,
+  "fixtures_cleaned": true
+}

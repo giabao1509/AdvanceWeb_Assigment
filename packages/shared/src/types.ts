@@ -1,4 +1,4 @@
-export type Mode = "V0" | "V1" | "V2" | "V3";
+export type Mode = "SYNC" | "QUEUE";
 export type Options = { language: "vi" | "en"; length: "short" | "detailed" };
 export type Job = {
   id: string;
@@ -7,7 +7,7 @@ export type Job = {
   version: number;
   execution_mode: Mode;
   provider_mode: "mock" | "real";
-  status: "QUEUED" | "DONE" | "DEAD_LETTERED";
+  status: "QUEUED" | "DONE" | "FAILED" | "DEAD_LETTERED";
   stage: string;
   options: Options;
   correlation_id: string;

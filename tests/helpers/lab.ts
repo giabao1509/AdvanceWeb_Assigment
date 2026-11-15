@@ -78,12 +78,12 @@ export async function video(id: string, audio = true) {
 }
 export async function submit(
   runId: string,
-  execution = "V1",
-  videoId = "V1",
+  execution = "QUEUE",
+  videoId = "QUEUE",
   extra = {},
 ) {
   requireRealRun();
-  if (["V1", "V7", "V9", "V_NO_TRANSCRIPT"].includes(videoId)) {
+  if (["QUEUE", "V7", "V9", "V_NO_TRANSCRIPT"].includes(videoId)) {
     const template = videoId;
     videoId = await video(`${runId}:${template}`, template !== "V9");
     if (template === "V_NO_TRANSCRIPT")

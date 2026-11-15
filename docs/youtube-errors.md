@@ -1,19 +1,19 @@
-# Lỗi khi lấy phụ đề YouTube
+# Lỗi YouTube và chính sách retry
 
-`OUTPUT_LIMIT` trước đây xảy ra vì lệnh xuất toàn bộ metadata, gồm hàng trăm bản phụ đề tự dịch. Video `9U1itR0Og_4` có đầu ra 11.662.550 byte, vượt giới hạn 8 MB. Bộ lấy mới dùng Python API của yt-dlp, chỉ xuất title/channel/duration và lựa chọn phụ đề; kiểm tra thật cùng video cho đầu ra 166 byte. Không tăng giới hạn để giữ JSON thừa. Chỉ tải một file VTT, tối đa 8 MB; không tải âm thanh/video hay dùng ASR. Transcript và thời lượng vẫn có giới hạn riêng.
+Ứng dụng chỉ dùng transcript/phụ đề. Không tải audio để ASR. Metadata được extract một lần, chỉ truyền title/channel/duration/lựa chọn phụ đề, rồi tải đúng một VTT. Giới hạn VTT 8 MB; vẫn kiểm tra thời lượng và độ dài transcript. Cách này tránh OUTPUT_LIMIT do xuất toàn bộ danh sách phụ đề tự dịch.
 
-`YOUTUBE_RATE_LIMITED` là phản hồi 429 từ YouTube, tách khỏi lỗi giới hạn của provider AI. Không đổi thành `NO_TRANSCRIPT` hoặc `NO_AUDIO`. Ứng dụng giảm truy cập theo ba cách:
+Phụ đề thật được cache chung 24 giờ theo YouTube ID/ngôn ngữ. Worker và xử lý đồng bộ dùng chung khóa PostgreSQL để giảm truy cập trùng. Cache hit không gia hạn tuổi dữ liệu. Không coi timeout, 403 hoặc 429 là bằng chứng video thiếu transcript.
 
-- Cache phụ đề thật 24 giờ theo ID video/ngôn ngữ, dùng chung cả những alias của case mẫu; dùng cache không gọi YouTube và không gia hạn tuổi cache.
-- Khóa PostgreSQL bảo đảm chỉ một lượt lấy mới giữa worker/V0; cách nhau ít nhất 3 giây sau khi lượt trước kết thúc. Metadata và caption dùng cùng một lần extract.
-- Sau 429, toàn hệ thống cùng chờ 60/120/240/480/960 giây nếu tiếp tục bị giới hạn; ưu tiên `Retry-After` dài hơn khi đọc được từ phản hồi. Cache sẵn có vẫn dùng được. Hết thời gian chờ không bảo đảm YouTube đã cho truy cập lại.
+| Lỗi | Xử lý |
+| --- | --- |
+| NO_TRANSCRIPT | Lỗi vĩnh viễn; không retry hoặc ASR. |
+| YouTube 429 | Lỗi tạm thời, cùng lịch 1/3/9 giây như các lỗi transient khác. |
+| Timeout/mạng tạm thời | Có thể retry theo cùng chính sách. |
+| Video private, bị gỡ, giới hạn quyền | Báo đúng nguyên nhân, không retry mù. |
+| Thiếu công cụ/lỗi chưa xác định | Báo mã cụ thể, không đổi thành NO_AUDIO/NO_TRANSCRIPT. |
 
-V2/V3 gửi message sang `summaries.retry.youtube` với thời gian chờ riêng. Đây là queue thứ 6; ba queue 1/3/9 giây vẫn phục vụ lỗi tạm thời thông thường và F2/F4. TTL là thời gian chờ tối thiểu; message ở sau trong queue có thể chờ lâu hơn. Giới hạn vẫn là 4 lượt mỗi generation; V1 không tự retry. Lỗi thiếu transcript vẫn là permanent, không retry.
+Qua hàng đợi: tối đa 4 lượt rồi DLQ. Đồng bộ: trả lỗi và ghi FAILED, không có message DLQ. Retry-After chỉ được ghi làm metadata chẩn đoán; không có retry.youtube/slow hoặc cooldown dài riêng theo provider.
 
-Giao diện hiện lỗi cả khi đang chờ retry, có thời điểm có thể truy cập lại. Nút replay của lần lỗi 429 bị ẩn trong thời gian chờ chung. Diễn biến cho biết lúc lấy YouTube thật, lúc dùng cache, queue và thời gian retry đã ghi nhận. Những lỗi đã lưu trước bản sửa giữ nguyên lịch sử; với `OUTPUT_LIMIT` cũ hãy gửi lại link thành yêu cầu mới. Không bấm gửi/replay liên tục khi YouTube đang giới hạn; nếu vẫn lỗi sau thời gian chờ, tạm dừng thử thêm.
+V9 không âm thanh là fixture đã xác nhận, khác với video YouTube không có transcript. Không suy luận âm thanh từ việc không tải được phụ đề.
 
-`.env` giờ chỉ cần key, model, base URL, API style, khóa mã hóa BYOK và quyền demo cục bộ. `BUILD_CA_FILE` hoặc cấu hình tùy chỉnh vẫn được giữ nếu đang dùng. `pnpm env:setup` bỏ biến mock/audio cũ và các biến trùng mặc định, giữ nguyên key/provider/token cùng giá trị override. Không tự sinh lại khóa mã hóa đã có. Giới hạn xử lý và địa chỉ local có mặc định trong code/Compose; chỉ thêm override khi cần.
-
-Kiểm tra: `pnpm test:youtube` chạy 7 kiểm tra Python offline trong worker và contract PostgreSQL/RabbitMQ trong vhost riêng. Không gọi YouTube/AI. Fixture DB và vhost được xóa sau khi chạy, cooldown kiểm tra được rollback. Các lần kiểm tra YouTube thật ở [evidence](evidence/youtube-resilience/validation.json) không thuộc test mặc định.
-
-Tham khảo chính thức: [nhúng yt-dlp bằng Python](https://github.com/yt-dlp/yt-dlp#embedding-yt-dlp), [FAQ về lỗi HTTP 429](https://github.com/yt-dlp/yt-dlp/wiki/FAQ).
+Lỗi OUTPUT_LIMIT cũ thuộc lịch sử bản trước. Bộ kiểm tra Python offline và canonical-cache contract nằm trong pnpm test:youtube; không gọi YouTube/AI thật.

@@ -40,7 +40,7 @@ export async function createJob(
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
         [
           randomUUID(),
-          executionMode === "V0" ? null : randomUUID(),
+          executionMode === "SYNC" ? null : randomUUID(),
           videoId,
           video.latest_version,
           executionMode,
@@ -91,6 +91,7 @@ export async function event(
       event: name,
       job_id: jobId,
       worker_id: worker,
+      processed_at: new Date().toISOString(),
       pid: process.pid,
       ...detail,
     }),

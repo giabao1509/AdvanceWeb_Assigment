@@ -513,6 +513,32 @@ body[data-tab="demo"] .reading-empty {
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
+.job-data {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 8px 16px;
+  font-size: 12px;
+  margin: 18px 0;
+}
+.job-data dt {
+  color: var(--muted);
+}
+.job-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.messages-panel > details {
+  margin: 16px 0;
+}
+.messages-panel > details[open] > summary {
+  margin-bottom: 10px;
+}
+.messages-panel .table-wrap {
+  max-height: 380px;
+}
+#result-meta {
+  overflow-wrap: anywhere;
+}
 .table-wrap {
   overflow: auto;
 }

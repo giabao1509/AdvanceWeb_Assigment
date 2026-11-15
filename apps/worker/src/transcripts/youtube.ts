@@ -58,7 +58,7 @@ async function loadTranscript(job: Job): Promise<Transcript> {
     );
   let locked = false;
   try {
-    // Cache recheck and extraction share a session lock across all workers and V0.
+    // Cache recheck and extraction share a session lock across all workers and synchronous requests.
     const deadline = Date.now() + 130_000;
     while (
       !(

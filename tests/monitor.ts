@@ -40,7 +40,7 @@ try {
   ]);
   const a = await createJob(
     fixture,
-    "V2",
+    "QUEUE",
     "real",
     { language: "vi", length: "short" },
     run1,
@@ -49,7 +49,7 @@ try {
   ids.push(a.id);
   const b = await createJob(
     fixture,
-    "V2",
+    "QUEUE",
     "real",
     { language: "vi", length: "short" },
     run2,

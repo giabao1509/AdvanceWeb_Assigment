@@ -9,7 +9,6 @@ export const queues = [
   "summaries.retry",
   "summaries.retry.3s",
   "summaries.retry.9s",
-  "summaries.retry.youtube",
 ];
 export async function openBroker() {
   const connection = await amqp.connect(config.rabbitUrl, {
@@ -34,7 +33,7 @@ export async function openBroker() {
     )[q];
     await channel.assertQueue(q, {
       durable: true,
-      ...(ttl || q === "summaries.retry.youtube"
+      ...(ttl
         ? {
             arguments: {
               ...(ttl ? { "x-message-ttl": ttl } : {}),

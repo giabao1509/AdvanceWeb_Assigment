@@ -57,15 +57,17 @@ try {
     );
     await recordYoutubeFailure(client, error);
     assert.equal(error.retryAfterMs, 180000);
-    await assert.rejects(
-      () => checkYoutubeAccess(client),
-      (e: unknown) =>
-        e instanceof LabError &&
-        e.code === "YOUTUBE_RATE_LIMITED" &&
-        (e.retryAfterMs || 0) > 170000,
+    await checkYoutubeAccess(client);
+    assert.equal(
+      (
+        await client.query(
+          "SELECT cooldown_until FROM youtube_access WHERE id=1",
+        )
+      ).rows[0].cooldown_until,
+      null,
     );
     checks.push(
-      "Shared cooldown rejects another fetch and respects Retry-After (rolled back)",
+      "YouTube 429 keeps Retry-After as metadata, without a provider-specific cooldown",
     );
   } finally {
     await client.query("ROLLBACK");
@@ -97,7 +99,7 @@ try {
     );
   const jobs = await Promise.all(
     videoIds.map((id) =>
-      createJob(id, "V3", "real", { language: "vi", length: "short" }, run),
+      createJob(id, "QUEUE", "real", { language: "vi", length: "short" }, run),
     ),
   );
   const captions = await Promise.all(jobs.map(getTranscript));
@@ -163,30 +165,21 @@ try {
       "contract-worker",
     );
   }
-  const long = await broker.channel.get("summaries.retry.youtube", {
-    noAck: false,
-  });
-  assert(long);
-  assert.equal(long.properties.expiration, "60000");
-  assert.equal(JSON.parse(long.content.toString()).job_id, jobs[0].id);
-  broker.channel.ack(long);
-  const normal = await broker.channel.get("summaries.retry", { noAck: false });
-  assert(normal);
-  assert.equal(normal.properties.expiration, undefined);
-  assert.equal(JSON.parse(normal.content.toString()).job_id, jobs[1].id);
-  broker.channel.ack(normal);
-  checks.push(
-    "Real publisher confirms YouTube retry in separate 60-second queue; demo retry still uses 1-second queue",
-  );
   const events = (
     await pool.query(
       "SELECT detail FROM process_events WHERE job_id=$1 AND event='RETRY_CONFIRMED'",
       [jobs[0].id],
     )
   ).rows;
-  assert.equal(events[0].detail.delay_ms, 60000);
-  assert.equal(events[0].detail.queue, "summaries.retry.youtube");
-  checks.push("Timeline records actual delayed queue and duration");
+  assert.equal(events[0].detail.delay_ms, 1000);
+  assert.equal(events[0].detail.queue, "summaries.retry");
+  assert.equal(
+    (await broker.channel.checkQueue("summaries.retry")).consumerCount,
+    0,
+  );
+  checks.push(
+    "YouTube and AI errors use the same 1/3/9-second queues; Retry-After does not override policy",
+  );
   assert.equal(
     Number(
       (

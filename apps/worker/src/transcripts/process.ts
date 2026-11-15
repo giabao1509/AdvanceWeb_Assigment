@@ -6,13 +6,11 @@ export function youtubeToolError(diagnostics: string) {
   if (/HTTP Error 429|Too Many Requests/i.test(diagnostics))
     return new LabError(
       "YOUTUBE_RATE_LIMITED",
-      "YouTube trả lỗi 429: đang giới hạn truy cập phụ đề. Hệ thống sẽ chờ trước khi thử lại nếu dùng V2/V3. Không cần gửi lại liên tục; đây không phải lỗi thiếu transcript.",
+      "YouTube trả lỗi 429 do giới hạn truy cập phụ đề. Đây không phải lỗi thiếu transcript.",
       true,
       503,
-      Math.max(
-        60000,
-        Number(diagnostics.match(/RETRY_AFTER_SECONDS=(\d+)/)?.[1] || 0) * 1000,
-      ),
+      Number(diagnostics.match(/RETRY_AFTER_SECONDS=(\d+)/)?.[1] || 0) * 1000 ||
+        undefined,
     );
   if (/CAPTION_SIZE_LIMIT/.test(diagnostics))
     return new LabError("TRANSCRIPT_LIMIT", "Bản phụ đề vượt giới hạn 8 MB.");

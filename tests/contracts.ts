@@ -27,18 +27,18 @@ try {
   const unauth = await fetch("http://127.0.0.1:3000/summaries", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ video_id: "V1" }),
+    body: JSON.stringify({ video_id: "QUEUE" }),
   });
   checks.push({
     name: "fixture creation protected from public request",
     passed: unauth.status === 403,
   });
   const v0 = await request("/summaries", {
-    video_id: "V1",
-    execution_mode: "V0",
+    video_id: "QUEUE",
+    execution_mode: "SYNC",
   });
   checks.push({
-    name: "broker contract rejects V0",
+    name: "broker contract rejects SYNC",
     passed: v0.status === 400,
   });
   const invalidKey = await request("/youtube/summaries", {
@@ -111,7 +111,7 @@ try {
   let mockInsertRejected = false;
   try {
     await pool.query(
-      "INSERT INTO jobs(id,message_id,video_id,version,execution_mode,provider_mode,options,correlation_id) VALUES($1,$2,$3,99999,'V1','mock',$4,$5)",
+      "INSERT INTO jobs(id,message_id,video_id,version,execution_mode,provider_mode,options,correlation_id) VALUES($1,$2,$3,99999,'QUEUE','mock',$4,$5)",
       [
         rejectedId,
         randomUUID(),
@@ -131,7 +131,7 @@ try {
   });
   const job = await createJob(
     fixture,
-    "V1",
+    "QUEUE",
     "real",
     { language: "vi", length: "short" },
     runId,
@@ -165,7 +165,7 @@ try {
   );
   const sibling = await createJob(
     fixture,
-    "V1",
+    "QUEUE",
     "real",
     { language: "vi", length: "short" },
     siblingRun,

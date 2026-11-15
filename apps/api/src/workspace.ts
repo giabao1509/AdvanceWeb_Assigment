@@ -16,8 +16,19 @@ import {
 } from "../../../packages/shared/src/workspace.js";
 import type { Job } from "../../../packages/shared/src/types.js";
 import { actionAccess } from "./lab.js";
-import { activityStatus, statusLabels, timeline } from "./presentation.js";
+import {
+  activityStatus,
+  statusLabels,
+  timeline,
+  humanError,
+} from "./presentation.js";
 import { replay } from "../../../packages/messaging/src/replay.js";
+import {
+  publish,
+  openBroker,
+  publishOn,
+} from "../../../packages/messaging/src/broker.js";
+import { retryPolicy } from "../../../packages/shared/src/retry-policy.js";
 type Row = Record<string, any>;
 export async function workspaceMessages(filter = "active") {
   if (!["active", "failed", "recent"].includes(filter))
@@ -30,11 +41,11 @@ export async function workspaceMessages(filter = "active") {
   const rows = (
     await pool.query(
       `SELECT j.id,j.message_id,j.test_run_id AS run_id,j.status,j.stage,j.published_at,j.updated_at,j.last_error,
-       v.title AS video_title,w.youtube_url,j.lease_until>now() AS is_processing,
+       v.title AS video_title,w.youtube_url,j.terminal_reason,j.lease_until>now() AS is_processing,
        EXISTS(SELECT 1 FROM processing_attempts a WHERE a.job_id=j.id) AS has_attempt,
        EXISTS(SELECT 1 FROM process_events e WHERE e.job_id=j.id AND e.event='DLQ_CONFIRMED') AS dlq_recorded
      FROM jobs j JOIN videos v ON v.id=j.video_id JOIN workspace_runs w ON w.id=j.test_run_id
-     WHERE j.archived_at IS NULL AND j.execution_mode<>'V0'
+     WHERE j.archived_at IS NULL AND j.execution_mode<>'SYNC'
        AND ($1='recent' OR ($1='active' AND j.status='QUEUED') OR ($1='failed' AND j.status='DEAD_LETTERED'))
      ORDER BY j.updated_at DESC,j.id LIMIT 30`,
       [filter],
@@ -42,6 +53,14 @@ export async function workspaceMessages(filter = "active") {
   ).rows;
   return {
     source: "recorded_activity",
+    invalid_messages:
+      filter === "active"
+        ? []
+        : (
+            await pool.query(
+              "SELECT message_id,job_id,error_code,created_at AS updated_at,decision,detail->>'run_id' AS run_id FROM broker_events WHERE decision='DLQ' AND archived_at IS NULL ORDER BY id DESC LIMIT 30",
+            )
+          ).rows,
     items: rows.map((j) => ({
       ...j,
       label:
@@ -64,7 +83,7 @@ export async function workspaceMessages(filter = "active") {
 export async function workspaceHistory(tab?: string) {
   return (
     await pool.query(
-      `SELECT w.*,v.title AS video_title,a.jobs,a.done,a.failed,a.latest_at,a.unpublished FROM workspace_runs w LEFT JOIN LATERAL(SELECT count(*)::int AS jobs,count(*) FILTER(WHERE status='DONE')::int AS done,count(*) FILTER(WHERE status='DEAD_LETTERED')::int AS failed,count(*) FILTER(WHERE published_at IS NULL AND execution_mode<>'V0')::int AS unpublished,max(updated_at) AS latest_at,max(video_id) AS video_id FROM jobs WHERE test_run_id=w.id) a ON true LEFT JOIN videos v ON v.id=a.video_id WHERE ($1::text IS NULL OR w.tab=$1) ORDER BY w.created_at DESC LIMIT 100`,
+      `SELECT w.*,v.title AS video_title,a.jobs,a.done,a.failed,a.latest_at,a.unpublished FROM workspace_runs w LEFT JOIN LATERAL(SELECT count(*)::int AS jobs,count(*) FILTER(WHERE status='DONE')::int AS done,count(*) FILTER(WHERE status IN ('FAILED','DEAD_LETTERED'))::int AS failed,count(*) FILTER(WHERE published_at IS NULL AND execution_mode<>'SYNC')::int AS unpublished,max(updated_at) AS latest_at,max(video_id) AS video_id FROM jobs WHERE test_run_id=w.id) a ON true LEFT JOIN videos v ON v.id=a.video_id WHERE ($1::text IS NULL OR w.tab=$1) ORDER BY w.created_at DESC LIMIT 100`,
       [tab || null],
     )
   ).rows;
@@ -77,14 +96,14 @@ export async function workspaceDetail(id: string) {
     throw new LabError("RUN_NOT_FOUND", "Không tìm thấy lần chạy.", false, 404);
   const jobs = (
     await pool.query(
-      `SELECT j.id,j.message_id,j.status,j.stage,j.version,j.execution_mode,j.video_id,j.created_at,j.updated_at,j.published_at,j.last_error,v.title AS video_title,v.canonical_url AS video_url,s.content AS summary,j.test_config->>'crash_marker' AS marker,j.test_config->>'pause_release' AS pause_release,(j.lease_until>now()) AS is_processing FROM jobs j JOIN videos v ON v.id=j.video_id LEFT JOIN summaries s ON s.job_id=j.id WHERE j.test_run_id=$1 ORDER BY j.version DESC,j.created_at DESC`,
+      `SELECT j.id,j.message_id,j.status,j.stage,j.version,j.execution_mode,j.video_id,j.created_at,j.updated_at,j.published_at,j.last_error,j.terminal_reason,j.retry_at,j.replay_generation,v.title AS video_title,v.canonical_url AS video_url,s.content AS summary,s.created_at AS summary_at,j.test_config->>'crash_marker' AS marker,j.test_config->>'pause_release' AS pause_release,(j.lease_until>now()) AS is_processing FROM jobs j JOIN videos v ON v.id=j.video_id LEFT JOIN summaries s ON s.job_id=j.id WHERE j.test_run_id=$1 ORDER BY j.version DESC,j.created_at DESC`,
       [id],
     )
   ).rows;
   const ids = jobs.map((j) => j.id);
   const [a, e, c, r, policy] = await Promise.all([
     pool.query(
-      "SELECT id,job_id,attempt_no,result,error_code,worker_id,redelivered,started_at,finished_at FROM processing_attempts WHERE job_id=ANY($1::text[]) ORDER BY id",
+      "SELECT id,job_id,attempt_no,replay_generation,result,error_code,worker_id,redelivered,started_at,finished_at FROM processing_attempts WHERE job_id=ANY($1::text[]) ORDER BY id",
       [ids],
     ),
     pool.query(
@@ -96,7 +115,7 @@ export async function workspaceDetail(id: string) {
       [ids],
     ),
     pool.query(
-      "SELECT id,job_id,outcome,triggered_at FROM replay_events WHERE job_id=ANY($1::text[]) ORDER BY id",
+      "SELECT id,job_id,outcome,triggered_at,before_state,after_state FROM replay_events WHERE job_id=ANY($1::text[]) ORDER BY id",
       [ids],
     ),
     pool.query("SELECT policy,max_real_calls FROM lab_runs WHERE run_id=$1", [
@@ -105,12 +124,8 @@ export async function workspaceDetail(id: string) {
   ]);
   const faultsEnabled =
     policy.rows[0]?.policy.statuses?.some((s: number) => s !== 200) || false;
-  const cooldownUntil = (
-    await pool.query(
-      "SELECT cooldown_until FROM youtube_access WHERE id=1 AND cooldown_until>now()",
-    )
-  ).rows[0]?.cooldown_until;
   for (const j of jobs) {
+    j.max_attempts = j.execution_mode === "SYNC" ? 1 : retryPolicy.maxAttempts;
     j.attempts = a.rows.filter((x) => x.job_id === j.id).length;
     j.state = activityStatus({ ...j, attempt_count: j.attempts });
     j.status_label = statusLabels[j.state];
@@ -126,20 +141,68 @@ export async function workspaceDetail(id: string) {
       boundary?.worker_id ||
       a.rows.filter((x) => x.job_id === j.id).at(-1)?.worker_id;
     j.marker_at = boundary?.created_at;
-    j.youtube_retry_at =
-      j.last_error?.code === "YOUTUBE_RATE_LIMITED" ? cooldownUntil : null;
+    j.youtube_retry_at = null;
+    j.attempt_rows = a.rows
+      .filter((x) => x.job_id === j.id)
+      .map((x) => ({
+        ...x,
+        error_label: x.error_code ? humanError(x.error_code) : null,
+        turn_no: a.rows.filter(
+          (y) =>
+            y.job_id === j.id &&
+            y.replay_generation === x.replay_generation &&
+            y.id <= x.id &&
+            y.result !== "DUPLICATE",
+        ).length,
+        decision:
+          e.rows.find(
+            (y) =>
+              y.job_id === j.id &&
+              y.detail?.attempt_id == x.id &&
+              ["RETRY_CONFIRMED", "DLQ_CONFIRMED"].includes(y.event),
+          ) || null,
+      }));
+    j.call_rows = c.rows.filter((x) => x.job_id === j.id);
+    j.replays = r.rows.filter((x) => x.job_id === j.id);
+    j.notice =
+      j.status === "DEAD_LETTERED"
+        ? j.terminal_reason === "RETRIES_EXHAUSTED"
+          ? `Đã hết ${j.attempt_rows.filter((x: any) => x.replay_generation === j.replay_generation && x.result !== "DUPLICATE").length} lượt xử lý. ${j.last_error?.message || ""} Message đã vào hàng đợi lỗi và không tự thử lại.`
+          : `${j.last_error?.message || "Lỗi đầu vào không thể tự khắc phục."} Đã chuyển vào hàng đợi lỗi; không thử lại.`
+        : j.status === "FAILED"
+          ? `${j.last_error?.message || "Không hoàn tất được yêu cầu."} Xử lý đồng bộ đã dừng; không có message trong DLQ.`
+          : j.stage === "RETRY_WAIT"
+            ? `${j.last_error?.message || "Lỗi tạm thời."} Đã lên lịch lượt tiếp theo; tối đa ${retryPolicy.maxAttempts} lượt mỗi chu kỳ.`
+            : null;
     j.can_retry =
       j.status === "DEAD_LETTERED" &&
       j.last_error?.type === "TransientError" &&
-      ["V2", "V3"].includes(j.execution_mode) &&
+      ["QUEUE"].includes(j.execution_mode) &&
       !faultsEnabled &&
       !j.youtube_retry_at &&
       j.calls < Number(process.env.MAX_LLM_CALLS_PER_JOB || 12) &&
       c.rows.length < (policy.rows[0]?.max_real_calls || 0);
   }
+  const latest = jobs[0]
+    ? (
+        await pool.query(
+          "SELECT s.job_id,j.test_run_id FROM summaries s JOIN jobs j ON j.id=s.job_id WHERE s.video_id=$1 AND j.status='DONE' ORDER BY s.version DESC LIMIT 1",
+          [jobs[0].video_id],
+        )
+      ).rows[0]
+    : null;
   return {
     ...run,
     jobs,
+    latest_job_id: latest?.job_id || jobs[0]?.id || null,
+    latest_run_id: latest?.test_run_id || id,
+    broker_events: (
+      await pool.query(
+        "SELECT id,message_id,job_id,decision,error_code,created_at FROM broker_events WHERE detail->>'run_id'=$1 ORDER BY id",
+        [id],
+      )
+    ).rows,
+    max_attempts: retryPolicy.maxAttempts,
     faults_enabled: faultsEnabled,
     calls: c.rows.length,
     story: jobs
@@ -150,7 +213,11 @@ export async function workspaceDetail(id: string) {
           e.rows.filter((x) => x.job_id === j.id),
           c.rows.filter((x) => x.job_id === j.id),
           r.rows.filter((x) => x.job_id === j.id),
-        ).map((x) => ({ ...x, job_id: j.id })),
+        ).map((x) => ({
+          ...x,
+          job_id: j.id,
+          text: `Bản ${j.version} · ${x.text}`,
+        })),
       )
       .sort(
         (a: Row, b: Row) => new Date(a.at).getTime() - new Date(b.at).getTime(),
@@ -252,6 +319,7 @@ export async function workspaceRoutes(
             ? [503, 503, 503, 503]
             : [200],
       ...(spec.id === "F7" ? { wait_for_newer_version: true } : {}),
+      ...(spec.id === "DEADLOCK" ? { deadlock_once: true } : {}),
     };
     const videoId = spec.id === "CUSTOM" ? `yt:${url.id}` : `workspace:${id}`;
     await transaction(async (c) => {
@@ -275,6 +343,29 @@ export async function workspaceRoutes(
     });
     const jobs: Job[] = [];
     try {
+      if (spec.id === "V9")
+        await pool.query(
+          "UPDATE videos SET has_audio=false,title='V9 · Đầu vào kiểm thử không có âm thanh' WHERE id=$1",
+          [videoId],
+        );
+      if (spec.id === "INVALID_MESSAGE") {
+        const broker = await openBroker();
+        try {
+          await publishOn(
+            broker.channel,
+            "summaries",
+            { message_id: randomUUID(), run_id: id },
+            randomUUID(),
+          );
+        } finally {
+          await broker.connection.close();
+        }
+        await pool.query(
+          "UPDATE workspace_runs SET submission_state='ACCEPTED' WHERE id=$1",
+          [id],
+        );
+        return reply.code(202).send({ run_id: id, job_ids: [] });
+      }
       for (let i = 0; i < count; i++)
         jobs.push(
           await createJob(
@@ -287,14 +378,14 @@ export async function workspaceRoutes(
             credential,
           ),
         );
-      if (execution === "V0") await processing.inline(jobs[0]);
+      if (execution === "SYNC") await processing.inline(jobs[0]);
       else for (const job of jobs) await processing.enqueue(job);
       await pool.query(
         "UPDATE workspace_runs SET submission_state='ACCEPTED' WHERE id=$1",
         [id],
       );
       return reply
-        .code(execution === "V0" ? 200 : 202)
+        .code(execution === "SYNC" ? 200 : 202)
         .send({ run_id: id, job_ids: jobs.map((j) => j.id) });
     } catch (e) {
       const err =
@@ -313,6 +404,33 @@ export async function workspaceRoutes(
       return reply.code(err.status).send({ ...errorRecord(err), run_id: id });
     }
   });
+  app.post<{ Params: { id: string } }>(
+    "/api/workspace/jobs/:id/redeliver",
+    async (req) => {
+      actionAccess(req);
+      const job = (
+        await pool.query<Job>(
+          "SELECT j.* FROM jobs j JOIN workspace_runs w ON w.id=j.test_run_id WHERE j.id=$1 AND w.case_id='DUPLICATE' AND j.status='DONE' AND j.execution_mode='QUEUE'",
+          [req.params.id],
+        )
+      ).rows[0];
+      if (!job)
+        throw new LabError(
+          "REDELIVERY_NOT_ALLOWED",
+          "Chọn công việc đã hoàn thành của mẫu message trùng.",
+          false,
+          409,
+        );
+      await publish(job);
+      await event(job.id, "operator", "MANUAL_REDELIVERY", {
+        message_id: job.message_id,
+      });
+      return {
+        message:
+          "Đã gửi lại cùng message của job đã xong; worker sẽ ghi DUPLICATE rồi xác nhận.",
+      };
+    },
+  );
   app.post<{ Params: { id: string } }>(
     "/api/workspace/runs/:id/clear-fault",
     async (req) => {

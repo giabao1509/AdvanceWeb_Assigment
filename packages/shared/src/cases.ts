@@ -2,7 +2,7 @@ import { demoSteps } from "./demos.js";
 export const labCases = [
   {
     id: "B0",
-    mode: "V0",
+    mode: "SYNC",
     kind: "demo",
     title: "Xử lý trực tiếp",
     description: "Đo 5 yêu cầu xử lý trực tiếp bằng API thật.",
@@ -10,7 +10,7 @@ export const labCases = [
   },
   {
     id: "H0",
-    mode: "V1",
+    mode: "QUEUE",
     kind: "auto",
     title: "Gửi một yêu cầu",
     description:
@@ -18,7 +18,7 @@ export const labCases = [
   },
   {
     id: "H1",
-    mode: "V1",
+    mode: "QUEUE",
     kind: "auto",
     title: "Xử lý nhiều yêu cầu",
     description:
@@ -26,7 +26,7 @@ export const labCases = [
   },
   {
     id: "F2",
-    mode: "V2",
+    mode: "QUEUE",
     kind: "auto",
     title: "Tự thử lại khi dịch vụ bận",
     description:
@@ -34,7 +34,7 @@ export const labCases = [
   },
   {
     id: "F3",
-    mode: "V2",
+    mode: "QUEUE",
     kind: "auto",
     title: "Dừng ngay khi lỗi vĩnh viễn",
     description:
@@ -42,7 +42,7 @@ export const labCases = [
   },
   {
     id: "F4",
-    mode: "V2",
+    mode: "QUEUE",
     kind: "auto",
     title: "Thử đủ số lần rồi xử lý lại",
     description:
@@ -50,7 +50,7 @@ export const labCases = [
   },
   {
     id: "F7",
-    mode: "V1",
+    mode: "QUEUE",
     kind: "auto",
     title: "Giữ bản tóm tắt mới nhất",
     description:
@@ -58,23 +58,23 @@ export const labCases = [
   },
   {
     id: "NO_TRANSCRIPT",
-    mode: "V2",
+    mode: "QUEUE",
     kind: "auto",
     title: "Thông báo video thiếu phụ đề",
     description:
-      "Chèn lỗi đầu vào thiếu phụ đề trên V0–V3: báo NO_TRANSCRIPT rõ ràng, không thử lại và không gọi AI.",
+      "Kiểm tra lỗi thiếu phụ đề ở Đồng bộ và Qua hàng đợi: không thử lại và không gọi AI.",
   },
   {
     id: "MODE_POLICY",
-    mode: "V1",
+    mode: "QUEUE",
     kind: "auto",
-    title: "Kiểm tra quy tắc từng phiên bản",
+    title: "Kiểm tra chính sách hàng đợi",
     description:
-      "Chèn lỗi tạm thời ở V1 để kiểm tra không retry/replay. Yêu cầu V3 bình thường gọi API thật và không tự gây crash.",
+      "Kiểm tra bốn lượt xử lý và ba lần retry, rồi gỡ lỗi và xử lý lại đúng message.",
   },
   {
     id: "F2_MIXED",
-    mode: "V2",
+    mode: "QUEUE",
     kind: "auto",
     variant: true,
     title: "Biến thể: bận rồi lỗi dịch vụ",
@@ -83,7 +83,7 @@ export const labCases = [
   },
   {
     id: "F1",
-    mode: "V3",
+    mode: "QUEUE",
     kind: "demo",
     title: "Worker dừng trước khi gọi AI",
     description:
@@ -92,7 +92,7 @@ export const labCases = [
   },
   {
     id: "F5",
-    mode: "V3",
+    mode: "QUEUE",
     kind: "demo",
     title: "Worker dừng sau khi lưu kết quả",
     description:
@@ -101,7 +101,7 @@ export const labCases = [
   },
   {
     id: "F6",
-    mode: "V3",
+    mode: "QUEUE",
     kind: "demo",
     title: "Broker khởi động lại và khoảng trống publish",
     description:
@@ -110,7 +110,7 @@ export const labCases = [
   },
   {
     id: "F8",
-    mode: "V3",
+    mode: "QUEUE",
     kind: "demo",
     title: "Worker dừng sau khi AI trả lời",
     description:
