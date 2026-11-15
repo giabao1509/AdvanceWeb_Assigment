@@ -12,7 +12,7 @@ export const workspaceCases = [
   },
   {
     id: "B0",
-    tab: "normal",
+    tab: "demo",
     title: "B0 · Xử lý trực tiếp",
     mode: "V0",
     count: 1,
@@ -21,7 +21,7 @@ export const workspaceCases = [
   },
   {
     id: "H0",
-    tab: "normal",
+    tab: "demo",
     title: "H0 · Một yêu cầu qua hàng đợi",
     mode: "V1",
     count: 1,
@@ -30,7 +30,7 @@ export const workspaceCases = [
   },
   {
     id: "H1",
-    tab: "normal",
+    tab: "demo",
     title: "H1 · 20 yêu cầu",
     mode: "V1",
     count: 20,
@@ -39,7 +39,7 @@ export const workspaceCases = [
   },
   {
     id: "F2",
-    tab: "normal",
+    tab: "demo",
     title: "F2 · Thử lại khi dịch vụ bận",
     mode: "V2",
     count: 1,
@@ -48,7 +48,7 @@ export const workspaceCases = [
   },
   {
     id: "F3",
-    tab: "normal",
+    tab: "demo",
     title: "F3 · Video không có transcript",
     mode: "V2",
     count: 1,
@@ -57,7 +57,7 @@ export const workspaceCases = [
   },
   {
     id: "F4",
-    tab: "normal",
+    tab: "demo",
     title: "F4 · Hết lượt thử và xử lý lại",
     mode: "V2",
     count: 1,
@@ -66,7 +66,7 @@ export const workspaceCases = [
   },
   {
     id: "F7",
-    tab: "normal",
+    tab: "demo",
     title: "F7 · Hai phiên bản cùng video",
     mode: "V1",
     count: 2,

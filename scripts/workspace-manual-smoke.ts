@@ -190,7 +190,8 @@ try {
   await p.locator("#video-link").waitFor();
   record(
     "F6: summary UI and history still load with API down",
-    (await p.locator("#history").isVisible()) && (await fetch(base + "/")).ok,
+    (await p.locator("#history-panel").isVisible()) &&
+      (await fetch(base + "/")).ok,
   );
   await p.screenshot({ path: `${dir}/F6-api-stopped.png`, fullPage: true });
   await control(p, "api", true);

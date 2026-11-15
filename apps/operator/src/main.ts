@@ -6,9 +6,13 @@ import { migrate } from "../../../packages/database/src/migrate.js";
 import { event } from "../../../packages/database/src/jobs.js";
 import { config } from "../../../packages/shared/src/config.js";
 import { LabError } from "../../../packages/shared/src/errors.js";
-import { youtubeUrl } from "../../../packages/shared/src/validation.js";
+import { youtubeUrl, mode } from "../../../packages/shared/src/validation.js";
 import { workspaceCases } from "../../../packages/shared/src/workspace.js";
-import { workspaceHistory, workspaceDetail } from "../../api/src/workspace.js";
+import {
+  workspaceHistory,
+  workspaceDetail,
+  workspaceMessages,
+} from "../../api/src/workspace.js";
 import { actionAccess, start } from "../../api/src/lab.js";
 import { liveQueues } from "../../api/src/evidence.js";
 import { control, inspect, engine } from "./docker.js";
@@ -94,6 +98,10 @@ async function lease() {
   ).id;
 }
 app.get("/api/workspace/catalog", async () => workspaceCases);
+app.get<{ Querystring: { filter?: string } }>(
+  "/api/workspace/messages",
+  async (req) => workspaceMessages(req.query.filter),
+);
 app.get<{ Querystring: { tab?: string } }>(
   "/api/workspace/history",
   async (req) =>
@@ -333,10 +341,14 @@ app.all("/*", async (req, reply) => {
             [
               id,
               b.request_id,
-              spec.tab,
+              spec.id === "CUSTOM"
+                ? b.tab === "demo"
+                  ? "demo"
+                  : "normal"
+                : "demo",
               spec.id,
               url.canonical,
-              spec.mode,
+              spec.id === "CUSTOM" ? mode(b.execution_mode) : spec.mode,
               {
                 code: "API_UNAVAILABLE",
                 message:

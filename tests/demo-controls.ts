@@ -61,6 +61,7 @@ try {
     "page, history and controls remain available while API is stopped",
     (await fetch(base + "/")).ok &&
       (await fetch(base + "/api/workspace/history")).ok &&
+      (await fetch(base + "/api/workspace/messages?filter=active")).ok &&
       (await fetch(base + "/api/workspace/state")).ok,
   );
   const before = (await state()).actions.length;

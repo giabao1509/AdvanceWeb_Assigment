@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T19:53:03.714Z",
+  "checks": [
+    {
+      "name": "one page exposes exactly two primary tabs",
+      "passed": true
+    },
+    {
+      "name": "expected-behavior, save and run-all controls removed",
+      "passed": true
+    },
+    {
+      "name": "normal tab only offers user input and results",
+      "passed": true
+    },
+    {
+      "name": "shared version and API controls live in the header",
+      "passed": true
+    },
+    {
+      "name": "normal submission uses shared version and BYOK without demo inputs",
+      "passed": true
+    },
+    {
+      "name": "credential cleared and never stored",
+      "passed": true
+    },
+    {
+      "name": "all samples moved to demo",
+      "passed": true
+    },
+    {
+      "name": "missing transcript sample uses actual captionless video",
+      "passed": true
+    },
+    {
+      "name": "moving a sample does not introduce a crash marker",
+      "passed": true
+    },
+    {
+      "name": "settings are shared and custom mode restored",
+      "passed": true
+    },
+    {
+      "name": "H1 keeps its preset inputs in demo",
+      "passed": true
+    },
+    {
+      "name": "normal draft and shared mode survive a tab switch",
+      "passed": true
+    },
+    {
+      "name": "demo contains independent service buttons",
+      "passed": true
+    },
+    {
+      "name": "manual demo has no step runner",
+      "passed": true
+    },
+    {
+      "name": "message monitor and history are collapsed initially",
+      "passed": true
+    },
+    {
+      "name": "message monitor opens with a live queue count",
+      "passed": true
+    },
+    {
+      "name": "history opens the original YouTube link and saved result",
+      "passed": true
+    },
+    {
+      "name": "reload performs zero mutations",
+      "passed": true
+    },
+    {
+      "name": "normal fits mobile",
+      "passed": true
+    },
+    {
+      "name": "mobile keeps shared settings beside the brand",
+      "passed": true
+    },
+    {
+      "name": "shared settings fit the mobile viewport",
+      "passed": true
+    },
+    {
+      "name": "demo fits mobile",
+      "passed": true
+    },
+    {
+      "name": "no browser runtime errors",
+      "passed": true
+    }
+  ],
+  "issues": [],
+  "actual_provider_calls": 0
+}

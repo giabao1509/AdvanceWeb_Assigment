@@ -9,7 +9,8 @@
   const params = new URLSearchParams(location.search);
   const view = {
     tab: params.get("tab") === "demo" ? "demo" : "normal",
-    caseId: params.get("case") || "CUSTOM",
+    caseId:
+      params.get("case") || (params.get("tab") === "demo" ? "B0" : "CUSTOM"),
     run: params.get("run"),
     request: params.get("request"),
     job: params.get("job"),
@@ -24,7 +25,9 @@
     controlPending = false,
     revision = 0,
     summary = "",
-    selectedPerTab = { normal: "CUSTOM", demo: "F1" };
+    selectedPerTab = { normal: "CUSTOM", demo: "B0" },
+    drafts = {},
+    customMode = "V3";
   let historyKey = "",
     detailKey = "",
     servicesKey = "";
@@ -45,7 +48,8 @@
   function url() {
     const p = new URLSearchParams();
     if (view.tab === "demo") p.set("tab", "demo");
-    if (view.caseId !== "CUSTOM") p.set("case", view.caseId);
+    if (view.tab === "demo" || view.caseId !== "CUSTOM")
+      p.set("case", view.caseId);
     if (view.run) p.set("run", view.run);
     if (view.request) p.set("request", view.request);
     if (view.job) p.set("job", view.job);
@@ -86,6 +90,12 @@
       catalog.find((c) => c.tab === view.tab)
     );
   }
+  function manualCase() {
+    return (
+      view.tab === "demo" &&
+      (view.caseId === "CUSTOM" || "marker" in (caseSpec() || {}))
+    );
+  }
   function selectCase(id, prefill = true) {
     const c = catalog.find((c) => c.id === id);
     if (!c) return;
@@ -93,8 +103,14 @@
     selectedPerTab[view.tab] = id;
     $("case").value = id;
     $("case-note").textContent = c.note;
-    $("version").value = c.mode;
+    $("version").value = id === "CUSTOM" ? customMode : c.mode;
     $("version").disabled = id !== "CUSTOM";
+    $("settings-version").textContent = $("version").value;
+    $("version-note").textContent =
+      id === "CUSTOM"
+        ? "Dùng cho link của bạn ở cả hai tab."
+        : `Mẫu ${id} dùng ${c.mode}. Chọn Link của bạn để tự đổi phiên bản.`;
+    $("demo-inputs").hidden = !manualCase();
     if (prefill) {
       $("youtube-url").value = c.url;
       $("count").value = c.count;
@@ -104,6 +120,19 @@
     url();
   }
   function setTab(tab) {
+    if (tab === view.tab) return;
+    drafts[view.tab] = {
+      caseId: view.caseId,
+      run: view.run,
+      request: view.request,
+      job: view.job,
+      fields: Object.fromEntries(
+        ["youtube-url", "language", "length", "count", "marker"].map((id) => [
+          id,
+          $(id).value,
+        ]),
+      ),
+    };
     view.tab = tab;
     revision++;
     view.run = null;
@@ -112,34 +141,50 @@
     detail = null;
     detailKey = "";
     historyKey = "";
+    const draft = drafts[tab];
+    view.caseId = draft?.caseId || selectedPerTab[tab];
+    if (draft)
+      for (const key of ["run", "request", "job"]) view[key] = draft[key];
     renderTab();
+    if (draft)
+      for (const [id, value] of Object.entries(draft.fields))
+        $(id).value = value;
+    buttons();
     url();
     void load();
   }
   function renderTab() {
     const demo = view.tab === "demo";
+    document.body.dataset.tab = view.tab;
     $("normal-tab").setAttribute("aria-selected", String(!demo));
     $("demo-tab").setAttribute("aria-selected", String(demo));
-    $("demo-inputs").hidden = !demo;
+    $("case-picker").hidden = !demo;
     $("services-panel").hidden = !demo;
-    $("queue-strip").hidden = !demo;
+    $("queue-panel").hidden = !demo;
+    $("history-panel").hidden = !demo;
     $("section-eyebrow").textContent = demo
       ? "TỰ THAO TÁC · QUAN SÁT THỰC TẾ"
       : "YOUTUBE → Ý CHÍNH";
     $("section-title").textContent = demo
-      ? "Bạn điều khiển dịch vụ."
+      ? "Chọn mẫu, quan sát xử lý."
       : "Tóm tắt một video.";
     $("section-description").textContent = demo
-      ? "Chọn mẫu, gửi yêu cầu rồi tự dừng hoặc bật dịch vụ bên dưới."
+      ? "Chạy một mẫu hoặc dùng link riêng. Với mẫu dừng dịch vụ, bạn tự thao tác bên dưới."
       : "Dán link, chọn độ dài và đọc những ý chính từ phụ đề.";
+    $("empty-description").textContent = demo
+      ? "Chọn một mẫu để bắt đầu, hoặc mở lịch sử để xem lại kết quả. Bạn có thể mở phần theo dõi message bất cứ lúc nào."
+      : "Dán link YouTube bên trái. Bản tóm tắt sẽ hiện ở đây.";
     $("case").replaceChildren();
-    for (const c of catalog.filter((c) => c.tab === view.tab)) {
-      const o = node("option", c.title);
+    for (const c of catalog.filter((c) => demo || c.id === "CUSTOM")) {
+      const o = node(
+        "option",
+        c.id === "CUSTOM" && demo ? "Link của bạn · tự thiết lập" : c.title,
+      );
       o.value = c.id;
       $("case").append(o);
     }
     const wanted = catalog.find(
-      (c) => c.id === view.caseId && c.tab === view.tab,
+      (c) => c.id === view.caseId && (demo || c.id === "CUSTOM"),
     )
       ? view.caseId
       : selectedPerTab[view.tab];
@@ -174,7 +219,7 @@
     $("submit").disabled = busy;
     $("submit").textContent = busy
       ? "Đang gửi…"
-      : view.tab === "demo"
+      : manualCase()
         ? `Gửi ${$("count").value || 1} yêu cầu`
         : c?.id === "CUSTOM"
           ? "Tóm tắt video"
@@ -194,7 +239,7 @@
       (s) => s.service === "api",
     )?.running
       ? "API đang hoạt động"
-      : "API đang dừng · vẫn xem được lịch sử";
+      : "API đang dừng";
     const key = JSON.stringify([
       state.services,
       state.actions?.map((a) => [a.id, a.status]),
@@ -260,10 +305,10 @@
           .filter((x) => x.name.startsWith("summaries.retry"))
           .reduce((n, q) => n + (q.ready || 0), 0);
       for (const [label, value] of [
-        ["Chờ giao", main?.ready],
-        ["Đã giao, chưa xác nhận", main?.unacked],
+        ["Chờ bộ xử lý", main?.ready],
+        ["Bộ xử lý đang giữ", main?.unacked],
         ["Chờ thử lại", retry],
-        ["Trong DLQ", dlq?.ready],
+        ["Đã dừng vì lỗi", dlq?.ready],
       ]) {
         const item = node("span");
         item.append(
@@ -272,7 +317,10 @@
         );
         $("queue-strip").append(item);
       }
-    } else
+      $("queue-summary").textContent =
+        `· ${main?.ready ?? "—"} chờ · ${main?.unacked ?? "—"} đang xử lý · ${retry} chờ thử lại · ${dlq?.ready ?? "—"} lỗi`;
+    } else {
+      $("queue-summary").textContent = "· Chưa đọc được hàng đợi";
       $("queue-strip").append(
         node(
           "span",
@@ -282,6 +330,7 @@
             : "Chưa đọc được số message từ RabbitMQ.",
         ),
       );
+    }
     const failed = state.actions.find((a) => a.status === "FAILED");
     $("service-notice").textContent =
       state.actions[0]?.status === "RUNNING"
@@ -310,6 +359,9 @@
     }
   }
   function renderHistory(rows) {
+    $("history-count").textContent = rows.length
+      ? `· ${rows.length} lần gần đây`
+      : "";
     const key = JSON.stringify([rows, view.run]);
     if (key === historyKey) return;
     historyKey = key;
@@ -341,6 +393,40 @@
         if (e.target === tr && e.key === "Enter") chooseRun(r.id);
       });
       $("history").append(tr);
+    }
+  }
+  let queueKey = "";
+  function renderQueueMessages(items) {
+    const key = JSON.stringify(items);
+    if (key === queueKey) return;
+    queueKey = key;
+    $("queue-messages").replaceChildren();
+    $("queue-empty").hidden = items.length > 0;
+    for (const item of items) {
+      const tr = node("tr"),
+        video = node("td"),
+        state = node("td");
+      const button = node(
+        "button",
+        item.video_title || "Video YouTube",
+        "history-title",
+      );
+      button.addEventListener("click", () => chooseRun(item.run_id));
+      video.append(
+        button,
+        node(
+          "span",
+          item.message_id
+            ? "Message …" + item.message_id.slice(-8)
+            : "Chưa có message",
+          "history-url",
+        ),
+      );
+      state.append(node("span", item.label));
+      if (item.last_error?.message)
+        state.append(node("p", item.last_error.message, "hint"));
+      tr.append(video, state, node("td", clock(item.updated_at)));
+      $("queue-messages").append(tr);
     }
   }
   function chooseRun(id) {
@@ -395,12 +481,16 @@
         jobs[0];
     summary = j?.summary || "";
     $("run-label").textContent =
-      `${catalog.find((c) => c.id === r.case_id)?.title || r.case_id} · ${r.execution_mode}`;
+      view.tab === "normal"
+        ? "Ý CHÍNH TỪ PHỤ ĐỀ"
+        : `${catalog.find((c) => c.id === r.case_id)?.title || r.case_id} · ${r.execution_mode}`;
     $("video-title").textContent = j?.video_title || "Video YouTube";
     $("video-link").textContent = r.youtube_url;
     $("video-link").href = r.youtube_url;
     $("run-time").textContent =
-      `${time(r.created_at)} · Đã tự lưu${r.calls ? ` · ${r.calls} lời gọi AI thật` : ""}`;
+      `${time(r.created_at)}${view.tab === "demo" ? " · Đã tự lưu" : ""}${r.calls ? ` · ${r.calls} lời gọi AI thật` : ""}`;
+    $("run-actions").hidden = view.tab !== "demo";
+    $("message-actions").hidden = view.tab !== "demo";
     const [status, cls] = runStatus(r);
     $("run-status").textContent = status;
     $("run-status").className = "status " + cls;
@@ -495,12 +585,13 @@
     loading = true;
     const gen = revision;
     try {
-      const [s, h] = await Promise.all([
+      const demo = view.tab === "demo";
+      const [s, h, messages] = await Promise.all([
         api("/api/workspace/state"),
-        api(
-          "/api/workspace/history" +
-            (view.tab === "normal" ? "?tab=normal" : ""),
-        ),
+        demo && $("history-panel").open ? api("/api/workspace/history") : null,
+        demo && $("queue-panel").open
+          ? api("/api/workspace/messages?filter=" + $("message-filter").value)
+          : null,
       ]);
       if (gen !== revision) return;
       state = s;
@@ -521,7 +612,8 @@
       if (gen !== revision) return;
       detail = d;
       renderServices();
-      renderHistory(h);
+      if (h) renderHistory(h);
+      if (messages) renderQueueMessages(messages.items);
       renderDetail();
     } catch (e) {
       notice(e.message);
@@ -551,12 +643,13 @@
     const requestId = crypto.randomUUID(),
       snapshot = {
         request_id: requestId,
+        tab: view.tab,
         case_id: view.caseId,
         youtube_url: $("youtube-url").value,
         execution_mode: $("version").value,
         options: { language: $("language").value, length: $("length").value },
         max_real_calls: Number($("budget").value),
-        ...(view.tab === "demo"
+        ...(manualCase()
           ? { marker: $("marker").value, count: Number($("count").value) }
           : {}),
         llm: llmInput(),
@@ -571,7 +664,7 @@
     url();
     renderDetail();
     try {
-      if (view.tab === "demo") await api("/api/services/claim", {});
+      if (manualCase()) await api("/api/services/claim", {});
       const result = await api("/api/workspace/runs", snapshot);
       if (view.request === requestId) {
         view.run = result.run_id;
@@ -599,6 +692,28 @@
   $("normal-tab").addEventListener("click", () => setTab("normal"));
   $("demo-tab").addEventListener("click", () => setTab("demo"));
   $("case").addEventListener("change", () => selectCase($("case").value));
+  $("version").addEventListener("change", () => {
+    customMode = $("version").value;
+    $("settings-version").textContent = customMode;
+  });
+  for (const id of ["queue-panel", "history-panel"])
+    $(id).addEventListener("toggle", () => {
+      if ($(id).open) void load();
+    });
+  $("message-filter").addEventListener("change", () => void load());
+  document.addEventListener(
+    "invalid",
+    (event) => {
+      if ($("settings").contains(event.target)) $("settings").open = true;
+    },
+    true,
+  );
+  document.addEventListener("click", (event) => {
+    if (!$("settings").contains(event.target)) $("settings").open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") $("settings").open = false;
+  });
   $("count").addEventListener("input", buttons);
   $("marker").addEventListener("change", () => {
     if ($("marker").value === "after_job_commit_before_publish")
@@ -699,6 +814,7 @@
   void api("/api/workspace/catalog")
     .then((c) => {
       catalog = c;
+      if (view.caseId !== "CUSTOM") view.tab = "demo";
       renderTab();
       void load();
     })

@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "created_at": "2026-11-15T19:52:59.650Z",
+  "scope": "offline read-model fixtures and actual broker archival, no generation or synthetic PASS evidence",
+  "checks": [
+    {
+      "name": "lists a tracked message with a natural state and video title",
+      "passed": true
+    },
+    {
+      "name": "scope counts and filters refer to the selected run",
+      "passed": true
+    },
+    {
+      "name": "finds messages by video title",
+      "passed": true
+    },
+    {
+      "name": "rejects invalid status and case filters",
+      "passed": true
+    },
+    {
+      "name": "a run with no recorded assertions never appears as PASS",
+      "passed": true
+    },
+    {
+      "name": "retry requires the local-action header",
+      "passed": true
+    },
+    {
+      "name": "permanent caption failure has a human explanation and no retry action",
+      "passed": true
+    },
+    {
+      "name": "permanent failures cannot be retried through the manager",
+      "passed": true
+    },
+    {
+      "name": "archiving one run acknowledges only that run delivery",
+      "passed": true
+    },
+    {
+      "name": "archiving preserves job status and leaves other runs visible",
+      "passed": true
+    },
+    {
+      "name": "archived rows stay searchable in history",
+      "passed": true
+    },
+    {
+      "name": "GET views do not create provider calls",
+      "passed": true
+    },
+    {
+      "name": "fixture cleanup succeeds before removing audit rows",
+      "passed": true
+    }
+  ],
+  "provider_calls": 0
+}

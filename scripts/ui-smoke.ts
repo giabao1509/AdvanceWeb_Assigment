@@ -21,16 +21,19 @@ try {
     (await p.locator("#expected-view,#cleanup,#run-all,#demo-next").count()) ===
       0,
   );
-  await p.locator("#case").selectOption("F3");
   record(
-    "missing transcript sample uses actual captionless video",
-    (await p.locator("#youtube-url").inputValue()).includes("aqz-KE-bpKQ") &&
-      !(await p.locator("#case-note").textContent())!.includes(
-        "không có âm thanh",
-      ),
+    "normal tab only offers user input and results",
+    !(await p.locator("#case-picker").isVisible()) &&
+      !(await p.locator("#history-panel").isVisible()) &&
+      !(await p.locator("#queue-panel").isVisible()),
   );
-  await p.locator("#case").selectOption("CUSTOM");
+  record(
+    "shared version and API controls live in the header",
+    (await p.locator("header #settings").count()) === 1 &&
+      !(await p.locator("#settings").getAttribute("open")),
+  );
   await p.locator("#settings > summary").click();
+  await p.locator("#version").selectOption("V0");
   await p.locator("#credential-source").selectOption("user");
   await p
     .locator("#provider-preset option")
@@ -54,8 +57,13 @@ try {
   await p.locator("#submit").click();
   await p.locator("#notice").waitFor({ state: "visible" });
   record(
-    "BYOK is per request and protocol selection survives",
-    body.llm.api_key === "offline-key-for-contract" &&
+    "normal submission uses shared version and BYOK without demo inputs",
+    body.case_id === "CUSTOM" &&
+      body.tab === "normal" &&
+      body.execution_mode === "V0" &&
+      body.count === undefined &&
+      body.marker === undefined &&
+      body.llm.api_key === "offline-key-for-contract" &&
       body.llm.api_style === "chat_completions",
   );
   record(
@@ -67,6 +75,59 @@ try {
           !JSON.stringify(sessionStorage).includes("offline-key-for-contract"),
       )),
   );
+  await p.locator("#demo-tab").click();
+  const caseIds = await p
+    .locator("#case option")
+    .evaluateAll((options) =>
+      options.map((o) => (o as HTMLOptionElement).value),
+    );
+  record(
+    "all samples moved to demo",
+    ["B0", "H0", "H1", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"].every(
+      (id) => caseIds.includes(id),
+    ),
+  );
+  await p.locator("#case").selectOption("F3");
+  record(
+    "missing transcript sample uses actual captionless video",
+    (await p.locator("#youtube-url").inputValue()).includes("aqz-KE-bpKQ") &&
+      !(await p.locator("#case-note").textContent())!.includes(
+        "không có âm thanh",
+      ),
+  );
+  record(
+    "moving a sample does not introduce a crash marker",
+    !(await p.locator("#demo-inputs").isVisible()) &&
+      (await p.locator("#version").isDisabled()),
+  );
+  await p.locator("#case").selectOption("CUSTOM");
+  record(
+    "settings are shared and custom mode restored",
+    (await p.locator("#version").inputValue()) === "V0" &&
+      (await p.locator("#api-style").inputValue()) === "chat_completions" &&
+      (await p.locator("#credential-source").inputValue()) === "user",
+  );
+  await p.locator("#case").selectOption("H1");
+  await p.locator("#settings > summary").click();
+  await p.locator("#credential-source").selectOption("server");
+  await p.locator("#submit").click();
+  await p.locator("#notice").waitFor({ state: "visible" });
+  record(
+    "H1 keeps its preset inputs in demo",
+    body.case_id === "H1" &&
+      body.tab === "demo" &&
+      body.execution_mode === "V1" &&
+      body.count === undefined &&
+      body.marker === undefined &&
+      !(await p.locator("#demo-inputs").isVisible()),
+  );
+  await p.locator("#normal-tab").click();
+  record(
+    "normal draft and shared mode survive a tab switch",
+    (await p.locator("#youtube-url").inputValue()).includes("JnfBXjWm7hc") &&
+      (await p.locator("#version").inputValue()) === "V0" &&
+      !(await p.locator("#history-panel").isVisible()),
+  );
   await p.goto(base + "/?tab=demo");
   await p.locator('[data-service="api"]').waitFor();
   record(
@@ -77,6 +138,50 @@ try {
     "manual demo has no step runner",
     (await p.locator("#demo-next,#start-demo").count()) === 0,
   );
+  record(
+    "message monitor and history are collapsed initially",
+    !(await p
+      .locator("#queue-panel")
+      .evaluate((e) => (e as HTMLDetailsElement).open)) &&
+      !(await p
+        .locator("#history-panel")
+        .evaluate((e) => (e as HTMLDetailsElement).open)),
+  );
+  await p.locator("#queue-panel > summary").click();
+  await p.waitForResponse(
+    (r) => r.url().includes("/api/workspace/messages?") && r.ok(),
+  );
+  record(
+    "message monitor opens with a live queue count",
+    (await p.locator("#queue-strip").isVisible()) &&
+      !!(await p.locator("#queue-summary").textContent()),
+  );
+  await p.locator("#history-panel > summary").click();
+  const historyResponse = await p.waitForResponse(
+    (r) => r.url().endsWith("/api/workspace/history") && r.ok(),
+  );
+  const savedRuns = await historyResponse.json();
+  await p.waitForFunction(
+    (count) =>
+      document.querySelectorAll("#history [data-run-id]").length === count,
+    savedRuns.length,
+  );
+  if (await p.locator("#history [data-run-id]").count()) {
+    await p.locator("#history [data-run-id]").first().click();
+    await p.locator("#video-link").waitFor();
+    record(
+      "history opens the original YouTube link and saved result",
+      (await p.locator("#video-link").getAttribute("href"))!.startsWith(
+        "https://www.youtube.com/watch?v=",
+      ),
+    );
+  }
+  await p.screenshot({
+    path: "test-results/ui/workspace-demo-expanded.png",
+    fullPage: true,
+  });
+  await p.locator("#queue-panel > summary").click();
+  await p.locator("#history-panel > summary").click();
   let posts = 0;
   p.on("request", (r) => {
     if (r.method() === "POST") posts++;
@@ -102,6 +207,26 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    if (tab === "normal") {
+      const brand = await p.locator(".brand").boundingBox(),
+        settings = await p.locator("#settings > summary").boundingBox();
+      record(
+        "mobile keeps shared settings beside the brand",
+        !!brand && !!settings && Math.abs(brand.y - settings.y) < 16,
+      );
+      await p.locator("#settings > summary").click();
+      record(
+        "shared settings fit the mobile viewport",
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await p.screenshot({
+        path: "test-results/ui/workspace-settings-mobile.png",
+        fullPage: true,
+      });
+      await p.keyboard.press("Escape");
+    }
     await p.screenshot({
       path: `test-results/ui/workspace-${tab}-mobile.png`,
       fullPage: true,

@@ -14,10 +14,117 @@
         <button id="normal-tab" aria-selected="true">Tóm tắt video</button
         ><button id="demo-tab" aria-selected="false">Demo & messages</button>
       </nav>
-      <span id="connection" class="connection">Đang kết nối…</span>
+      <div class="header-tools">
+        <span id="connection" class="connection">Đang kết nối…</span>
+        <details class="header-settings" id="settings">
+          <summary>
+            Phiên bản & API <span id="settings-version">V3</span>
+          </summary>
+          <div class="settings-popover">
+            <label
+              >Phiên bản xử lý<select id="version" form="summary-form">
+                <option>V0</option>
+                <option>V1</option>
+                <option>V2</option>
+                <option selected>V3</option>
+              </select></label
+            >
+            <p id="version-note" class="hint">
+              Dùng cho link của bạn ở cả hai tab.
+            </p>
+            <label
+              >Giới hạn lời gọi AI cho lần chạy<input
+                id="budget"
+                form="summary-form"
+                type="number"
+                min="1"
+                max="100"
+                value="40"
+            /></label>
+            <p class="hint">
+              Mỗi lời gọi có thể phát sinh phí. Video dài có thể cần nhiều lời
+              gọi.
+            </p>
+            <label
+              >Nguồn API key<select id="credential-source" form="summary-form">
+                <option value="server">Cấu hình mặc định của ứng dụng</option>
+                <option value="user">API key của tôi</option>
+              </select></label
+            >
+            <p id="default-provider" class="hint"></p>
+            <div id="byok-fields" hidden>
+              <label
+                >Nhà cung cấp<select
+                  id="provider-preset"
+                  form="summary-form"
+                ></select></label
+              ><label
+                >Base URL<input
+                  id="provider-url"
+                  form="summary-form"
+                  type="url"
+                  autocomplete="off" /></label
+              ><label
+                >API protocol<select id="api-style" form="summary-form">
+                  <option value="responses">Responses</option>
+                  <option value="chat_completions">Chat Completions</option>
+                </select></label
+              ><label
+                >Model<input
+                  id="provider-model"
+                  form="summary-form"
+                  maxlength="200"
+                  autocomplete="off" /></label
+              ><label
+                >API key<input
+                  id="provider-key"
+                  form="summary-form"
+                  type="password"
+                  maxlength="512"
+                  autocomplete="new-password"
+              /></label>
+              <p class="hint">
+                Key không lưu trong trình duyệt. Bản mã hóa trên server hết hạn
+                sau 24 giờ và được xóa khi hoàn thành.
+              </p>
+            </div>
+          </div>
+        </details>
+      </div>
     </header>
     <main>
       <div id="notice" class="notice" role="status" hidden></div>
+      <details id="queue-panel" class="fold-panel" hidden>
+        <summary>
+          Theo dõi message <span id="queue-summary" class="hint"></span>
+        </summary>
+        <div id="queue-strip" class="queue-strip"></div>
+        <div class="section-head">
+          <label for="message-filter">Xem yêu cầu</label>
+          <select id="message-filter">
+            <option value="active">Chờ hoặc đang xử lý</option>
+            <option value="failed">Đã gặp lỗi</option>
+            <option value="recent">Gần đây</option>
+          </select>
+        </div>
+        <p class="hint">
+          Số lượng bên trên lấy từ hàng đợi hiện tại. Bảng dưới là bước gần nhất
+          đã ghi nhận của từng yêu cầu, tự cập nhật khi bạn đang mở.
+        </p>
+        <div class="table-wrap message-watch">
+          <table>
+            <thead>
+              <tr>
+                <th>Video / message</th>
+                <th>Đang ở bước nào?</th>
+                <th>Cập nhật</th>
+              </tr>
+            </thead>
+            <tbody id="queue-messages"></tbody>
+          </table>
+        </div>
+        <p id="queue-empty" class="hint">Chưa có yêu cầu trong nhóm này.</p>
+      </details>
       <div class="layout">
         <section class="compose">
           <div class="section-title">
@@ -28,9 +135,11 @@
             </p>
           </div>
           <form id="summary-form">
-            <label for="case">Nội dung muốn chạy</label
-            ><select id="case"></select>
-            <p id="case-note" class="hint"></p>
+            <div id="case-picker" hidden>
+              <label for="case">Chọn một mẫu hoặc dùng link của bạn</label
+              ><select id="case"></select>
+              <p id="case-note" class="hint"></p>
+            </div>
             <label for="youtube-url">Link YouTube</label
             ><input
               id="youtube-url"
@@ -77,71 +186,11 @@
                   value="1"
               /></label>
             </div>
-            <details class="settings" id="settings">
-              <summary>Cấu hình xử lý & kết nối AI</summary>
-              <label
-                >Phiên bản xử lý<select id="version">
-                  <option>V0</option>
-                  <option>V1</option>
-                  <option>V2</option>
-                  <option selected>V3</option>
-                </select></label
-              >
-              <label
-                >Giới hạn lời gọi AI cho lần chạy<input
-                  id="budget"
-                  type="number"
-                  min="1"
-                  max="100"
-                  value="40"
-              /></label>
-              <p class="hint">
-                Mỗi lời gọi có thể phát sinh phí. Video dài có thể cần nhiều lời
-                gọi.
-              </p>
-              <label
-                >Nguồn API key<select id="credential-source">
-                  <option value="server">Cấu hình mặc định của ứng dụng</option>
-                  <option value="user">API key của tôi</option>
-                </select></label
-              >
-              <p id="default-provider" class="hint"></p>
-              <div id="byok-fields" hidden>
-                <label>Nhà cung cấp<select id="provider-preset"></select></label
-                ><label
-                  >Base URL<input
-                    id="provider-url"
-                    type="url"
-                    autocomplete="off" /></label
-                ><label
-                  >API protocol<select id="api-style">
-                    <option value="responses">Responses</option>
-                    <option value="chat_completions">Chat Completions</option>
-                  </select></label
-                ><label
-                  >Model<input
-                    id="provider-model"
-                    maxlength="200"
-                    autocomplete="off" /></label
-                ><label
-                  >API key<input
-                    id="provider-key"
-                    type="password"
-                    maxlength="512"
-                    autocomplete="new-password"
-                /></label>
-                <p class="hint">
-                  Key không lưu trong trình duyệt. Bản mã hóa trên server hết
-                  hạn sau 24 giờ và được xóa khi hoàn thành.
-                </p>
-              </div>
-            </details>
             <button id="submit" class="primary" type="submit">
               Tóm tắt video
             </button>
             <p class="fineprint">
-              Mọi lần chạy tự lưu vào lịch sử. Chỉ dùng transcript/phụ đề; không
-              chuyển âm thanh thành văn bản.
+              Chỉ dùng transcript/phụ đề; không chuyển âm thanh thành văn bản.
             </p>
           </form>
           <section id="services-panel" class="services-panel" hidden>
@@ -164,13 +213,11 @@
           </section>
         </section>
         <section class="reading">
-          <div id="queue-strip" class="queue-strip" hidden></div>
           <div id="reading-empty" class="reading-empty">
             <span class="empty-symbol">↗</span>
             <h2>Bắt đầu từ một đường link.</h2>
-            <p>
-              Kết quả sẽ hiện ở đây. Chọn một lần chạy trong lịch sử để đọc lại
-              bất cứ lúc nào.
+            <p id="empty-description">
+              Dán link YouTube bên trái. Bản tóm tắt sẽ hiện ở đây.
             </p>
           </div>
           <article id="run-panel" hidden>
@@ -203,11 +250,12 @@
             </div>
             <div id="result-empty" class="result-empty">Đang chờ kết quả…</div>
             <div id="summary-text" class="summary-text" hidden></div>
-            <div class="run-actions">
+            <div id="message-actions" class="run-actions">
               <button id="release-job" hidden>Tiếp tục xử lý</button
               ><button id="retry-job" hidden>Thử xử lý lại message</button>
             </div>
-            <section id="messages-panel" class="messages-panel" hidden>
+            <details id="messages-panel" class="messages-panel" hidden>
+              <summary>Message và diễn biến của lần chạy</summary>
               <div class="section-head">
                 <h3>Messages của lần chạy</h3>
                 <span id="message-count" class="hint"></span>
@@ -229,14 +277,16 @@
                 <summary>Diễn biến theo thời gian</summary>
                 <ol id="story" class="story"></ol>
               </details>
-            </section>
+            </details>
           </article>
         </section>
       </div>
-      <section class="history-section">
+      <details id="history-panel" class="history-section" hidden>
+        <summary>
+          Lịch sử lần chạy <span id="history-count" class="hint"></span>
+        </summary>
         <div class="section-head">
           <div>
-            <h2>Lịch sử lần chạy</h2>
             <p class="hint">
               Tự lưu ngay khi tiếp nhận, kể cả lần chạy gặp lỗi.
             </p>
@@ -256,10 +306,8 @@
             <tbody id="history"></tbody>
           </table>
         </div>
-        <p id="history-empty" class="hint">
-          Chưa có lần chạy nào trong tab này.
-        </p>
-      </section>
+        <p id="history-empty" class="hint">Chưa có lần chạy nào.</p>
+      </details>
     </main>
   </body>
 </html>

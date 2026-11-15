@@ -19,6 +19,48 @@ import { actionAccess } from "./lab.js";
 import { activityStatus, statusLabels, timeline } from "./presentation.js";
 import { replay } from "../../../packages/messaging/src/replay.js";
 type Row = Record<string, any>;
+export async function workspaceMessages(filter = "active") {
+  if (!["active", "failed", "recent"].includes(filter))
+    throw new LabError(
+      "INVALID_FILTER",
+      "Chọn nhóm yêu cầu hợp lệ.",
+      false,
+      400,
+    );
+  const rows = (
+    await pool.query(
+      `SELECT j.id,j.message_id,j.test_run_id AS run_id,j.status,j.stage,j.published_at,j.updated_at,j.last_error,
+       v.title AS video_title,w.youtube_url,j.lease_until>now() AS is_processing,
+       EXISTS(SELECT 1 FROM processing_attempts a WHERE a.job_id=j.id) AS has_attempt,
+       EXISTS(SELECT 1 FROM process_events e WHERE e.job_id=j.id AND e.event='DLQ_CONFIRMED') AS dlq_recorded
+     FROM jobs j JOIN videos v ON v.id=j.video_id JOIN workspace_runs w ON w.id=j.test_run_id
+     WHERE j.archived_at IS NULL AND j.execution_mode<>'V0'
+       AND ($1='recent' OR ($1='active' AND j.status='QUEUED') OR ($1='failed' AND j.status='DEAD_LETTERED'))
+     ORDER BY j.updated_at DESC,j.id LIMIT 30`,
+      [filter],
+    )
+  ).rows;
+  return {
+    source: "recorded_activity",
+    items: rows.map((j) => ({
+      ...j,
+      label:
+        j.status === "DONE"
+          ? "Đã hoàn thành"
+          : j.status === "DEAD_LETTERED"
+            ? j.dlq_recorded
+              ? "Đã chuyển vào hàng đợi lỗi"
+              : "Đã dừng vì lỗi"
+            : j.stage === "RETRY_WAIT"
+              ? "Đang chờ thử lại"
+              : j.is_processing
+                ? "Bộ xử lý đang làm việc"
+                : !j.published_at && !j.has_attempt
+                  ? "Đã lưu, chưa xác nhận gửi"
+                  : "Đang chờ bộ xử lý",
+    })),
+  };
+}
 export async function workspaceHistory(tab?: string) {
   return (
     await pool.query(
@@ -129,11 +171,14 @@ export async function workspaceRoutes(
     if (!spec)
       throw new LabError("INVALID_CASE", "Chọn ca mẫu hợp lệ.", false, 400);
     const url = youtubeUrl(b.youtube_url);
+    const tab =
+      spec.id === "CUSTOM" ? (b.tab === "demo" ? "demo" : "normal") : "demo";
+    const manual = (spec.id === "CUSTOM" && tab === "demo") || "marker" in spec;
     const execution = spec.id === "CUSTOM" ? mode(b.execution_mode) : spec.mode;
     const opts = options(b.options),
       credential = userLlm(b.llm);
     const cap = Number(b.max_real_calls ?? 40),
-      count = spec.tab === "demo" ? Number(b.count ?? spec.count) : spec.count;
+      count = manual ? Number(b.count ?? spec.count) : spec.count;
     if (
       !Number.isInteger(cap) ||
       cap < 1 ||
@@ -149,10 +194,9 @@ export async function workspaceRoutes(
         false,
         400,
       );
-    const marker =
-      spec.tab === "demo"
-        ? String(b.marker ?? ("marker" in spec ? spec.marker : ""))
-        : "";
+    const marker = manual
+      ? String(b.marker ?? ("marker" in spec ? spec.marker : ""))
+      : "";
     if (!workspaceMarkers.includes(marker))
       throw new LabError(
         "INVALID_MARKER",
@@ -192,7 +236,7 @@ export async function workspaceRoutes(
         false,
         409,
       );
-    if (spec.tab === "demo" && !lease)
+    if (manual && !lease)
       throw new LabError(
         "DEMO_LEASE_REQUIRED",
         "Mở quyền điều khiển demo trước khi gửi yêu cầu.",
@@ -217,7 +261,7 @@ export async function workspaceRoutes(
       );
       await c.query(
         "INSERT INTO workspace_runs(id,request_id,tab,case_id,youtube_url,execution_mode) VALUES($1,$2,$3,$4,$5,$6)",
-        [id, requestId, spec.tab, spec.id, url.canonical, execution],
+        [id, requestId, tab, spec.id, url.canonical, execution],
       );
       await c.query(
         "INSERT INTO videos(id,source,external_video_id,canonical_url) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO NOTHING",

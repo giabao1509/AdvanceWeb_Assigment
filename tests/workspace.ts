@@ -23,6 +23,16 @@ async function post(
   return { status: r.status, body: await r.json() };
 }
 try {
+  const catalog = await fetch(base + "/api/workspace/catalog").then((r) =>
+    r.json(),
+  );
+  record(
+    "only user link remains in normal catalog",
+    catalog.filter((c: any) => c.tab === "normal").length === 1 &&
+      catalog
+        .filter((c: any) => c.id !== "CUSTOM")
+        .every((c: any) => c.tab === "demo"),
+  );
   await transaction(async (c) => {
     await c.query(
       "INSERT INTO lab_runs(run_id,policy,max_real_calls) VALUES($1,$2,1)",
@@ -79,6 +89,25 @@ try {
     d.youtube_url.includes("aqz-KE-bpKQ") &&
       d.jobs[0].last_error.code === "NO_TRANSCRIPT" &&
       !d.jobs[0].can_retry,
+  );
+  const messages = await fetch(
+    base + "/api/workspace/messages?filter=failed",
+  ).then((r) => r.json());
+  record(
+    "message monitor uses recorded activity and shows the actual error",
+    messages.source === "recorded_activity" &&
+      messages.items.some(
+        (m: any) => m.id === job.id && m.last_error.code === "NO_TRANSCRIPT",
+      ),
+  );
+  record(
+    "message monitor never returns credential configuration",
+    !JSON.stringify(messages).includes("llm_config") &&
+      !JSON.stringify(messages).includes("ciphertext"),
+  );
+  record(
+    "message monitor rejects unknown filters",
+    (await fetch(base + "/api/workspace/messages?filter=wrong")).status === 400,
   );
   record(
     "credential material never enters workspace read models",

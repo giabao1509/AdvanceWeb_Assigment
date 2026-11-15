@@ -22,9 +22,9 @@ try {
   const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
   p.on("pageerror", (e) => issues.push(e.message));
   for (const c of cases) {
-    await p.goto(base);
+    await p.goto(c === "CUSTOM" ? base : base + "/?tab=demo");
     await p.locator("#case option").first().waitFor({ state: "attached" });
-    await p.locator("#case").selectOption(c);
+    if (c !== "CUSTOM") await p.locator("#case").selectOption(c);
     if (c === "CUSTOM")
       await p
         .locator("#youtube-url")
@@ -122,7 +122,11 @@ try {
         "F7: both real summaries retained and newest displayed",
         d.jobs.length === 2 && d.calls === 2 && d.jobs[0].version === 2,
       );
+    if (c === "CUSTOM") await p.locator("#demo-tab").click();
+    await p.locator("#history-panel > summary").click();
     await p.locator("#refresh").click();
+    if (c === "CUSTOM")
+      await p.locator(`#history [data-run-id="${id}"]`).click();
     await p.waitForFunction(
       (url) =>
         (document.getElementById("video-link") as HTMLAnchorElement)?.href ===

@@ -47,11 +47,11 @@ flowchart LR
 
 V0 trả `200` sau xử lý, không broker message/ACK. V1–V3 trả `202` sau mandatory routing + publisher confirm, sau đó polling. Giao diện khôi phục bằng Run/Request ID trong URL; refresh chỉ đọc, không gửi lại yêu cầu hoặc lệnh service.
 
-Tab **Tóm tắt video** có luồng nhập link chính và từng mẫu B0/H0/H1/F2/F3/F4/F7. Mẫu điền sẵn dữ liệu phù hợp; chọn mẫu chưa thực thi. F2/F4 chèn lỗi có nhãn trước provider, bước thành công gọi AI thật. F3 dùng video thực sự không có phụ đề ở lần kiểm tra gần nhất và đọc YouTube thật; không gán NO_AUDIO. H1 gửi 20 jobs, có thể phát sinh ít nhất 20 lời gọi AI. Xem [hướng dẫn](docs/dashboard.md).
+Tab **Tóm tắt video** chỉ nhận link của người dùng và hiển thị kết quả. Nút **Phiên bản & API** trên header dùng chung cho cả hai tab, gồm phiên bản, ngân sách gọi AI và kết nối mặc định/BYOK. Chọn mẫu sẽ dùng đúng phiên bản của mẫu; quay về link riêng khôi phục phiên bản đã chọn. Xem [hướng dẫn](docs/dashboard.md).
 
 Lịch sử tự ghi vào DB trước lời gọi AI, kể cả lần lỗi hoặc API dừng giữa chừng. Chọn một lần chạy để thấy link YouTube cạnh bản tóm tắt hoặc lỗi thực tế. Không có phần “Mong đợi”, nút chạy cả bộ hay nút lưu thủ công; xem [message và lịch sử](docs/message-viewer.md).
 
-Tab **Demo & messages** có F1/F5/F6/F8 và các nút **Dừng/Khởi động** cho API, RabbitMQ, hai worker. Bạn tự quyết định thao tác nào, lúc nào; không có trình chạy bước hoặc tự khởi động service sau lệnh dừng. **Khôi phục tất cả** chỉ chạy khi bạn bấm. Gateway giới hạn thao tác vào các container cố định của lab, không nhận lệnh shell tùy ý.
+Tab **Demo & messages** chứa toàn bộ mẫu B0/H0/H1/F1–F8, link riêng để tự thiết lập, phần **Theo dõi message** và **Lịch sử lần chạy** có thể đóng/mở. Chỉ chạy mẫu được chọn; F2/F4 chèn lỗi rõ ràng trước lời gọi AI thật, F3 đọc phụ đề thật, H1 vẫn gửi 20 jobs. Các nút **Dừng/Khởi động** cho API, RabbitMQ và hai worker do bạn tự bấm, không có trình chạy bước hoặc tự bật lại service. **Khôi phục tất cả** chỉ chạy khi bạn bấm. Gateway giới hạn thao tác vào các container cố định của lab, không nhận lệnh shell tùy ý.
 
 Worker claim job có lease và ghi attempt trước external call. Success commit summary + DONE + attempt trong transaction, sau đó ACK. `UNIQUE(job_id)` chặn summary trùng; job DONE được giao lại ghi DUPLICATE và không gọi LLM. Summary version cấp bằng atomic UPDATE trong transaction; current là version cao nhất DONE, độc lập thứ tự hoàn thành.
 

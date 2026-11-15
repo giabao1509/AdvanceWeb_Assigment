@@ -4,9 +4,11 @@ Mở <http://127.0.0.1:3000/>. Đường dẫn `/dashboard` cũ chuyển sang ta
 
 ## Tóm tắt video
 
-Chọn **Link của bạn**, nhập URL YouTube rồi bấm **Tóm tắt video**. Ngôn ngữ, độ dài và kết nối AI riêng vẫn dùng như bình thường. Cấu hình phiên bản V0–V3 và giới hạn lời gọi nằm trong phần thu gọn.
+Nhập URL YouTube rồi bấm **Tóm tắt video**. Tab này chỉ có link, ngôn ngữ/độ dài và kết quả, không hiện mẫu hoặc lịch sử. Các lần chạy vẫn tự lưu và xem lại trong tab Demo.
 
-Muốn chạy dữ liệu mẫu, chọn đúng một mẫu ở **Nội dung muốn chạy**. Link, phiên bản và số yêu cầu được điền theo mẫu; chọn mẫu chưa chạy hoặc gọi AI. Không có nút chạy cả bộ.
+Nút **Phiên bản & API** trên header dùng chung cho hai tab: chọn phiên bản, giới hạn lời gọi và kết nối AI mặc định hoặc key riêng. Chọn mẫu dùng phiên bản cố định của mẫu; chọn link riêng khôi phục phiên bản bạn đã chọn trước đó. Key riêng chỉ giữ trong bộ nhớ khi đang nhập, được xóa khỏi ô sau khi gửi và không lưu trong trình duyệt.
+
+Muốn chạy dữ liệu mẫu, mở **Demo & messages** rồi chọn đúng một mẫu. Link, phiên bản và số yêu cầu được điền theo mẫu; chọn mẫu chưa chạy hoặc gọi AI. Không có nút chạy cả bộ. Bảng dưới là các mẫu chạy thông thường, cũng nằm trong tab Demo:
 
 | Mẫu | Dữ liệu và hành vi |
 | --- | --- |
@@ -25,6 +27,10 @@ Nếu YouTube trả 429, hệ thống dùng cache phụ đề nếu có hoặc c
 ## Demo & messages
 
 Tab này có form gửi yêu cầu và bốn service card: **API**, **RabbitMQ**, **Worker 1**, **Worker 2**. Nút **Dừng** dừng tiến trình thật; nút **Khởi động** chỉ chạy khi bạn bấm. Các nút độc lập, không có trình chạy từng bước và không tự bật service khác sau khi dừng.
+
+Mở **Theo dõi message** ở đầu tab để xem số đang chờ, đang được bộ xử lý giữ, chờ thử lại và dừng vì lỗi. Chọn nhóm yêu cầu để xem video, mã message rút gọn, bước gần nhất và thời gian; bấm tên video để mở lần chạy. Số lượng lấy từ broker thật, danh sách là diễn biến đã ghi nhận trong DB, không lấy/trả delivery khỏi queue. Danh sách chỉ tải khi đang mở; có thể thu lại bất cứ lúc nào.
+
+**Lịch sử lần chạy** ở cuối tab cũng thu gọn mặc định, gồm cả link gửi từ tab tóm tắt. Mở rồi chọn lần chạy để xem lại link, kết quả hoặc lỗi. Chuyển tab giữ link đang nhập và lần đang xem trong bộ nhớ; refresh dùng Run/Request ID, không gửi lại yêu cầu.
 
 Bạn có thể dừng service khi job đang chạy. Mỗi lần chỉ một thao tác hạ tầng được nhận; refresh không gửi lại thao tác. **Khôi phục tất cả** là thao tác chủ động bật các service và bỏ điểm giữ còn mở, không lưu hay xóa kết quả.
 

@@ -2,6 +2,8 @@
 
 Ứng dụng hiện có một trang với hai tab; xem [hướng dẫn sử dụng](dashboard.md). Lịch sử tự ghi khi tiếp nhận, không cần lưu thủ công.
 
+Tab tóm tắt không hiện lịch sử. Mở tab **Demo & messages**, bấm **Theo dõi message** ở đầu trang hoặc **Lịch sử lần chạy** ở cuối trang để mở/thu gọn. Bộ đếm lấy từ broker thật; danh sách yêu cầu lấy từ lịch sử ghi nhận và không tự lấy/trả delivery khỏi queue. Có thể lọc yêu cầu đang chờ/đang xử lý, đã gặp lỗi hoặc gần đây, rồi bấm tên video để xem lần chạy. Danh sách chỉ tải khi đang mở.
+
 Mỗi lần chạy có link YouTube gốc và một hoặc nhiều yêu cầu. Chọn lần chạy để xem link cạnh bản tóm tắt, hoặc lỗi thực tế khi chưa có bản tóm tắt. Trong tab demo, từng message có mã ngắn, trạng thái đã ghi nhận, worker và thời gian cập nhật. **Diễn biến theo thời gian** thu gọn để mở khi cần.
 
 | Trạng thái | Ý nghĩa |
