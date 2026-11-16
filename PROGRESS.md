@@ -2,6 +2,12 @@
 
 Nguồn yêu cầu: `plan.md`. Chỉ đánh PASS sau khi chạy kiểm chứng thật.
 
+## Tài liệu giới thiệu và hướng dẫn demo (16/11/2026)
+
+- Viết lại README để cài đặt, cấu hình API, khởi động, sử dụng và xử lý lỗi thường gặp. Thêm Report.md/Report.html: bài toán, kiến trúc, main flow/alternative flow, dữ liệu UI, từng case tự động và thao tác tay, API chính cùng các quyết định/đánh đổi.
+- HTML nhúng 3 sơ đồ SVG và 2 ảnh UI lấy từ bằng chứng thật, có mục lục, xem lớn, mobile và chế độ in. Markdown là nội dung gốc; script render dùng Python standard library, hash chuẩn hóa xuống dòng để đồng bộ trên Windows.
+- `node scripts/check-report.mjs`: 11 checks PASS về nội dung/bảng/API, link và ảnh, sơ đồ không tràn chữ, mục lục, xem lớn, mobile 390px, chế độ in, không lỗi browser hoặc request mạng ngoài. Đã xem trực tiếp ảnh desktop/mobile và sơ đồ. Kết quả local ở test-results/docs/result.json. Không gọi AI hoặc thao tác hạ tầng ứng dụng trong đợt viết tài liệu.
+
 ## Hiện tại — hai chế độ và dữ liệu từng lần chạy (16/11/2026)
 
 - Chỉ còn SYNC/QUEUE cho yêu cầu mới, mặc định QUEUE. SYNC gặp lỗi lưu FAILED, không dùng broker/DLQ. Bỏ queue retry YouTube riêng và cooldown dài; còn 5 queue. Lỗi tạm thời dùng chung lịch 1/3/9 giây, tối đa 4 lượt mỗi chu kỳ; Retry-After chỉ ghi chẩn đoán. DLQ phân biệt PERMANENT_ERROR với RETRIES_EXHAUSTED, giữ đúng lỗi gốc.

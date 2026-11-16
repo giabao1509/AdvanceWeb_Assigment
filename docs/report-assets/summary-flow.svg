@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1030" role="img" aria-labelledby="flow-title flow-desc">
+<title id="flow-title">Một lần tóm tắt: luồng chính và các nhánh thay thế</title><desc id="flow-desc">Người dùng gửi link, kiểm tra đầu vào rồi lưu job. SYNC do API xử lý; QUEUE gửi broker để worker nhận. Cùng lấy phụ đề, gọi AI, lưu DONE rồi trả kết quả hoặc ACK. Đầu vào sai từ chối trước khi tạo job; publish chưa xác nhận giữ job để kiểm tra; message job DONE ghi Duplicate và ACK. Lỗi xử lý đồng bộ trả FAILED. Lỗi tạm thời hàng đợi retry tối đa bốn lượt, lỗi vĩnh viễn hoặc hết lượt vào DLQ.</desc>
+<defs><marker id="flow-main-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#315bc9"/></marker><marker id="flow-alt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a2610b"/></marker></defs>
+<style>text{font-family:Arial,sans-serif;fill:#20334e}.head{font-size:21px;font-weight:700}.sub{font-size:18px;fill:#4f6178}.main{fill:#edf3ff;stroke:#adc1e8;stroke-width:2}.alt{fill:#fff8e9;stroke:#dbba7c;stroke-width:2}.m{stroke:#315bc9;stroke-width:2.5;fill:none;marker-end:url(#flow-main-arrow)}.a{stroke:#a2610b;stroke-width:2;stroke-dasharray:6 4;fill:none;marker-end:url(#flow-alt-arrow)}.note{font-size:16px;fill:#8a5007}.danger{fill:#9e3535;font-size:18px}</style>
+<rect width="1200" height="1030" rx="18" fill="#f7f9fc"/>
+<text class="head" x="45" y="37">LUỒNG CHÍNH</text><text class="head" x="830" y="37">NHÁNH THAY THẾ</text>
+<rect class="main" x="170" y="60" width="510" height="63" rx="12"/><text class="head" x="425" y="99" text-anchor="middle">1. Người dùng gửi link và lựa chọn</text>
+<path class="m" d="M425 123V151"/>
+<rect class="main" x="170" y="157" width="510" height="63" rx="12"/><text class="head" x="425" y="196" text-anchor="middle">2. API kiểm tra đầu vào</text>
+<path class="a" d="M680 187H824"/><text class="note" x="750" y="174" text-anchor="middle">không hợp lệ</text>
+<rect class="alt" x="830" y="149" width="325" height="79" rx="12"/><text class="head" x="992" y="181" text-anchor="middle">Từ chối và báo lỗi</text><text class="sub" x="992" y="209" text-anchor="middle">Chưa tạo job, chưa gọi AI</text>
+<path class="m" d="M425 220V246"/>
+<rect class="main" x="170" y="252" width="510" height="63" rx="12"/><text class="head" x="425" y="291" text-anchor="middle">3. Lưu job, chọn cách xử lý</text>
+<path class="m" d="M335 315V334H220V353"/><path class="m" d="M515 315V334H605V353"/>
+<rect class="main" x="85" y="359" width="270" height="69" rx="12"/><text class="head" x="220" y="388" text-anchor="middle">SYNC</text><text class="sub" x="220" y="414" text-anchor="middle">API tự xử lý, request chờ</text>
+<rect class="main" x="450" y="359" width="310" height="69" rx="12"/><text class="head" x="605" y="388" text-anchor="middle">QUEUE → RabbitMQ</text><text class="sub" x="605" y="414" text-anchor="middle">Xác nhận nhận → trả 202</text>
+<path class="a" d="M760 382H824"/><text class="note" x="822" y="332" text-anchor="end">publish chưa xác nhận</text>
+<rect class="alt" x="830" y="333" width="325" height="64" rx="12"/><text class="head" x="992" y="361" text-anchor="middle">Giữ job và lỗi gửi</text><text class="sub" x="992" y="386" text-anchor="middle">Kiểm tra, không tự gửi mới</text>
+<path class="m" d="M605 428V466"/>
+<rect class="main" x="450" y="472" width="310" height="72" rx="12"/><text class="head" x="605" y="503" text-anchor="middle">4. Worker nhận message</text><text class="sub" x="605" y="531" text-anchor="middle">Kiểm tra job và quyền xử lý</text>
+<path class="a" d="M760 508H824"/><text class="note" x="795" y="495" text-anchor="middle" style="font-size:14px">đã DONE</text>
+<rect class="alt" x="830" y="472" width="325" height="72" rx="12"/><text class="head" x="992" y="503" text-anchor="middle">DUPLICATE → ACK</text><text class="sub" x="992" y="531" text-anchor="middle">Không gọi AI, không thêm summary</text>
+<path class="m" d="M220 428V583"/><path class="m" d="M605 544V583"/>
+<rect class="main" x="85" y="589" width="675" height="63" rx="12"/><text class="head" x="422" y="628" text-anchor="middle">5. Lấy phụ đề: cache hoặc YouTube</text>
+<path class="m" d="M422 652V688"/>
+<rect class="main" x="85" y="694" width="675" height="63" rx="12"/><text class="head" x="422" y="733" text-anchor="middle">6. Gọi AI tóm tắt phụ đề</text>
+<path class="a" d="M760 620H824"/><path class="a" d="M760 726H799V700H824"/>
+<rect class="alt" x="830" y="589" width="325" height="191" rx="12"/><text class="head" x="992" y="622" text-anchor="middle">Khi xử lý gặp lỗi</text><text class="sub" x="850" y="654">SYNC → FAILED, trả lỗi</text><text class="sub" x="850" y="688">QUEUE: tạm thời → retry</text><text class="sub" x="850" y="716">Chờ 1 / 3 / 9 giây, tối đa 4 lượt</text><text class="danger" x="850" y="750">Vĩnh viễn / hết lượt → DLQ</text>
+<path class="a" d="M1155 688H1177V449H605V466"/><text class="note" x="991" y="439" text-anchor="middle">Còn lượt: trở lại queue chính</text>
+<path class="m" d="M422 757V793"/><path class="a" d="M760 830H800V765H824"/>
+<rect class="main" x="85" y="799" width="675" height="63" rx="12"/><text class="head" x="422" y="838" text-anchor="middle">7. Lưu một summary và DONE trong DB</text>
+<path class="m" d="M422 862V898"/>
+<rect class="main" x="85" y="904" width="675" height="70" rx="12"/><text class="head" x="422" y="934" text-anchor="middle">8. Hiển thị kết quả</text><text class="sub" x="422" y="961" text-anchor="middle">SYNC trả kết quả · QUEUE ACK sau lưu, UI đọc tiến độ</text>
+<text class="sub" x="830" y="830">Message thiếu job_id:</text><text class="danger" x="830" y="858">DLQ ngay, không gọi AI.</text>
+<path d="M55 1005H95" stroke="#315bc9" stroke-width="3"/><text class="sub" x="106" y="1011">Luồng chính</text><path d="M280 1005H320" stroke="#a2610b" stroke-width="2" stroke-dasharray="6 4"/><text class="sub" x="331" y="1011">Nhánh thay thế / xử lý lỗi</text>
+</svg>
