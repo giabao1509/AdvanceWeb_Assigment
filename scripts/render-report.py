@@ -8,6 +8,7 @@ import hashlib
 import html
 import mimetypes
 import re
+import struct
 import unicodedata
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,9 +69,14 @@ def picture(match):
         figure_class = 'diagram'
     else:
         mime = mimetypes.guess_type(asset)[0]
-        data = base64.b64encode(asset.read_bytes()).decode('ascii')
+        image_bytes = asset.read_bytes()
+        data = base64.b64encode(image_bytes).decode('ascii')
         url = 'data:' + mime + ';base64,' + data
-        content = '<img src="' + url + '" alt="' + name + '" loading="eager">'
+        width, height = struct.unpack('>II', image_bytes[16:24]) if asset.suffix == '.png' else (0, 0)
+        dimensions = f' width="{width}" height="{height}"' if width else ''
+        content = '<img src="' + url + '" alt="' + name + '" loading="eager"' + dimensions + '>'
+        if asset.name == 'replay.png':
+            content = '<div class="capture-crop">' + content + '</div>'
         figure_class = 'capture focus-capture' if asset.name == 'replay.png' else 'capture'
     return '<figure class="' + figure_class + '">' + content + '<figcaption>' + name + '<button class="zoom" type="button">Xem lớn</button></figcaption></figure>'
 
@@ -114,7 +120,9 @@ while i < len(lines):
             raise ValueError('Invalid Markdown table')
         if any(len(row) != len(rows[0]) for row in rows):
             raise ValueError('Inconsistent table columns')
-        table = '<div class="table-scroll"><table><thead><tr>'
+        table_class = ' class="api-table' + (' grouped' if len(rows[0]) == 3 else '') + '"' if 'Endpoint' in rows[0] else ''
+        container_class = 'table-scroll keep-print' if len(rows) <= 8 else 'table-scroll'
+        table = '<div class="' + container_class + '"><table' + table_class + '><thead><tr>'
         table += ''.join('<th>' + inline(c) + '</th>' for c in rows[0])
         table += '</tr></thead><tbody>'
         for row in rows[2:]:
@@ -123,12 +131,14 @@ while i < len(lines):
     elif re.match(r'^\d+\. ', line) or line.startswith('- '):
         ordered = bool(re.match(r'^\d+\. ', line))
         tag = 'ol' if ordered else 'ul'
+        start = int(re.match(r'^(\d+)\.', line)[1]) if ordered else 1
+        list_attribute = ' start="' + str(start) + '"' if ordered and start != 1 else ''
         pattern = r'^\d+\. (.*)$' if ordered else r'^- (.*)$'
         items = []
         while i < len(lines) and (item := re.match(pattern, lines[i])):
             items.append('<li>' + inline(item[1]) + '</li>')
             i += 1
-        blocks.append('<' + tag + '>' + ''.join(items) + '</' + tag + '>')
+        blocks.append('<' + tag + list_attribute + '>' + ''.join(items) + '</' + tag + '>')
     elif line.startswith('> '):
         blocks.append('<blockquote><p>' + inline(line[2:]) + '</p></blockquote>')
         i += 1
@@ -137,7 +147,24 @@ while i < len(lines):
         while i < len(lines) and lines[i].strip():
             paragraph.append(lines[i])
             i += 1
-        blocks.append('<p>' + inline(' '.join(paragraph)) + '</p>')
+        text = ' '.join(paragraph)
+        paragraph_class = ' class="phase-heading"' if re.fullmatch(r'\*\*[^*]+\*\*', text) else ''
+        blocks.append('<p' + paragraph_class + '>' + inline(text) + '</p>')
+
+grouped_blocks = []
+in_decision = False
+for block in blocks:
+    if block.startswith('<h3') or block.startswith('<h2'):
+        if in_decision:
+            grouped_blocks.append('</section>')
+            in_decision = False
+        if re.match(r'<h3 id="7-\d-', block):
+            grouped_blocks.append('<section class="decision-block">')
+            in_decision = True
+    grouped_blocks.append(block)
+if in_decision:
+    grouped_blocks.append('</section>')
+blocks = grouped_blocks
 
 style = r'''
 :root{--ink:#24334a;--muted:#5e6e82;--line:#dce3ed;--blue:#315bc9;--paper:#fff;--wash:#f4f6fa}
@@ -146,10 +173,13 @@ style = r'''
 article{min-width:0;background:var(--paper);padding:45px 48px;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 32px #26364c05}h1{font-size:36px;line-height:1.25;letter-spacing:-1px;margin:0 0 18px}h2{font-size:25px;line-height:1.4;margin:50px 0 18px;padding-top:26px;border-top:1px solid var(--line)}h3{font-size:19px;line-height:1.5;margin:32px 0 12px}h1+p{font-size:17px;color:var(--muted);margin-bottom:32px}p{margin:12px 0 18px}a{color:var(--blue);overflow-wrap:anywhere}strong{font-weight:650}code{font:0.86em/1.5 Consolas,monospace;background:#f0f3f8;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}pre{padding:18px;background:#f0f3f8;white-space:pre-wrap;overflow-wrap:anywhere}pre code{padding:0}ol,ul{padding-left:27px;margin:14px 0 22px}li{padding-left:5px;margin:8px 0}li::marker{font-weight:700;color:var(--blue)}blockquote{border-left:3px solid var(--blue);margin:20px 0;padding:5px 18px;background:#f4f7ff}
 .table-scroll{overflow-x:auto;margin:18px 0 25px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.65}th{text-align:left;background:#edf2fa;color:#283d5e;font-weight:650}th,td{border:1px solid var(--line);padding:11px 12px;vertical-align:top}td:first-child{font-weight:550}tbody tr:nth-child(even){background:#fafbfd}table code{font-size:0.88em}figure{margin:24px 0 28px}figure svg,figure img{width:100%;height:auto;display:block}.diagram{padding:0}.capture{border:1px solid var(--line);border-radius:10px;overflow:hidden}.capture img{background:var(--wash)}.focus-capture img{aspect-ratio:1.07;object-fit:cover;object-position:bottom}figcaption{font-size:13px;line-height:1.6;color:var(--muted);padding:10px 13px;background:#f8fafc}.diagram figcaption{background:transparent;padding-left:0}.footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:42px;padding-top:16px}
 .zoom{border:0;color:var(--blue);background:transparent;font:inherit;text-decoration:underline;cursor:pointer;margin-left:12px}dialog{width:min(1200px,96vw);max-width:96vw;max-height:94vh;border:1px solid var(--line);border-radius:12px;padding:16px}dialog::backdrop{background:#14243bd9}.zoom-head{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:0 0 12px}.zoom-head p{margin:0;font-size:14px}.zoom-head button{padding:8px 14px;flex:none;background:#edf2fa;border:1px solid var(--line);border-radius:6px;color:var(--ink);cursor:pointer}.zoom-content{overflow:auto;max-height:78vh}.zoom-content img{display:block;width:1100px;max-width:none;height:auto}
+.api-table{table-layout:fixed}.api-table th:first-child{width:52%}.api-table.grouped th:first-child{width:15%}.api-table.grouped th:nth-child(2){width:50%}td{overflow-wrap:anywhere}
+.capture-crop{position:relative;aspect-ratio:900/1100;overflow:hidden}.focus-capture .capture-crop img{position:absolute;width:160%;height:auto;max-width:none;max-height:none;left:-52.2222%;top:-113.6364%;aspect-ratio:auto;object-fit:fill}
 @media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr);gap:22px;padding:24px 20px}article{padding:30px}h1{font-size:30px}}
 @media(max-width:760px){.shell{display:block;padding:18px 12px}aside{position:static;padding:8px 8px 22px}.subtitle{margin-bottom:12px}.toc{grid-template-columns:1fr 1fr;gap:2px}.toc a{font-size:12px;padding:5px 4px}.tools{margin-top:12px}article{padding:25px 18px;border-radius:12px}h1{font-size:28px}h2{font-size:23px;margin-top:36px}body{font-size:15px}.table-scroll table{min-width:580px}th,td{padding:9px}figure.diagram{overflow-x:auto}figure.diagram svg{min-width:800px}.focus-capture img{aspect-ratio:0.8}figcaption{font-size:12px}}
 @page{size:A4;margin:15mm 14mm 16mm}
 @media print{html{scroll-behavior:auto}body{font:10pt/1.5 "Segoe UI",Arial,sans-serif;background:white;color:#1e2a3c}.shell{display:block;max-width:none;padding:0}aside,.zoom,dialog{display:none}article{padding:0;border:0;border-radius:0;box-shadow:none}h1{font-size:24pt}h2{font-size:16pt;margin:22pt 0 10pt;padding-top:12pt}h3{font-size:12pt;margin:18pt 0 7pt}h1+p{font-size:11pt;margin-bottom:18pt}h1,h2,h3{break-after:avoid}p,li{orphans:3;widows:3}p{margin:8pt 0 11pt}ol,ul{margin:9pt 0 13pt}li{margin:5pt 0}.table-scroll{overflow:visible;margin:10pt 0 15pt}table{font-size:8.5pt;line-height:1.45;min-width:0!important}th,td{padding:6pt 7pt}thead{display:table-header-group}tr{break-inside:avoid}figure{break-inside:avoid;margin:14pt 0}figure.diagram svg{min-width:0;max-height:225mm}figure img{max-height:210mm;object-fit:contain}.focus-capture img{max-height:none;aspect-ratio:1.07;object-fit:cover}figcaption{font-size:8pt;padding:6pt 8pt}a{text-decoration:none;color:inherit}.footer{font-size:8pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.keep-print,.decision-block{break-inside:avoid}.phase-heading{break-after:avoid}.footer{display:none}.focus-capture .capture-crop{width:168mm;max-width:100%;margin:auto}.capture-crop img{aspect-ratio:auto}}
 '''
 navigation = ''.join('<a href="#' + anchor + '">' + html.escape(title) + '</a>' for anchor, title in toc)
 document = '''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

@@ -86,6 +86,37 @@ try {
   const cells = await page.locator("article th,article td").allTextContents();
   assert.deepEqual(cells, expectedText);
   record("Every API/case/decision table cell matches Markdown");
+  const decisions = await page.locator('h3[id^="7-"]').evaluateAll((headings) =>
+    headings.map((heading) => {
+      const labels = [];
+      for (
+        let p = heading.nextElementSibling;
+        p && p.tagName !== "H3" && p.tagName !== "H2";
+        p = p.nextElementSibling
+      ) {
+        if (p.tagName === "P" && p.querySelector("strong"))
+          labels.push(p.querySelector("strong").textContent);
+      }
+      return labels;
+    }),
+  );
+  assert.equal(decisions.length, 9);
+  for (const labels of decisions)
+    assert.deepEqual(labels, [
+      "Quyết định:",
+      "Cách hoạt động:",
+      "Phương án thay thế:",
+      "Đánh đổi:",
+    ]);
+  assert.deepEqual(
+    await page
+      .locator("ol[start]")
+      .evaluateAll((lists) => lists.map((list) => list.start)),
+    [3, 5],
+  );
+  record(
+    "Nine decisions retain four parts; F4 steps continue numbering across phases",
+  );
   const clipping = await page.locator("article svg").evaluateAll((svgs) =>
     svgs.flatMap((svg) => {
       const v = svg.viewBox.baseVal;
@@ -163,6 +194,16 @@ try {
     .nth(1)
     .screenshot({ path: resolve(output, "print-flow.png") });
   record("Print view keeps diagrams and hides navigation/interactive controls");
+  if (process.argv.includes("--pdf-preview")) {
+    const pdfPath = resolve(root, "tmp/pdfs/Report-preview.pdf");
+    await mkdir(dirname(pdfPath), { recursive: true });
+    await page.pdf({
+      path: pdfPath,
+      preferCSSPageSize: true,
+      printBackground: true,
+    });
+    record("A4 PDF preview exported for page-by-page visual review");
+  }
   assert.deepEqual(errors, []);
   assert.deepEqual(remote, []);
   record("No browser errors or external network requests");

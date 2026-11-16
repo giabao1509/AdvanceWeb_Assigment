@@ -2,6 +2,13 @@
 
 Nguồn yêu cầu: `plan.md`. Chỉ đánh PASS sau khi chạy kiểm chứng thật.
 
+## Cải thiện report theo PLAN_CAI_THIEN_REPORT.md (16/11/2026)
+
+- Hoàn tất biên tập P0/P1/P2: khung đọc/thuật ngữ, bảng SYNC/QUEUE trước sơ đồ, luồng chính và bảng nhánh lỗi, ví dụ J001, bảng chọn case, hướng dẫn thao tác–quan sát–giới hạn, nhóm API và tách ba phần kiểm chứng.
+- Mục 7 giữ 9 quyết định và bốn nhãn, giảm từ 2287 xuống 1408 từ theo cách đếm khoảng trắng. Phân biệt bàn giao retry/DLQ đã lưu với khoảng trống publish đầu tiên F6-B; một summary với một lời gọi AI. Không bổ sung hành vi runtime hoặc phương án tương lai vào phần tính năng hiện có.
+- Đối chiếu với bản trước: đủ 18 endpoint, 3 lệnh kiểm chứng và 5 hình. Kiểm tra HTML có 13 điều kiện PASS khi xuất preview, gồm nội dung, số bước F4 1–5, mục lục, mobile và offline. Đã render/duyệt 18 trang A4; không chữ vượt vùng in, đủ route, không trang chỉ có footer. Bảng ngắn và từng quyết định được giữ liền; vùng ảnh F4 được phóng trong bố cục HTML, ảnh nguồn giữ nguyên.
+- Kết quả local: test-results/docs/result.json và print-review.json; preview kiểm tra ở tmp/pdfs/. Không gọi AI hoặc thay dữ liệu/hạ tầng ứng dụng trong đợt biên tập này. Công cụ graph không kết nối được; cơ chế ACK/claim/handoff/replay được đối chiếu trực tiếp từ source.
+
 ## Tài liệu giới thiệu và hướng dẫn demo (16/11/2026)
 
 - Viết lại README để cài đặt, cấu hình API, khởi động, sử dụng và xử lý lỗi thường gặp. Thêm Report.md/Report.html: bài toán, kiến trúc, main flow/alternative flow, dữ liệu UI, từng case tự động và thao tác tay, API chính cùng các quyết định/đánh đổi.
