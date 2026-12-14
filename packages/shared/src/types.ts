@@ -2,6 +2,7 @@ export type Mode = "SYNC" | "QUEUE";
 export type Options = { language: "vi" | "en"; length: "short" | "detailed" };
 export type Job = {
   id: string;
+  created_at?: string | Date;
   message_id: string | null;
   video_id: string;
   version: number;

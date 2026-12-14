@@ -2,6 +2,7 @@ import amqp, { type ConfirmChannel } from "amqplib";
 import { config } from "../../shared/src/config.js";
 import type { Job } from "../../shared/src/types.js";
 import { LabError } from "../../shared/src/errors.js";
+import { summaryMessage } from "../../shared/src/summary-message.js";
 export const exchange = "summaries.exchange";
 export const queues = [
   "summaries",
@@ -48,16 +49,7 @@ export async function openBroker() {
   return { connection, channel };
 }
 export function messageFor(job: Job) {
-  return {
-    message_id: job.message_id,
-    job_id: job.id,
-    video_id: job.video_id,
-    version: job.version,
-    execution_mode: job.execution_mode,
-    correlation_id: job.correlation_id,
-    created_at: new Date().toISOString(),
-    options: job.options,
-  };
+  return summaryMessage(job);
 }
 export async function publishOn(
   channel: ConfirmChannel,

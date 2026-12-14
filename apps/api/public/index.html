@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
@@ -10,360 +10,407 @@
   <body>
     <header class="header">
       <a class="brand" href="/">briefly<span>.</span></a>
-      <nav class="tabs" aria-label="Chức năng">
-        <button id="normal-tab" aria-selected="true">Tóm tắt video</button
-        ><button id="demo-tab" aria-selected="false">Demo & messages</button>
+      <nav aria-label="Chức năng" id="main-tabs">
+        <button data-tab="summary" aria-selected="true">Tóm tắt video</button
+        ><button data-tab="library">Thư viện</button
+        ><button data-tab="demo">Demo Block-09</button>
       </nav>
-      <div class="header-tools">
-        <span id="connection" class="connection">Đang kết nối…</span>
-        <details class="header-settings" id="settings">
-          <summary>
-            Xử lý & API <span id="settings-version">Hàng đợi</span>
-          </summary>
-          <div class="settings-popover">
-            <label
-              >Cách xử lý<select id="version" form="summary-form">
-                <option value="SYNC">Đồng bộ — chờ kết quả</option>
-                <option value="QUEUE" selected>Qua hàng đợi — xử lý nền</option>
+      <details class="ai-settings">
+        <summary>Cấu hình AI</summary>
+        <div class="settings-content">
+          <label
+            >Nguồn API key<select id="credential-source">
+              <option value="server">Mặc định của ứng dụng</option>
+              <option value="user">API key của tôi</option>
+            </select></label
+          >
+          <p id="provider-default" class="muted"></p>
+          <div id="user-provider" hidden>
+            <label>Nhà cung cấp<select id="provider-preset"></select></label
+            ><label
+              >Base URL<input
+                id="provider-url"
+                type="url"
+                autocomplete="off" /></label
+            ><label>Model<input id="provider-model" autocomplete="off" /></label
+            ><label
+              >API protocol<select id="api-style">
+                <option value="responses">Responses</option>
+                <option value="chat_completions">Chat Completions</option>
               </select></label
-            >
-            <p id="version-note" class="hint">
-              Dùng cho link của bạn ở cả hai tab.
-            </p>
-            <label
-              >Giới hạn lời gọi AI cho lần chạy<input
-                id="budget"
-                form="summary-form"
-                type="number"
-                min="1"
-                max="100"
-                value="40"
+            ><label
+              >API key<input
+                id="provider-key"
+                type="password"
+                autocomplete="new-password"
             /></label>
-            <p class="hint">
-              Mỗi lời gọi có thể phát sinh phí. Video dài có thể cần nhiều lời
-              gọi.
+            <p class="muted">
+              Key không lưu trong trình duyệt; bản mã hóa hết hạn sau 24 giờ và
+              bị xóa khi hoàn thành.
             </p>
-            <label
-              >Nguồn API key<select id="credential-source" form="summary-form">
-                <option value="server">Cấu hình mặc định của ứng dụng</option>
-                <option value="user">API key của tôi</option>
-              </select></label
-            >
-            <p id="default-provider" class="hint"></p>
-            <div id="byok-fields" hidden>
+          </div>
+        </div>
+      </details>
+    </header>
+    <main>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="summary-view">
+        <div class="layout">
+          <aside class="card compose">
+            <span class="eyebrow">YOUTUBE → Ý CHÍNH</span>
+            <h1>Tóm tắt một video.</h1>
+            <p class="muted">
+              Dán link, chọn độ dài và đọc những ý chính từ phụ đề.
+            </p>
+            <form id="summary-form">
               <label
-                >Nhà cung cấp<select
-                  id="provider-preset"
-                  form="summary-form"
-                ></select></label
-              ><label
-                >Base URL<input
-                  id="provider-url"
-                  form="summary-form"
+                >Link YouTube<input
+                  id="youtube-url"
                   type="url"
-                  autocomplete="off" /></label
-              ><label
-                >API protocol<select id="api-style" form="summary-form">
-                  <option value="responses">Responses</option>
-                  <option value="chat_completions">Chat Completions</option>
-                </select></label
-              ><label
-                >Model<input
-                  id="provider-model"
-                  form="summary-form"
-                  maxlength="200"
-                  autocomplete="off" /></label
-              ><label
-                >API key<input
-                  id="provider-key"
-                  form="summary-form"
-                  type="password"
-                  maxlength="512"
-                  autocomplete="new-password"
+                  placeholder="https://www.youtube.com/watch?v=…"
+                  required
+                  maxlength="2048"
               /></label>
-              <p class="hint">
-                Key không lưu trong trình duyệt. Bản mã hóa trên server hết hạn
-                sau 24 giờ và được xóa khi hoàn thành.
+              <div class="row">
+                <label
+                  >Ngôn ngữ<select id="language">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                  </select></label
+                ><label
+                  >Độ dài<select id="length">
+                    <option value="short">Ngắn gọn</option>
+                    <option value="detailed">Chi tiết</option>
+                  </select></label
+                >
+              </div>
+              <button class="primary" id="submit">Tóm tắt video</button>
+              <p class="muted fine">
+                Dùng transcript/phụ đề, không nhận dạng giọng nói từ audio. Xử
+                lý nền, bạn có thể xem lại yêu cầu sau khi tải lại trang.
+              </p>
+            </form>
+            <h3>Yêu cầu gần đây</h3>
+            <div id="history-list" class="list"></div>
+          </aside>
+          <section class="card reading">
+            <div id="empty-result" class="empty">
+              <span class="empty-symbol">↗</span>
+              <h2>Bắt đầu từ một đường link.</h2>
+              <p>Dán link YouTube bên trái. Bản tóm tắt sẽ hiện ở đây.</p>
+            </div>
+            <article id="job-result" hidden>
+              <div class="section-head">
+                <span class="eyebrow">KẾT QUẢ</span
+                ><span id="job-status" class="badge"></span>
+              </div>
+              <h2 id="job-title"></h2>
+              <a id="job-link" target="_blank" rel="noopener noreferrer"></a>
+              <p id="job-meta" class="muted"></p>
+              <p id="job-error" class="error" hidden></p>
+              <div class="sync-strip">
+                <span id="sync-label"></span
+                ><button id="trace-job" class="text-button" hidden>
+                  Xem quá trình đồng bộ ↗
+                </button>
+              </div>
+              <div class="section-head">
+                <h3>Bản tóm tắt</h3>
+                <button id="copy-summary" hidden>Sao chép</button>
+              </div>
+              <div id="summary-text" class="summary-text"></div>
+              <div class="actions">
+                <button id="open-library" hidden>Xem trong thư viện</button
+                ><button id="resummarize" hidden>Tóm tắt lại</button>
+              </div>
+            </article>
+          </section>
+        </div>
+      </section>
+      <section id="library-view" hidden>
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">KẾT QUẢ ĐÃ ĐỒNG BỘ</span>
+            <h1>Thư viện tóm tắt.</h1>
+          </div>
+          <button id="refresh-library">Cập nhật</button>
+        </div>
+        <p id="library-state" class="muted"></p>
+        <div class="library-layout">
+          <aside class="card">
+            <div id="library-list" class="list"></div>
+            <div class="actions">
+              <button id="library-prev">Trước</button
+              ><button id="library-next">Tiếp</button>
+            </div>
+          </aside>
+          <article id="library-detail" class="card reading">
+            <p class="empty">Chọn một video để đọc bản tóm tắt.</p>
+          </article>
+        </div>
+      </section>
+      <section id="demo-view" hidden>
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">BLOCK-09 · GIAO SỰ KIỆN TIN CẬY</span>
+            <h1>Quan sát từng bước.</h1>
+          </div>
+          <button
+            id="restore"
+            title="Kết thúc hướng dẫn chưa hoàn tất, bật lại dịch vụ và gỡ lỗi demo."
+          >
+            Kết thúc lượt & khôi phục dịch vụ
+          </button>
+        </div>
+        <section
+          class="card demo-navigator"
+          aria-label="Chọn case và lượt chạy"
+        >
+          <div class="row">
+            <label>Case muốn xem<select id="demo-case"></select></label>
+          </div>
+          <div id="demo-active-banner" class="demo-active-banner" hidden>
+            <p id="demo-active-text"></p>
+            <button id="demo-resume-active" type="button">
+              Quay lại lượt đang dở
+            </button>
+          </div>
+          <p id="demo-selection-note" class="muted" role="status"></p>
+          <details id="case-description">
+            <summary>Tình huống và điều cần kiểm chứng</summary>
+            <div id="case-preview" class="case-preview"></div>
+          </details>
+        </section>
+        <details id="demo-controls" class="card" open>
+          <summary>Link YouTube & cấu hình lượt chạy mới</summary>
+          <div class="demo-grid">
+            <div>
+              <label
+                >Link YouTube cho case<input
+                  id="demo-youtube-url"
+                  type="url"
+                  value="https://www.youtube.com/watch?v=JnfBXjWm7hc"
+                  placeholder="https://www.youtube.com/watch?v=…"
+                  maxlength="2048"
+              /></label>
+              <button id="demo-default-link" class="text-button" type="button">
+                Dùng link mẫu
+              </button>
+              <div class="row">
+                <label
+                  >Ngôn ngữ<select id="demo-language">
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="en">English</option>
+                  </select></label
+                >
+                <label
+                  >Độ dài<select id="demo-length">
+                    <option value="short">Ngắn gọn</option>
+                    <option value="detailed">Chi tiết</option>
+                  </select></label
+                >
+              </div>
+              <label
+                >Tối đa lời gọi AI cho mỗi job<input
+                  id="demo-call-limit"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value="2"
+              /></label>
+              <p class="muted">
+                Các case lấy phụ đề YouTube và gọi LLM thật bằng lựa chọn trong
+                “Cấu hình AI”. Mỗi lần chạy có thể phát sinh phí; F9 tạo hai
+                job. Retry/replay webhook dùng lại kết quả đã lưu.
               </p>
             </div>
           </div>
         </details>
-      </div>
-    </header>
-    <main>
-      <div id="notice" class="notice" role="status" hidden></div>
-      <details id="queue-panel" class="fold-panel" hidden>
-        <summary>
-          Theo dõi message <span id="queue-summary" class="hint"></span>
-        </summary>
-        <div id="queue-strip" class="queue-strip"></div>
-        <div class="section-head">
-          <label for="message-filter">Xem yêu cầu</label>
-          <select id="message-filter">
-            <option value="active">Chờ hoặc đang xử lý</option>
-            <option value="failed">Đã gặp lỗi</option>
-            <option value="recent">Gần đây</option>
-          </select>
+        <div class="demo-run-actions">
+          <button id="run-demo" class="primary">Chạy case với LLM thật</button>
         </div>
-        <p class="hint">
-          Số lượng bên trên lấy từ hàng đợi hiện tại. Bảng dưới là bước gần nhất
-          đã ghi nhận của từng yêu cầu, tự cập nhật khi bạn đang mở.
-        </p>
-        <div class="table-wrap message-watch">
-          <table>
-            <thead>
-              <tr>
-                <th>Video / message</th>
-                <th>Đang ở bước nào?</th>
-                <th>Cập nhật</th>
-              </tr>
-            </thead>
-            <tbody id="queue-messages"></tbody>
-          </table>
-        </div>
-        <p id="queue-empty" class="hint">Chưa có yêu cầu trong nhóm này.</p>
-      </details>
-      <div class="layout">
-        <section class="compose">
-          <div class="section-title">
-            <span id="section-eyebrow" class="eyebrow">YOUTUBE → Ý CHÍNH</span>
-            <h1 id="section-title">Tóm tắt một video.</h1>
-            <p id="section-description">
-              Dán link, chọn độ dài và đọc những ý chính từ phụ đề.
-            </p>
+        <section
+          id="demo-guide"
+          class="card demo-guide"
+          hidden
+          aria-labelledby="guide-title"
+        >
+          <div class="section-head">
+            <h2 id="guide-title">Quan sát lượt chạy</h2>
+            <span id="guide-status" class="badge"></span>
           </div>
-          <form id="summary-form">
-            <div id="case-picker" hidden>
-              <label for="case">Chọn một mẫu hoặc dùng link của bạn</label
-              ><select id="case"></select>
-              <p id="case-note" class="hint"></p>
-            </div>
-            <label for="youtube-url">Link YouTube</label
-            ><input
-              id="youtube-url"
-              type="url"
-              required
-              maxlength="2048"
-              placeholder="https://www.youtube.com/watch?v=…"
-              autocomplete="url"
-            />
-            <div class="row">
-              <label
-                >Ngôn ngữ<select id="language">
-                  <option value="vi">Tiếng Việt</option>
-                  <option value="en">English</option>
-                </select></label
-              ><label
-                >Độ dài<select id="length">
-                  <option value="short">Ngắn gọn</option>
-                  <option value="detailed">Chi tiết</option>
-                </select></label
-              >
-            </div>
-            <div id="demo-inputs" hidden>
-              <label
-                >Điểm giữ để tự dừng dịch vụ<select id="marker">
-                  <option value="">Không giữ</option>
-                  <option value="before_llm_call">Trước khi gọi AI</option>
-                  <option value="after_llm_before_commit">
-                    Sau khi AI trả lời, trước khi lưu
-                  </option>
-                  <option value="after_commit_before_ack">
-                    Sau khi lưu, trước xác nhận message
-                  </option>
-                  <option value="after_job_commit_before_publish">
-                    Trước khi API gửi message
-                  </option>
-                </select></label
-              ><label
-                >Số yêu cầu gửi<input
-                  id="count"
-                  type="number"
-                  min="1"
-                  max="20"
-                  value="1"
-              /></label>
-            </div>
-            <button id="submit" class="primary" type="submit">
-              Tóm tắt video
+          <p id="guide-context" class="muted"></p>
+          <p id="guide-scenario"></p>
+          <p id="guide-message" role="status"></p>
+          <div id="guide-current" class="guide-current"></div>
+          <nav
+            id="demo-view-tabs"
+            class="subtabs"
+            aria-label="Quan sát lượt chạy"
+          >
+            <button data-run-pane="timeline" aria-selected="true">
+              Diễn biến
             </button>
-            <p class="fineprint">
-              Chỉ dùng transcript/phụ đề; không chuyển âm thanh thành văn bản.
+            <button data-run-pane="comparison">Đối chiếu dữ liệu</button>
+          </nav>
+          <details
+            id="observation-comparison"
+            class="observation-section"
+            hidden
+          >
+            <summary>Đối chiếu dữ liệu qua từng mốc</summary>
+            <p class="muted">
+              Các mốc đã lưu giữ nguyên theo thời điểm ghi nhận. Cột Hiện tại
+              được đọc lại; bản trong Thư viện có thể đã thay đổi bởi lượt chạy
+              sau.
             </p>
-          </form>
-          <section id="services-panel" class="services-panel" hidden>
-            <div class="section-head">
-              <h2>Dịch vụ thật</h2>
-              <button id="restore-services" class="text-button">
-                Khôi phục tất cả
+            <div
+              id="observation-checkpoints"
+              class="comparison-table-wrap"
+            ></div>
+          </details>
+          <details id="observation-timeline" class="observation-section" open>
+            <summary>
+              Diễn biến của lượt chạy
+              <span id="observation-count" class="muted"></span>
+            </summary>
+            <div class="section-head observation-toolbar">
+              <p id="observation-mode" class="muted"></p>
+              <button id="observation-follow" type="button">
+                Về diễn biến mới nhất
               </button>
             </div>
-            <p class="hint">
-              Bạn tự dừng hoặc khởi động từng dịch vụ. Dừng API không làm mất
-              trang này.
-            </p>
-            <div id="services" class="service-list"></div>
-            <p id="service-notice" class="hint" role="status"></p>
-            <details class="settings">
-              <summary>Thao tác dịch vụ gần đây</summary>
-              <ol id="service-actions" class="action-list"></ol>
-            </details>
-          </section>
+            <div class="observation-workspace">
+              <ol
+                id="observation-log"
+                class="observation-log"
+                aria-label="Nhật ký của lượt chạy"
+              ></ol>
+              <details
+                id="observation-inspector"
+                class="observation-inspector"
+                aria-label="Chi tiết mốc đang xem"
+              >
+                <summary>Xem dữ liệu</summary>
+              </details>
+            </div>
+          </details>
         </section>
-        <section class="reading">
-          <div id="reading-empty" class="reading-empty">
-            <span class="empty-symbol">↗</span>
-            <h2>Bắt đầu từ một đường link.</h2>
-            <p id="empty-description">
-              Dán link YouTube bên trái. Bản tóm tắt sẽ hiện ở đây.
-            </p>
-          </div>
-          <article id="run-panel" hidden>
-            <div class="run-heading">
-              <div>
-                <span id="run-label" class="eyebrow"></span>
-                <h2 id="video-title"></h2>
-                <a
-                  id="video-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                ></a>
-                <p id="run-time" class="hint"></p>
-              </div>
-              <span id="run-status" class="status"></span>
-            </div>
-            <p id="run-error" class="error" role="alert" hidden></p>
-            <div id="run-actions" class="run-actions">
-              <button id="clear-fault" hidden>Gỡ lỗi 503 của mẫu</button
-              ><span id="fault-note" class="hint"></span>
-            </div>
-            <div id="job-picker" class="job-picker" hidden>
-              <label
-                >Bản tóm tắt trong lần chạy<select id="selected-job"></select
-              ></label>
-            </div>
-            <p id="result-meta" class="hint"></p>
-            <button id="view-latest" class="text-button" hidden>
-              Xem bản mới nhất
-            </button>
-            <div class="result-toolbar">
-              <span id="result-caption" class="eyebrow">BẢN TÓM TẮT</span
-              ><button id="copy" class="text-button" hidden>Sao chép</button>
-            </div>
-            <div id="result-empty" class="result-empty">Đang chờ kết quả…</div>
-            <div id="summary-text" class="summary-text" hidden></div>
-            <div id="message-actions" class="run-actions">
-              <button id="release-job" hidden>Tiếp tục xử lý</button
-              ><button id="retry-job" hidden>Thử xử lý lại message</button>
-              <button id="redeliver-job" hidden>Gửi lại message đã xong</button>
-            </div>
-            <details id="messages-panel" class="messages-panel" hidden>
-              <summary>Dữ liệu và lịch sử xử lý</summary>
-              <dl id="job-data" class="job-data"></dl>
-              <details id="attempt-details">
-                <summary>
-                  Lịch sử xử lý <span id="attempt-count"></span>
-                </summary>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Lượt</th>
-                        <th>Bộ xử lý</th>
-                        <th>Bắt đầu</th>
-                        <th>Kết quả</th>
-                        <th>Bước tiếp theo</th>
-                      </tr>
-                    </thead>
-                    <tbody id="attempt-rows"></tbody>
-                  </table>
-                </div>
-              </details>
-              <details id="calls-details">
-                <summary>
-                  Lời gọi AI thật <span id="calls-count"></span>
-                </summary>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Gửi lúc</th>
-                        <th>Phản hồi</th>
-                        <th>Kết quả</th>
-                      </tr>
-                    </thead>
-                    <tbody id="call-rows"></tbody>
-                  </table>
-                </div>
-                <p id="calls-empty" class="hint"></p>
-              </details>
-              <details id="replay-details" hidden>
-                <summary>Trước và sau khi xử lý lại</summary>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Thông tin</th>
-                        <th>Trước</th>
-                        <th>Sau</th>
-                      </tr>
-                    </thead>
-                    <tbody id="replay-rows"></tbody>
-                  </table>
-                </div>
-              </details>
+        <details id="observation-technical" class="card observation-section">
+          <summary>Xem chi tiết · Nội dung, lần gửi và lỗi</summary>
+          <p id="observation-run-id" class="muted"></p>
+          <p class="muted">
+            Thông tin bên dưới là trạng thái hiện tại của yêu cầu đang chọn.
+            Bảng đối chiếu phía trên giữ lại dữ liệu ở các mốc trước đó.
+          </p>
+          <div id="observation-technical-content">
+            <details id="demo-generation" class="card" hidden>
+              <summary>Chi tiết AI và bản tóm tắt</summary>
               <div class="section-head">
-                <h3>Các yêu cầu trong lần chạy</h3>
-                <span id="message-count" class="hint"></span>
+                <h3>Lời gọi AI</h3>
+                <span id="demo-generation-status" class="badge"></span>
               </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Bản / Message</th>
-                      <th>Trạng thái ghi nhận</th>
-                      <th>Bộ xử lý</th>
-                      <th>Cập nhật</th>
-                    </tr>
-                  </thead>
-                  <tbody id="messages"></tbody>
-                </table>
-              </div>
-              <details id="story-details">
-                <summary>Diễn biến theo thời gian</summary>
-                <ol id="story" class="story"></ol>
+              <div id="demo-job-list" class="actions"></div>
+              <p id="demo-generation-meta" class="muted"></p>
+              <p id="demo-generation-error" class="error" hidden></p>
+              <div id="demo-call-list"></div>
+              <details>
+                <summary>Xem bản tóm tắt đang chọn</summary>
+                <div id="demo-summary-text" class="summary-text"></div>
               </details>
             </details>
-          </article>
-        </section>
-      </div>
-      <details id="history-panel" class="history-section" hidden>
-        <summary>
-          Lịch sử lần chạy <span id="history-count" class="hint"></span>
-        </summary>
-        <div class="section-head">
-          <div>
-            <p class="hint">
-              Tự lưu ngay khi tiếp nhận, kể cả lần chạy gặp lỗi.
-            </p>
+            <div class="tracking-layout">
+              <aside class="card">
+                <div id="dispatch-list-panel" hidden>
+                  <h3>Yêu cầu dispatch</h3>
+                  <label
+                    >Lọc Dispatch outbox<select id="dispatch-filter">
+                      <option value="">Tất cả</option>
+                      <option value="PENDING">Chờ gửi</option>
+                      <option value="SENT">Đã gửi</option>
+                    </select></label
+                  >
+                  <div id="dispatch-list" class="list"></div>
+                  <p id="dispatch-list-state" class="muted"></p>
+                </div>
+                <div id="result-event-list">
+                  <h3>Sự kiện kết quả</h3>
+                  <label
+                    >Lọc Outbox<select id="event-filter">
+                      <option value="">Tất cả</option>
+                      <option value="PENDING">Chờ gửi</option>
+                      <option value="DELIVERED">Đã giao</option>
+                      <option value="DEAD">Đã dừng</option>
+                    </select></label
+                  >
+                  <div id="event-list" class="list"></div>
+                  <p id="event-list-state" class="muted"></p>
+                </div>
+              </aside>
+              <section class="card reading">
+                <div class="section-head">
+                  <div>
+                    <h2 id="tracking-title">Chi tiết dữ liệu hiện tại</h2>
+                    <p id="tracking-context" class="muted">Chọn một sự kiện.</p>
+                  </div>
+                  <button id="copy-event" hidden>Sao chép event ID</button>
+                </div>
+                <nav class="subtabs" id="tracking-tabs" aria-label="Thành phần">
+                  <button data-pane="overview" aria-selected="true">
+                    Tổng quan</button
+                  ><button data-pane="dispatch">Dispatch outbox</button
+                  ><button data-pane="outbox">Result outbox</button
+                  ><button data-pane="webhook">Webhook</button
+                  ><button data-pane="inbox">Inbox</button>
+                </nav>
+                <div id="tracking-content">
+                  <p class="empty">Sự kiện được lưu cùng bản tóm tắt.</p>
+                </div>
+              </section>
+            </div>
+            <details class="card service-panel">
+              <summary>Điều khiển thêm · Dịch vụ & điểm dừng</summary>
+              <p class="muted">
+                Để chạy đúng trình tự, dùng các nút trong hướng dẫn phía trên.
+                Thao tác ở đây có thể bỏ qua các bước kiểm tra của case.
+              </p>
+              <div id="service-list" class="service-grid"></div>
+              <div id="marker-list"></div>
+            </details>
           </div>
-          <button id="refresh" class="text-button">Cập nhật ↻</button>
-        </div>
-        <div class="table-wrap">
-          <table class="history-table">
-            <thead>
-              <tr>
-                <th>Thời gian</th>
-                <th>Video đã gửi</th>
-                <th>Nội dung</th>
-                <th>Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody id="history"></tbody>
-          </table>
-        </div>
-        <p id="history-empty" class="hint">Chưa có lần chạy nào.</p>
-      </details>
+        </details>
+        <details id="demo-history" class="card">
+          <summary>Lịch sử lượt chạy</summary>
+          <div class="section-head">
+            <button id="refresh-demo-history">Cập nhật</button>
+          </div>
+          <div class="row">
+            <label
+              >Case<select id="history-case">
+                <option value="">Tất cả case</option>
+              </select></label
+            >
+            <label
+              >Trạng thái<select id="history-status">
+                <option value="">Tất cả</option>
+                <option value="active">Đang dở</option>
+                <option value="complete">Đã xong</option>
+                <option value="problem">Có lỗi hoặc thiếu bước</option>
+                <option value="cancelled">Đã kết thúc sớm</option>
+                <option value="unknown">Chưa rõ trạng thái</option>
+              </select></label
+            >
+          </div>
+          <p id="history-message" role="status"></p>
+          <div id="history-rows"></div>
+          <button id="history-more">Xem thêm</button>
+        </details>
+      </section>
     </main>
+
+    <footer>
+      briefly. · Tóm tắt từ phụ đề · Kết quả có thể có sai sót, hãy đối chiếu
+      video gốc.
+    </footer>
   </body>
 </html>

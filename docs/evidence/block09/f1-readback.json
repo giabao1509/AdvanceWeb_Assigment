@@ -1,0 +1,131 @@
+{
+  "kind": "read-only export of an existing run; not a new execution",
+  "exported_at": "2026-11-19T15:46:10.042Z",
+  "run_id": "block09-7cf4379d-a390-493a-9a10-fdd77b7a120d",
+  "case_id": "F1",
+  "baseline": {
+    "version": 27,
+    "http_status": 200,
+    "applied_count": 26
+  },
+  "observations": {
+    "at_marker": {
+      "at": "2026-11-19T14:39:09.431Z",
+      "ok": true,
+      "text": "Đã đọc trạng thái DB từ kết nối ngoài transaction khi process còn ở điểm giữ.",
+      "state": [
+        {
+          "id": "301b6f08-0218-46a5-ac22-c8423927f7d4",
+          "stage": "SUMMARIZING",
+          "status": "QUEUED",
+          "version": 28,
+          "event_id": null,
+          "body_hash": null,
+          "last_error": null,
+          "has_summary": false,
+          "replay_round": null,
+          "delivery_status": null,
+          "dispatch_status": "SENT",
+          "result_prepared": true,
+          "recovered_duplicate": false
+        }
+      ],
+      "inboxes": [],
+      "library": {
+        "version": 27,
+        "applied_count": 26
+      },
+      "attempts": [],
+      "observed_at": "2026-11-19T14:39:09.429Z",
+      "receiver_ok": true,
+      "transaction": {
+        "state": "uncommitted",
+        "writes": [
+          "summary_inserted",
+          "job_done"
+        ],
+        "summary_id": "e0ae0ce4-bbfe-4314-a59d-1785d752da7b",
+        "outbox_written": false
+      }
+    },
+    "kill": {
+      "at": "2026-11-19T14:39:22.487Z",
+      "ok": true,
+      "text": "Đã gửi SIGKILL cho process tại điểm giữ của lượt chạy."
+    },
+    "crash": {
+      "at": "2026-11-19T14:39:22.516Z",
+      "ok": true,
+      "text": "Sau kill: job chưa DONE, không có summary hoặc result event mới. Dữ liệu sau crash cho thấy các thay đổi chưa commit không được giữ lại.",
+      "state": [
+        {
+          "id": "301b6f08-0218-46a5-ac22-c8423927f7d4",
+          "stage": "SUMMARIZING",
+          "status": "QUEUED",
+          "version": 28,
+          "event_id": null,
+          "body_hash": null,
+          "last_error": null,
+          "has_summary": false,
+          "replay_round": null,
+          "delivery_status": null,
+          "dispatch_status": "SENT",
+          "result_prepared": true,
+          "recovered_duplicate": false
+        }
+      ],
+      "inboxes": [],
+      "library": {
+        "version": 27,
+        "applied_count": 26
+      },
+      "service": "worker-1",
+      "observed_at": "2026-11-19T14:39:22.515Z",
+      "receiver_ok": true
+    },
+    "restarted": {
+      "at": "2026-11-19T14:40:32.058Z",
+      "ok": true,
+      "text": "Worker tóm tắt 1 đã được bật lại sau mốc quan sát crash."
+    },
+    "recovery": {
+      "at": "2026-11-19T14:40:33.509Z",
+      "ok": true,
+      "text": "Đã đọc trạng thái sau khi process phục hồi và hoàn tất công việc bị gián đoạn.",
+      "state": [
+        {
+          "id": "301b6f08-0218-46a5-ac22-c8423927f7d4",
+          "stage": "DONE",
+          "status": "DONE",
+          "version": 28,
+          "event_id": "cefd1569-b18e-4d56-abdd-d3dc30c3be3d",
+          "body_hash": "a8f386f6b0028fea99a8d67b18728484faf0cdda96e6168ac15dada50cbc6a8a",
+          "last_error": null,
+          "has_summary": true,
+          "replay_round": 1,
+          "delivery_status": "PENDING",
+          "dispatch_status": "SENT",
+          "result_prepared": true,
+          "recovered_duplicate": false
+        }
+      ],
+      "inboxes": [],
+      "library": {
+        "version": 27,
+        "applied_count": 26
+      },
+      "observed_at": "2026-11-19T14:40:33.506Z",
+      "receiver_ok": true
+    },
+    "delivered": {
+      "at": "2026-11-19T14:40:33.782Z",
+      "ok": true,
+      "text": "Sender đã lưu xác nhận giao webhook thành công."
+    },
+    "applied": {
+      "at": "2026-11-19T14:40:35.007Z",
+      "ok": true,
+      "text": "Inbox đã PROCESSED; thư viện giữ v28, applied_count=27 (trước lượt chạy: 26). Số lần áp dụng tăng đúng một."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-11-19T15:46:11.477Z",
+  "origin": "http://127.0.0.1:3000",
+  "run_id": "block09-7cf4379d-a390-493a-9a10-fdd77b7a120d",
+  "browser_errors": [],
+  "blocked_mutations": [],
+  "new_jobs": 0,
+  "paid_calls": 0,
+  "captures": [
+    "dashboard-block09.png",
+    "comparison-block09.png"
+  ],
+  "scope": "Read-only screenshots of current UI and saved F1; not an end-to-end demo test"
+}

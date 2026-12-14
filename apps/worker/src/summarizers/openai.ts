@@ -5,6 +5,14 @@ import {
   typedError,
 } from "../../../../packages/shared/src/errors.js";
 import { clientForJob, generateText } from "./llm-client.js";
+export function invocationLimit(job: Job) {
+  return Math.min(
+    Number(process.env.MAX_LLM_CALLS_PER_JOB || 12),
+    Number(
+      job.test_config.max_llm_calls || process.env.MAX_LLM_CALLS_PER_JOB || 12,
+    ),
+  );
+}
 export async function reserveInvocation(
   job: Job,
   attemptId: number,
@@ -54,7 +62,7 @@ export async function reserveInvocation(
         ])
       ).rows[0].count,
     );
-    if (used >= Number(process.env.MAX_LLM_CALLS_PER_JOB || 12))
+    if (used >= invocationLimit(job))
       throw new LabError(
         "LLM_BUDGET_LIMIT",
         "Đã chạm giới hạn lời gọi API của job.",
@@ -97,7 +105,7 @@ export async function realGenerate(
       ])
     ).rows[0].count,
   );
-  if (required + used > Number(process.env.MAX_LLM_CALLS_PER_JOB || 12))
+  if (required + used > invocationLimit(job))
     throw new LabError(
       "LLM_BUDGET_LIMIT",
       "Transcript hoặc số lần thử vượt ngân sách LLM của job.",

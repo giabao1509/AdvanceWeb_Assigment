@@ -1,6 +1,15 @@
 import { request } from "node:http";
 import { LabError } from "../../../packages/shared/src/errors.js";
-const allowed = new Set(["api", "rabbitmq", "worker-1", "worker-2"]);
+const allowed = new Set([
+  "api",
+  "rabbitmq",
+  "worker-1",
+  "worker-2",
+  "job-dispatcher",
+  "webhook-relay",
+  "library-api",
+  "library-worker",
+]);
 export async function engine(method: string, path: string) {
   return new Promise<any>((resolve, reject) => {
     const r = request(

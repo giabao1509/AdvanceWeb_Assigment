@@ -21,6 +21,9 @@ function set(name: string, value: string) {
 }
 if (!env.CREDENTIAL_ENCRYPTION_KEY)
   set("CREDENTIAL_ENCRYPTION_KEY", randomBytes(32).toString("base64"));
+if (!env.WEBHOOK_SECRET) set("WEBHOOK_SECRET", randomBytes(32).toString("hex"));
+if (!env.LIBRARY_DATABASE_PASSWORD)
+  set("LIBRARY_DATABASE_PASSWORD", randomBytes(24).toString("hex"));
 const args = process.argv.slice(2),
   urlIndex = args.indexOf("--base-url"),
   styleIndex = args.indexOf("--api-style");
@@ -41,6 +44,8 @@ for (const key of [
   "OPENAI_API_KEY",
   "CREDENTIAL_ENCRYPTION_KEY",
   "LAB_TEST_TOKEN",
+  "WEBHOOK_SECRET",
+  "LIBRARY_DATABASE_PASSWORD",
 ])
   if (original[key] && original[key] !== cleaned[key])
     throw new Error(

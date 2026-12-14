@@ -11,7 +11,7 @@ const report = (await readFile(resolve(root, "Report.md"), "utf8")).replace(
   "\n",
 );
 const html = await readFile(resolve(root, "Report.html"), "utf8");
-const output = resolve(root, "test-results/docs");
+const output = resolve(root, "test-results/block09/docs");
 await mkdir(output, { recursive: true });
 const checks = [];
 function record(name) {
@@ -115,7 +115,7 @@ try {
     [3, 5],
   );
   record(
-    "Nine decisions retain four parts; F4 steps continue numbering across phases",
+    "Nine decisions retain four parts; F8 steps continue numbering across phases",
   );
   const clipping = await page.locator("article svg").evaluateAll((svgs) =>
     svgs.flatMap((svg) => {
@@ -195,7 +195,7 @@ try {
     .screenshot({ path: resolve(output, "print-flow.png") });
   record("Print view keeps diagrams and hides navigation/interactive controls");
   if (process.argv.includes("--pdf-preview")) {
-    const pdfPath = resolve(root, "tmp/pdfs/Report-preview.pdf");
+    const pdfPath = resolve(root, "tmp/pdfs/Block09-report-preview.pdf");
     await mkdir(dirname(pdfPath), { recursive: true });
     await page.pdf({
       path: pdfPath,

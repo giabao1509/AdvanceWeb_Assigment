@@ -36,6 +36,9 @@ services:
     build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
     environment: &appenv
       DATABASE_URL: postgres://broker:broker@postgres:5432/brokerlab
+      LIBRARY_DATABASE_URL: postgres://library:${LIBRARY_DATABASE_PASSWORD:?Run env:setup first}@postgres:5432/summary_library
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?Run env:setup first}
+      WEBHOOK_ENDPOINT: http://library-api:3012/webhooks/summaries
       RABBITMQ_URL: amqp://broker:broker@rabbitmq:5672
       RABBITMQ_MANAGEMENT_URL: http://rabbitmq:15672
       TEST_RUNS_DIR: /app/test-results
@@ -52,7 +55,6 @@ services:
       MAX_TRANSCRIPT_CHARS: ${MAX_TRANSCRIPT_CHARS:-300000}
       MAX_LLM_CALLS_PER_JOB: ${MAX_LLM_CALLS_PER_JOB:-12}
       YTDLP_TIMEOUT_SEC: ${YTDLP_TIMEOUT_SEC:-120}
-      DEFAULT_EXECUTION_MODE: ${DEFAULT_EXECUTION_MODE:-QUEUE}
     volumes: ["../test-results:/app/test-results"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -125,6 +127,94 @@ services:
     depends_on:
       api: { condition: service_healthy }
     healthcheck: *workerhealth
+  job-dispatcher:
+    init: true
+    build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
+    command: ["node", "--import", "tsx", "apps/job-dispatcher/src/main.ts"]
+    environment:
+      <<: *appenv
+      OPENAI_API_KEY: ""
+      CREDENTIAL_ENCRYPTION_KEY: ""
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "--import",
+          "tsx",
+          "scripts/runtime-health.ts",
+          "job-dispatcher",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  webhook-relay:
+    init: true
+    build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
+    command: ["node", "--import", "tsx", "apps/webhook-relay/src/main.ts"]
+    environment:
+      <<: *appenv
+      OPENAI_API_KEY: ""
+      CREDENTIAL_ENCRYPTION_KEY: ""
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "--import",
+          "tsx",
+          "scripts/runtime-health.ts",
+          "webhook-relay",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  library-api:
+    init: true
+    build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
+    command: ["node", "--import", "tsx", "apps/library-api/src/main.ts"]
+    environment: &libraryenv
+      LIBRARY_DATABASE_URL: postgres://library:${LIBRARY_DATABASE_PASSWORD:?Run env:setup first}@postgres:5432/summary_library
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?Run env:setup first}
+      LAB_TEST_ENABLED: ${LAB_TEST_ENABLED:-true}
+      LAB_TEST_TOKEN: ${LAB_TEST_TOKEN:-local-lab-only}
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3012/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  library-worker:
+    init: true
+    build: { context: .., dockerfile: infra/Dockerfile, secrets: [build_ca] }
+    command: ["node", "--import", "tsx", "apps/library-worker/src/main.ts"]
+    environment: *libraryenv
+    depends_on:
+      library-api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "--import",
+          "tsx",
+          "scripts/runtime-health.ts",
+          "library-worker",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 volumes:
   pgdata:
   rabbitdata:

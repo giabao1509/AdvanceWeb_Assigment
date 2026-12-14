@@ -23,6 +23,7 @@ test-results/workspace/
 test-results/youtube-resilience/
 test-results/broker-policy/
 test-results/docs/
+test-results/block09/
 __pycache__/
 *.pyc
 !test-results/.gitkeep

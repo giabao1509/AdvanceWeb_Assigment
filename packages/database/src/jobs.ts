@@ -4,6 +4,7 @@ import type { Job, Mode, Options } from "../../shared/src/types.js";
 import { LabError } from "../../shared/src/errors.js";
 import { serverLlm, type LlmConfig } from "../../shared/src/providers.js";
 import { sealCredential } from "../../shared/src/crypto.js";
+import { summaryMessage } from "../../shared/src/summary-message.js";
 export async function createJob(
   videoId: string,
   executionMode: Mode,
@@ -12,7 +13,15 @@ export async function createJob(
   runId?: string,
   testConfig = {},
   credential?: { config: LlmConfig; apiKey: string } | null,
+  request?: { id: string; hash: string },
 ) {
+  if (executionMode !== "QUEUE")
+    throw new LabError(
+      "BROKER_REQUIRED",
+      "Chỉ hỗ trợ xử lý qua hàng đợi.",
+      false,
+      400,
+    );
   if (provider !== "real")
     throw new LabError(
       "REAL_PROVIDER_REQUIRED",
@@ -21,6 +30,28 @@ export async function createJob(
       400,
     );
   return transaction(async (c) => {
+    if (request) {
+      await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        request.id,
+      ]);
+      const prior = (
+        await c.query("SELECT * FROM summary_requests WHERE request_id=$1", [
+          request.id,
+        ])
+      ).rows[0];
+      if (prior) {
+        if (prior.body_hash !== request.hash)
+          throw new LabError(
+            "REQUEST_CONFLICT",
+            "Request ID đã được dùng cho nội dung khác.",
+            false,
+            409,
+          );
+        return (
+          await c.query<Job>("SELECT * FROM jobs WHERE id=$1", [prior.job_id])
+        ).rows[0];
+      }
+    }
     const video = (
       await c.query(
         "UPDATE videos SET latest_version=latest_version+1 WHERE id=$1 RETURNING latest_version",
@@ -40,7 +71,7 @@ export async function createJob(
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
         [
           randomUUID(),
-          executionMode === "SYNC" ? null : randomUUID(),
+          randomUUID(),
           videoId,
           video.latest_version,
           executionMode,
@@ -60,6 +91,16 @@ export async function createJob(
         [job.id, encrypted.ciphertext, encrypted.iv, encrypted.tag],
       );
     }
+    if (!(testConfig as Record<string, unknown>).event_fixture)
+      await c.query(
+        "INSERT INTO job_dispatch_outbox(job_id,message_id,payload) VALUES($1,$2,$3)",
+        [job.id, job.message_id, summaryMessage(job)],
+      );
+    if (request)
+      await c.query(
+        "INSERT INTO summary_requests(request_id,body_hash,job_id) VALUES($1,$2,$3)",
+        [request.id, request.hash, job.id],
+      );
     return job;
   });
 }

@@ -16,6 +16,7 @@ import {
   retryPolicy,
   retryStep,
 } from "../../../packages/shared/src/retry-policy.js";
+import { commitSummaryResult } from "../../../packages/database/src/summary-result.js";
 import { recordReplayAfter } from "../../../packages/database/src/job-snapshot.js";
 export async function claim(
   jobId: string,
@@ -117,12 +118,48 @@ export async function processJob(
           "Job mock cũ chỉ được giữ làm lịch sử; không tự chuyển sang API có phí.",
         );
       await labInputCheck(job);
-      const transcript = await getTranscript(job);
-      source = transcript.source;
-      await stage(job, "SUMMARIZING");
-      await beforeRealProvider(job);
-      await crashMarker(job, "before_llm_call", worker);
-      result = await realGenerate(job, transcript, attempt.id);
+      const prepared = (
+        await pool.query("SELECT * FROM summary_preparations WHERE job_id=$1", [
+          job.id,
+        ])
+      ).rows[0];
+      if (prepared) {
+        result = {
+          content: prepared.content,
+          provider: prepared.provider,
+          model: prepared.model,
+        };
+        source = prepared.source;
+        await event(job.id, worker, "LLM_RESULT_REUSED", {
+          attempt_id: attempt.id,
+        });
+      } else {
+        const transcript = await getTranscript(job);
+        source = transcript.source;
+        await stage(job, "SUMMARIZING");
+        await beforeRealProvider(job);
+        await crashMarker(job, "before_llm_call", worker);
+        result = await realGenerate(job, transcript, attempt.id);
+        await transaction(async (c) => {
+          const current = (
+            await c.query(
+              "SELECT lease_owner FROM jobs WHERE id=$1 FOR UPDATE",
+              [job.id],
+            )
+          ).rows[0];
+          if (current?.lease_owner !== owner)
+            throw new LabError(
+              "LEASE_LOST",
+              "Job ownership changed.",
+              true,
+              503,
+            );
+          await c.query(
+            "INSERT INTO summary_preparations(job_id,content,provider,model,source) VALUES($1,$2,$3,$4,$5) ON CONFLICT(job_id) DO NOTHING",
+            [job.id, result.content, result.provider, result.model, source],
+          );
+        });
+      }
     } catch (e) {
       const err = e as {
         name?: string;
@@ -141,38 +178,8 @@ export async function processJob(
       return { ok: false as const, error: typedError(e) };
     }
     await crashMarker(job, "after_llm_before_commit", worker);
-    await transaction(async (c) => {
-      const lock = (
-        await c.query("SELECT lease_owner FROM jobs WHERE id=$1 FOR UPDATE", [
-          job.id,
-        ])
-      ).rows[0];
-      if (lock.lease_owner !== owner)
-        throw new LabError("LEASE_LOST", "Job ownership changed.", true, 503);
-      await c.query(
-        `INSERT INTO summaries(id,job_id,video_id,version,content,language,provider,model,transcript_source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(job_id) DO NOTHING`,
-        [
-          randomUUID(),
-          job.id,
-          job.video_id,
-          job.version,
-          result.content,
-          job.options.language,
-          result.provider,
-          result.model,
-          source,
-        ],
-      );
-      await c.query(
-        "UPDATE jobs SET status='DONE',stage='DONE',lease_owner=NULL,lease_until=NULL,last_error=NULL,terminal_reason=NULL,retry_at=NULL,retry_token=NULL,handoff=NULL,updated_at=now() WHERE id=$1",
-        [job.id],
-      );
-      await c.query(
-        "UPDATE processing_attempts SET result='SUCCEEDED',finished_at=now() WHERE id=$1",
-        [attempt.id],
-      );
-      await c.query("DELETE FROM job_credentials WHERE job_id=$1", [job.id]);
-    });
+    clearInterval(heartbeat);
+    await commitSummaryResult(job.id, { ...result, source }, owner, attempt.id);
     await event(job.id, worker, "SUMMARY_COMMITTED", {
       attempt_id: attempt.id,
     }).catch(() => {});

@@ -1,0 +1,989 @@
+{
+  "suite": "block09",
+  "at": "2026-11-19T03:20:00.190Z",
+  "records": [
+    {
+      "case": "H0",
+      "status": "PASS",
+      "duration_ms": 139,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-87ef446b-f3b1-4d2b-b814-bfb34152bbc7",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "675fab69-bf40-4453-844a-4ae16f04edac",
+              "job_id": "J-87ef446b-f3b1-4d2b-b814-bfb34152bbc7",
+              "status": "DELIVERED",
+              "body_hash": "d52106ddb261586dab3d9aee8a7302a41ff6c3756b9c7d78bcd97c545c42f940",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "9c5ac8de-59be-4344-8e9c-d72081ba5b8a",
+              "event_id": "675fab69-bf40-4453-844a-4ae16f04edac",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:35.551Z",
+              "finished_at": "2026-11-19T03:19:35.590Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058375"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "675fab69-bf40-4453-844a-4ae16f04edac",
+              "status": "PROCESSED",
+              "body_hash": "d52106ddb261586dab3d9aee8a7302a41ff6c3756b9c7d78bcd97c545c42f940",
+              "duplicate_count": 0,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-87ef446b-f3b1-4d2b-b814-bfb34152bbc7",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:35.603Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 32224,
+      "at": "2026-11-19T03:19:36.511Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "case": "F1",
+      "status": "PASS",
+      "duration_ms": 907,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-c652908b-d7dc-4d6c-acf1-b826e32fa35f",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "c61a4b0f-3d49-47c4-8e95-28eeed370035",
+              "job_id": "J-c652908b-d7dc-4d6c-acf1-b826e32fa35f",
+              "status": "DELIVERED",
+              "body_hash": "badc08841427bdfcf9281e5643f1c60b7bbb6609fae08b1484c5c39d1e2ab66e",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "701fe6b0-108c-43a8-9d5c-737a029f0b88",
+              "event_id": "c61a4b0f-3d49-47c4-8e95-28eeed370035",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:36.531Z",
+              "finished_at": "2026-11-19T03:19:36.558Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058376"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "c61a4b0f-3d49-47c4-8e95-28eeed370035",
+              "status": "PROCESSED",
+              "body_hash": "badc08841427bdfcf9281e5643f1c60b7bbb6609fae08b1484c5c39d1e2ab66e",
+              "duplicate_count": 0,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-c652908b-d7dc-4d6c-acf1-b826e32fa35f",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:36.567Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 32200,
+      "at": "2026-11-19T03:19:37.388Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "case": "F2",
+      "status": "PASS",
+      "duration_ms": 836,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-177dd158-5331-4aff-9d39-7af101a4c616",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "17bb276f-0dab-4445-b3c4-0ad741d8ef22",
+              "job_id": "J-177dd158-5331-4aff-9d39-7af101a4c616",
+              "status": "DELIVERED",
+              "body_hash": "0a208db467ef2d6a98ec1464b532849d996163d3db3bfce050b4cca70533c8b2",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "481eab44-bd3c-47c9-aa82-42b90b47d421",
+              "event_id": "17bb276f-0dab-4445-b3c4-0ad741d8ef22",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:37.399Z",
+              "finished_at": "2026-11-19T03:19:37.422Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058377"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "17bb276f-0dab-4445-b3c4-0ad741d8ef22",
+              "status": "PROCESSED",
+              "body_hash": "0a208db467ef2d6a98ec1464b532849d996163d3db3bfce050b4cca70533c8b2",
+              "duplicate_count": 0,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-177dd158-5331-4aff-9d39-7af101a4c616",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:37.429Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 4604,
+      "at": "2026-11-19T03:19:38.143Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "case": "F3",
+      "status": "PASS",
+      "duration_ms": 1824,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-f2a6b2cc-a753-41aa-a0e7-6935465c4773",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "809b7bb8-e4ec-4583-b3fb-5f5e76fca07a",
+              "job_id": "J-f2a6b2cc-a753-41aa-a0e7-6935465c4773",
+              "status": "DELIVERED",
+              "body_hash": "27dd01a78e7ddd8321f13b069366f4d04fc1af168d9bc3f8d34da4f7ad2bafe1",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "6f7c6e9a-1ff6-4677-b96d-71595b8ab7d4",
+              "event_id": "809b7bb8-e4ec-4583-b3fb-5f5e76fca07a",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:38.080Z",
+              "finished_at": "2026-11-19T03:19:38.145Z",
+              "http_status": null,
+              "outcome": "UNKNOWN",
+              "error_code": "PROCESS_RESTART",
+              "request_timestamp": "1795058378"
+            },
+            {
+              "attempt_id": "12d23f6a-eeed-4ca0-b43f-bd7aa4f31a5a",
+              "event_id": "809b7bb8-e4ec-4583-b3fb-5f5e76fca07a",
+              "round": 1,
+              "attempt_no": 2,
+              "started_at": "2026-11-19T03:19:39.235Z",
+              "finished_at": "2026-11-19T03:19:39.265Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058379"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "809b7bb8-e4ec-4583-b3fb-5f5e76fca07a",
+              "status": "PROCESSED",
+              "body_hash": "27dd01a78e7ddd8321f13b069366f4d04fc1af168d9bc3f8d34da4f7ad2bafe1",
+              "duplicate_count": 1,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-f2a6b2cc-a753-41aa-a0e7-6935465c4773",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:39.274Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "F4",
+      "status": "PASS",
+      "duration_ms": 1100,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-52175c36-2035-462e-b601-e1edddd09fd0",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "a1612860-66ec-428f-95d8-ec2fcd036dc4",
+              "job_id": "J-52175c36-2035-462e-b601-e1edddd09fd0",
+              "status": "DELIVERED",
+              "body_hash": "71c40710b7db688590c8cd322fb5520d661ed2a865bdb837cd004b21094e4c51",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "28e0a0ca-00c2-4834-ac6c-1160bc4e1db8",
+              "event_id": "a1612860-66ec-428f-95d8-ec2fcd036dc4",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:39.334Z",
+              "finished_at": "2026-11-19T03:19:39.355Z",
+              "http_status": null,
+              "outcome": "RETRYABLE",
+              "error_code": "CONNECTION_ERROR",
+              "request_timestamp": "1795058379"
+            },
+            {
+              "attempt_id": "63f50e31-3848-4970-9f65-552618ce3d69",
+              "event_id": "a1612860-66ec-428f-95d8-ec2fcd036dc4",
+              "round": 1,
+              "attempt_no": 2,
+              "started_at": "2026-11-19T03:19:40.360Z",
+              "finished_at": "2026-11-19T03:19:40.390Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058380"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "a1612860-66ec-428f-95d8-ec2fcd036dc4",
+              "status": "PROCESSED",
+              "body_hash": "71c40710b7db688590c8cd322fb5520d661ed2a865bdb837cd004b21094e4c51",
+              "duplicate_count": 1,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-52175c36-2035-462e-b601-e1edddd09fd0",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:40.398Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "F5",
+      "status": "PASS",
+      "duration_ms": 64,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-114c1bd1-5dad-46cd-b90c-d0492f6d4b0e",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "a1a5676d-4066-49d8-8323-a2c459444fdb",
+              "job_id": "J-114c1bd1-5dad-46cd-b90c-d0492f6d4b0e",
+              "status": "PENDING",
+              "body_hash": "ef3673f68d5ebeb7c6a5ca1109a25d9ab48e929451ced3371d1c68582feb3a9c",
+              "replay_round": 1
+            }
+          ],
+          "attempts": []
+        },
+        "receiver": {
+          "inbox": [],
+          "summaries": []
+        }
+      }
+    },
+    {
+      "case": "F6",
+      "status": "PASS",
+      "duration_ms": 110,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-a1889ccb-a6c5-4284-988a-1380ffad73db",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "ef80610e-cfd3-4829-82e8-1ae70f3a03fd",
+              "job_id": "J-a1889ccb-a6c5-4284-988a-1380ffad73db",
+              "status": "PENDING",
+              "body_hash": "f57af23865f1b79f636d135cbb04da87c29c86219f7c24faa2fa955d847b4bd4",
+              "replay_round": 1
+            }
+          ],
+          "attempts": []
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "ef80610e-cfd3-4829-82e8-1ae70f3a03fd",
+              "status": "PROCESSED",
+              "body_hash": "f57af23865f1b79f636d135cbb04da87c29c86219f7c24faa2fa955d847b4bd4",
+              "duplicate_count": 4,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-a1889ccb-a6c5-4284-988a-1380ffad73db",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:40.620Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 3760,
+      "at": "2026-11-19T03:19:41.271Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "case": "F7",
+      "status": "PASS",
+      "duration_ms": 627,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-ba41634c-e9ca-46b4-a659-84025a35c623",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "75dac7ef-5ff7-4ef9-887b-d7017119ef26",
+              "job_id": "J-ba41634c-e9ca-46b4-a659-84025a35c623",
+              "status": "DELIVERED",
+              "body_hash": "0aff62e2d8a6915bb221590493740b76f6b96511c175c002e2354c785334524d",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "f841e802-07ee-4747-8c12-a45435a81cd9",
+              "event_id": "75dac7ef-5ff7-4ef9-887b-d7017119ef26",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:40.680Z",
+              "finished_at": "2026-11-19T03:19:40.706Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058380"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "75dac7ef-5ff7-4ef9-887b-d7017119ef26",
+              "status": "PROCESSED",
+              "body_hash": "0aff62e2d8a6915bb221590493740b76f6b96511c175c002e2354c785334524d",
+              "duplicate_count": 0,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-ba41634c-e9ca-46b4-a659-84025a35c623",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:41.274Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "F8",
+      "status": "PASS",
+      "duration_ms": 13329,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-7a578df6-84e9-46dc-ab02-4fa9457b617f",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "54910cde-33b3-4f3d-93a6-b097ba304701",
+              "job_id": "J-7a578df6-84e9-46dc-ab02-4fa9457b617f",
+              "status": "DELIVERED",
+              "body_hash": "b789be874c00fb7bc4de44c99dda2f522d102ef5fd8b2d555cfa37bd6047076f",
+              "replay_round": 2
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "555f9df7-14de-44af-b8ed-399c7286f861",
+              "event_id": "54910cde-33b3-4f3d-93a6-b097ba304701",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:41.331Z",
+              "finished_at": "2026-11-19T03:19:41.347Z",
+              "http_status": 503,
+              "outcome": "RETRYABLE",
+              "error_code": null,
+              "request_timestamp": "1795058381"
+            },
+            {
+              "attempt_id": "b090cb6c-a092-4171-9b5e-bc9145be4f93",
+              "event_id": "54910cde-33b3-4f3d-93a6-b097ba304701",
+              "round": 1,
+              "attempt_no": 2,
+              "started_at": "2026-11-19T03:19:42.358Z",
+              "finished_at": "2026-11-19T03:19:42.378Z",
+              "http_status": 503,
+              "outcome": "RETRYABLE",
+              "error_code": null,
+              "request_timestamp": "1795058382"
+            },
+            {
+              "attempt_id": "1b7459ae-69df-4f43-81e9-6f55eb403299",
+              "event_id": "54910cde-33b3-4f3d-93a6-b097ba304701",
+              "round": 1,
+              "attempt_no": 3,
+              "started_at": "2026-11-19T03:19:45.383Z",
+              "finished_at": "2026-11-19T03:19:45.405Z",
+              "http_status": 503,
+              "outcome": "RETRYABLE",
+              "error_code": null,
+              "request_timestamp": "1795058385"
+            },
+            {
+              "attempt_id": "17dfcb9a-1709-407f-9902-61b756e53d57",
+              "event_id": "54910cde-33b3-4f3d-93a6-b097ba304701",
+              "round": 1,
+              "attempt_no": 4,
+              "started_at": "2026-11-19T03:19:54.475Z",
+              "finished_at": "2026-11-19T03:19:54.496Z",
+              "http_status": 503,
+              "outcome": "RETRYABLE",
+              "error_code": null,
+              "request_timestamp": "1795058394"
+            },
+            {
+              "attempt_id": "f4bfc4fc-0e89-4072-b887-e337edcf911c",
+              "event_id": "54910cde-33b3-4f3d-93a6-b097ba304701",
+              "round": 2,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:54.550Z",
+              "finished_at": "2026-11-19T03:19:54.593Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058394"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "54910cde-33b3-4f3d-93a6-b097ba304701",
+              "status": "PROCESSED",
+              "body_hash": "b789be874c00fb7bc4de44c99dda2f522d102ef5fd8b2d555cfa37bd6047076f",
+              "duplicate_count": 0,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-7a578df6-84e9-46dc-ab02-4fa9457b617f",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:54.609Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "F9",
+      "status": "PASS",
+      "duration_ms": 238,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-d2d39b1f-563d-44fd-8044-ff5ae7dd18ed",
+              "status": "DONE"
+            },
+            {
+              "id": "J-6423347f-0839-49b9-a027-948e37fc4480",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "ae9d9333-f564-4f29-9564-d5c26d618c52",
+              "job_id": "J-6423347f-0839-49b9-a027-948e37fc4480",
+              "status": "DELIVERED",
+              "body_hash": "6cb7d65c04315b20a5bb70b49a5c1defac5573165659b10f27cf2ef1f6145acd",
+              "replay_round": 1
+            },
+            {
+              "event_id": "5d7f8bfa-6654-4f48-8169-2a97dfe9b70f",
+              "job_id": "J-d2d39b1f-563d-44fd-8044-ff5ae7dd18ed",
+              "status": "DELIVERED",
+              "body_hash": "bb9432322b841797998c905f826fad88d9a67be3eedb945593659b83b3bad2ed",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "f01fa3fa-c5a7-429b-8e6c-e76f653a6bba",
+              "event_id": "ae9d9333-f564-4f29-9564-d5c26d618c52",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:54.782Z",
+              "finished_at": "2026-11-19T03:19:54.820Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058394"
+            },
+            {
+              "attempt_id": "ee8c2c58-0e57-4cdc-8c08-4bc6a0fff7e4",
+              "event_id": "5d7f8bfa-6654-4f48-8169-2a97dfe9b70f",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:54.848Z",
+              "finished_at": "2026-11-19T03:19:54.884Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058394"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "ae9d9333-f564-4f29-9564-d5c26d618c52",
+              "status": "PROCESSED",
+              "body_hash": "6cb7d65c04315b20a5bb70b49a5c1defac5573165659b10f27cf2ef1f6145acd",
+              "duplicate_count": 0,
+              "applied": true
+            },
+            {
+              "event_id": "5d7f8bfa-6654-4f48-8169-2a97dfe9b70f",
+              "status": "PROCESSED",
+              "body_hash": "bb9432322b841797998c905f826fad88d9a67be3eedb945593659b83b3bad2ed",
+              "duplicate_count": 0,
+              "applied": false
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-6423347f-0839-49b9-a027-948e37fc4480",
+              "version": 2,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:54.831Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "F10",
+      "status": "PASS",
+      "duration_ms": 101,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-c60527ac-5af7-4b59-8fc2-95e008975187",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "23dbf335-d019-4db5-900a-72c61e546f0f",
+              "job_id": "J-c60527ac-5af7-4b59-8fc2-95e008975187",
+              "status": "DELIVERED",
+              "body_hash": "eeeea6cffaeda4fedc05c9421b9fd751f5d2b14acfecac4fe75cf3b28305d27c",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "f8b5a26c-2794-47bb-93a4-78deefc70c82",
+              "event_id": "23dbf335-d019-4db5-900a-72c61e546f0f",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:54.982Z",
+              "finished_at": "2026-11-19T03:19:55.014Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058394"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "23dbf335-d019-4db5-900a-72c61e546f0f",
+              "status": "PROCESSED",
+              "body_hash": "eeeea6cffaeda4fedc05c9421b9fd751f5d2b14acfecac4fe75cf3b28305d27c",
+              "duplicate_count": 0,
+              "applied": true
+            }
+          ],
+          "summaries": [
+            {
+              "video_id": "V7",
+              "job_id": "J-c60527ac-5af7-4b59-8fc2-95e008975187",
+              "version": 1,
+              "summary": "Fixture summary",
+              "title": "Test fixture",
+              "video_url": null,
+              "language": "vi",
+              "thumbnail_url": null,
+              "applied_count": 1,
+              "updated_at": "2026-11-19T03:19:55.035Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "HTTP_CONTRACT",
+      "status": "PASS",
+      "duration_ms": 77,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-be09aac2-b2b4-44d0-be35-68aeaf54a5f5",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "b0284eb2-2aeb-48f6-bd8a-6ca6928caf83",
+              "job_id": "J-be09aac2-b2b4-44d0-be35-68aeaf54a5f5",
+              "status": "DEAD",
+              "body_hash": "9b1812fa5bf8f492ce3ef98177da2c7b1ecd1290a8d20f977cf022348125f566",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "5a4247e4-f90a-4357-bdb6-e081999046ff",
+              "event_id": "b0284eb2-2aeb-48f6-bd8a-6ca6928caf83",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:55.114Z",
+              "finished_at": "2026-11-19T03:19:55.135Z",
+              "http_status": 301,
+              "outcome": "REJECTED",
+              "error_code": null,
+              "request_timestamp": "1795058395"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [],
+          "summaries": []
+        }
+      }
+    },
+    {
+      "case": "RETRY_AFTER",
+      "status": "PASS",
+      "duration_ms": 2144,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-6def679e-cd62-4aad-8631-6094a41f488b",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "cf271249-5ca1-4ea1-a2c5-6ec0e1358e00",
+              "job_id": "J-6def679e-cd62-4aad-8631-6094a41f488b",
+              "status": "DELIVERED",
+              "body_hash": "26f23c23153c845e84206b4af37eee689505fe3a63160924e448e30ac53b0f66",
+              "replay_round": 1
+            }
+          ],
+          "attempts": [
+            {
+              "attempt_id": "37a65978-2679-4133-a4ce-0be5e5992ea1",
+              "event_id": "cf271249-5ca1-4ea1-a2c5-6ec0e1358e00",
+              "round": 1,
+              "attempt_no": 1,
+              "started_at": "2026-11-19T03:19:55.242Z",
+              "finished_at": "2026-11-19T03:19:55.266Z",
+              "http_status": 429,
+              "outcome": "RETRYABLE",
+              "error_code": null,
+              "request_timestamp": "1795058395"
+            },
+            {
+              "attempt_id": "e2ac75ca-eb24-487c-8891-9739f406b5a5",
+              "event_id": "cf271249-5ca1-4ea1-a2c5-6ec0e1358e00",
+              "round": 1,
+              "attempt_no": 2,
+              "started_at": "2026-11-19T03:19:57.290Z",
+              "finished_at": "2026-11-19T03:19:57.324Z",
+              "http_status": 202,
+              "outcome": "ACKNOWLEDGED",
+              "error_code": null,
+              "request_timestamp": "1795058397"
+            }
+          ]
+        },
+        "receiver": {
+          "inbox": [
+            {
+              "event_id": "cf271249-5ca1-4ea1-a2c5-6ec0e1358e00",
+              "status": "RECEIVED",
+              "body_hash": "26f23c23153c845e84206b4af37eee689505fe3a63160924e448e30ac53b0f66",
+              "duplicate_count": 0,
+              "applied": null
+            }
+          ],
+          "summaries": []
+        }
+      }
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 27564,
+      "at": "2026-11-19T03:19:58.265Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 15564,
+      "at": "2026-11-19T03:19:59.145Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 35948,
+      "at": "2026-11-19T03:19:59.931Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "case": "REQUEST_AND_DISPATCH",
+      "status": "PASS",
+      "duration_ms": 2579,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "ae3c8a20-5cd9-4bff-aae3-7b133e3cf295",
+              "status": "QUEUED"
+            }
+          ],
+          "outbox": [],
+          "attempts": []
+        },
+        "receiver": {
+          "inbox": [],
+          "summaries": []
+        }
+      }
+    },
+    {
+      "case": "CACHE_AND_CREDENTIALS",
+      "status": "PASS",
+      "duration_ms": 104,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "J-107bb4fd-e599-4ebd-b2f7-b4625f3710d0",
+              "status": "QUEUED"
+            },
+            {
+              "id": "0a43b2b6-e765-4d6e-910b-1b214ec74519",
+              "status": "DONE"
+            }
+          ],
+          "outbox": [
+            {
+              "event_id": "7b8377f7-ab3e-43d6-bccb-f4542ddc6cae",
+              "job_id": "0a43b2b6-e765-4d6e-910b-1b214ec74519",
+              "status": "PENDING",
+              "body_hash": "141ed6da84425ebe74c1059dc0e696ecea597646c0e5708582db9a4ec33258e3",
+              "replay_round": 1
+            }
+          ],
+          "attempts": []
+        },
+        "receiver": {
+          "inbox": [],
+          "summaries": []
+        }
+      }
+    },
+    {
+      "case": "CALL_BUDGET",
+      "status": "PASS",
+      "duration_ms": 48,
+      "snapshot": {
+        "sender": {
+          "jobs": [
+            {
+              "id": "e7357542-c252-4540-bbd7-b202430f2d74",
+              "status": "QUEUED"
+            }
+          ],
+          "outbox": [],
+          "attempts": []
+        },
+        "receiver": {
+          "inbox": [],
+          "summaries": []
+        }
+      }
+    },
+    {
+      "operation": "SIGKILL",
+      "pid": 35212,
+      "at": "2026-11-19T03:20:00.190Z",
+      "exit_code": null,
+      "signal": "SIGKILL"
+    }
+  ]
+}

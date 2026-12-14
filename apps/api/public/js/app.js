@@ -1,1017 +1,2143 @@
-(() => {
-  const $ = (id) => document.getElementById(id),
-    node = (tag, text, cls) => {
-      const n = document.createElement(tag);
-      if (text != null) n.textContent = String(text);
-      if (cls) n.className = cls;
-      return n;
-    };
-  const params = new URLSearchParams(location.search);
-  const view = {
-    tab: params.get("tab") === "demo" ? "demo" : "normal",
-    caseId:
-      params.get("case") || (params.get("tab") === "demo" ? "B0" : "CUSTOM"),
-    run: params.get("run"),
-    request: params.get("request"),
-    job: params.get("job"),
+﻿(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
   };
-  let catalog = [],
-    state = null,
-    detail = null,
-    provider = null,
-    loading = false,
-    again = false,
+  const state = {
+    tab: "summary",
+    pane: "overview",
+    job: null,
+    event: null,
+    library: null,
+    offset: 0,
+    events: [],
+    dispatches: [],
+    jobs: [],
+    catalog: [],
+    providers: [],
+    demo: null,
+    runs: [],
+    activeRun: null,
+    workspaceReady: false,
+    inflightJobs: 0,
+    runPane: "timeline",
+  };
+  const params = new URLSearchParams(location.search);
+  state.tab = ["summary", "library", "demo"].includes(params.get("tab"))
+    ? params.get("tab")
+    : "summary";
+  state.job = params.get("job");
+  state.event = params.get("event");
+  if (
+    ["overview", "dispatch", "outbox", "webhook", "inbox"].includes(
+      params.get("pane"),
+    )
+  )
+    state.pane = params.get("pane");
+  let job = null,
+    event = null,
+    inbox = null,
+    library = null,
     busy = false,
-    controlPending = false,
-    revision = 0,
-    summary = "",
-    selectedPerTab = { normal: "CUSTOM", demo: "B0" },
-    drafts = {},
-    customMode = "QUEUE";
-  let historyKey = "",
-    detailKey = "",
-    servicesKey = "";
+    refreshing = false,
+    sourceTime = "";
+  let jobReadAt = "";
+  let guideData = null;
+  let guideRenderKey = null;
+  let guideUnavailable = false;
+  let viewEpoch = 0;
+  let refreshAgain = false;
+  const restoreButton = $("restore");
+  document.querySelector(".service-panel").append(restoreButton);
+  let historyCursor = null;
+  let historyLoading = false;
+  async function loadHistory(reset = false) {
+    if (historyLoading) return;
+    historyLoading = true;
+    $("history-case").disabled = $("history-status").disabled = true;
+    $("history-more").disabled = true;
+    $("history-message").textContent = "Đang tải…";
+    try {
+      const query = new URLSearchParams();
+      if ($("history-case").value) query.set("case", $("history-case").value);
+      if ($("history-status").value)
+        query.set("status", $("history-status").value);
+      if (!reset && historyCursor) query.set("cursor", historyCursor);
+      const page = await api("/api/demo/history?" + query);
+      if (reset) $("history-rows").replaceChildren();
+      for (const run of page.items) {
+        const row = el("article", null, "history-row");
+        row.append(
+          el("strong", run.case_id + " · " + run.case_title),
+          el("p", run.title || run.youtube_url || "Chưa có thông tin video"),
+          el(
+            "small",
+            time(run.created_at) +
+              " · " +
+              (run.versions || []).map((v) => "v" + v).join(" / "),
+            "muted",
+          ),
+          el("p", run.hint),
+        );
+        const open = el(
+          "button",
+          run.category === "active" ? "Tiếp tục" : "Mở lại",
+        );
+        open.onclick = () => {
+          $("demo-case").value = run.case_id;
+          if (!state.runs.some((r) => r.id === run.id)) state.runs.push(run);
+          caseInfo();
+          setViewedDemo(run);
+          $("demo-history").open = false;
+          void refresh();
+        };
+        row.append(open);
+        $("history-rows").append(row);
+      }
+      historyCursor = page.next_cursor;
+      $("history-more").hidden = !historyCursor;
+      $("history-message").textContent = $("history-rows").children.length
+        ? "Chọn một lượt để xem lại. Mở lịch sử không tạo yêu cầu mới."
+        : "Không có lượt nào khớp bộ lọc.";
+    } catch (e) {
+      $("history-message").textContent = e.message;
+    } finally {
+      historyLoading = false;
+      $("history-case").disabled = $("history-status").disabled = false;
+      $("history-more").disabled = false;
+    }
+  }
+  $("demo-history").ontoggle = () => {
+    if (!$("demo-history").open) return;
+    const select = $("history-case");
+    if (select.options.length === 1)
+      for (const c of state.catalog) {
+        const o = el("option", c.id + " · " + c.title);
+        o.value = c.id;
+        select.append(o);
+      }
+    void loadHistory(true);
+  };
+  $("history-more").onclick = () => void loadHistory();
+  $("refresh-demo-history").onclick = () => void loadHistory(true);
+  for (const id of ["history-case", "history-status"])
+    $(id).onchange = () => void loadHistory(true);
+  let timelineAutoScroll = true;
+  let observationRun = null;
+  let selectedObservation = null;
+  let observationTimelineKey = null;
+  let observationInspectorKey = null;
+  let observationCheckpointKey = null;
+  const readSaved = (key, fallback = null) => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const saveUi = (key, value) => {
+    try {
+      sessionStorage.setItem(key, JSON.stringify(value));
+    } catch {}
+  };
+  function persistDisclosure(node, key, defaultOpen = false) {
+    if (node.dataset.observationKey === key) return;
+    node.dataset.observationKey = key;
+    node.open = readSaved("briefly-fold:" + key, defaultOpen);
+  }
+  document.addEventListener(
+    "toggle",
+    (e) => {
+      const node = e.target;
+      if (node.tagName === "DETAILS" && node.dataset.observationKey)
+        saveUi("briefly-fold:" + node.dataset.observationKey, node.open);
+    },
+    true,
+  );
+  function placeObservationPanels() {
+    const technical = $("observation-technical");
+    technical.hidden = state.tab === "demo" && !state.demo && !state.job;
+    if (state.demo && state.tab === "demo") {
+      if (technical.parentElement !== $("observation-comparison"))
+        $("observation-comparison").append(technical);
+    } else {
+      $("observation-run-id").textContent = state.job
+        ? "Yêu cầu đang chọn: " + state.job
+        : "Chọn một yêu cầu để xem dữ liệu kỹ thuật.";
+      if (technical.parentElement === $("observation-comparison"))
+        $("demo-guide").after(technical);
+    }
+  }
+  function renderDemoNavigation() {
+    const active = state.activeRun;
+    const caseId = $("demo-case").value;
+    $("demo-case").disabled = busy;
+    const draining = !active && state.inflightJobs > 0;
+    $("demo-active-banner").hidden =
+      (!active || active.id === state.demo?.id) &&
+      !draining &&
+      state.workspaceReady;
+    $("demo-active-text").textContent = !state.workspaceReady
+      ? "Chưa đọc được đầy đủ các lượt chạy. Lượt đang dở vẫn được lưu; chờ kết nối lại trước khi tạo lượt mới."
+      : active
+        ? `${active.case_id} còn dang dở. Bạn có thể xem case khác rồi quay lại tiếp tục; chỉ một tình huống lỗi được chạy tại một thời điểm.`
+        : draining
+          ? "Các job còn lại của lượt trước đang được hoàn tất sau khôi phục. Chờ worker xử lý xong trước khi tạo lượt mới."
+          : "";
+    $("demo-resume-active").hidden = !active;
+    $("demo-resume-active").disabled = busy;
+    $("demo-resume-active").textContent = active
+      ? (state.demo?.id === active.id
+          ? "Về bước đang chạy của "
+          : "Tiếp tục ") + active.case_id
+      : "Tiếp tục lượt đang dở";
+    $("demo-selection-note").textContent = state.demo
+      ? `${state.demo.case_id} · ${guideData?.run_id === state.demo.id ? "Đang xem đúng lượt đã chọn. Các thao tác bên dưới áp dụng cho lượt này." : "Đang đọc dữ liệu của lượt đã chọn…"}`
+      : "Đang chuẩn bị lượt mới. Kiểm tra cấu hình rồi bấm Chạy. Muốn xem lại lượt cũ, mở Lịch sử lượt chạy ở cuối trang.";
+    $("run-demo").disabled =
+      busy || !state.workspaceReady || !!active || draining;
+    $("run-demo").textContent = !state.workspaceReady
+      ? "Đang đọc các lượt chạy…"
+      : active
+        ? "Hoàn tất " + active.case_id + " trước khi chạy lượt mới"
+        : draining
+          ? "Chờ các job của lượt trước hoàn tất"
+          : "Chạy " + caseId + " với LLM thật";
+  }
+  async function refreshDemoWorkspace() {
+    try {
+      const workspace = await api("/api/demo/workspace");
+      state.runs = workspace.items;
+      state.activeRun = workspace.active;
+      state.inflightJobs = workspace.inflight_jobs || 0;
+      if (
+        workspace.active &&
+        !state.runs.some((r) => r.id === workspace.active.id)
+      )
+        state.runs.unshift(workspace.active);
+      state.workspaceReady = true;
+    } catch {
+      state.workspaceReady = false;
+    }
+    renderDemoNavigation();
+  }
+  function setViewedDemo(run, keepJob = false) {
+    const previousJob = state.job;
+    state.demo = run
+      ? { ...run, job_ids: run.job_ids || [], source: "youtube_llm" }
+      : null;
+    state.job = run
+      ? keepJob && run.job_ids?.includes(previousJob)
+        ? previousJob
+        : run.job_ids?.[0] || null
+      : null;
+    state.event = null;
+    job = event = inbox = null;
+    viewEpoch++;
+    guideData = null;
+    guideRenderKey = null;
+    guideUnavailable = false;
+    observationRun = null;
+    timelineAutoScroll = true;
+    state.pane = "overview";
+    state.runPane = run
+      ? readSaved("briefly-run-pane:" + run.id, "timeline")
+      : "timeline";
+    if (run && !keepJob)
+      saveUi("briefly-fold:" + run.id + ":observation-timeline", true);
+    $("demo-guide").hidden = true;
+    $("demo-generation").hidden = true;
+    $("demo-controls").open = !run;
+    saveUi("briefly-demo-view", {
+      id: run?.id || null,
+      case_id: $("demo-case").value,
+    });
+    if (run) saveUi("briefly-demo", state.demo);
+    url();
+    renderDemoNavigation();
+  }
+  function applyRunPane() {
+    if (state.runPane === "delivery") state.runPane = "comparison";
+    if (!["timeline", "comparison"].includes(state.runPane))
+      state.runPane = "timeline";
+    for (const b of document.querySelectorAll("[data-run-pane]"))
+      b.setAttribute(
+        "aria-selected",
+        String(b.dataset.runPane === state.runPane),
+      );
+    $("observation-timeline").hidden = state.runPane !== "timeline";
+    $("observation-comparison").hidden = state.runPane !== "comparison";
+  }
+  for (const b of document.querySelectorAll("[data-run-pane]"))
+    b.onclick = () => {
+      state.runPane = b.dataset.runPane;
+      if (state.demo)
+        saveUi("briefly-run-pane:" + state.demo.id, state.runPane);
+      applyRunPane();
+      if (state.runPane === "timeline") $("observation-timeline").open = true;
+      if (state.runPane === "comparison")
+        $("observation-comparison").open = true;
+    };
   const time = (v) =>
     v
-      ? new Date(v).toLocaleString("vi-VN", {
-          timeZone: "Asia/Ho_Chi_Minh",
-          hour12: false,
-        })
+      ? new Date(v).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })
       : "—";
-  const clock = (v) =>
-    v
-      ? new Date(v).toLocaleTimeString("vi-VN", {
-          timeZone: "Asia/Ho_Chi_Minh",
-          hour12: false,
-        })
-      : "—";
-  const modeLabel = (v) => (v === "SYNC" ? "Đồng bộ" : "Qua hàng đợi");
-  const savedStateLabel = (state) =>
-    ({
-      DONE: "Hoàn thành",
-      DEAD_LETTERED: "Đã chuyển vào hàng đợi lỗi",
-      FAILED: "Đã dừng vì lỗi",
-      QUEUED: "Đang chờ hoặc xử lý",
-    })[state] ||
-    state ||
-    "—";
-  function url() {
-    const p = new URLSearchParams();
-    if (view.tab === "demo") p.set("tab", "demo");
-    if (view.tab === "demo" || view.caseId !== "CUSTOM")
-      p.set("case", view.caseId);
-    if (view.run) p.set("run", view.run);
-    if (view.request) p.set("request", view.request);
-    if (view.job) p.set("job", view.job);
-    history.replaceState(null, "", p.size ? "/?" + p : "/");
+  const labels = {
+    QUEUED: "Chờ xử lý",
+    DONE: "Đã tóm tắt",
+    FAILED: "Đã dừng",
+    DEAD_LETTERED: "Lỗi xử lý",
+    PENDING: "Chờ gửi",
+    SENT: "Đã gửi sang RabbitMQ",
+    RETRY_WAIT: "Chờ xử lý lại",
+    DELIVERED: "Đã giao",
+    DEAD: "Đã dừng",
+    RECEIVED: "Đã nhận, chờ xử lý",
+    PROCESSED: "Đã xử lý",
+    STARTED: "Đã bắt đầu gửi",
+    ACKNOWLEDGED: "Đã nhận phản hồi thành công",
+    RETRYABLE: "Lỗi có thể thử lại",
+    REJECTED: "Bị từ chối",
+    UNKNOWN: "Chưa rõ kết quả lần gửi",
+    FETCHING_TRANSCRIPT: "Đang lấy phụ đề",
+    SUMMARIZING: "Đang tóm tắt",
+  };
+  const textStatus = (v) => labels[v] || v || "—";
+  const badge = (v) =>
+    el(
+      "span",
+      textStatus(v),
+      "badge " +
+        (["DONE", "SENT", "DELIVERED", "PROCESSED", "ACKNOWLEDGED"].includes(v)
+          ? "good"
+          : ["DEAD", "FAILED", "DEAD_LETTERED", "REJECTED"].includes(v)
+            ? "bad"
+            : ""),
+    );
+  function notice(s = "") {
+    $("notice").textContent = s;
+    $("notice").hidden = !s;
   }
   async function api(path, body) {
-    let r;
-    try {
-      r = await fetch(path, {
-        method: body === undefined ? "GET" : "POST",
-        headers:
-          body === undefined
-            ? {}
-            : { "content-type": "application/json", "x-lab-action": "1" },
-        body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(360000),
-      });
-    } catch {
-      throw new Error(
-        "Chưa nhận được phản hồi. Hãy xem lịch sử trước khi gửi lại; yêu cầu trước có thể đã được tiếp nhận.",
-      );
-    }
+    const r = await fetch(path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "content-type": "application/json", "x-lab-action": "1" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(15000),
+    });
     const d = await r.json();
     if (!r.ok) {
-      const e = new Error(d.message || "Chưa thực hiện được thao tác.");
-      e.payload = d;
+      const e = new Error(d.message || d.code || "Dịch vụ chưa truy cập được.");
+      e.status = r.status;
       throw e;
     }
     return d;
   }
-  function notice(message) {
-    $("notice").textContent = message || "";
-    $("notice").hidden = !message;
+  function url() {
+    const p = new URLSearchParams({ tab: state.tab });
+    if (state.job) p.set("job", state.job);
+    if (state.event) p.set("event", state.event);
+    if (state.pane !== "overview") p.set("pane", state.pane);
+    if (state.demo?.id) p.set("run", state.demo.id);
+    if (state.tab === "demo" && $("demo-case").value)
+      p.set("case", $("demo-case").value);
+    history.replaceState(null, "", "/?" + p);
   }
-  function caseSpec() {
-    return (
-      catalog.find((c) => c.id === view.caseId) ||
-      catalog.find((c) => c.tab === view.tab)
-    );
-  }
-  function manualCase() {
-    return (
-      view.tab === "demo" &&
-      (view.caseId === "CUSTOM" || "marker" in (caseSpec() || {}))
-    );
-  }
-  function selectCase(id, prefill = true) {
-    const c = catalog.find((c) => c.id === id);
-    if (!c) return;
-    view.caseId = id;
-    selectedPerTab[view.tab] = id;
-    $("case").value = id;
-    $("case-note").textContent = c.note;
-    $("version").value = id === "CUSTOM" ? customMode : c.mode;
-    $("version").disabled = id !== "CUSTOM";
-    $("settings-version").textContent =
-      $("version").value === "SYNC" ? "Đồng bộ" : "Hàng đợi";
-    $("version-note").textContent =
-      id === "CUSTOM"
-        ? "Dùng cho link của bạn ở cả hai tab."
-        : `Mẫu ${id} dùng ${modeLabel(c.mode)}. Chọn Link của bạn để tự đổi cách xử lý.`;
-    $("demo-inputs").hidden = !manualCase();
-    if (prefill) {
-      $("youtube-url").value = c.url;
-      $("count").value = c.count;
-      $("marker").value = c.marker || "";
+  function tab(t) {
+    state.tab = t;
+    if (
+      t === "demo" &&
+      state.demo &&
+      $("demo-case").value !== state.demo.case_id
+    ) {
+      $("demo-case").value = state.demo.case_id;
+      caseInfo();
     }
-    buttons();
-    url();
-  }
-  function setTab(tab) {
-    if (tab === view.tab) return;
-    drafts[view.tab] = {
-      caseId: view.caseId,
-      run: view.run,
-      request: view.request,
-      job: view.job,
-      fields: Object.fromEntries(
-        ["youtube-url", "language", "length", "count", "marker"].map((id) => [
-          id,
-          $(id).value,
-        ]),
-      ),
-    };
-    view.tab = tab;
-    revision++;
-    view.run = null;
-    view.request = null;
-    view.job = null;
-    detail = null;
-    detailKey = "";
-    historyKey = "";
-    const draft = drafts[tab];
-    view.caseId = draft?.caseId || selectedPerTab[tab];
-    if (draft)
-      for (const key of ["run", "request", "job"]) view[key] = draft[key];
-    renderTab();
-    if (draft)
-      for (const [id, value] of Object.entries(draft.fields))
-        $(id).value = value;
-    buttons();
-    url();
-    void load();
-  }
-  function renderTab() {
-    const demo = view.tab === "demo";
-    document.body.dataset.tab = view.tab;
-    $("normal-tab").setAttribute("aria-selected", String(!demo));
-    $("demo-tab").setAttribute("aria-selected", String(demo));
-    $("case-picker").hidden = !demo;
-    $("services-panel").hidden = !demo;
-    $("queue-panel").hidden = !demo;
-    $("history-panel").hidden = !demo;
-    $("section-eyebrow").textContent = demo
-      ? "TỰ THAO TÁC · QUAN SÁT THỰC TẾ"
-      : "YOUTUBE → Ý CHÍNH";
-    $("section-title").textContent = demo
-      ? "Chọn mẫu, quan sát xử lý."
-      : "Tóm tắt một video.";
-    $("section-description").textContent = demo
-      ? "Chạy một mẫu hoặc dùng link riêng. Với mẫu dừng dịch vụ, bạn tự thao tác bên dưới."
-      : "Dán link, chọn độ dài và đọc những ý chính từ phụ đề.";
-    $("empty-description").textContent = demo
-      ? "Chọn một mẫu để bắt đầu, hoặc mở lịch sử để xem lại kết quả. Bạn có thể mở phần theo dõi message bất cứ lúc nào."
-      : "Dán link YouTube bên trái. Bản tóm tắt sẽ hiện ở đây.";
-    $("case").replaceChildren();
-    for (const c of catalog.filter((c) => demo || c.id === "CUSTOM")) {
-      const o = node(
-        "option",
-        c.id === "CUSTOM" && demo ? "Link của bạn · tự thiết lập" : c.title,
-      );
-      o.value = c.id;
-      $("case").append(o);
-    }
-    const wanted = catalog.find(
-      (c) => c.id === view.caseId && (demo || c.id === "CUSTOM"),
-    )
-      ? view.caseId
-      : selectedPerTab[view.tab];
-    selectCase(wanted, true);
-    renderDetail();
-  }
-  function runStatus(r) {
-    if (r.jobs?.length !== undefined && Array.isArray(r.jobs)) {
-      const js = r.jobs;
-      if (js.length && js.every((j) => j.status === "DONE"))
-        return ["Hoàn thành", ""];
-      if (js.some((j) => ["FAILED", "DEAD_LETTERED"].includes(j.status)))
-        return ["Có yêu cầu lỗi", "error"];
-      if (r.error)
-        return [
-          r.error.code === "API_CONNECTION_LOST"
-            ? "Kết nối bị gián đoạn"
-            : r.case_id === "INVALID_MESSAGE"
-              ? "Message không hợp lệ"
-              : "Chưa hoàn tất",
-          "error",
-        ];
-      if (js.some((j) => j.stage === "RETRY_WAIT"))
-        return ["Chờ thử lại", "waiting"];
-      return [js.length ? "Đang xử lý" : "Đang tiếp nhận", "waiting"];
-    }
-    if (r.jobs > 0 && r.done === r.jobs) return ["Hoàn thành", ""];
-    if (r.failed > 0) return ["Có yêu cầu lỗi", "error"];
-    if (r.error) return ["Chưa hoàn tất", "error"];
-    return [r.jobs ? "Đang xử lý" : "Đang tiếp nhận", "waiting"];
-  }
-  function buttons() {
-    const c = caseSpec();
-    $("submit").disabled = busy;
-    $("submit").textContent = busy
-      ? "Đang gửi…"
-      : manualCase()
-        ? `Gửi ${$("count").value || 1} yêu cầu`
-        : c?.id === "CUSTOM"
-          ? "Tóm tắt video"
-          : `Chạy mẫu ${c?.id || ""}${c?.count > 1 ? ` · ${c.count} yêu cầu` : ""}`;
-    const running = state?.actions?.some((a) => a.status === "RUNNING");
+    for (const name of ["summary", "library", "demo"])
+      $(name + "-view").hidden = name !== t;
     document
-      .querySelectorAll("[data-service]")
-      .forEach(
-        (b) => (b.disabled = controlPending || running || !state?.lab_enabled),
+      .querySelectorAll("[data-tab]")
+      .forEach((b) =>
+        b.setAttribute("aria-selected", String(b.dataset.tab === t)),
       );
-    $("restore-services").disabled =
-      controlPending || running || !state?.lab_enabled;
-  }
-  function renderServices() {
-    if (!state) return;
-    $("connection").textContent = state.services.find(
-      (s) => s.service === "api",
-    )?.running
-      ? "API đang hoạt động"
-      : "API đang dừng";
-    const key = JSON.stringify([
-      state.services,
-      state.actions?.map((a) => [a.id, a.status]),
-    ]);
-    if (key !== servicesKey) {
-      servicesKey = key;
-      $("services").replaceChildren();
-      for (const s of state.services) {
-        const n = node(
-            "div",
-            null,
-            `service ${s.running ? "running" : "stopped"}`,
-          ),
-          text = node("div"),
-          name = {
-            api: "API",
-            rabbitmq: "RabbitMQ",
-            "worker-1": "Worker 1",
-            "worker-2": "Worker 2",
-          }[s.service];
-        text.append(
-          node("span", name, "service-name"),
-          node(
-            "span",
-            s.running === null
-              ? "Chưa xác định"
-              : s.running
-                ? "Đang hoạt động"
-                : "Đã dừng",
-            "service-state",
-          ),
-        );
-        const b = node("button", s.running ? "Dừng" : "Khởi động");
-        b.dataset.service = s.service;
-        b.dataset.operation = s.running
-          ? s.service === "rabbitmq"
-            ? "stop"
-            : "kill"
-          : "start";
-        b.addEventListener(
-          "click",
-          () => void serviceAction(s.service, b.dataset.operation),
-        );
-        n.append(text, b);
-        $("services").append(n);
-      }
-      $("service-actions").replaceChildren();
-      for (const a of state.actions) {
-        $("service-actions").append(
-          node(
-            "li",
-            `${clock(a.created_at)} · ${a.service === "all" ? "Tất cả dịch vụ" : a.service} · ${{ kill: "Dừng đột ngột", stop: "Dừng", start: "Khởi động", restore: "Khôi phục" }[a.operation]} · ${{ RUNNING: "Đang thực hiện", SUCCEEDED: "Đã thực hiện", FAILED: "Không thành công", INTERRUPTED: "Bị gián đoạn" }[a.status]}${a.error ? " — " + a.error : ""}`,
-          ),
-        );
-      }
-    }
-    const q = state.queues;
-    $("queue-strip").replaceChildren();
-    if (q) {
-      const main = q.find((x) => x.name === "summaries"),
-        dlq = q.find((x) => x.name === "summaries.dlq"),
-        retry = q
-          .filter((x) => x.name.startsWith("summaries.retry"))
-          .reduce((n, q) => n + (q.ready || 0), 0);
-      for (const [label, value] of [
-        ["Chờ bộ xử lý", main?.ready],
-        ["Bộ xử lý đang giữ", main?.unacked],
-        ["Chờ thử lại", retry],
-        ["Đã dừng vì lỗi", dlq?.ready],
-      ]) {
-        const item = node("span");
-        item.append(
-          node("strong", value ?? "—"),
-          document.createTextNode(label),
-        );
-        $("queue-strip").append(item);
-      }
-      $("queue-summary").textContent =
-        `· ${main?.ready ?? "—"} chờ · ${main?.unacked ?? "—"} đang xử lý · ${retry} chờ thử lại · ${dlq?.ready ?? "—"} lỗi`;
-    } else {
-      $("queue-summary").textContent = "· Chưa đọc được hàng đợi";
-      $("queue-strip").append(
-        node(
-          "span",
-          state.services.find((s) => s.service === "rabbitmq")?.running ===
-            false
-            ? "RabbitMQ đang dừng — chưa đọc được số message."
-            : "Chưa đọc được số message từ RabbitMQ.",
-        ),
-      );
-    }
-    const failed = state.actions.find((a) => a.status === "FAILED");
-    $("service-notice").textContent =
-      state.actions[0]?.status === "RUNNING"
-        ? "Đang thực hiện thao tác bạn vừa chọn…"
-        : failed && failed.id === state.actions[0]?.id
-          ? failed.error
-          : "";
-    buttons();
-  }
-  async function serviceAction(service, operation) {
-    if (controlPending) return;
-    controlPending = true;
-    buttons();
-    notice("");
-    try {
-      await api(`/api/services/${service}/${operation}`, {
-        request_id: crypto.randomUUID(),
-        ...(detail?.id ? { run_id: detail.id } : {}),
-      });
-      await load();
-    } catch (e) {
-      notice(e.message);
-    } finally {
-      controlPending = false;
-      buttons();
-    }
-  }
-  function renderHistory(rows) {
-    $("history-count").textContent = rows.length
-      ? `· ${rows.length} lần gần đây`
-      : "";
-    const key = JSON.stringify([rows, view.run]);
-    if (key === historyKey) return;
-    historyKey = key;
-    $("history").replaceChildren();
-    $("history-empty").hidden = rows.length > 0;
-    for (const r of rows) {
-      const tr = node("tr");
-      tr.classList.toggle("selected", r.id === view.run);
-      tr.tabIndex = 0;
-      tr.dataset.runId = r.id;
-      const a = node("td", time(r.created_at)),
-        b = node("td"),
-        title = node(
-          "button",
-          r.video_title || "Video YouTube",
-          "history-title",
-        );
-      b.append(title, node("span", r.youtube_url, "history-url"));
-      const c = node(
-          "td",
-          catalog.find((x) => x.id === r.case_id)?.title || r.case_id,
-        ),
-        d = node("td"),
-        [text, cls] = runStatus(r);
-      d.append(node("span", text, "status " + cls));
-      tr.append(a, b, c, d);
-      tr.addEventListener("click", () => chooseRun(r.id));
-      tr.addEventListener("keydown", (e) => {
-        if (e.target === tr && e.key === "Enter") chooseRun(r.id);
-      });
-      $("history").append(tr);
-    }
-  }
-  let queueKey = "";
-  function renderQueueMessages(items) {
-    const key = JSON.stringify(items);
-    if (key === queueKey) return;
-    queueKey = key;
-    $("queue-messages").replaceChildren();
-    $("queue-empty").hidden = items.length > 0;
-    for (const item of items) {
-      const tr = node("tr"),
-        video = node("td"),
-        state = node("td");
-      const button = node(
-        "button",
-        item.video_title || "Video YouTube",
-        "history-title",
-      );
-      if (item.run_id)
-        button.addEventListener("click", () => chooseRun(item.run_id));
-      else button.disabled = true;
-      video.append(
-        button,
-        node(
-          "span",
-          item.message_id
-            ? "Message …" + item.message_id.slice(-8)
-            : "Chưa có message",
-          "history-url",
-        ),
-      );
-      state.append(node("span", item.label));
-      if (item.last_error?.message)
-        state.append(node("p", item.last_error.message, "hint"));
-      tr.append(video, state, node("td", clock(item.updated_at)));
-      $("queue-messages").append(tr);
-    }
-  }
-  function chooseRun(id) {
-    revision++;
-    view.run = id;
-    view.request = null;
-    view.job = null;
-    detailKey = "";
     url();
-    void load();
+    void refresh();
   }
-  function renderMarkdown(text) {
-    const f = document.createDocumentFragment();
-    for (const line of text.split("\n")) {
-      const h = /^#{1,3}\s/.test(line);
-      f.append(
-        node(
-          h ? "h3" : "p",
-          h ? line.replace(/^#{1,3}\s/, "") : line.replace(/^[-*]\s/, "• "),
-        ),
-      );
+  function facts(entries) {
+    const dl = el("dl", null, "facts");
+    for (const [k, v] of entries) {
+      dl.append(el("dt", k), el("dd", v == null ? "—" : String(v)));
     }
-    return f;
+    return dl;
   }
-  function jobHeld(j) {
-    if (!j?.held) return false;
-    const service = state?.services?.find((s) => s.service === j.worker);
-    return (
-      !!service?.running &&
-      (!j.marker_at ||
-        new Date(service.started_at).getTime() <=
-          new Date(j.marker_at).getTime())
-    );
-  }
-  function renderDetail() {
-    const r = detail;
-    $("reading-empty").hidden = !!r;
-    $("run-panel").hidden = !r;
-    if (!r) return;
+  const detailState = new Map();
+  let trackingRenderKey = null;
+  function raw(title, data, identity = title) {
+    const d = el("details", null, "raw");
     const key = JSON.stringify([
-      r,
-      view.job,
-      view.tab,
-      state?.services?.map((s) => [s.service, s.running]),
+      state.pane === "dispatch" ? job?.id : event?.event_id,
+      state.pane,
+      identity,
     ]);
-    if (key === detailKey) return;
-    detailKey = key;
-    const jobs = r.jobs || [],
-      j =
-        jobs.find((j) => j.id === view.job) ||
-        jobs.find((j) => j.summary) ||
-        jobs[0];
-    summary = j?.summary || "";
-    $("run-label").textContent =
-      view.tab === "normal"
-        ? "Ý CHÍNH TỪ PHỤ ĐỀ"
-        : `${catalog.find((c) => c.id === r.case_id)?.title || r.case_id} · ${modeLabel(r.execution_mode)}`;
-    $("video-title").textContent = j?.video_title || "Video YouTube";
-    $("video-link").textContent = r.youtube_url;
-    $("video-link").href = r.youtube_url;
-    $("run-time").textContent =
-      `${time(r.created_at)}${view.tab === "demo" ? " · Đã tự lưu" : ""}${r.calls ? ` · ${r.calls} lời gọi AI thật` : ""}`;
-    $("run-actions").hidden = view.tab !== "demo";
-    $("message-actions").hidden = view.tab !== "demo";
-    const [status, cls] = runStatus(r);
-    $("run-status").textContent = status;
-    $("run-status").className = "status " + cls;
-    const error =
-      j &&
-      (["FAILED", "DEAD_LETTERED"].includes(j.status) ||
-        j.stage === "RETRY_WAIT")
-        ? j.last_error
-        : r.error;
-    $("run-error").hidden = !error;
-    $("run-error").textContent = error
-      ? `${j?.notice || error.message || "Chưa thể hoàn tất yêu cầu."}${error.code ? " [" + error.code + "]" : ""}`
-      : "";
-    $("clear-fault").hidden = !(r.case_id === "F4" && r.faults_enabled);
-    $("fault-note").textContent = ["F2", "F4"].includes(r.case_id)
-      ? r.faults_enabled
-        ? "Lỗi của mẫu được chèn trước lời gọi AI và được ghi rõ trong diễn biến."
-        : "Đã gỡ lỗi của mẫu. Việc xử lý lại do bạn chủ động chọn."
-      : "";
-    $("job-picker").hidden = jobs.length <= 1;
-    $("selected-job").replaceChildren();
-    for (const x of jobs) {
-      const o = node(
-        "option",
-        `Bản ${x.version}${x.id === r.latest_job_id && x.summary ? " · Mới nhất" : ""} · ${time(x.summary_at || x.created_at)} · ${x.status_label}`,
-      );
-      o.value = x.id;
-      $("selected-job").append(o);
-    }
-    $("selected-job").value = j?.id || "";
-    $("result-meta").textContent = j
-      ? `Bản ${j.version}${j.id === r.latest_job_id && j.summary ? " · Mới nhất đã hoàn thành" : ""} · Tạo: ${time(j.created_at)}${j.summary_at ? " · Hoàn thành: " + time(j.summary_at) + " · Sau " + Math.max(0, Math.round((new Date(j.summary_at) - new Date(j.created_at)) / 1000)) + " giây" : ""}`
-      : "";
-    $("view-latest").hidden = !j || j.id === r.latest_job_id;
-    $("copy").hidden = !summary;
-    $("summary-text").hidden = !summary;
-    $("result-empty").hidden = !!summary;
-    $("summary-text").replaceChildren(
-      ...(summary ? [renderMarkdown(summary)] : []),
-    );
-    $("result-caption").textContent = summary ? "BẢN TÓM TẮT" : "KẾT QUẢ";
-    $("result-empty").textContent = error
-      ? "Chưa có bản tóm tắt cho yêu cầu này."
-      : j && jobHeld(j)
-        ? `Yêu cầu đang giữ ở ${j.worker}. Bạn có thể tự dừng dịch vụ hoặc bấm tiếp tục xử lý.`
-        : j?.state === "unconfirmed"
-          ? "Yêu cầu đã lưu nhưng chưa xác nhận gửi vào hàng đợi. Khởi động dịch vụ không tự gửi lại yêu cầu này."
-          : "Đang chờ xử lý và lưu bản tóm tắt…";
-    $("retry-job").hidden = !j?.can_retry;
-    $("retry-job").dataset.jobId = j?.id || "";
-    $("release-job").hidden = !jobHeld(j);
-    $("release-job").dataset.jobId = j?.id || "";
-    $("redeliver-job").hidden = !(
-      view.tab === "demo" &&
-      r.case_id === "DUPLICATE" &&
-      j?.status === "DONE"
-    );
-    $("redeliver-job").dataset.jobId = j?.id || "";
-    $("messages-panel").hidden = view.tab !== "demo";
-    $("message-count").textContent = `${jobs.length} message/yêu cầu`;
-    $("messages").replaceChildren();
-    for (const x of jobs) {
-      const tr = node("tr");
-      tr.dataset.jobId = x.id;
-      const held = jobHeld(x);
-      tr.append(
-        node(
-          "td",
-          `Bản ${x.version} · ` +
-            (x.message_id ? "…" + x.message_id.slice(-8) : "Đồng bộ"),
-          "mono",
-        ),
-        node(
-          "td",
-          held
-            ? x.worker === "api"
-              ? "Giữ tại API · chưa gửi"
-              : "Đang giữ tại worker"
-            : x.status_label,
-        ),
-        node("td", x.worker || "—"),
-        node("td", clock(x.updated_at)),
-      );
-      tr.addEventListener("click", () => {
-        view.job = x.id;
-        detailKey = "";
-        url();
-        renderDetail();
+    d.dataset.detailKey = key;
+    const saved = detailState.get(key) || readSaved("briefly-raw:" + key, {});
+    detailState.set(key, saved);
+    d.open = saved.open || false;
+    d.addEventListener("toggle", () => {
+      detailState.set(key, {
+        open: d.open,
+        scrollTop: d.querySelector("pre")?.scrollTop || 0,
       });
-      $("messages").append(tr);
-    }
-    $("story").replaceChildren();
-    for (const e of r.story || []) {
-      const li = node("li");
-      li.append(node("time", time(e.at)), node("strong", e.text));
-      if (e.description) li.append(node("p", e.description));
-      $("story").append(li);
-    }
-    renderJobData(j, r);
+      saveUi("briefly-raw:" + key, detailState.get(key));
+    });
+    d.append(
+      el("summary", title),
+      el(
+        "pre",
+        typeof data === "string" ? data : JSON.stringify(data, null, 2),
+      ),
+    );
+    return d;
   }
-  function renderJobData(j, r) {
-    $("job-data").replaceChildren();
-    const fields = j
-      ? [
-          ["Công việc", j.id],
-          ["Message", j.message_id || "Không qua broker"],
-          ["Trạng thái", j.status_label],
-          ["Kết quả", j.summary ? "Đã có bản tóm tắt" : "Chưa có bản tóm tắt"],
-          [
-            "Lý do dừng",
-            j.status === "DONE"
-              ? "—"
-              : j.terminal_reason === "RETRIES_EXHAUSTED"
-                ? "Đã hết lượt thử lại"
-                : j.terminal_reason === "PERMANENT_ERROR"
-                  ? "Lỗi vĩnh viễn"
-                  : j.terminal_reason === "SYNC_FAILURE"
-                    ? "Đồng bộ gặp lỗi"
-                    : "—",
-          ],
-          ["Số lần gọi AI thật", j.calls],
-        ]
-      : [
-          ["Công việc", "Chưa xác định (message không hợp lệ)"],
-          ["Message", r.broker_events?.[0]?.message_id || "Đang chờ broker"],
-          ["Lý do", r.error?.message || "Đang tiếp nhận"],
-        ];
-    for (const [label, value] of fields)
-      $("job-data").append(node("dt", label), node("dd", value));
-    $("attempt-rows").replaceChildren();
-    $("attempt-count").textContent = `· ${j?.attempt_rows?.length || 0} lượt`;
-    for (const a of j?.attempt_rows || []) {
-      const tr = node("tr"),
-        decision = a.decision;
-      tr.append(
-        node(
-          "td",
-          a.result === "DUPLICATE"
-            ? "Nhận lại"
-            : `${a.turn_no}/${j.max_attempts || r.max_attempts}${a.replay_generation ? " · Sau gửi lại" : ""}`,
-        ),
-        node("td", a.worker_id === "api-v0" ? "API" : a.worker_id),
-        node("td", time(a.started_at)),
-        node(
-          "td",
-          a.result === "SUCCEEDED"
-            ? "Thành công"
-            : a.result === "DUPLICATE"
-              ? "Đã xong trước đó"
-              : a.result === "CRASHED"
-                ? "Tiến trình đã dừng"
-                : a.error_label || a.error_code || "Đang xử lý",
-        ),
-        node(
-          "td",
-          decision?.event === "RETRY_CONFIRMED"
-            ? `Đã hẹn thử lại sau ${decision.detail.delay_ms / 1000} giây`
-            : decision?.event === "DLQ_CONFIRMED"
-              ? "Đã chuyển vào hàng đợi lỗi"
-              : ["SUCCEEDED", "DUPLICATE"].includes(a.result)
-                ? "Xác nhận hoàn tất"
-                : "—",
+  function markdown(value) {
+    const box = el("div", null, "summary-text");
+    for (const line of String(value || "").split(/\n/)) {
+      if (/^#{1,4} /.test(line)) box.append(el("h3", line.replace(/^#+ /, "")));
+      else if (line.trim()) box.append(el("p", line));
+    }
+    return box;
+  }
+  function link(text, href) {
+    const a = el("a", text);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+  function syncLabel() {
+    if (!job?.event_id)
+      return job?.status === "DONE"
+        ? "Bản lịch sử chưa bật đồng bộ thư viện"
+        : "Kết quả sẽ tự đồng bộ sau khi tóm tắt.";
+    if (inbox?.status === "PROCESSED")
+      return inbox.applied
+        ? "Đã cập nhật thư viện"
+        : "Đã xét sự kiện · Thư viện giữ bản mới hơn";
+    if (inbox?.status === "RECEIVED") return "Thư viện đã nhận · Đang cập nhật";
+    if (job.delivery_status === "DEAD")
+      return "Đã tóm tắt · Đồng bộ chưa thành công";
+    if (job.delivery_status === "DELIVERED")
+      return "Đã giao · Chưa xác nhận tình trạng xử lý của thư viện";
+    return "Đã tóm tắt · Đang đồng bộ thư viện";
+  }
+  function renderJob() {
+    $("empty-result").hidden = !!job;
+    $("job-result").hidden = !job;
+    if (!job) return;
+    $("job-status").replaceChildren(badge(job.status));
+    $("job-title").textContent = job.title || "Video YouTube";
+    $("job-link").textContent = job.canonical_url || "Fixture Block-09";
+    $("job-link").href = job.canonical_url || "#";
+    $("job-meta").textContent =
+      "Phiên bản " +
+      job.version +
+      " · " +
+      time(job.created_at) +
+      (job.fixture ? " · Fixture, không gọi LLM" : "");
+    $("job-error").hidden = !job.last_error;
+    $("job-error").textContent =
+      job.last_error?.message || job.last_error?.code || "";
+    $("sync-label").textContent = syncLabel();
+    $("trace-job").hidden = !job.event_id;
+    if ($("summary-text").dataset.value !== job.summary) {
+      $("summary-text").replaceChildren(
+        job.summary
+          ? markdown(job.summary)
+          : el("p", textStatus(job.stage), "muted"),
+      );
+      $("summary-text").dataset.value = job.summary || "";
+    }
+    $("copy-summary").hidden = !job.summary;
+    $("resummarize").hidden = !job.canonical_url || !!job.fixture;
+    $("open-library").hidden = inbox?.status !== "PROCESSED";
+  }
+  function renderHistory() {
+    const box = $("history-list");
+    box.replaceChildren();
+    for (const j of state.jobs.filter((x) => !x.fixture).slice(0, 14)) {
+      const b = el(
+        "button",
+        j.title || j.canonical_url || j.id,
+        j.id === state.job ? "selected" : "",
+      );
+      b.append(
+        el(
+          "small",
+          "v" +
+            j.version +
+            " · " +
+            textStatus(j.status) +
+            " · " +
+            time(j.created_at),
         ),
       );
-      $("attempt-rows").append(tr);
+      b.onclick = () => {
+        state.job = j.id;
+        state.event = j.event_id || null;
+        url();
+        void refresh();
+      };
+      box.append(b);
     }
-    $("call-rows").replaceChildren();
-    $("calls-count").textContent = `· ${j?.calls || 0}`;
-    $("calls-empty").textContent = j?.calls
-      ? ""
-      : "Chưa gọi AI thật. Lượt lỗi kiểm thử được ghi riêng trong diễn biến.";
-    for (const c of j?.call_rows || []) {
-      const tr = node("tr");
-      tr.append(
-        node("td", time(c.request_started_at)),
-        node("td", c.http_status || "Chưa có phản hồi"),
-        node(
-          "td",
-          c.outcome === "SUCCEEDED"
-            ? "Thành công"
-            : c.outcome === "FAILED"
-              ? "Không thành công"
-              : "Đang chờ kết quả",
+    if (!box.children.length) box.append(el("p", "Chưa có yêu cầu.", "muted"));
+  }
+  function renderEvents() {
+    const box = $("event-list");
+    box.replaceChildren();
+    const filter = $("event-filter").value;
+    for (const e of state.events.filter(
+      (e) =>
+        (!state.demo || state.demo.job_ids.includes(e.job_id)) &&
+        (!filter || e.status === filter),
+    )) {
+      const b = el(
+        "button",
+        e.title || e.video_id,
+        e.event_id === state.event ? "selected" : "",
+      );
+      b.append(
+        el("small", "v" + e.version + " · " + textStatus(e.status)),
+        el("small", e.event_id.slice(0, 12) + "…"),
+      );
+      b.onclick = () => {
+        state.event = e.event_id;
+        state.job = e.job_id;
+        if (state.demo && !state.demo.job_ids.includes(e.job_id)) {
+          state.demo = null;
+          $("demo-generation").hidden = true;
+        }
+        url();
+        void refresh();
+      };
+      box.append(b);
+    }
+    if (!box.children.length)
+      box.append(el("p", "Chưa có sự kiện trong nhóm này.", "muted"));
+  }
+  let dispatchListKey = null;
+  function renderDispatches() {
+    const key = JSON.stringify([
+      state.dispatches,
+      $("dispatch-filter").value,
+      state.job,
+      state.demo?.id,
+    ]);
+    if (key === dispatchListKey) return;
+    dispatchListKey = key;
+    const box = $("dispatch-list");
+    box.replaceChildren();
+    for (const d of state.dispatches.filter(
+      (d) =>
+        (!state.demo || state.demo.job_ids.includes(d.job_id)) &&
+        (!$("dispatch-filter").value ||
+          d.status === $("dispatch-filter").value),
+    )) {
+      const b = el(
+        "button",
+        d.title || d.canonical_url || d.video_id,
+        d.job_id === state.job ? "selected" : "",
+      );
+      b.append(
+        el("small", "v" + d.version + " · " + textStatus(d.status)),
+        el(
+          "small",
+          d.attempts + " lượt gửi · " + d.message_id.slice(0, 12) + "…",
         ),
       );
-      $("call-rows").append(tr);
+      b.onclick = () => {
+        state.job = d.job_id;
+        state.event = d.event_id || null;
+        if (state.demo && !state.demo.job_ids.includes(d.job_id)) {
+          state.demo = null;
+          $("demo-generation").hidden = true;
+        }
+        url();
+        void refresh();
+      };
+      box.append(b);
     }
-    const replay = j?.replays?.at(-1);
-    $("replay-details").hidden = !replay;
-    $("replay-rows").replaceChildren();
-    if (replay) {
-      const b = replay.before_state,
-        a = replay.after_state;
-      for (const [label, before, after] of [
-        ["Công việc", b?.job?.id, a?.job?.id],
-        ["Message", b?.job?.message_id, a?.job?.message_id],
-        [
-          "Trạng thái",
-          savedStateLabel(b?.job?.status),
-          a ? savedStateLabel(a.job?.status) : "Đang xử lý",
-        ],
-        [
-          "Bản tóm tắt",
-          b?.summary ? "Đã có" : "Chưa có",
-          a ? (a.summary ? "Đã có" : "Chưa có") : "Đang xử lý",
-        ],
-        ["Lượt xử lý", b?.attempts, a?.attempts],
-        ["Lời gọi AI thật", b?.calls, a?.calls],
-        [
-          "Ghi nhận lúc",
-          time(b?.captured_at),
-          a ? time(a.captured_at) : "Chưa hoàn tất",
-        ],
-      ]) {
-        const tr = node("tr");
-        tr.append(
-          node("td", label),
-          node("td", before ?? "—"),
-          node("td", after ?? "Đang xử lý"),
-        );
-        $("replay-rows").append(tr);
-      }
-    }
+    if (!box.children.length)
+      box.append(el("p", "Chưa có bản ghi dispatch trong nhóm này.", "muted"));
   }
-  async function load() {
-    if (loading) {
-      again = true;
+  function renderDeliveryOverview(box, sourceLabel) {
+    const j = job?.id === state.job ? job : null;
+    const e =
+      event && (!state.job || event.job_id === state.job) ? event : null;
+    const received = e && inbox?.event_id === e.event_id ? inbox : null;
+    $("tracking-context").textContent = j
+      ? `${j.title || j.canonical_url || j.video_id} · v${j.version}`
+      : e
+        ? "Sự kiện " + e.event_id
+        : "Chọn một yêu cầu để xem toàn bộ luồng giao nhận.";
+    box.append(el("p", sourceLabel, "source"));
+    if (!j && !e) {
+      box.append(
+        el(
+          "p",
+          state.job
+            ? "Đang đọc trạng thái job đã chọn…"
+            : "Chọn một job ở danh sách bên trái; không cần có result event.",
+          "empty",
+        ),
+      );
       return;
     }
-    loading = true;
-    const gen = revision;
-    try {
-      const demo = view.tab === "demo";
-      const [s, h, messages] = await Promise.all([
-        api("/api/workspace/state"),
-        demo && $("history-panel").open ? api("/api/workspace/history") : null,
-        demo && $("queue-panel").open
-          ? api("/api/workspace/messages?filter=" + $("message-filter").value)
-          : null,
-      ]);
-      if (gen !== revision) return;
-      state = s;
-      if (view.request) {
-        try {
-          const found = await api(
-            "/api/workspace/requests/" + encodeURIComponent(view.request),
+    const marker = j?.markers?.[0];
+    const sent = j?.dispatch?.status === "SENT";
+    const lastHttp = e?.attempts?.at(-1);
+    const unavailableEvent = !!j?.event_id && !e;
+    const cards = [
+      [
+        "1 · Dispatch → RabbitMQ",
+        j?.dispatch?.status || "Chưa đọc được",
+        sent
+          ? `RabbitMQ đã nhận yêu cầu sau ${j.dispatch.attempts} lần gửi. Worker có thể vẫn đang xử lý.`
+          : j?.demo_dispatch_ready === "false"
+            ? "Đang chuẩn bị tình huống demo, chưa phát message."
+            : "Yêu cầu đã lưu. Chờ bộ gửi chuyển sang RabbitMQ.",
+      ],
+      [
+        "2 · Worker → AI → lưu kết quả",
+        marker
+          ? "Worker được giữ lại để thử Kill"
+          : j?.status === "DONE"
+            ? "DONE"
+            : j?.stage || "Chưa đọc được",
+        marker
+          ? `Hệ thống chủ động giữ worker tại điểm thử Kill. ${j.result_prepared ? "Kết quả AI đã được lưu." : ""} Xem tab Đối chiếu dữ liệu để so sánh dữ liệu.`
+          : j?.status === "DONE"
+            ? "Bản tóm tắt đã lưu xong. Sự kiện kết quả nằm trong Result outbox."
+            : j?.result_prepared
+              ? "Kết quả AI vẫn còn, nhưng bản tóm tắt chưa lưu xong."
+              : sent
+                ? "Worker đang xử lý. Xem timeline để biết đã đến bước nào."
+                : "Chưa có xác nhận gửi message tới broker.",
+      ],
+      [
+        "3 · Result outbox",
+        e?.status || j?.delivery_status || "Chưa tạo event",
+        e
+          ? "Bản tóm tắt và sự kiện kết quả đã được lưu cùng nhau."
+          : unavailableEvent
+            ? "Đã có mã sự kiện nhưng chưa tải được chi tiết. Chờ kết nối lại rồi thử xem tiếp."
+            : "Sự kiện chỉ được tạo khi lưu xong bản tóm tắt. Đã gửi yêu cầu vào RabbitMQ không có nghĩa là đã có kết quả.",
+      ],
+      [
+        "4 · Webhook → receiver",
+        lastHttp?.outcome || (unavailableEvent ? "Chưa đọc được" : "Chưa gửi"),
+        lastHttp
+          ? `${e.attempts.length} lượt gửi; lần gần nhất ${lastHttp.http_status ? "HTTP " + lastHttp.http_status : lastHttp.error_code || "chưa lưu kết quả"}.`
+          : e
+            ? "Kết quả đã sẵn sàng nhưng chưa gửi. Relay có thể đang tạm dừng."
+            : "Chưa thấy lần gửi webhook nào cho kết quả này.",
+      ],
+      [
+        "5 · Inbox của receiver",
+        received?.status ||
+          (inbox === undefined && e
+            ? "Chưa truy cập được"
+            : "Chưa ghi nhận inbox"),
+        received
+          ? `Receiver đã nhận lúc ${time(received.received_at)}; nhận thêm ${received.duplicate_count} bản sao.`
+          : inbox === undefined && e
+            ? "Chưa kết nối được thư viện nên chưa biết đã nhận hay chưa."
+            : e
+              ? "Thư viện chưa lưu sự kiện này vào inbox."
+              : "Chưa có sự kiện kết quả để tra inbox.",
+      ],
+      [
+        "6 · Thư viện áp dụng kết quả",
+        received?.status === "PROCESSED"
+          ? "PROCESSED"
+          : "Chưa xác nhận cập nhật",
+        received?.status === "PROCESSED"
+          ? received.applied
+            ? "Thư viện đã cập nhật bản này."
+            : "Đã xử lý xong. Thư viện giữ bản đang có vì bản này không mới hơn."
+          : received
+            ? "Thư viện đã nhận, nhưng worker chưa cập nhật xong."
+            : "Chưa thấy thư viện cập nhật kết quả này.",
+      ],
+    ];
+    const flow = el("div", null, "flow delivery-overview");
+    for (const [name, status, description] of cards) {
+      const card = el("article", null, "flow-step");
+      card.append(
+        el("strong", name),
+        badge(status),
+        el("p", description, "muted"),
+      );
+      flow.append(card);
+    }
+    box.append(flow);
+  }
+  function renderTracking() {
+    const box = $("tracking-content");
+    if (state.demo && state.pane === "overview") state.pane = "dispatch";
+    const usesJobs = ["overview", "dispatch"].includes(state.pane);
+    $("dispatch-list-panel").hidden = !usesJobs;
+    $("result-event-list").hidden = usesJobs;
+    document
+      .querySelectorAll("[data-pane]")
+      .forEach((b) =>
+        b.setAttribute("aria-selected", String(b.dataset.pane === state.pane)),
+      );
+    const overviewTab = document.querySelector('[data-pane="overview"]');
+    overviewTab.hidden = !!state.demo;
+    $("copy-event").hidden = !event || state.pane === "dispatch";
+    const renderKey = JSON.stringify([
+      state.job,
+      state.event,
+      state.pane,
+      event,
+      inbox === undefined ? "unavailable" : inbox,
+      ["overview", "dispatch"].includes(state.pane)
+        ? {
+            id: job?.id,
+            dispatch: job?.dispatch,
+            held: job?.demo_dispatch_ready,
+            status: job?.status,
+            stage: job?.stage,
+            markers: job?.markers,
+            result_prepared: job?.result_prepared,
+            event_id: job?.event_id,
+            delivery_status: job?.delivery_status,
+          }
+        : null,
+    ]);
+    const sourceLabel =
+      "Cập nhật " +
+      (state.pane === "dispatch" ? jobReadAt : sourceTime) +
+      " · " +
+      {
+        overview: "Nguồn: sender + receiver",
+        dispatch: "Nguồn: DB ứng dụng / job_dispatch_outbox",
+        outbox: "Nguồn: DB ứng dụng / outbox_events",
+        webhook: "Nguồn: HTTP / webhook_delivery_attempts",
+        inbox: "Nguồn: DB thư viện / inbox",
+      }[state.pane];
+    if (trackingRenderKey === renderKey) {
+      const source = box.querySelector(".source");
+      if (source) source.textContent = sourceLabel;
+      return;
+    }
+    for (const d of box.querySelectorAll("details[data-detail-key]")) {
+      detailState.set(d.dataset.detailKey, {
+        open: d.open,
+        scrollTop: d.querySelector("pre")?.scrollTop || 0,
+      });
+      saveUi(
+        "briefly-raw:" + d.dataset.detailKey,
+        detailState.get(d.dataset.detailKey),
+      );
+    }
+    trackingRenderKey = renderKey;
+    box.replaceChildren();
+    if (state.pane === "overview") {
+      renderDeliveryOverview(box, sourceLabel);
+      return;
+    }
+    if (state.pane === "dispatch") {
+      $("tracking-context").textContent =
+        job?.id === state.job
+          ? (job.title || job.canonical_url || job.video_id) +
+            " · v" +
+            job.version +
+            " · Job " +
+            job.id
+          : "Chọn một yêu cầu dispatch.";
+      box.append(el("p", sourceLabel, "source"));
+      if (!job || job.id !== state.job) {
+        box.append(
+          el(
+            "p",
+            "Chọn một job ở danh sách bên trái. Không cần chờ result event.",
+            "empty",
+          ),
+        );
+        return;
+      }
+      const d = job.dispatch;
+      if (!d) {
+        box.append(
+          el(
+            "p",
+            "Job này chưa có bản ghi dispatch outbox (có thể là dữ liệu lịch sử).",
+            "empty",
+          ),
+        );
+        return;
+      }
+      box.append(
+        badge(d.status),
+        facts([
+          ["Job ID", d.job_id],
+          ["Message ID", d.message_id],
+          ["Queue", "summaries"],
+          ["Tạo lúc", time(d.created_at)],
+          ["Lần gửi gần nhất", time(d.last_attempt_at)],
+          ["Số lượt gửi", d.attempts],
+          ["Đã gửi lúc", time(d.sent_at)],
+          ["Lỗi gần nhất", d.last_error || "—"],
+          ["Thời điểm lỗi", time(d.last_error_at)],
+          [
+            "Chuẩn bị case",
+            job.demo_dispatch_ready === "false"
+              ? "Đang chuẩn bị, chưa gửi yêu cầu"
+              : "Đã cho phép gửi",
+          ],
+        ]),
+      );
+      if (d.payload)
+        box.append(
+          raw("Nội dung gửi tới RabbitMQ", d.payload, "dispatch-payload"),
+        );
+      else
+        box.append(
+          el("p", "Lượt cũ này chưa lưu nội dung gửi tới RabbitMQ.", "muted"),
+        );
+      for (const node of box.querySelectorAll("details[data-detail-key]")) {
+        const pre = node.querySelector("pre");
+        if (pre)
+          pre.scrollTop =
+            detailState.get(node.dataset.detailKey)?.scrollTop || 0;
+      }
+      return;
+    }
+    if (!event) {
+      $("tracking-context").textContent = state.job
+        ? "Job " + state.job + " · Chưa đọc được sự kiện."
+        : "Chọn một sự kiện.";
+      box.append(
+        el(
+          "p",
+          job?.event_id
+            ? "Yêu cầu đã có mã sự kiện nhưng chưa tải được chi tiết. Xem Tổng quan trong lúc chờ kết nối lại."
+            : state.job
+              ? "Chưa có sự kiện kết quả cho yêu cầu này. Xem Tổng quan để biết worker đang làm gì."
+              : "Chọn một yêu cầu. Các phần gửi kết quả sẽ có dữ liệu sau khi worker lưu xong.",
+          "empty",
+        ),
+      );
+      return;
+    }
+    const payload = JSON.parse(event.raw_body);
+    $("tracking-context").textContent =
+      (payload.data.title || payload.data.video_id) +
+      " · v" +
+      payload.data.version +
+      " · " +
+      event.event_id;
+    box.append(el("p", sourceLabel, "source"));
+    if (state.pane === "outbox") {
+      box.append(
+        badge(event.status),
+        facts([
+          ["Event ID", event.event_id],
+          ["Job ID", event.job_id],
+          ["Version", payload.data.version],
+          ["Tạo lúc", time(event.created_at)],
+          ["Giao lúc", time(event.delivered_at)],
+          ["Vòng", event.replay_round],
+          ["Gửi tiếp", time(event.next_attempt_at)],
+        ]),
+      );
+      if (event.status === "DEAD") {
+        const b = el("button", "Gửi lại kết quả", "primary");
+        b.onclick = () =>
+          perform(() =>
+            api("/api/events/" + event.event_id + "/replay", {
+              reason: "Gửi lại từ UI Block-09",
+            }),
           );
-          if (gen !== revision) return;
-          view.run = found.run_id;
-          view.request = null;
-          url();
+        box.append(b);
+      }
+      box.append(
+        raw("Nội dung gửi và mã kiểm tra", {
+          payload,
+          body_hash: event.body_hash,
+        }),
+        raw("Lịch sử replay", event.replays),
+      );
+    }
+    if (state.pane === "webhook") {
+      if (!event.attempts.length)
+        box.append(el("p", "Chưa có lần gửi HTTP.", "empty"));
+      for (const a of event.attempts) {
+        const c = el("article", null, "attempt-card");
+        const h = el("div", null, "section-head");
+        h.append(
+          el("strong", "Vòng " + a.round + " · lần " + a.attempt_no),
+          badge(a.outcome),
+        );
+        c.append(
+          h,
+          facts([
+            ["Bắt đầu", time(a.started_at)],
+            ["Kết thúc", time(a.finished_at)],
+            ["HTTP", a.http_status || a.error_code || "Đang gửi"],
+            ["Attempt ID", a.attempt_id],
+          ]),
+          raw(
+            "Chi tiết lần gửi",
+            {
+              method: "POST",
+              endpoint: "library-api /webhooks/summaries",
+              timestamp: a.request_timestamp,
+              attempt_id: a.attempt_id,
+              payload,
+              body_hash: event.body_hash,
+            },
+            a.attempt_id,
+          ),
+        );
+        box.append(c);
+      }
+    }
+    if (state.pane === "inbox") {
+      if (!inbox) {
+        box.append(
+          el(
+            "p",
+            inbox === null
+              ? "Chưa có bản ghi inbox cho sự kiện này."
+              : "Chưa truy cập được receiver; chưa thể xác nhận inbox.",
+            "empty",
+          ),
+        );
+        return;
+      }
+      box.append(
+        badge(inbox.status),
+        facts([
+          ["Event ID", inbox.event_id],
+          ["Nguồn", inbox.source],
+          ["Nhận lúc", time(inbox.received_at)],
+          ["Xử lý lúc", time(inbox.processed_at)],
+          ["Kiểm tra chữ ký", time(inbox.signature_verified_at)],
+          ["Số lần nhận trùng", inbox.duplicate_count],
+          [
+            "Cập nhật bản này",
+            inbox.applied == null
+              ? "Chờ worker"
+              : inbox.applied
+                ? "Có"
+                : "Giữ bản mới hơn",
+          ],
+          [
+            "Nội dung khớp bên gửi",
+            inbox.body_hash === event.body_hash ? "Có" : "Không",
+          ],
+        ]),
+        raw("Dữ liệu gốc", inbox),
+      );
+      if (inbox.status === "PROCESSED") {
+        const b = el("button", "Xem trong thư viện");
+        b.onclick = () => openLibrary(payload.data.video_id);
+        box.append(b);
+      }
+    }
+    for (const d of box.querySelectorAll("details[data-detail-key]")) {
+      const pre = d.querySelector("pre");
+      if (pre)
+        pre.scrollTop = detailState.get(d.dataset.detailKey)?.scrollTop || 0;
+    }
+  }
+  async function openLibrary(id) {
+    state.library = id;
+    tab("library");
+    try {
+      const item = await api(
+        "/api/library/videos/" + encodeURIComponent(id) + "/summary",
+      );
+      renderLibraryDetail(item);
+    } catch (e) {
+      notice(e.message);
+    }
+  }
+  function renderLibraryDetail(item) {
+    const box = $("library-detail");
+    box.replaceChildren(
+      el("span", "THƯ VIỆN · v" + item.version, "eyebrow"),
+      el("h2", item.title || item.video_id),
+    );
+    if (item.video_url) box.append(link("Mở YouTube ↗", item.video_url));
+    box.append(
+      el(
+        "p",
+        "Cập nhật " +
+          time(item.updated_at) +
+          " · applied_count=" +
+          item.applied_count,
+        "muted",
+      ),
+    );
+    const b = el("button", "Sao chép");
+    b.onclick = () => navigator.clipboard.writeText(item.summary);
+    box.append(b, markdown(item.summary));
+    state.library = item.video_id;
+  }
+  async function loadLibrary() {
+    try {
+      const data = await api("/api/library/videos?offset=" + state.offset);
+      library = data;
+      $("library-state").textContent =
+        "Nguồn: DB thư viện · Cập nhật " + time(new Date());
+      const box = $("library-list");
+      box.replaceChildren();
+      for (const item of data.items) {
+        const b = el(
+          "button",
+          item.title || item.video_id,
+          item.video_id === state.library ? "selected" : "",
+        );
+        if (item.thumbnail_url) {
+          const img = el("img");
+          img.src = item.thumbnail_url;
+          img.alt = "";
+          img.className = "video-thumb";
+          b.prepend(img);
+        }
+        b.append(
+          el(
+            "small",
+            "v" +
+              item.version +
+              " · " +
+              item.language +
+              " · " +
+              time(item.updated_at),
+          ),
+        );
+        b.onclick = () => renderLibraryDetail(item);
+        box.append(b);
+      }
+      if (!data.items.length)
+        box.append(el("p", "Chưa có video đã đồng bộ.", "empty"));
+      $("library-prev").disabled = state.offset === 0;
+      $("library-next").disabled = data.items.length < 24;
+      const selected = data.items.find((x) => x.video_id === state.library);
+      if (selected) renderLibraryDetail(selected);
+    } catch {
+      $("library-state").textContent =
+        "Thư viện tạm chưa truy cập được. Kết quả gốc vẫn ở tab Tóm tắt video.";
+    }
+  }
+  const serviceNames = {
+    api: "API tóm tắt",
+    "worker-1": "Worker tóm tắt 1",
+    "worker-2": "Worker tóm tắt 2",
+    "job-dispatcher": "Bộ gửi yêu cầu",
+    "webhook-relay": "Relay gửi webhook",
+    "library-api": "API thư viện",
+    "library-worker": "Worker thư viện",
+  };
+  async function services() {
+    const response = await api("/api/services"),
+      box = $("service-list");
+    box.replaceChildren();
+    for (const s of response.items) {
+      const c = el("div", null, "service-item");
+      c.append(
+        el("strong", serviceNames[s.service] || s.service),
+        el(
+          "span",
+          s.running ? "Đang chạy" : "Đã dừng",
+          s.running ? "muted" : "error",
+        ),
+      );
+      const actions = el("div", null, "actions");
+      for (const [op, label] of s.running
+        ? [
+            ["stop", "Dừng"],
+            ["kill", "Kill"],
+          ]
+        : [["start", "Bật"]]) {
+        const b = el("button", label);
+        b.onclick = () =>
+          perform(() => api("/api/services/" + s.service + "/" + op, {}));
+        actions.append(b);
+      }
+      c.append(actions);
+      box.append(c);
+    }
+    const results = await Promise.allSettled([
+      api("/api/runtime"),
+      api("/api/library/runtime"),
+    ]);
+    const markers = $("marker-list");
+    markers.replaceChildren();
+    for (const r of results)
+      if (r.status === "fulfilled")
+        for (const m of r.value.markers.filter((m) => m.active)) {
+          markers.append(
+            el("p", "Đang giữ: " + m.name + " · PID " + m.detail.pid, "marker"),
+          );
+        }
+    if (!markers.children.length)
+      markers.append(
+        el(
+          "p",
+          results.some((r) => r.status === "rejected")
+            ? "Chưa đọc được đầy đủ trạng thái marker của các dịch vụ."
+            : "Không có marker đang giữ.",
+          "muted",
+        ),
+      );
+  }
+  async function refresh() {
+    if (refreshing) {
+      refreshAgain = true;
+      return;
+    }
+    refreshing = true;
+    placeObservationPanels();
+    try {
+      if (state.tab === "demo") await refreshDemoWorkspace();
+      const epoch = viewEpoch;
+      try {
+        const jobs = await api("/api/jobs");
+        state.jobs = jobs.items;
+      } catch {
+        notice(
+          "API tóm tắt tạm chưa truy cập được; vẫn có thể xem Thư viện và điều khiển dịch vụ.",
+        );
+      }
+      renderHistory();
+      if (state.job) {
+        try {
+          const selectedJob = state.job;
+          const fetchedJob = await api("/summaries/" + selectedJob);
+          if (state.job !== selectedJob) return;
+          job = fetchedJob;
+          jobReadAt = time(new Date());
+          if (job.event_id && (state.tab === "summary" || !state.event))
+            state.event = job.event_id;
         } catch {}
       }
-      const d = view.run
-        ? await api("/api/workspace/runs/" + encodeURIComponent(view.run))
-        : null;
-      if (gen !== revision) return;
-      detail = d;
-      renderServices();
-      if (h) renderHistory(h);
-      if (messages)
-        renderQueueMessages([
-          ...messages.items,
-          ...messages.invalid_messages.map((m) => ({
-            ...m,
-            video_title: "Message không hợp lệ",
-            label: "Đã chuyển vào hàng đợi lỗi",
-            last_error: {
-              message:
-                m.error_code === "MISSING_JOB_ID"
-                  ? "Message thiếu job_id; không thử lại."
-                  : "Message sai cấu trúc; không thử lại.",
-            },
-          })),
-        ]);
-      renderDetail();
+      try {
+        state.events = (await api("/api/events")).items;
+        $("event-list-state").textContent = "DB ứng dụng · " + time(new Date());
+      } catch {
+        $("event-list-state").textContent = "Chưa truy cập được sender.";
+      }
+      if (state.tab === "demo") {
+        try {
+          state.dispatches = (await api("/api/dispatch-outbox")).items;
+          $("dispatch-list-state").textContent =
+            "DB ứng dụng · " + time(new Date());
+        } catch {
+          $("dispatch-list-state").textContent =
+            "Chưa đọc được dispatch outbox.";
+        }
+      }
+      if (state.demo && !state.event) {
+        const e = state.events.find((x) => x.job_id === state.job);
+        if (e) state.event = e.event_id;
+      }
+      if (state.event) {
+        try {
+          event = await api("/api/events/" + state.event);
+        } catch {
+          event = null;
+        }
+        try {
+          inbox = await api("/api/inbox/" + state.event);
+        } catch (e) {
+          inbox = e.status === 404 ? null : undefined;
+        }
+      } else {
+        event = null;
+        inbox = null;
+      }
+      sourceTime = time(new Date());
+      if (epoch !== viewEpoch) {
+        refreshAgain = true;
+        return;
+      }
+      renderJob();
+      renderEvents();
+      renderDispatches();
+      renderTracking();
+      if (state.tab === "library") await loadLibrary();
+      if (state.tab === "demo") {
+        await services();
+        if (state.demo) {
+          await renderDemoGeneration();
+          await renderDemoGuide();
+        } else {
+          $("demo-guide").hidden = true;
+          $("demo-generation").hidden = true;
+          guideData = null;
+          renderDemoNavigation();
+        }
+      }
+      url();
     } catch (e) {
       notice(e.message);
     } finally {
-      loading = false;
-      if (again) {
-        again = false;
-        void load();
+      refreshing = false;
+      if (refreshAgain) {
+        refreshAgain = false;
+        queueMicrotask(() => {
+          void refresh();
+        });
       }
     }
   }
-  function llmInput() {
-    if ($("credential-source").value !== "user") return undefined;
-    return {
-      base_url: $("provider-url").value,
-      api_style: $("api-style").value,
-      model: $("provider-model").value,
-      api_key: $("provider-key").value,
-    };
+  async function perform(fn) {
+    if (busy) return;
+    busy = true;
+    renderDemoNavigation();
+    try {
+      await fn();
+      notice("");
+      await refresh();
+    } catch (e) {
+      notice(e.message);
+    } finally {
+      busy = false;
+      if (!guideUnavailable && guideData?.run_id === state.demo?.id)
+        paintDemoGuide(guideData);
+      renderDemoNavigation();
+    }
   }
-  async function submit(e) {
+  async function openGuideEvidence(step) {
+    if (step.job_id) state.job = step.job_id;
+    state.event = step.event_id || null;
+    if (step.target === "library") {
+      const run = await api(
+        "/api/demo/runs/" + encodeURIComponent(state.demo.id),
+      );
+      await openLibrary(run.detail.video_id);
+      return;
+    }
+    if (step.target === "progress") {
+      state.runPane = "timeline";
+      if (state.demo) saveUi("briefly-run-pane:" + state.demo.id, "timeline");
+      applyRunPane();
+      $("observation-timeline").open = true;
+      $("observation-timeline").scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+      return;
+    }
+    if (step.target === "generation") {
+      state.runPane = "comparison";
+      applyRunPane();
+      $("observation-comparison").open = true;
+      $("observation-technical").open = true;
+      $("demo-generation").open = true;
+      await refresh();
+      $("demo-generation").scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+      return;
+    }
+    if (state.demo) {
+      state.runPane = "comparison";
+      saveUi("briefly-run-pane:" + state.demo.id, "comparison");
+      applyRunPane();
+      $("observation-comparison").open = true;
+    }
+    state.pane =
+      step.target === "overview" ? "dispatch" : step.target || "dispatch";
+    $("observation-technical").open = true;
+    url();
+    await refresh();
+    $("tracking-title").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function paintObservationInspector(data) {
+    const entry =
+      selectedObservation?.entry || data.observation?.timeline.at(-1);
+    const capturedAt =
+      selectedObservation?.read_at || data.observation?.recorded_at;
+    $("observation-mode").textContent = selectedObservation
+      ? "Đang xem bước đã chọn · Dữ liệu lúc " + time(capturedAt)
+      : "Đang xem mới nhất · Cập nhật lúc " + time(capturedAt);
+    $("observation-follow").hidden = !selectedObservation;
+    const key = JSON.stringify([
+      data.run_id,
+      entry,
+      capturedAt && selectedObservation ? capturedAt : null,
+    ]);
+    if (key === observationInspectorKey) return;
+    observationInspectorKey = key;
+    const inspector = $("observation-inspector");
+    const previousScroll = inspector.querySelector("pre")?.scrollTop || 0;
+    inspector.replaceChildren();
+    persistDisclosure(
+      inspector,
+      data.run_id + ":trace-inspector:" + (entry?.id || "empty"),
+    );
+    inspector.append(el("summary", "Xem dữ liệu"));
+    if (!entry) {
+      inspector.append(
+        el("p", "Chưa có diễn biến được ghi nhận cho lượt chạy này.", "muted"),
+      );
+      return;
+    }
+    inspector.append(
+      el(
+        "p",
+        selectedObservation
+          ? "Dữ liệu lúc " + time(capturedAt)
+          : "Dữ liệu ở bước này",
+        "muted",
+      ),
+    );
+    if (entry.facts?.length) inspector.append(facts(entry.facts));
+    if (entry.data !== undefined) {
+      const detail = el("details", null, "raw");
+      persistDisclosure(detail, data.run_id + ":entry:" + entry.id);
+      detail.append(
+        el("summary", "Xem nội dung gửi/nhận"),
+        el("pre", JSON.stringify(entry.data, null, 2)),
+      );
+      inspector.append(detail);
+      detail.querySelector("pre").scrollTop = previousScroll;
+    }
+    if (entry.target) {
+      const b = el("button", "Xem phần liên quan", "text-button");
+      b.onclick = () => {
+        void openGuideEvidence(entry).catch((e) => notice(e.message));
+      };
+      inspector.append(b);
+    }
+  }
+  function paintComparison(data) {
+    const comparison = data.comparison;
+    const box = $("observation-checkpoints");
+    const key = JSON.stringify([
+      data.run_id,
+      comparison?.rows,
+      comparison?.columns.map((c) => ({ ...c, at: c.current ? null : c.at })),
+    ]);
+    if (key !== observationCheckpointKey) {
+      observationCheckpointKey = key;
+      const scroll = box.scrollLeft;
+      box.replaceChildren();
+      if (!comparison) {
+        box.append(
+          el(
+            "p",
+            "Chưa đọc được dữ liệu đối chiếu. Chờ lần cập nhật tiếp theo.",
+            "muted",
+          ),
+        );
+        return;
+      }
+      const table = el("table", null, "comparison-table");
+      const caption = el(
+        "caption",
+        "Ô có nền xanh là thông tin thay đổi so với mốc liền trước. Xem chi tiết sẽ mở dữ liệu hiện tại của khâu đó.",
+      );
+      table.append(caption);
+      const head = el("thead");
+      const headings = el("tr");
+      const corner = el("th", "Khâu xử lý");
+      corner.scope = "col";
+      headings.append(corner);
+      for (const column of comparison.columns) {
+        const th = el("th", null, column.current ? "comparison-current" : "");
+        th.scope = "col";
+        th.append(
+          el("strong", column.title),
+          el(
+            "small",
+            time(column.at),
+            column.current ? "comparison-current-time" : "muted",
+          ),
+        );
+        if (column.note) th.append(el("p", column.note, "comparison-note"));
+        headings.append(th);
+      }
+      head.append(headings);
+      table.append(head);
+      const body = el("tbody");
+      for (const row of comparison.rows) {
+        const tr = el("tr");
+        const label = el("th");
+        label.scope = "row";
+        label.append(el("strong", row.label));
+        if (row.description)
+          label.append(el("small", row.description, "muted"));
+        if (row.version != null)
+          label.append(el("small", "Bản v" + row.version, "muted"));
+        const detail = el("button", "Xem chi tiết", "text-button");
+        detail.onclick = () =>
+          void openGuideEvidence(row).catch((e) => notice(e.message));
+        label.append(detail);
+        tr.append(label);
+        comparison.columns.forEach((column, index) => {
+          const value = column.values[row.id] || "Chưa kiểm tra được";
+          const previous = comparison.columns[index - 1]?.values[row.id];
+          const changed =
+            previous &&
+            value !== previous &&
+            value !== "Chưa kiểm tra được" &&
+            previous !== "Chưa kiểm tra được";
+          const td = el("td", value, changed ? "comparison-changed" : "");
+          if (value === "Chưa kiểm tra được")
+            td.classList.add("comparison-unknown");
+          tr.append(td);
+        });
+        body.append(tr);
+      }
+      table.append(body);
+      box.append(table);
+      box.scrollLeft = scroll;
+    }
+    const current = comparison?.columns.find((c) => c.current);
+    const stamp = box.querySelector(".comparison-current-time");
+    if (stamp && current) stamp.textContent = time(current.at);
+  }
+  function paintRunObservation(data) {
+    const followAtStart = timelineAutoScroll && !selectedObservation;
+    if (observationRun !== data.run_id) {
+      observationRun = data.run_id;
+      selectedObservation = readSaved("briefly-observation:" + data.run_id);
+      if (
+        !selectedObservation?.entry?.id ||
+        selectedObservation.copy_revision !== data.copy_revision
+      )
+        selectedObservation = null;
+      observationTimelineKey =
+        observationInspectorKey =
+        observationCheckpointKey =
+          null;
+    }
+    placeObservationPanels();
+    for (const id of [
+      "observation-timeline",
+      "observation-comparison",
+      "observation-technical",
+      "demo-generation",
+    ])
+      persistDisclosure(
+        $(id),
+        data.run_id + ":" + id,
+        id === "observation-timeline",
+      );
+    persistDisclosure(
+      document.querySelector(".service-panel"),
+      data.run_id + ":services",
+    );
+    paintComparison(data);
+    const timeline = data.observation?.timeline || [];
+    $("observation-count").textContent = " · " + timeline.length + " mốc";
+    const key = JSON.stringify([
+      data.run_id,
+      timeline,
+      selectedObservation?.entry?.id,
+    ]);
+    if (key !== observationTimelineKey) {
+      observationTimelineKey = key;
+      const log = $("observation-log");
+      const scroll = log.scrollTop;
+      const follow = timelineAutoScroll && !selectedObservation;
+      const focused = log.contains(document.activeElement)
+        ? document.activeElement.dataset.traceId
+        : null;
+      const inspector = $("observation-inspector");
+      inspector.remove();
+      log.replaceChildren();
+      const entries = [...timeline];
+      if (
+        selectedObservation &&
+        !entries.some((e) => e.id === selectedObservation.entry.id)
+      ) {
+        entries.push(selectedObservation.entry);
+        entries.sort((a, b) => new Date(a.at) - new Date(b.at));
+      }
+      const selectedId = selectedObservation?.entry?.id || entries.at(-1)?.id;
+      for (const item of entries) {
+        const entry =
+          item.id === selectedObservation?.entry?.id
+            ? selectedObservation.entry
+            : item;
+        const row = el("li");
+        row.className = "timeline-event";
+        row.dataset.tone = entry.tone || "info";
+        const button = el("button", null, "timeline-entry");
+        button.dataset.traceId = entry.id;
+        button.setAttribute(
+          "aria-pressed",
+          String(
+            entry.id ===
+              (selectedObservation?.entry?.id || timeline.at(-1)?.id),
+          ),
+        );
+        const version =
+          state.jobs.find((j) => j.id === entry.job_id)?.version ||
+          entry.facts?.find((f) => f[0] === "Phiên bản")?.[1];
+        button.append(
+          el(
+            "small",
+            time(entry.at) +
+              " · " +
+              entry.actor +
+              (version ? " · v" + version : ""),
+          ),
+          el("strong", entry.title),
+          el("p", entry.description),
+        );
+        button.onclick = () => {
+          selectedObservation = {
+            entry: JSON.parse(JSON.stringify(entry)),
+            read_at: data.observation.recorded_at,
+            copy_revision: data.copy_revision,
+          };
+          timelineAutoScroll = false;
+          saveUi("briefly-observation:" + data.run_id, selectedObservation);
+          observationTimelineKey = null;
+          paintRunObservation(data);
+          $("observation-inspector").open = true;
+        };
+        row.append(button);
+        if (entry.id === selectedId) row.append(inspector);
+        log.append(row);
+      }
+      if (!entries.length) log.after(inspector);
+      log.scrollTop = follow ? log.scrollHeight : scroll;
+      if (focused)
+        [...log.querySelectorAll("button")]
+          .find((b) => b.dataset.traceId === focused)
+          ?.focus({ preventScroll: true });
+    }
+    paintObservationInspector(data);
+    applyRunPane();
+    if (
+      followAtStart &&
+      state.runPane === "timeline" &&
+      $("observation-timeline").open
+    )
+      $("observation-log").scrollTop = $("observation-log").scrollHeight;
+  }
+  $("observation-follow").onclick = () => {
+    if (!guideData) return;
+    selectedObservation = null;
+    timelineAutoScroll = true;
+    saveUi("briefly-observation:" + guideData.run_id, null);
+    observationTimelineKey = observationInspectorKey = null;
+    paintRunObservation(guideData);
+    $("observation-log").scrollTop = $("observation-log").scrollHeight;
+  };
+  $("observation-log").addEventListener(
+    "scroll",
+    () => {
+      const node = $("observation-log");
+      if (!selectedObservation)
+        timelineAutoScroll =
+          node.scrollHeight - node.scrollTop - node.clientHeight < 80;
+    },
+    { passive: true },
+  );
+  function paintDemoGuide(data) {
+    if (data.run_id !== state.demo?.id) return;
+    $("demo-guide").hidden = false;
+    paintRunObservation(data);
+    $("guide-context").textContent =
+      (job?.title || state.demo?.youtube_url || "Lượt đang chọn") +
+      " · Trạng thái hiện tại lúc " +
+      time(data.comparison?.columns.find((c) => c.current)?.at || data.read_at);
+    $("observation-run-id").textContent = "Lượt chạy: " + data.run_id;
+    const active = data.status === "running";
+    if (
+      ["complete", "cancelled"].includes(data.status) &&
+      state.activeRun?.id === data.run_id
+    )
+      state.activeRun = null;
+    renderDemoNavigation();
+    const key = JSON.stringify([
+      data.run_id,
+      data.status,
+      data.message,
+      data.current,
+      data.steps,
+      data.observation?.headline,
+      data.observation?.lines,
+      busy,
+    ]);
+    if (key === guideRenderKey) return;
+    guideRenderKey = key;
+    $("guide-title").textContent = data.case_id + " · " + data.title;
+    const labels = {
+      running: "Đang chạy",
+      complete: "Đã kiểm tra xong",
+      incomplete: "Chưa kiểm tra đủ",
+      blocked: "Cần kiểm tra",
+      cancelled: "Đã kết thúc",
+    };
+    $("guide-status").textContent = labels[data.status];
+    $("guide-status").hidden = !["blocked", "incomplete"].includes(data.status);
+    $("guide-status").className =
+      "badge " +
+      (data.status === "complete"
+        ? "good"
+        : ["blocked", "incomplete"].includes(data.status)
+          ? "bad"
+          : "");
+    const metadata = state.catalog.find((c) => c.id === data.case_id)?.guide;
+    $("guide-scenario").hidden = true;
+    $("guide-message").textContent = data.message;
+    $("guide-message").hidden = active;
+    const content = $("guide-current");
+    content.replaceChildren();
+    const step = data.steps[data.current];
+    if (step) {
+      content.append(
+        el(
+          "span",
+          step.actor +
+            (step.action
+              ? " · Thao tác tiếp theo"
+              : " · Hệ thống đang theo dõi"),
+          "eyebrow",
+        ),
+        el("h3", data.observation?.headline || step.title),
+      );
+      for (const line of (data.observation?.lines || [step.observed]).slice(
+        0,
+        2,
+      ))
+        content.append(el("p", line));
+      content.append(el("p", "Cần thấy: " + step.expected, "muted"));
+      const actions = el("div", null, "actions");
+      if (step.action && active) {
+        const b = el("button", step.action.label, "primary");
+        b.disabled = busy || !step.action.enabled;
+        b.setAttribute("aria-describedby", "guide-action-hint");
+        b.onclick = () =>
+          perform(async () => {
+            b.disabled = true;
+            const currentRun = state.demo.id;
+            const updated = await api(
+              "/api/demo/runs/" +
+                encodeURIComponent(currentRun) +
+                "/guide/action",
+              { action: step.action.id },
+            );
+            if (state.demo?.id === currentRun) {
+              guideData = updated;
+              paintDemoGuide(updated);
+            }
+          });
+        actions.append(b);
+        const hint = el(
+          "p",
+          step.action.enabled
+            ? "Thao tác này áp dụng cho đúng lượt chạy đang hướng dẫn."
+            : step.action.reason,
+          "muted",
+        );
+        hint.id = "guide-action-hint";
+        content.append(hint);
+      } else if (active && !step.done) {
+        content.append(
+          el("p", "Hệ thống đang tự xử lý bước này. Chưa cần bấm gì.", "muted"),
+        );
+      }
+      const targetNames = {
+        dispatch: "Xem Dispatch outbox",
+        outbox: "Xem Result outbox",
+        webhook: "Xem Webhook",
+        inbox: "Xem Inbox",
+        library: "Xem thư viện",
+        progress: "Xem diễn biến",
+        overview: "Xem Tổng quan",
+      };
+      const evidence = el(
+        "button",
+        "Mở " +
+          (targetNames[step.target] || "chi tiết")
+            .replace(/^Xem /, "")
+            .toLowerCase(),
+      );
+      evidence.onclick = () => {
+        void openGuideEvidence(step).catch((e) => notice(e.message));
+      };
+      actions.append(evidence);
+      content.append(actions);
+    }
+    if (["blocked", "incomplete"].includes(data.status))
+      content.append(restoreButton);
+    else document.querySelector(".service-panel").append(restoreButton);
+  }
+  async function renderDemoGuide() {
+    const id = state.demo.id;
+    try {
+      const data = await api(
+        "/api/demo/runs/" + encodeURIComponent(id) + "/guide",
+      );
+      if (state.demo?.id !== id) return;
+      guideUnavailable = false;
+      guideData = data;
+      paintDemoGuide(data);
+    } catch {
+      if (state.demo?.id !== id) return;
+      guideUnavailable = true;
+      const stamp = $("observation-checkpoints").querySelector(
+        ".comparison-current-time",
+      );
+      if (stamp && !stamp.textContent.includes("mất kết nối"))
+        stamp.textContent += " · Chưa cập nhật được, mất kết nối";
+      $("demo-guide").hidden = false;
+      $("guide-message").hidden = false;
+      $("guide-message").textContent =
+        "Chưa đọc được hướng dẫn mới nhất. Các thao tác hướng dẫn tạm khóa; chờ kết nối lại.";
+      for (const b of $("guide-current").querySelectorAll("button"))
+        b.disabled = true;
+      guideRenderKey = null;
+    }
+  }
+  let demoGenerationKey = null;
+  async function renderDemoGeneration() {
+    const id = state.demo.id;
+    const run = await api("/api/demo/runs/" + encodeURIComponent(id));
+    if (state.demo?.id !== id) return;
+    $("demo-generation").hidden = false;
+    const selected = run.jobs.find((j) => j.id === state.job) || run.jobs[0];
+    const key = JSON.stringify([run.jobs, run.calls, state.job]);
+    const baseline = run.detail.receiver_baseline;
+    $("demo-generation-meta").textContent =
+      "Nguồn: YouTube + LLM thật · " +
+      run.calls.length +
+      " lời gọi đã ghi nhận · tối đa " +
+      run.detail.max_llm_calls +
+      "/job · Bản thư viện trước khi chạy: " +
+      (baseline?.version == null ? "chưa có" : "v" + baseline.version);
+    if (selected) {
+      $("demo-generation-status").textContent =
+        selected.result_prepared && selected.status === "QUEUED"
+          ? "LLM đã trả · Chờ lưu kết quả"
+          : textStatus(selected.stage);
+      $("demo-generation-error").hidden = !selected.last_error;
+      $("demo-generation-error").textContent =
+        selected.last_error?.message || selected.last_error?.code || "";
+    }
+    if (key !== demoGenerationKey) {
+      demoGenerationKey = key;
+      const list = $("demo-job-list");
+      list.replaceChildren();
+      for (const j of run.jobs) {
+        const button = el(
+          "button",
+          "Bản v" + j.version + " · " + textStatus(j.status),
+          j.id === state.job ? "selected" : "",
+        );
+        button.onclick = () => {
+          state.job = j.id;
+          state.event = j.event_id || null;
+          url();
+          void refresh();
+        };
+        list.append(button);
+      }
+      const calls = $("demo-call-list");
+      calls.replaceChildren();
+      if (!run.calls.length)
+        calls.append(
+          el(
+            "p",
+            "Chưa gọi AI: job có thể đang chờ worker hoặc lấy phụ đề.",
+            "muted",
+          ),
+        );
+      for (const c of run.calls) {
+        const card = el("div", null, "attempt-card");
+        card.append(
+          el("strong", c.provider + " · " + c.model),
+          facts([
+            ["Job", c.job_id],
+            ["Kết quả", c.outcome || "Đang chờ phản hồi"],
+            ["HTTP", c.http_status || "—"],
+            ["Bắt đầu", time(c.request_started_at)],
+            ["Kết thúc", time(c.request_finished_at)],
+            [
+              "Token vào/ra",
+              (c.input_tokens ?? "—") + " / " + (c.output_tokens ?? "—"),
+            ],
+          ]),
+        );
+        calls.append(card);
+      }
+    }
+    if ($("demo-summary-text").dataset.value !== job?.summary) {
+      $("demo-summary-text").replaceChildren(
+        job?.summary
+          ? markdown(job.summary)
+          : el("p", "Bản tóm tắt sẽ hiện khi worker lưu xong.", "muted"),
+      );
+      $("demo-summary-text").dataset.value = job?.summary || "";
+    }
+  }
+  document
+    .querySelectorAll("[data-tab]")
+    .forEach((b) => (b.onclick = () => tab(b.dataset.tab)));
+  document.querySelectorAll("[data-pane]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        state.pane = b.dataset.pane;
+        renderTracking();
+      }),
+  );
+  $("summary-form").onsubmit = async (e) => {
     e.preventDefault();
     if (busy) return;
     busy = true;
-    buttons();
+    $("submit").disabled = true;
     notice("");
-    const requestId = crypto.randomUUID(),
-      snapshot = {
-        request_id: requestId,
-        tab: view.tab,
-        case_id: view.caseId,
-        youtube_url: $("youtube-url").value,
-        execution_mode: $("version").value,
-        options: { language: $("language").value, length: $("length").value },
-        max_real_calls: Number($("budget").value),
-        ...(manualCase()
-          ? { marker: $("marker").value, count: Number($("count").value) }
-          : {}),
-        llm: llmInput(),
+    const pending = JSON.parse(
+      sessionStorage.getItem("briefly-pending") || "null",
+    );
+    const payload = {
+      request_id:
+        pending?.youtube_url === $("youtube-url").value
+          ? pending.request_id
+          : crypto.randomUUID(),
+      youtube_url: $("youtube-url").value,
+      options: { language: $("language").value, length: $("length").value },
+    };
+    if ($("credential-source").value === "user")
+      payload.llm = {
+        api_key: $("provider-key").value,
+        base_url: $("provider-url").value,
+        model: $("provider-model").value,
+        api_style: $("api-style").value,
       };
-    $("provider-key").value = "";
-    view.request = requestId;
-    view.run = null;
-    view.job = null;
-    revision++;
-    detail = null;
-    detailKey = "";
-    url();
-    renderDetail();
+    // Persist only recovery ID and the public input. Never credentials.
+    sessionStorage.setItem(
+      "briefly-pending",
+      JSON.stringify({
+        request_id: payload.request_id,
+        youtube_url: payload.youtube_url,
+      }),
+    );
     try {
-      if (manualCase()) await api("/api/services/claim", {});
-      const result = await api("/api/workspace/runs", snapshot);
-      if (view.request === requestId) {
-        view.run = result.run_id;
-        view.request = null;
-        url();
-      }
-      await load();
+      const result = await api("/youtube/summaries", payload);
+      state.job = result.job_id;
+      state.event = null;
+      state.demo = null;
+      sessionStorage.removeItem("briefly-pending");
+      $("provider-key").value = "";
+      url();
+      await refresh();
     } catch (e) {
-      if (e.payload?.run_id && view.request === requestId) {
-        view.run = e.payload.run_id;
-        view.request = null;
-        url();
-      } else if (e.payload && view.request === requestId) {
-        view.request = null;
-        url();
-      }
-      notice(e.message);
-      await load();
+      notice(
+        "Chưa xác nhận được yêu cầu. " +
+          e.message +
+          " Hãy kiểm tra lịch sử trước khi gửi lại.",
+      );
     } finally {
       busy = false;
-      $("provider-key").value = "";
-      buttons();
+      $("submit").disabled = false;
     }
-  }
-  $("normal-tab").addEventListener("click", () => setTab("normal"));
-  $("demo-tab").addEventListener("click", () => setTab("demo"));
-  $("case").addEventListener("change", () => selectCase($("case").value));
-  $("version").addEventListener("change", () => {
-    customMode = $("version").value;
-    $("settings-version").textContent =
-      customMode === "SYNC" ? "Đồng bộ" : "Hàng đợi";
-  });
-  for (const id of ["queue-panel", "history-panel"])
-    $(id).addEventListener("toggle", () => {
-      if ($(id).open) void load();
-    });
-  $("message-filter").addEventListener("change", () => void load());
-  document.addEventListener(
-    "invalid",
-    (event) => {
-      if ($("settings").contains(event.target)) $("settings").open = true;
-    },
-    true,
-  );
-  document.addEventListener("click", (event) => {
-    if (!$("settings").contains(event.target)) $("settings").open = false;
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") $("settings").open = false;
-  });
-  $("count").addEventListener("input", buttons);
-  $("marker").addEventListener("change", () => {
-    if ($("marker").value === "after_job_commit_before_publish")
-      $("count").value = 1;
-    buttons();
-  });
-  $("summary-form").addEventListener("submit", submit);
-  $("refresh").addEventListener("click", () => void load());
-  $("restore-services").addEventListener(
-    "click",
-    () => void serviceAction("all", "restore"),
-  );
-  $("selected-job").addEventListener("change", () => {
-    view.job = $("selected-job").value;
-    detailKey = "";
-    url();
-    renderDetail();
-  });
-  $("view-latest").addEventListener("click", () => {
-    if (detail?.latest_run_id && detail.latest_run_id !== detail.id) {
-      chooseRun(detail.latest_run_id);
-      return;
-    }
-    view.job = null;
-    detailKey = "";
-    url();
-    renderDetail();
-  });
-  $("redeliver-job").addEventListener("click", async () => {
-    const button = $("redeliver-job");
-    button.disabled = true;
-    try {
-      const r = await api(
-        `/api/workspace/jobs/${button.dataset.jobId}/redeliver`,
-        {},
-      );
-      notice(r.message);
-      await load();
-    } catch (e) {
-      notice(e.message);
-    } finally {
-      button.disabled = false;
-    }
-  });
-  $("clear-fault").addEventListener("click", async () => {
-    try {
-      await api(`/api/workspace/runs/${detail.id}/clear-fault`, {});
-      await load();
-    } catch (e) {
-      notice(e.message);
-    }
-  });
-  $("retry-job").addEventListener("click", async () => {
-    const b = $("retry-job");
-    b.disabled = true;
-    try {
-      await api(`/api/workspace/jobs/${b.dataset.jobId}/retry`, {});
-      await load();
-    } catch (e) {
-      notice(e.message);
-    } finally {
-      b.disabled = false;
-    }
-  });
-  $("release-job").addEventListener("click", async () => {
-    const b = $("release-job");
-    b.disabled = true;
-    try {
-      await api(`/api/services/jobs/${b.dataset.jobId}/release`, {});
-      await load();
-    } catch (e) {
-      notice(e.message);
-    } finally {
-      b.disabled = false;
-    }
-  });
-  $("copy").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(summary);
-      $("copy").textContent = "Đã sao chép";
-      setTimeout(() => ($("copy").textContent = "Sao chép"), 1500);
-    } catch {
-      notice("Bạn có thể chọn và sao chép trực tiếp bản tóm tắt.");
-    }
-  });
-  $("credential-source").addEventListener("change", () => {
-    $("byok-fields").hidden = $("credential-source").value !== "user";
-    for (const id of ["provider-url", "provider-model", "provider-key"])
-      $(id).required = $("credential-source").value === "user";
-  });
-  function providerChosen() {
-    const p = provider?.presets.find(
-      (p) => p.id === $("provider-preset").value,
-    );
+  };
+  $("credential-source").onchange = () => {
+    $("user-provider").hidden = $("credential-source").value !== "user";
+  };
+  $("provider-preset").onchange = () => {
+    const p = state.providers.find((x) => x.id === $("provider-preset").value);
     if (p) {
       $("provider-url").value = p.base_url;
-      $("api-style").value = p.api_style;
       $("provider-model").value = p.model;
+      $("api-style").value = p.api_style;
+    }
+  };
+  $("copy-summary").onclick = () =>
+    navigator.clipboard.writeText(job?.summary || "");
+  $("copy-event").onclick = () =>
+    navigator.clipboard.writeText(state.event || "");
+  $("trace-job").onclick = () => {
+    if (!state.demo?.job_ids.includes(job.id)) {
+      state.demo = null;
+      $("demo-generation").hidden = true;
+    }
+    state.event = job.event_id;
+    $("observation-technical").open = true;
+    tab("demo");
+  };
+  $("open-library").onclick = () => openLibrary(job.video_id);
+  $("resummarize").onclick = () => {
+    $("youtube-url").value = job.canonical_url;
+    $("youtube-url").focus();
+  };
+  $("refresh-library").onclick = () => loadLibrary();
+  $("library-prev").onclick = () => {
+    state.offset = Math.max(0, state.offset - 24);
+    void loadLibrary();
+  };
+  $("library-next").onclick = () => {
+    state.offset += 24;
+    void loadLibrary();
+  };
+  $("event-filter").onchange = renderEvents;
+  $("dispatch-filter").onchange = renderDispatches;
+  function caseInfo() {
+    const c = state.catalog.find((c) => c.id === $("demo-case").value);
+    if (c) {
+      if (!$("demo-youtube-url").value)
+        $("demo-youtube-url").value = c.default_url;
+      const preview = $("case-preview");
+      preview.replaceChildren();
+      if (c.guide)
+        preview.append(
+          el(
+            "span",
+            c.guide.mode === "automatic"
+              ? "Tự động chạy · Bạn quan sát"
+              : "Cần thao tác theo hướng dẫn",
+            "badge",
+          ),
+          el("p", c.guide.scenario),
+          facts([
+            ["Để kiểm tra", c.guide.goal],
+            ["Tự động", c.guide.automatic],
+            ["Bạn thao tác", c.guide.user],
+          ]),
+        );
     }
   }
-  $("provider-preset").addEventListener("change", providerChosen);
-  void api("/api/providers")
-    .then((p) => {
-      provider = p;
-      $("default-provider").textContent =
-        `${new URL(p.defaults.base_url).hostname} · ${p.defaults.model}`;
-      for (const x of [
-        ...p.presets,
-        { id: "custom", name: "Endpoint tương thích khác" },
-      ]) {
-        const o = node("option", x.name);
-        o.value = x.id;
+  $("demo-case").onchange = () => {
+    setViewedDemo(null);
+    caseInfo();
+    void refresh();
+  };
+  $("demo-resume-active").onclick = () =>
+    perform(async () => {
+      const previous = state.activeRun;
+      await refreshDemoWorkspace();
+      const run =
+        state.activeRun || state.runs.find((r) => r.id === previous?.id);
+      if (!run) return;
+      $("demo-case").value = run.case_id;
+      saveUi("briefly-observation:" + run.id, null);
+      saveUi("briefly-fold:" + run.id + ":observation-timeline", true);
+      saveUi("briefly-run-pane:" + run.id, "timeline");
+      caseInfo();
+      setViewedDemo(run);
+      state.runPane = "timeline";
+    });
+  $("demo-default-link").onclick = () => {
+    $("demo-youtube-url").value =
+      state.catalog.find((c) => c.id === $("demo-case").value)?.default_url ||
+      "https://www.youtube.com/watch?v=JnfBXjWm7hc";
+  };
+  $("run-demo").onclick = () =>
+    perform(async () => {
+      if (
+        !$("demo-youtube-url").reportValidity() ||
+        !$("demo-call-limit").reportValidity()
+      )
+        return;
+      $("run-demo").disabled = true;
+      try {
+        const input = {
+          case_id: $("demo-case").value,
+          youtube_url: $("demo-youtube-url").value,
+          options: {
+            language: $("demo-language").value,
+            length: $("demo-length").value,
+          },
+          max_llm_calls: Number($("demo-call-limit").value),
+        };
+        const publicConfig = {
+          ...input,
+          provider_source: $("credential-source").value,
+          provider_url: $("provider-url").value,
+          provider_model: $("provider-model").value,
+          api_style: $("api-style").value,
+        };
+        const fingerprint = JSON.stringify(publicConfig);
+        const pending = JSON.parse(
+          sessionStorage.getItem("briefly-demo-pending") || "null",
+        );
+        const request_id =
+          pending?.fingerprint === fingerprint
+            ? pending.request_id
+            : crypto.randomUUID();
+        sessionStorage.setItem(
+          "briefly-demo-pending",
+          JSON.stringify({ request_id, fingerprint }),
+        );
+        const payload = { ...input, request_id };
+        if ($("credential-source").value === "user")
+          payload.llm = {
+            api_key: $("provider-key").value,
+            base_url: $("provider-url").value,
+            model: $("provider-model").value,
+            api_style: $("api-style").value,
+          };
+        const createdRun = await api("/api/demo/runs", payload);
+        state.activeRun = createdRun;
+        state.workspaceReady = true;
+        state.runs = [
+          createdRun,
+          ...state.runs.filter((r) => r.id !== createdRun.id),
+        ];
+        setViewedDemo(createdRun);
+        sessionStorage.removeItem("briefly-demo-pending");
+        $("provider-key").value = "";
+      } finally {
+        renderDemoNavigation();
+      }
+    });
+  $("restore").onclick = () =>
+    perform(async () => {
+      await api("/api/demo/configure", { action: "restore" });
+      sessionStorage.removeItem("briefly-demo-pending");
+    });
+  async function init() {
+    const pendingDemo = JSON.parse(
+      sessionStorage.getItem("briefly-demo-pending") || "null",
+    );
+    if (pendingDemo) {
+      try {
+        const accepted = await api(
+          "/api/demo/runs/block09-" + pendingDemo.request_id,
+        );
+        if (
+          accepted.status === "RUNNING" &&
+          accepted.source === "youtube_llm"
+        ) {
+          const recovered = {
+            id: accepted.id,
+            case_id: accepted.case_id,
+            job_ids: accepted.detail.job_ids,
+            source: accepted.source,
+          };
+          sessionStorage.setItem("briefly-demo", JSON.stringify(recovered));
+          sessionStorage.removeItem("briefly-demo-pending");
+        }
+      } catch {}
+    }
+    const savedDemo = JSON.parse(
+      sessionStorage.getItem("briefly-demo") || "null",
+    );
+    if (
+      savedDemo?.source === "youtube_llm" &&
+      (!params.get("run") || params.get("run") === savedDemo.id) &&
+      (!state.job || savedDemo.job_ids.includes(state.job))
+    ) {
+      state.demo = savedDemo;
+      if (!state.job) state.job = savedDemo.job_ids[0];
+    }
+    if (!state.demo && params.get("run")) {
+      try {
+        const run = await api(
+          "/api/demo/runs/" + encodeURIComponent(params.get("run")),
+        );
+        if (run.source === "youtube_llm") {
+          state.demo = {
+            id: run.id,
+            case_id: run.case_id,
+            job_ids: run.detail.job_ids,
+            source: run.source,
+          };
+          if (!state.job || !state.demo.job_ids.includes(state.job))
+            state.job = state.demo.job_ids[0];
+        }
+      } catch {
+        notice(
+          "Chưa khôi phục được lượt chạy từ đường dẫn. Hãy kiểm tra kết nối trước khi tạo lượt mới.",
+        );
+      }
+    }
+    const pending = JSON.parse(
+      sessionStorage.getItem("briefly-pending") || "null",
+    );
+    if (pending) {
+      try {
+        const saved = await api("/api/requests/" + pending.request_id);
+        state.job = saved.job_id;
+        sessionStorage.removeItem("briefly-pending");
+      } catch {
+        notice(
+          "Yêu cầu trước chưa được xác nhận. Xem lịch sử; gửi lại cùng link sẽ dùng lại request ID.",
+        );
+      }
+    }
+    try {
+      const [providerResult, catalogResult] = await Promise.allSettled([
+        api("/api/providers"),
+        api("/api/demo/catalog"),
+      ]);
+      const providers =
+        providerResult.status === "fulfilled"
+          ? providerResult.value
+          : {
+              presets: [],
+              defaults: {
+                model: "Chưa tải được cấu hình AI",
+                configured: false,
+              },
+            };
+      const catalog =
+        catalogResult.status === "fulfilled" ? catalogResult.value : [];
+      state.providers = providers.presets;
+      state.catalog = catalog;
+      $("provider-default").textContent =
+        providers.defaults.model +
+        " · " +
+        (providers.defaults.configured
+          ? "Đã có key mặc định"
+          : "Chưa có key mặc định");
+      for (const p of state.providers) {
+        const o = el("option", p.name);
+        o.value = p.id;
         $("provider-preset").append(o);
       }
-      $("provider-preset").value =
-        p.presets.find((x) => x.base_url === p.defaults.base_url)?.id ||
-        "custom";
-      providerChosen();
-    })
-    .catch(() => {
-      $("default-provider").textContent =
-        "Cấu hình mặc định nằm trên server. Khởi động API để xem kết nối.";
-    });
-  void api("/api/workspace/catalog")
-    .then((c) => {
-      catalog = c;
-      if (view.caseId !== "CUSTOM") view.tab = "demo";
-      renderTab();
-      void load();
-    })
-    .catch((e) => notice(e.message));
-  setInterval(() => void load(), 2500);
+      $("provider-preset").dispatchEvent(new Event("change"));
+      for (const c of catalog) {
+        const o = el("option", c.id + " · " + c.title);
+        o.value = c.id;
+        $("demo-case").append(o);
+      }
+      await refreshDemoWorkspace();
+      const savedView = readSaved("briefly-demo-view");
+      const chosenCase =
+        (params.get("run") && state.demo?.case_id) ||
+        params.get("case") ||
+        savedView?.case_id ||
+        state.demo?.case_id ||
+        state.activeRun?.case_id ||
+        "H0";
+      $("demo-case").value = catalog.some((c) => c.id === chosenCase)
+        ? chosenCase
+        : "H0";
+      if (state.tab === "demo") {
+        const caseId = $("demo-case").value;
+        const explicit =
+          params.get("run") && state.demo?.case_id === caseId
+            ? state.demo
+            : null;
+        setViewedDemo(explicit || null, true);
+      }
+      caseInfo();
+      renderDemoNavigation();
+    } catch (e) {
+      notice(e.message);
+    }
+    tab(state.tab);
+    setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 2000);
+  }
+  void init();
 })();

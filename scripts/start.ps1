@@ -1,3 +1,4 @@
+param([switch]$NoBrowser)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 if (!(Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Install Docker Desktop first.' }
@@ -26,7 +27,12 @@ if (Get-Command pnpm.cmd -ErrorAction SilentlyContinue) {
     if (!(Get-Command node -ErrorAction SilentlyContinue)) { throw 'Install Node.js 24 and pnpm 9.15.4, then retry.' }
     throw 'Install pnpm 9.15.4, then retry.'
 }
-docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait --remove-orphans
+Write-Host 'Starting YouTube summary, broker, outbox relay and library services...'
+docker compose --env-file .env -f infra/docker-compose.yml up -d --build --wait --wait-timeout 180 --remove-orphans
 if ($LASTEXITCODE -ne 0) { throw 'Docker startup failed. See README.md for custom HTTPS CA configuration.' }
-Write-Host 'Application (Summary + Demo tabs): http://127.0.0.1:3000/'
-Start-Process 'http://127.0.0.1:3000/'
+$labHealth = Invoke-RestMethod -Uri 'http://127.0.0.1:3000/health' -TimeoutSec 15
+if ($labHealth.application_version -ne 'Block-09') { throw 'Unexpected application version on port 3000.' }
+$labLibrary = Invoke-RestMethod -Uri 'http://127.0.0.1:3000/api/library/videos' -TimeoutSec 15
+Write-Host 'Ready: Summary | Library | Demo Block-09'
+Write-Host 'Open: http://127.0.0.1:3000/'
+if (!$NoBrowser) { Start-Process 'http://127.0.0.1:3000/' }

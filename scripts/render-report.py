@@ -183,8 +183,8 @@ article{min-width:0;background:var(--paper);padding:45px 48px;border:1px solid v
 '''
 navigation = ''.join('<a href="#' + anchor + '">' + html.escape(title) + '</a>' for anchor, title in toc)
 document = '''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>briefly. — Báo cáo hệ thống</title><meta name="report-source-sha256" content="''' + digest + '''"><style>''' + style + '''</style></head><body>
-<div class="shell"><aside><div class="brand">briefly<span>.</span></div><p class="subtitle">Báo cáo hệ thống · Block 08<br>Ngày 16/11/2026</p><nav class="toc" aria-label="Mục lục">''' + navigation + '''</nav><div class="tools"><button type="button" id="print">In / Lưu PDF</button><a href="README.md">Cách chạy</a></div></aside>
+<title>briefly. — Báo cáo Block-09</title><meta name="report-source-sha256" content="''' + digest + '''"><style>''' + style + '''</style></head><body>
+<div class="shell"><aside><div class="brand">briefly<span>.</span></div><p class="subtitle">Báo cáo hệ thống · Block 09<br>Ngày 19/11/2026</p><nav class="toc" aria-label="Mục lục">''' + navigation + '''</nav><div class="tools"><button type="button" id="print">In / Lưu PDF</button><a href="README.md">Cách chạy</a></div></aside>
 <article>''' + '\n'.join(blocks) + '''<p class="footer">Report.md là nội dung gốc. Bản HTML được tạo tự động, đã nhúng sơ đồ và ảnh để đọc offline.</p></article></div>
 <dialog id="image-viewer" aria-labelledby="zoom-title"><div class="zoom-head"><p id="zoom-title"></p><button id="close-zoom" type="button">Đóng</button></div><div class="zoom-content"><img id="zoom-image" alt=""></div></dialog>
 <script>
