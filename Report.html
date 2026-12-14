@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo Kiến trúc – ShopLite Micro Frontend</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --amber-soft: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .hero__tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.95rem;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1.02rem;
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.38rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      margin: 26px 0 10px;
+      font-size: 1.12rem;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul, ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+
+    .diagram-card {
+      background: #fbfdff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin: 18px 0 16px;
+      overflow-x: auto;
+    }
+
+    .diagram-card svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .diagram-caption {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .decision-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 12px 0 16px;
+    }
+
+    .decision-box p:last-child,
+    .decision-box ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+      margin: 12px 0 16px;
+    }
+
+    .mini-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 8px;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    .callout {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0 4px;
+      font-size: 0.94rem;
+      color: #78350f;
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.88em;
+    }
+
+    pre.cmd {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 8px 0 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="hero__tag">Báo cáo Kiến trúc · Micro Frontend</span>
+      <h1>Kiến trúc tổng quan &amp; Quyết định thiết kế – ShopLite</h1>
+      <p>
+        Trình bày cách tổ chức hệ thống Micro Frontend theo mô hình tích hợp tại runtime, giải thích
+        cơ chế vận hành và lý do đằng sau các quyết định về tách ứng dụng, ghép đa framework,
+        hợp đồng tích hợp, triển khai độc lập và cô lập lỗi.
+      </p>
+    </header>
+
+    <!-- DANH SÁCH THÀNH VIÊN NHÓM -->
+    <section class="section">
+      <h2>Danh sách thành viên nhóm</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Nhóm</th>
+            <th>MSSV</th>
+            <th>Họ và tên</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>5</td>
+            <td>23127271</td>
+            <td>Võ Ngọc Bích Trâm</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>23127158</td>
+            <td>Nguyễn Thanh Gia Bảo</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>23127207</td>
+            <td>Đặng Đăng Khoa</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>23127006</td>
+            <td>Trần Nguyễn Khải Luân</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>23127179</td>
+            <td>Nguyễn Bảo Duy</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 1. KIẾN TRÚC TỔNG QUAN -->
+    <section class="section">
+      <h2>1. Kiến trúc tổng quan</h2>
+      <p>
+        <strong>ShopLite</strong> áp dụng nguyên tắc <em>tách biệt lúc phát triển và phát hành,
+        nhưng thống nhất lúc người dùng sử dụng</em>. Hệ thống gồm một <strong>Shell</strong> đóng
+        vai trò khung điều phối trung tâm và <strong>3 Remote độc lập</strong> đại diện cho 3 miền
+        nghiệp vụ khác nhau (Sản phẩm, Giỏ hàng, Thanh toán), sử dụng 3 framework riêng biệt
+        (React, Vue, Angular) nhưng cùng hội tụ thành một website liền mạch.
+      </p>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 840 430" width="840" height="430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ kiến trúc tổng quan ShopLite">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+          </defs>
+
+          <!-- Static Host -->
+          <rect x="275" y="14" width="290" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+          <text x="420" y="35" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e3a8a">Người dùng · Một điểm truy cập duy nhất</text>
+          <text x="420" y="52" text-anchor="middle" font-size="11.5" fill="#475569">Static Host / Reverse Proxy (Same-Origin)</text>
+
+          <line x1="420" y1="62" x2="420" y2="94" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <!-- Shell -->
+          <rect x="165" y="98" width="335" height="64" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <text x="332" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Shell Application (Khung điều phối)</text>
+          <text x="332" y="142" text-anchor="middle" font-size="11.5" fill="#475569">Bố cục chung · Điều hướng · Bộ nạp Remote · Ranh giới lỗi</text>
+
+          <!-- Runtime Manifest -->
+          <rect x="575" y="102" width="230" height="56" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+          <text x="690" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Runtime Manifest</text>
+          <text x="690" y="144" text-anchor="middle" font-size="11" fill="#78350f">Ánh xạ Remote → Phiên bản hiện hành</text>
+
+          <line x1="500" y1="130" x2="569" y2="130" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+          <text x="535" y="122" text-anchor="middle" font-size="10.5" fill="#475569">đọc lúc chạy</text>
+
+          <!-- Branch to Remotes -->
+          <line x1="332" y1="162" x2="332" y2="196" stroke="#64748b" stroke-width="1.5" />
+          <line x1="145" y1="196" x2="695" y2="196" stroke="#64748b" stroke-width="1.5" />
+          <line x1="145" y1="196" x2="145" y2="230" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="420" y1="196" x2="420" y2="230" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="695" y1="196" x2="695" y2="230" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+          <text x="420" y="188" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Tải &amp; gắn tại runtime qua Contract trung lập framework</text>
+
+          <!-- Product -->
+          <rect x="35" y="234" width="220" height="82" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+          <text x="145" y="258" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">Product Remote</text>
+          <text x="145" y="277" text-anchor="middle" font-size="11.5" fill="#334155">React · Team A</text>
+          <text x="145" y="299" text-anchor="middle" font-size="10.5" fill="#1e40af">Chia sẻ React singleton với Shell</text>
+
+          <!-- Cart -->
+          <rect x="310" y="234" width="220" height="82" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" />
+          <text x="420" y="258" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15803d">Cart Remote</text>
+          <text x="420" y="277" text-anchor="middle" font-size="11.5" fill="#334155">Vue · Team B</text>
+          <text x="420" y="299" text-anchor="middle" font-size="10.5" fill="#166534">Đóng gói runtime riêng</text>
+
+          <!-- Order -->
+          <rect x="585" y="234" width="220" height="82" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+          <text x="695" y="258" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b91c1c">Order Remote</text>
+          <text x="695" y="277" text-anchor="middle" font-size="11.5" fill="#334155">Angular · Team C</text>
+          <text x="695" y="299" text-anchor="middle" font-size="10.5" fill="#991b1b">Đóng gói runtime riêng</text>
+
+          <!-- Shared Storage -->
+          <line x1="145" y1="316" x2="145" y2="348" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />
+          <line x1="420" y1="316" x2="420" y2="362" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+          <line x1="695" y1="316" x2="695" y2="348" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />
+          <line x1="145" y1="348" x2="695" y2="348" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />
+
+          <rect x="260" y="366" width="320" height="50" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" />
+          <text x="420" y="388" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Browser Storage (Shared Data Contract)</text>
+          <text x="420" y="405" text-anchor="middle" font-size="11" fill="#475569">Trao đổi trạng thái giỏ hàng gián tiếp giữa các phân hệ</text>
+        </svg>
+        <div class="diagram-caption">Hình 1. Kiến trúc tổng quan của ShopLite Micro Frontend</div>
+      </div>
+
+      <h3>Giải thích sơ đồ</h3>
+      <ul>
+        <li><strong>Một điểm truy cập chung:</strong> Máy chủ tĩnh phục vụ cả Shell và các Remote trên cùng một origin. Điều này vừa cho phép chia sẻ dữ liệu cục bộ trên trình duyệt không gặp vướng mắc CORS, vừa phân biệt rõ giữa điều hướng SPA và lỗi thiếu tài nguyên của Remote.</li>
+        <li><strong>Shell tách rời khỏi phiên bản Remote:</strong> Shell không gắn cứng đường dẫn phiên bản nào lúc build. Khi người dùng mở một phân hệ, Shell đọc <em>Runtime Manifest</em> để biết phiên bản đang kích hoạt rồi mới tải mã nguồn tương ứng.</li>
+        <li><strong>Ba phân hệ lỏng lẻo nhưng nối mạch:</strong> Các Remote không gọi trực tiếp vào nhau mà trao đổi dữ liệu giỏ hàng gián tiếp thông qua cấu trúc dữ liệu chung trên trình duyệt.</li>
+      </ul>
+    </section>
+
+    <!-- 2. CƠ CHẾ VÒNG ĐỜI RUNTIME -->
+    <section class="section">
+      <h2>2. Cơ chế nạp và quản lý vòng đời tại Runtime</h2>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 840 146" width="840" height="146" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cơ chế vòng đời Remote">
+          <defs>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+          </defs>
+
+          <rect x="10" y="32" width="144" height="72" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" />
+          <text x="82" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">1. Khám phá</text>
+          <text x="82" y="82" text-anchor="middle" font-size="10.5" fill="#475569">Đọc Manifest mới nhất</text>
+
+          <line x1="154" y1="68" x2="178" y2="68" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow2)" />
+
+          <rect x="182" y="32" width="144" height="72" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" />
+          <text x="254" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">2. Nạp &amp; Chia sẻ</text>
+          <text x="254" y="82" text-anchor="middle" font-size="10.5" fill="#475569">Khởi tạo Share Scope</text>
+
+          <line x1="326" y1="68" x2="350" y2="68" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow2)" />
+
+          <rect x="354" y="32" width="144" height="72" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" />
+          <text x="426" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">3. Xác thực</text>
+          <text x="426" y="82" text-anchor="middle" font-size="10.5" fill="#475569">Kiểm tra Contract</text>
+
+          <line x1="498" y1="68" x2="522" y2="68" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow2)" />
+
+          <rect x="526" y="32" width="144" height="72" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4" />
+          <text x="598" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">4. Khởi chạy</text>
+          <text x="598" y="82" text-anchor="middle" font-size="10.5" fill="#475569">Gắn vào DOM riêng</text>
+
+          <line x1="670" y1="68" x2="694" y2="68" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow2)" />
+
+          <rect x="698" y="32" width="132" height="72" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4" />
+          <text x="764" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">5. Thu hồi</text>
+          <text x="764" y="82" text-anchor="middle" font-size="10.5" fill="#475569">Dọn dẹp khi rời trang</text>
+        </svg>
+        <div class="diagram-caption">Hình 2. Vòng đời của một Remote dưới sự điều phối của Shell</div>
+      </div>
+
+      <p>
+        Mỗi lần chuyển sang một phân hệ mới, Shell cấp riêng một vùng DOM độc lập. Nếu người dùng
+        rời trang trước khi phân hệ kịp tải xong, Shell hủy kết quả tải trễ ngay lập tức và bỏ qua
+        mọi tín hiệu lỗi từ phân hệ cũ để bảo vệ trạng thái của trang hiện tại.
+      </p>
+    </section>
+
+    <!-- 3. CÁC QUYẾT ĐỊNH KIẾN TRÚC -->
+    <section class="section">
+      <h2>3. Các quyết định kiến trúc &amp; Lý do lựa chọn</h2>
+
+      <h3>3.1. Cách tách ứng dụng: Tách theo miền nghiệp vụ (Vertical Slice)</h3>
+      <p>
+        Hệ thống được tách theo 3 bước chính của luồng mua sắm thay vì tách vụn theo từng thành phần
+        giao diện nhỏ. Mỗi team làm chủ toàn bộ quy trình phát triển, phụ thuộc và build của phân hệ
+        mình quản lý.
+      </p>
+      <div class="decision-box">
+        <p><strong>Tại sao chọn cách tách này?</strong></p>
+        <ul>
+          <li>Giảm tối đa chi phí giao tiếp giữa các team; không ai phải chờ team khác để phát hành.</li>
+          <li>Trao đổi dữ liệu giỏ hàng qua một hợp đồng dữ liệu đơn giản trên bộ nhớ trình duyệt thay vì dựng global store phức tạp, giữ cho các phân hệ thực sự độc lập.</li>
+        </ul>
+      </div>
+
+      <h3>3.2. Cách ghép Frontend &amp; Chiến lược chia sẻ thư viện</h3>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Tại sao chọn Runtime Composition?</h4>
+          <p>
+            Ghép lúc build buộc phải build lại Shell mỗi khi một Remote đổi phiên bản; còn
+            <em>iframe</em> lại gây rào cản về bố cục và trải nghiệm. Ghép bằng Module Federation
+            tại runtime cho phép kết hợp trực tiếp trong cùng DOM mà vẫn giữ được tính độc lập khi
+            triển khai.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h4>Chia sẻ thư viện có chọn lọc</h4>
+          <p>
+            Chỉ chia sẻ một thực thể (singleton) React duy nhất giữa Shell và Product vì cả hai thực
+            sự dùng chung thư viện này. Vue và Angular đóng gói runtime riêng để tránh cấu hình dư
+            thừa và không tạo ràng buộc chéo khi nâng cấp phiên bản.
+          </p>
+        </div>
+      </div>
+
+      <h3>3.3. Contract giữa Shell và Remote: Trung lập công nghệ</h3>
+      <p>
+        Để Shell (React) có thể điều phối cả các ứng dụng viết bằng Vue và Angular mà không chứa
+        logic riêng cho từng framework, hai bên giao tiếp qua một <strong>hợp đồng JavaScript thuần</strong>
+        gồm 4 quy ước:
+      </p>
+      <ol>
+        <li>
+          <strong>Điểm vào thống nhất &amp; Kiểm tra tương thích:</strong> Mỗi Remote phải cung cấp
+          cùng một điểm vào chuẩn kèm mã phiên bản hợp đồng. Shell kiểm tra mã này trước khi chạy
+          và từ chối nạp nếu không tương thích. <em>(Khi một team nâng cấp giao diện hay tính năng
+          từ v1 lên v2, phiên bản hợp đồng vẫn giữ nguyên để Shell không cần build lại; chỉ khi
+          thay đổi chính cách Shell và Remote gọi nhau thì phiên bản hợp đồng mới tăng.)</em>
+        </li>
+        <li>
+          <strong>Vòng đời khởi chạy và thu hồi đối xứng (<code>mount</code> và <code>cleanup</code>):</strong>
+          Shell không gọi trực tiếp API của React, Vue hay Angular, mà chỉ làm việc với hai hàm đối xứng:
+          <ul>
+            <li><strong>Hàm khởi chạy (<code>mount</code>):</strong> Khi người dùng mở một phân hệ, Shell gọi hàm này để trao cho Remote một vùng chứa DOM rỗng, kèm kênh yêu cầu chuyển trang và kênh báo lỗi. Bên trong <code>mount</code>, Remote tự khởi tạo framework của mình và vẽ giao diện vào đúng vùng chứa đó.</li>
+            <li><strong>Hàm dọn dẹp (<code>cleanup</code>):</strong> Sau khi khởi tạo xong, <code>mount</code> trả lại cho Shell một hàm dọn dẹp. Khi người dùng rời trang, Shell gọi hàm này để Remote tự hủy ứng dụng, gỡ sự kiện và giải phóng bộ nhớ.</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Phân quyền điều hướng, cô lập CSS/DOM bằng Shadow DOM và đồng bộ theme:</strong>
+          Shell giữ toàn quyền điều hướng chính (Remote muốn chuyển trang phải gửi yêu cầu qua kênh
+          của Shell). Mỗi Remote được Shell gắn vào một <strong>Shadow DOM</strong> riêng biệt
+          (<code>attachShadow({ mode: 'open' })</code>): Product (React) và Cart (Vue) cấu hình
+          <code>style-loader</code> bơm thẻ <code>&lt;style&gt;</code> trực tiếp vào
+          <code>shadowRoot</code> khi <code>mount</code> (không ghi vào <code>document.head</code>),
+          còn Order (Angular) bật <code>ViewEncapsulation.ShadowDom</code>. Nhờ đó, CSS và cây DOM
+          của từng Remote được trình duyệt <strong>cô lập hai chiều tự động tại runtime</strong> —
+          lập trình viên không cần ghi nhớ quy ước tiền tố thủ công và CSS global trong một Remote
+          không thể làm vỡ bố cục Shell hay Remote khác. Đồng thời, Shell quản lý giao diện chung
+          qua <strong>CSS Variables (Design Tokens <code>--sl-*</code>)</strong> tại
+          <code>:root</code> (tự động kế thừa xuyên qua Shadow DOM) để đồng bộ theme toàn trang mà
+          vẫn giữ trọn tính triển khai độc lập.
+        </li>
+        <li>
+          <strong>Hợp đồng dữ liệu dùng chung:</strong> Các Remote không gọi trực tiếp sang nhau mà
+          trao đổi trạng thái giỏ hàng gián tiếp thông qua một cấu trúc dữ liệu thống nhất trên bộ
+          nhớ trình duyệt (<code>localStorage</code>).
+        </li>
+      </ol>
+
+      <h3>3.4. Cơ chế Deploy và Rollback độc lập</h3>
+      <p>
+        Khả năng phát hành và khôi phục độc lập dựa trên hai nguyên tắc thiết kế phối hợp với nhau:
+      </p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Artifact bất biến theo phiên bản</h4>
+          <p>
+            Mỗi lần phát hành được lưu vào một thư mục phiên bản riêng và không bao giờ ghi đè bản
+            cũ. Nhờ đó các phiên bản trước luôn sẵn sàng để khôi phục ngay lập tức mà không cần
+            build lại hay sửa mã nguồn.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h4>Kích hoạt qua Runtime Manifest</h4>
+          <p>
+            Manifest đóng vai trò con trỏ chỉ định phiên bản đang chạy cho từng Remote và luôn được
+            trình duyệt tải mới (không cache). Cập nhật manifest theo kiểu ghi file tạm rồi đổi tên
+            để tránh tình trạng trình duyệt đọc phải tệp đang ghi dở.
+          </p>
+        </div>
+      </div>
+
+      <h3>3.5. Cơ chế xử lý lỗi và Ranh giới lỗi (Error Isolation)</h3>
+      <p>
+        Trong một ứng dụng ghép nhiều phân hệ vào chung một trang web, lỗi tải mạng hoặc lỗi chạy
+        từ một team không được phép làm trắng toàn bộ trang hay làm liệt thanh điều hướng. Vì vậy,
+        Shell bọc vùng hiển thị mỗi Remote trong một khung quản lý trạng thái (<code>loading</code> /
+        <code>ready</code> / <code>error</code>) và áp dụng cơ chế bắt lỗi <strong>hai tầng</strong>:
+      </p>
+      <ol>
+        <li>
+          <strong>Tầng nạp và điều phối (do Shell xử lý):</strong> Shell trực tiếp chặn mọi sự cố
+          xảy ra trước và trong lúc tích hợp: không tải được <code>manifest.json</code>, thiếu file
+          tài nguyên từ server (<code>404</code>), sai mã phiên bản hợp đồng, lệch phiên bản thư
+          viện dùng chung (như React singleton), hoặc lỗi phát sinh ngay trong quá trình khởi chạy
+          (<code>mount</code>) hay thu hồi (<code>cleanup</code>).
+        </li>
+        <li>
+          <strong>Tầng thực thi nội bộ (do từng Remote tự bắt và báo lên):</strong> Khi Remote đã
+          chạy ổn định trên màn hình, cơ chế bắt lỗi mặc định của Shell (React Error Boundary)
+          <strong>không thể tự bắt được lỗi xảy ra bên trong Vue, Angular, hay một cây React độc
+          lập khác</strong>. Do đó, mỗi Remote phải tự gắn bộ bắt lỗi chuẩn của chính framework mình
+          (Error Boundary riêng cho React, bộ xử lý lỗi toàn cục cho Vue và Angular) rồi chuyển tiếp
+          thông báo lỗi về cho Shell thông qua kênh báo lỗi của hợp đồng.
+        </li>
+      </ol>
+      <p>
+        <strong>Cách phục hồi khi có sự cố:</strong> Ngay khi phát hiện lỗi ở một tầng bất kỳ, Shell
+        giữ nguyên Header, thanh điều hướng và chuyển riêng vùng nội dung sang thông báo thay thế
+        (fallback) thân thiện để người dùng có thể thử tải lại hoặc chuyển sang phân hệ khác. Đồng
+        thời, việc gọi hàm dọn dẹp (<code>cleanup</code>) được trì hoãn sang chu kỳ tiếp theo thay
+        vì thực thi ngay lập tức, giúp tránh xung đột tháo DOM giữa lúc framework đang render dở.
+      </p>
+
+      <div class="callout">
+        <strong>Những lỗi không cô lập được (Giới hạn):</strong> Vì dùng Module Federation, Shell
+        và các Remote vẫn chạy chung trên <strong>cùng một tab trình duyệt và cùng một luồng
+        JavaScript</strong> (không tách phòng riêng như <code>iframe</code>). Do đó, cơ chế này chỉ
+        cô lập lỗi ở mức ứng dụng (lỗi tải file, lỗi render/runtime); các sự cố làm treo luồng chính
+        (như vòng lặp vô hạn làm đơ cả tab) hoặc hành vi sửa đổi trực tiếp biến toàn cục dùng chung
+        (<code>window</code>, <code>localStorage</code>) vẫn có thể ảnh hưởng đến toàn bộ trang web.
+      </div>
+    </section>
+
+    <!-- 4. TÓM TẮT -->
+    <section class="section">
+      <h2>4. Tóm tắt giá trị kiến trúc</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Mục tiêu kiến trúc</th>
+            <th>Cơ chế giải quyết trong ShopLite</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Độc lập công nghệ</strong></td>
+            <td>Hợp đồng JavaScript thuần trung lập framework giúp React, Vue và Angular cùng vận hành mượt mà trên một trang.</td>
+          </tr>
+          <tr>
+            <td><strong>Tự chủ theo team</strong></td>
+            <td>Tách theo miền nghiệp vụ, mỗi team làm chủ mã nguồn, thư viện và quy trình build riêng.</td>
+          </tr>
+          <tr>
+            <td><strong>Chia sẻ thư viện hợp lý</strong></td>
+            <td>Chỉ chia sẻ React singleton giữa các phần dùng chung; giữ runtime của Vue và Angular độc lập.</td>
+          </tr>
+          <tr>
+            <td><strong>Deploy &amp; Rollback an toàn</strong></td>
+            <td>Lưu artifact bất biến theo phiên bản và chuyển đổi tức thì qua Runtime Manifest không cần build lại.</td>
+          </tr>
+          <tr>
+            <td><strong>Cô lập lỗi cục bộ</strong></td>
+            <td>Bắt lỗi hai tầng (Shell + từng Remote) đảm bảo thanh điều hướng và các phân hệ khác luôn hoạt động.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. HƯỚNG DẪN DEMO NHANH -->
+    <section class="section">
+      <h2>5. Hướng dẫn Demo nhanh</h2>
+      <ol>
+        <li>
+          <strong>Khởi chạy hệ thống:</strong> Mở website tại <code>http://localhost:8080</code>
+          cùng DevTools (tab <strong>Network</strong> và <strong>Console</strong>) bằng lệnh:
+          <pre class="cmd">.\start.bat</pre>
+        </li>
+        <li>
+          <strong>Kiểm tra đa framework &amp; Shared React:</strong> Mở <code>/products</code>
+          (React <code>v1</code>) để thấy log <code>[Product] Shared React singleton === true</code>
+          và thêm sản phẩm vào giỏ; sau đó chuyển qua <code>/cart</code> (Vue <code>v1</code>) và
+          <code>/checkout</code> (Angular <code>v1</code>) để thấy giỏ hàng đồng bộ qua
+          <code>localStorage</code>.
+        </li>
+        <li>
+          <strong>Deploy độc lập lên <code>v2</code>:</strong> Đổi <code>VERSION</code> và màu
+          tiêu đề trong file cấu hình của một Remote (ví dụ <code>apps/product/src/config.js</code>),
+          rồi chạy lệnh:
+          <pre class="cmd">node scripts/deploy.js product v2</pre>
+          Refresh lại trang: chỉ Product đổi sang <code>v2</code>, còn Shell, các Remote khác và
+          giỏ hàng vẫn giữ nguyên.
+        </li>
+        <li>
+          <strong>Rollback tức thì về <code>v1</code>:</strong> Chạy lệnh sau rồi Refresh
+          (giao diện quay về <code>v1</code> ngay lập tức mà không cần build lại):
+          <pre class="cmd">node scripts/rollback.js product v1</pre>
+        </li>
+        <li>
+          <strong>Kiểm chứng cô lập lỗi:</strong> Tạm đổi URL <code>"product"</code> trong
+          <code>deployment/manifest.json</code> sang đường dẫn không tồn tại và Refresh
+          <code>/products</code>: vùng nội dung hiện thông báo fallback, nhưng thanh điều hướng và
+          các trang còn lại vẫn hoạt động bình thường. Khôi phục lại bằng lệnh:
+          <pre class="cmd">node scripts/rollback.js product v1</pre>
+        </li>
+        <li>
+          <strong>Dọn dẹp sau demo:</strong> Xóa các bản thử nghiệm về <code>v1</code> và dừng
+          Nginx bằng hai lệnh:
+          <pre class="cmd">node scripts/clean-versions.js
+nginx -p . -c nginx.conf -s stop</pre>
+        </li>
+      </ol>
+    </section>
+
+    <footer class="footer">
+      ShopLite Micro Frontend Architecture Report
+    </footer>
+  </div>
+</body>
+</html>

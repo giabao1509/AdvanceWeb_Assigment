@@ -1,0 +1,154 @@
+:root {
+  --sl-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sl-bg-page: #f3f4f6;
+  --sl-bg-surface: #ffffff;
+  --sl-bg-subtle: #f9fafb;
+  --sl-text-primary: #111827;
+  --sl-text-secondary: #374151;
+  --sl-text-muted: #4b5563;
+  --sl-text-subtle: #6b7280;
+  --sl-border-color: #e5e7eb;
+  --sl-border-input: #d1d5db;
+  --sl-radius-sm: 4px;
+  --sl-radius-md: 6px;
+  --sl-radius-lg: 8px;
+  --sl-radius-pill: 999px;
+  --sl-space-panel: 20px;
+
+  --sl-color-primary: #2563eb;
+  --sl-color-primary-hover: #1d4ed8;
+  --sl-color-success: #059669;
+  --sl-color-success-hover: #047857;
+  --sl-color-success-bg: #ecfdf5;
+  --sl-color-success-border: #a7f3d0;
+  --sl-color-success-text: #065f46;
+  --sl-color-danger: #dc2626;
+  --sl-color-danger-hover: #b91c1c;
+  --sl-color-danger-bg: #fef2f2;
+  --sl-color-danger-border: #fecaca;
+  --sl-color-danger-text: #991b1b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sl-font-family);
+  background: var(--sl-bg-page);
+  color: var(--sl-text-primary);
+}
+
+.shell-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-header {
+  background: #111827;
+  color: #ffffff;
+  border-bottom: 1px solid #1f2937;
+}
+
+.shell-header__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shell-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.shell-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.shell-nav__link {
+  color: #d1d5db;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.shell-nav__link:hover {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+.shell-nav__link--active {
+  background: var(--sl-color-primary);
+  color: #ffffff;
+}
+
+.shell-main {
+  flex: 1;
+  max-width: 960px;
+  width: 100%;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.shell-footer {
+  text-align: center;
+  padding: 16px;
+  font-size: 0.85rem;
+  color: var(--sl-text-subtle);
+  border-top: 1px solid var(--sl-border-color);
+  background: var(--sl-bg-surface);
+}
+
+.shell-status {
+  padding: 24px;
+  text-align: center;
+  color: var(--sl-text-muted);
+  background: var(--sl-bg-surface);
+  border-radius: var(--sl-radius-lg);
+  border: 1px solid var(--sl-border-color);
+}
+
+.shell-error-box {
+  padding: 24px;
+  background: var(--sl-color-danger-bg);
+  border: 1px solid var(--sl-color-danger-border);
+  border-radius: var(--sl-radius-lg);
+  color: var(--sl-color-danger-text);
+}
+
+.shell-error-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.shell-error-detail {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: #7f1d1d;
+  font-family: monospace;
+}
+
+.shell-btn {
+  background: var(--sl-color-primary);
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--sl-radius-md);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.shell-btn:hover {
+  background: var(--sl-color-primary-hover);
+}

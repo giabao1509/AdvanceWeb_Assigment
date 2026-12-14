@@ -1,0 +1,8 @@
+node_modules/
+apps/*/dist/
+apps/*/.angular/
+deployment/manifest.json.tmp
+*.log
+.DS_Store
+logs/
+temp/

@@ -1,0 +1,96 @@
+.panel {
+  background: var(--sl-bg-surface, #ffffff);
+  border: 1px solid var(--sl-border-color, #e5e7eb);
+  border-radius: var(--sl-radius-lg, 8px);
+  padding: var(--sl-space-panel, 20px);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.badge {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  padding: 4px 10px;
+  border-radius: var(--sl-radius-pill, 999px);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--sl-color-success-bg, #ecfdf5);
+  border: 1px solid var(--sl-color-success-border, #a7f3d0);
+  color: var(--sl-color-success-text, #065f46);
+  padding: 10px 14px;
+  border-radius: var(--sl-radius-md, 6px);
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.link-btn {
+  background: transparent;
+  border: 1px solid var(--sl-color-success, #059669);
+  color: var(--sl-color-success-text, #065f46);
+  padding: 4px 10px;
+  border-radius: var(--sl-radius-sm, 4px);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid var(--sl-border-color, #e5e7eb);
+  border-radius: var(--sl-radius-lg, 8px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--sl-text-primary, #111827);
+}
+
+.price {
+  margin: 0;
+  font-weight: 600;
+  color: var(--sl-text-secondary, #374151);
+}
+
+.btn {
+  background: var(--sl-color-primary, #2563eb);
+  color: #ffffff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: var(--sl-radius-md, 6px);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn:hover {
+  background: var(--sl-color-primary-hover, #1d4ed8);
+}

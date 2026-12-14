@@ -1,0 +1,5 @@
+{
+  "product": "/remotes/product/v1/remoteEntry.js",
+  "cart": "/remotes/cart/v1/remoteEntry.js",
+  "order": "/remotes/order/v3/remoteEntry.js"
+}

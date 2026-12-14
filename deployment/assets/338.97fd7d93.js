@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkshoplite_shell=self.webpackChunkshoplite_shell||[]).push([[338,957],{338:(e,t,o)=>{var h=o(332);t.createRoot=h.createRoot,t.hydrateRoot=h.hydrateRoot}}]);
