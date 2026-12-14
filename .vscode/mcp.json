@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "booking_lab": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/mcp-server/index.js"],
+      "env": {
+        "API_BASE_URL": "http://127.0.0.1:3001"
+      }
+    }
+  }
+}

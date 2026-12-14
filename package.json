@@ -1,0 +1,31 @@
+{
+  "name": "booking-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lab đặt sân với MCP và WebMCP",
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "node backend/server.js",
+    "dev:frontend": "vite --config frontend/vite.config.js",
+    "mcp": "node mcp-server/index.js",
+    "build": "vite build --config frontend/vite.config.js",
+    "test": "node --test tests/backend.test.js tests/mcp.test.js tests/webmcp.test.js",
+    "test:backend": "node --test tests/backend.test.js",
+    "test:mcp": "node --test tests/mcp.test.js",
+    "test:webmcp": "node --test tests/webmcp.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "vite": "^6.3.5"
+  }
+}

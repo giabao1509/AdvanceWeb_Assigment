@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Báo cáo Kiến trúc và Quyết định Thiết kế — Ứng dụng Đặt Sân với MCP và WebMCP</title>
+    <style>
+      :root {
+        --bg: #f6f8fc;
+        --surface: #ffffff;
+        --border: #d8e0ec;
+        --text: #142033;
+        --muted: #526075;
+        --primary: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --ok: #065f46;
+        --ok-soft: #ecfdf5;
+        --ok-border: #6ee7b7;
+        --danger: #991b1b;
+        --danger-soft: #fef2f2;
+        --danger-border: #fca5a5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+      }
+
+      header.hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #f8fafc;
+        border-radius: 14px;
+        padding: 28px 32px;
+        margin-bottom: 24px;
+      }
+
+      header.hero h1 {
+        margin: 0 0 8px;
+        font-size: 1.65rem;
+        line-height: 1.3;
+      }
+
+      header.hero p {
+        margin: 0;
+        color: #cbd5e1;
+        font-size: 0.96rem;
+      }
+
+      .meta-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .chip {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+      }
+
+      section.block {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px 28px;
+        margin-bottom: 20px;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.28rem;
+        color: #0f172a;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 8px;
+      }
+
+      h3 {
+        margin: 18px 0 8px;
+        font-size: 1.04rem;
+        color: #1e293b;
+      }
+
+      p {
+        margin: 8px 0;
+      }
+
+      ul,
+      ol {
+        margin: 8px 0;
+        padding-left: 22px;
+      }
+
+      li {
+        margin: 6px 0;
+      }
+
+      code {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 1px 5px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.88em;
+        color: #0f172a;
+      }
+
+      .demo-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .demo-link-card {
+        display: block;
+        text-decoration: none;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        color: var(--text);
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .demo-link-card:hover {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .demo-link-title {
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 4px;
+      }
+
+      .demo-link-url {
+        font-size: 0.88rem;
+        color: var(--muted);
+        word-break: break-all;
+      }
+
+      .diagram-wrap {
+        background: #fbfdff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        margin: 14px 0;
+        overflow-x: auto;
+      }
+
+      .diagram-caption {
+        font-size: 0.88rem;
+        color: var(--muted);
+        text-align: center;
+        margin-top: 8px;
+      }
+
+      .decision-card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        background: #ffffff;
+      }
+
+      .decision-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .decision-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+
+      .decision-title {
+        margin: 0;
+        font-size: 1.08rem;
+        color: #0f172a;
+      }
+
+      .decision-question {
+        margin: 4px 0 12px;
+        font-style: italic;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+
+      .tri-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .pill-box {
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 0.94rem;
+      }
+
+      .pill-chosen {
+        background: var(--primary-soft);
+        border: 1px solid #bfdbfe;
+      }
+
+      .pill-rejected {
+        background: var(--danger-soft);
+        border: 1px solid var(--danger-border);
+      }
+
+      .pill-observed {
+        background: var(--ok-soft);
+        border: 1px solid var(--ok-border);
+      }
+
+      .pill-label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 6px;
+      }
+
+      .pill-chosen .pill-label {
+        color: #1e40af;
+      }
+
+      .pill-rejected .pill-label {
+        color: var(--danger);
+      }
+
+      .pill-observed .pill-label {
+        color: var(--ok);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 0.93rem;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 8px 11px;
+        text-align: left;
+      }
+
+      th {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+
+      .status-pass {
+        display: inline-block;
+        background: var(--ok-soft);
+        color: var(--ok);
+        border: 1px solid var(--ok-border);
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-weight: 700;
+        font-size: 0.82rem;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+        .container {
+          max-width: 100%;
+          padding: 0;
+        }
+        section.block,
+        .decision-card {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <h1>Báo cáo Kiến trúc và Quyết định Thiết kế</h1>
+        <p>Ứng dụng Đặt Sân kết hợp máy chủ REST (SQLite), MCP Server và WebMCP</p>
+        <div class="meta-chips">
+          <span class="chip">Nhóm 5</span>
+          <span class="chip">React + Vite</span>
+          <span class="chip">Node.js + Express + SQLite</span>
+          <span class="chip">MCP Server (2 công cụ)</span>
+          <span class="chip">WebMCP (2 công cụ)</span>
+        </div>
+      </header>
+
+      <!-- TEAM & DEMO -->
+      <section class="block">
+        <h2>Thông tin nhóm thực hiện và Video trình diễn</h2>
+
+        <h3>Danh sách thành viên (Nhóm 5)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Nhóm</th>
+              <th>MSSV</th>
+              <th>Họ và tên</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>5</td>
+              <td>23127271</td>
+              <td>Võ Ngọc Bích Trâm</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>23127158</td>
+              <td>Nguyễn Thanh Gia Bảo</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>23127207</td>
+              <td>Đặng Đăng Khoa</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>23127006</td>
+              <td>Trần Nguyễn Khải Luân</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>23127179</td>
+              <td>Nguyễn Bảo Duy</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Video trình diễn</h3>
+        <div class="demo-links">
+          <a
+            class="demo-link-card"
+            href="https://youtu.be/CLdXLmnaR5k"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="demo-link-title">Video demo MCP (AI Agent kết nối MCP Server)</div>
+            <div class="demo-link-url">https://youtu.be/CLdXLmnaR5k</div>
+          </a>
+          <a
+            class="demo-link-card"
+            href="https://youtu.be/aq5n78LYGvw"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="demo-link-title">Video demo WebMCP (AI Extension trên trình duyệt)</div>
+            <div class="demo-link-url">https://youtu.be/aq5n78LYGvw</div>
+          </a>
+        </div>
+      </section>
+
+      <!-- SECTION 1: ARCHITECTURE -->
+      <section class="block">
+        <h2>1. Kiến trúc tổng quan</h2>
+        <p>
+          Nhóm xây dựng ứng dụng đặt sân dựa trên nguyên tắc mọi dữ liệu và quy tắc nghiệp vụ đều tập trung
+          tại một máy chủ backend duy nhất. Từ máy chủ này, hệ thống phục vụ đồng thời ba cách tương tác khác nhau:
+          người dùng thao tác trực tiếp trên trang web, trợ lý AI chạy ngoài trình duyệt kết nối qua MCP Server,
+          và tiện ích AI chạy trong trình duyệt tương tác thông qua WebMCP.
+        </p>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 940 460" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ kiến trúc tổng quan ứng dụng đặt sân">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+              </marker>
+              <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+            </defs>
+
+            <!-- Browser -->
+            <rect x="16" y="16" width="440" height="220" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" />
+            <text x="30" y="38" font-size="13" font-weight="700" fill="#1e3a8a">Trình duyệt web (localhost:5173)</text>
+
+            <rect x="30" y="52" width="175" height="58" rx="8" fill="#ffffff" stroke="#3b82f6" />
+            <text x="117" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Người dùng (Minh)</text>
+            <text x="117" y="94" text-anchor="middle" font-size="10.5" fill="#475569">Xem lịch và bấm xác nhận</text>
+
+            <rect x="235" y="52" width="205" height="58" rx="8" fill="#ffffff" stroke="#3b82f6" />
+            <text x="337" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Trang web đặt sân (React)</text>
+            <text x="337" y="93" text-anchor="middle" font-size="10.5" fill="#475569">Hiển thị lịch và đơn đặt sân</text>
+
+            <rect x="30" y="138" width="175" height="82" rx="8" fill="#fffbeb" stroke="#f59e0b" />
+            <text x="117" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Tiện ích AI</text>
+            <text x="117" y="180" text-anchor="middle" font-size="10.5" fill="#78350f">(WebMCP Agent)</text>
+            <text x="117" y="198" text-anchor="middle" font-size="10" fill="#92400e">Hỏi duyệt trước khi ghi nháp</text>
+
+            <rect x="235" y="138" width="205" height="82" rx="8" fill="#ffffff" stroke="#0d9488" />
+            <text x="337" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">Công cụ WebMCP trên trang</text>
+            <text x="337" y="176" text-anchor="middle" font-size="10.5" fill="#334155">• Xem lịch trống (chỉ đọc)</text>
+            <text x="337" y="194" text-anchor="middle" font-size="10.5" fill="#334155">• Tạo đơn nháp (chưa giữ chỗ)</text>
+            <text x="337" y="211" text-anchor="middle" font-size="10" fill="#0f766e">Dùng phiên đăng nhập sẵn có</text>
+
+            <line x1="205" y1="81" x2="233" y2="81" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="205" y1="179" x2="233" y2="179" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="337" y1="138" x2="337" y2="112" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <!-- External Agent -->
+            <rect x="484" y="16" width="440" height="220" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="498" y="38" font-size="13" font-weight="700" fill="#334155">Môi trường ngoài trình duyệt</text>
+
+            <rect x="502" y="54" width="175" height="66" rx="8" fill="#ffffff" stroke="#6366f1" />
+            <text x="589" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#1e1b4b">Trợ lý AI</text>
+            <text x="589" y="98" text-anchor="middle" font-size="10.5" fill="#475569">Codex / Claude / Cursor</text>
+
+            <rect x="704" y="54" width="204" height="84" rx="8" fill="#ffffff" stroke="#7c3aed" />
+            <text x="806" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">MCP Server (STDIO)</text>
+            <text x="806" y="94" text-anchor="middle" font-size="10.5" fill="#334155">• Xem lịch trống (chỉ đọc)</text>
+            <text x="806" y="112" text-anchor="middle" font-size="10.5" fill="#334155">• Tạo đơn nháp (chưa giữ chỗ)</text>
+            <text x="806" y="129" text-anchor="middle" font-size="10" fill="#6d28d9">Không đọc trực tiếp SQLite</text>
+
+            <rect x="704" y="162" width="204" height="54" rx="8" fill="#fef3c7" stroke="#d97706" stroke-dasharray="4 3" />
+            <text x="806" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Tệp .env cục bộ</text>
+            <text x="806" y="202" text-anchor="middle" font-size="10" fill="#78350f">Tài khoản demo của Minh</text>
+
+            <line x1="677" y1="87" x2="702" y2="87" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="806" y1="162" x2="806" y2="140" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-dashed)" />
+
+            <!-- Backend -->
+            <rect x="16" y="276" width="908" height="168" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
+            <text x="30" y="299" font-size="13" font-weight="700" fill="#14532d">Máy chủ Backend (127.0.0.1:3001) — Nguồn dữ liệu và quy tắc trung tâm</text>
+
+            <rect x="34" y="316" width="278" height="110" rx="8" fill="#ffffff" stroke="#16a34a" />
+            <text x="173" y="338" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">API dịch vụ đặt sân (Express)</text>
+            <text x="48" y="359" font-size="10.5" fill="#334155">• Tra cứu lịch trống công khai</text>
+            <text x="48" y="378" font-size="10.5" fill="#334155">• Đăng nhập và quản lý phiên bằng cookie</text>
+            <text x="48" y="397" font-size="10.5" fill="#334155">• Tạo đơn nháp, xác nhận, hủy và đổi lịch</text>
+            <text x="48" y="416" font-size="10" fill="#15803d">Kiểm tra Origin đối với mọi yêu cầu ghi</text>
+
+            <rect x="344" y="316" width="276" height="110" rx="8" fill="#ffffff" stroke="#16a34a" />
+            <text x="482" y="338" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Lớp xử lý nghiệp vụ</text>
+            <text x="358" y="359" font-size="10.5" fill="#334155">• Giao dịch ghi an toàn (BEGIN IMMEDIATE)</text>
+            <text x="358" y="378" font-size="10.5" fill="#334155">• Kiểm tra quyền sở hữu và số phiên bản</text>
+            <text x="358" y="397" font-size="10.5" fill="#334155">• Quy tắc đổi lịch trước tối thiểu 3 tiếng</text>
+            <text x="358" y="416" font-size="10.5" fill="#334155">• Kiểm tra trùng khung giờ trước khi lưu</text>
+
+            <rect x="652" y="316" width="254" height="110" rx="8" fill="#ffffff" stroke="#0f766e" />
+            <text x="779" y="338" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Cơ sở dữ liệu SQLite</text>
+            <text x="666" y="359" font-size="10.5" fill="#334155">• Lưu người dùng, sân và đơn đặt sân</text>
+            <text x="666" y="378" font-size="10.5" fill="#334155">• Tách trạng thái: đã xác nhận và bản nháp</text>
+            <text x="666" y="397" font-size="10.5" fill="#0f766e" font-weight="600">• Chỉ mục chống trùng giờ chỉ áp dụng</text>
+            <text x="666" y="414" font-size="10.5" fill="#334155">cho các đơn đã xác nhận</text>
+
+            <line x1="312" y1="371" x2="342" y2="371" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="620" y1="371" x2="650" y2="371" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <path d="M 337 220 L 337 253 L 173 253 L 173 314" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)" />
+            <text x="178" y="248" font-size="10.5" fill="#1d4ed8">Gửi yêu cầu kèm cookie phiên đăng nhập</text>
+
+            <path d="M 806 236 L 806 260 L 245 260 L 245 314" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arrow)" />
+            <text x="530" y="255" font-size="10.5" fill="#6d28d9">Đăng nhập lấy phiên rồi gọi API của máy chủ</text>
+          </svg>
+          <div class="diagram-caption">
+            Hình 1: Kiến trúc tổng quan của ứng dụng đặt sân kết hợp giao diện web, WebMCP, MCP Server và máy chủ SQLite.
+          </div>
+        </div>
+
+        <h3>Giải thích sơ đồ</h3>
+        <ul>
+          <li>
+            <strong>Khu vực trình duyệt:</strong> Trang web React hiển thị bảng lịch sân còn trống, biểu mẫu đặt sân mới
+            và danh sách đơn của người dùng (tách rõ đơn nháp chờ xác nhận và đơn đã xác nhận). Ngay khi trang web mở lên,
+            trang tự đăng ký hai công cụ WebMCP là <code>tra_gio_trong</code> và <code>dat_san_nhap</code> vào trình duyệt.
+            Khi tiện ích WebMCP Agent gọi công cụ tạo đơn nháp, trang web dùng luôn phiên đăng nhập hiện tại của người dùng
+            để gửi yêu cầu lên máy chủ, sau đó làm mới danh sách để đơn nháp hiện ra ngay trên màn hình.
+          </li>
+          <li>
+            <strong>Khu vực ngoài trình duyệt:</strong> MCP Server chạy như một tiến trình độc lập để các trợ lý AI như
+            Codex kết nối qua giao thức STDIO. MCP Server cũng cung cấp đúng hai công cụ <code>tra_gio_trong</code> và
+            <code>dat_san_nhap</code>. Điểm quan trọng là MCP Server không mở trực tiếp tệp cơ sở dữ liệu mà luôn gọi qua
+            API của máy chủ backend, đảm bảo mọi yêu cầu đều đi qua cùng một bộ kiểm tra.
+          </li>
+          <li>
+            <strong>Khu vực máy chủ backend và cơ sở dữ liệu:</strong> Máy chủ Express quản lý phiên đăng nhập bằng cookie
+            an toàn và chuyển mọi thao tác đọc, ghi về lớp xử lý nghiệp vụ trung tâm. Cơ sở dữ liệu SQLite lưu cả đơn đã xác
+            nhận lẫn đơn nháp, nhưng chỉ áp dụng ràng buộc không trùng giờ cho những đơn đã xác nhận. Nhờ vậy, một đơn nháp
+            có thể hiển thị trên giao diện để người dùng xem lại mà không chiếm chỗ của người khác.
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION 2: 6 DESIGN DECISIONS -->
+      <section class="block">
+        <h2>2. Sáu quyết định thiết kế kiến trúc</h2>
+
+        <!-- Decision 1 -->
+        <div class="decision-card">
+          <div class="decision-head">
+            <span class="decision-num">1</span>
+            <h3 class="decision-title">Sở hữu dữ liệu đã lưu và bản nháp</h3>
+          </div>
+          <p class="decision-question">
+            Thành phần nào sở hữu lịch đã lưu, thành phần nào sở hữu bản nháp; bản nháp gắn với đối tượng nào và bị hủy khi nào?
+          </p>
+          <div class="tri-grid">
+            <div class="pill-box pill-chosen">
+              <span class="pill-label">Phương án nhóm chọn</span>
+              <p>
+                Cơ sở dữ liệu SQLite là nơi duy nhất sở hữu lịch đặt sân chính thức. Trong bảng <code>bookings</code>,
+                các đơn đã chốt mang trạng thái <code>confirmed</code> và chịu ràng buộc duy nhất theo sân, ngày và giờ
+                bắt đầu (<code>WHERE status = 'confirmed'</code>). Đối với bản nháp, nhóm tách làm hai trường hợp rõ ràng:
+              </p>
+              <ul>
+                <li>
+                  Khi trợ lý AI tạo một đơn đặt sân mới bằng công cụ <code>dat_san_nhap</code>, máy chủ lưu đơn đó trong
+                  SQLite với trạng thái <code>draft</code> và gắn với tài khoản của người dùng đang đăng nhập. Đơn nháp
+                  này không giữ chỗ, không làm thay đổi bảng lịch trống, và chỉ biến mất khi người dùng bấm hủy hoặc chuyển
+                  sang <code>confirmed</code> khi người dùng bấm xác nhận.
+                </li>
+                <li>
+                  Khi người dùng muốn đổi giờ cho một đơn đã xác nhận, bản nháp đổi lịch chỉ nằm trong trạng thái tạm của
+                  giao diện React và gắn chặt với mã đơn cùng số phiên bản hiện tại. Bản nháp này bị xóa ngay lập tức khi
+                  người dùng chuyển sang đơn khác, đăng xuất, bấm hủy bản nháp, lưu thành công hoặc gặp lỗi lệch phiên bản.
+                </li>
+              </ul>
+            </div>
+            <div class="pill-box pill-rejected">
+              <span class="pill-label">Phương án bị loại</span>
+              <p>
+                Nhóm không cho phép bản nháp khóa tạm khung giờ trong cơ sở dữ liệu vì điều đó sẽ chặn người dùng khác
+                đặt sân thật. Nhóm cũng không lưu bản nháp đổi lịch dùng chung cho cả trang mà không gắn mã đơn, vì người
+                dùng có thể vô tình xác nhận nhầm thay đổi của đơn cũ sang đơn mới.
+              </p>
+            </div>
+            <div class="pill-box pill-observed">
+              <span class="pill-label">Kết quả quan sát được khi trình diễn</span>
+              <p>
+                Trong cả hai video demo, khi Codex hoặc WebMCP Agent tạo đơn nháp cho Sân 1, đơn nháp mới lập tức hiện ở
+                mục "Đơn nháp chờ xác nhận" của Minh, nhưng ô Sân 1 trên bảng lịch công khai vẫn hiển thị là "Trống". Khi
+                Minh đang soạn đổi lịch cho đơn <code>DS-1042</code> rồi chuyển sang đơn <code>DS-1050</code>, bản nháp
+                cũ biến mất ngay và lịch đã lưu của cả hai đơn vẫn giữ nguyên.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision 2 -->
+        <div class="decision-card">
+          <div class="decision-head">
+            <span class="decision-num">2</span>
+            <h3 class="decision-title">Nơi kiểm tra quyền, phiên bản và khung giờ đặt</h3>
+          </div>
+          <p class="decision-question">
+            Kiểm tra quyền, phiên bản và khung giờ đặt ở đâu để giao diện và hai công cụ cho cùng kết quả?
+          </p>
+          <div class="tri-grid">
+            <div class="pill-box pill-chosen">
+              <span class="pill-label">Phương án nhóm chọn</span>
+              <p>
+                Nhóm đặt toàn bộ logic kiểm tra tập trung tại một lớp nghiệp vụ duy nhất trên máy chủ
+                (<code>backend/booking.service.js</code>). Mọi thao tác tạo đơn, xác nhận đơn nháp và đổi lịch đều chạy
+                bên trong giao dịch ghi của SQLite (<code>BEGIN IMMEDIATE</code>). Tại đây, máy chủ kiểm tra ngày giờ hợp
+                lệ, quyền sở hữu đơn, số phiên bản, quy tắc phải đổi lịch trước giờ đá ít nhất 3 tiếng
+                (<code>MIN_RESCHEDULE_HOURS = 3</code>) và tình trạng trùng giờ. Cả giao diện web, MCP Server và WebMCP
+                đều phải gọi về cùng một bộ API của máy chủ này.
+              </p>
+            </div>
+            <div class="pill-box pill-rejected">
+              <span class="pill-label">Phương án bị loại</span>
+              <p>
+                Nhóm không cho MCP Server mở trực tiếp tệp SQLite để tự đọc ghi riêng, và cũng không viết lại các quy tắc
+                như kiểm tra 3 tiếng hay kiểm tra trùng lịch ở giao diện hoặc ở từng công cụ AI.
+              </p>
+            </div>
+            <div class="pill-box pill-observed">
+              <span class="pill-label">Kết quả quan sát được khi trình diễn</span>
+              <p>
+                Khi tra cứu cùng một ngày, bảng lịch trên web, công cụ MCP và công cụ WebMCP luôn trả về danh sách khung
+                giờ trống giống hệt nhau. Trong bài kiểm thử tự động gửi hai yêu cầu đổi lịch cùng lúc vào một khung giờ,
+                máy chủ chỉ cho phép đúng một yêu cầu thành công, còn yêu cầu thứ hai nhận mã lỗi <code>409</code> và giữ
+                nguyên lịch ban đầu.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision 3 -->
+        <div class="decision-card">
+          <div class="decision-head">
+            <span class="decision-num">3</span>
+            <h3 class="decision-title">Phân loại công cụ chỉ đọc và công cụ thay đổi trạng thái</h3>
+          </div>
+          <p class="decision-question">
+            Công cụ nào chỉ đọc, công cụ nào thay đổi trạng thái; vì sao công cụ WebMCP và MCP không được tự lưu chính thức?
+          </p>
+          <div class="tri-grid">
+            <div class="pill-box pill-chosen">
+              <span class="pill-label">Phương án nhóm chọn</span>
+              <p>
+                Nhóm cung cấp đúng hai công cụ trên cả MCP Server và WebMCP. Công cụ <code>tra_gio_trong</code> chỉ đọc
+                dữ liệu lịch trống công khai và được khai báo là <code>readOnlyHint: true</code>, luôn trả kèm ghi chú
+                "Không giữ chỗ". Công cụ <code>dat_san_nhap</code> có tạo đơn nháp mới nên được khai báo là
+                <code>readOnlyHint: false</code>, nhưng chỉ dừng lại ở bước ghi nháp và không có quyền gọi API xác nhận.
+                Nhóm không cho công cụ AI tự lưu lịch chính thức vì việc đặt sân ảnh hưởng trực tiếp đến tài nguyên dùng
+                chung; việc tách bước AI soạn nháp và bước người dùng tự bấm xác nhận đảm bảo con người luôn là người quyết
+                định cuối cùng.
+              </p>
+            </div>
+            <div class="pill-box pill-rejected">
+              <span class="pill-label">Phương án bị loại</span>
+              <p>
+                Nhóm không gắn nhãn chỉ đọc cho công cụ tạo đơn nháp, và không xây dựng công cụ xác nhận đặt sân để tránh
+                việc AI tự chốt lịch thay người dùng.
+              </p>
+            </div>
+            <div class="pill-box pill-observed">
+              <span class="pill-label">Kết quả quan sát được khi trình diễn</span>
+              <p>
+                Khi thử nghiệm trên trình duyệt với tiện ích WebMCP Agent, công cụ <code>tra_gio_trong</code> tự động chạy
+                ngay mà không làm phiền người dùng. Ngược lại, khi yêu cầu đặt sân, tiện ích nhìn thấy cờ
+                <code>readOnlyHint: false</code> của <code>dat_san_nhap</code> nên tự động hiện hộp thoại yêu cầu duyệt
+                (<code>Allow</code> / <code>Decline</code>). Sau khi người dùng bấm <code>Allow</code>, đơn mới vẫn chỉ ở
+                trạng thái bản nháp và chỉ trở thành đơn chính thức khi người dùng tự bấm nút "Xác nhận đặt sân".
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision 4 -->
+        <div class="decision-card">
+          <div class="decision-head">
+            <span class="decision-num">4</span>
+            <h3 class="decision-title">Nguồn cấp quyền ở mỗi lối vào</h3>
+          </div>
+          <p class="decision-question">
+            Nguồn cấp quyền ở mỗi lối vào: phiên của trang, thông tin xác thực của MCP Server, hoặc không yêu cầu vì dữ liệu công khai.
+          </p>
+          <div class="tri-grid">
+            <div class="pill-box pill-chosen">
+              <span class="pill-label">Phương án nhóm chọn</span>
+              <ul>
+                <li>
+                  <strong>Tra cứu lịch trống:</strong> Lối vào này phục vụ dữ liệu công khai nên không yêu cầu đăng nhập,
+                  nhưng phản hồi chỉ cho biết khung giờ nào còn trống và không trả về mã đơn hay tên người đã đặt.
+                </li>
+                <li>
+                  <strong>Trang web và WebMCP:</strong> Cả hai chạy trong cùng một tab trình duyệt nên dùng trực tiếp
+                  cookie phiên đăng nhập (<code>HttpOnly</code>, <code>SameSite=Lax</code>) mà người dùng đã có sau khi
+                  đăng nhập. Nhờ vậy, tiện ích AI trên trình duyệt không cần biết mật khẩu của Minh.
+                </li>
+                <li>
+                  <strong>MCP Server:</strong> Vì tiến trình chạy ngoài trình duyệt không có sẵn cookie của người dùng,
+                  nhóm đặt tài khoản demo cục bộ trong tệp <code>.env</code>. Khi trợ lý AI gọi <code>dat_san_nhap</code>,
+                  MCP Server đọc tệp <code>.env</code> để đăng nhập với máy chủ, nhận cookie phiên thật rồi mới tạo đơn nháp.
+                </li>
+              </ul>
+            </div>
+            <div class="pill-box pill-rejected">
+              <span class="pill-label">Phương án bị loại</span>
+              <p>
+                Nhóm không cho phép client tự gửi kèm <code>userId</code> trong nội dung yêu cầu để mạo danh người khác,
+                không mở công khai API tạo đơn nháp, và không dựa vào nhãn <code>readOnlyHint</code> để bảo mật.
+              </p>
+            </div>
+            <div class="pill-box pill-observed">
+              <span class="pill-label">Kết quả quan sát được khi trình diễn</span>
+              <p>
+                Mọi yêu cầu đọc danh sách đơn khi chưa đăng nhập đều bị chặn với mã lỗi <code>401</code>. Khi Minh cố truy
+                cập hoặc sửa đơn <code>DS-2001</code> của Nam (kể cả khi gửi kèm <code>userId: "nam"</code>), máy chủ từ
+                chối với mã lỗi <code>403</code>. Trên trình duyệt, nếu Minh bấm đăng xuất thì công cụ <code>dat_san_nhap</code>
+                của WebMCP lập tức báo lỗi chưa đăng nhập, trong khi <code>tra_gio_trong</code> vẫn hoạt động bình thường.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision 5 -->
+        <div class="decision-card">
+          <div class="decision-head">
+            <span class="decision-num">5</span>
+            <h3 class="decision-title">Dữ liệu đọc lại lúc ghi và cách giao diện phản hồi khi bị từ chối</h3>
+          </div>
+          <p class="decision-question">
+            Dữ liệu nào được đọc lại lúc ghi; giao diện hiển thị gì khi lần ghi bị từ chối và trạng thái bản nháp sau đó?
+          </p>
+          <div class="tri-grid">
+            <div class="pill-box pill-chosen">
+              <span class="pill-label">Phương án nhóm chọn</span>
+              <p>
+                Mỗi khi người dùng bấm xác nhận đơn nháp hoặc xác nhận đổi lịch, máy chủ mở giao dịch ghi và đọc lại trực
+                tiếp từ SQLite thông tin mới nhất của đơn hiện tại (chủ sở hữu, trạng thái, số phiên bản, lịch đang giữ)
+                cùng các đơn đã xác nhận tại khung giờ đích.
+              </p>
+              <ul>
+                <li>
+                  Nếu khung giờ đích đã có người khác đặt trước, máy chủ trả về lỗi <code>409 SLOT_UNAVAILABLE</code>.
+                  Giao diện hiển thị thông báo rõ nguyên nhân, tự làm mới bảng lịch trống và giữ lại bản nháp để người
+                  dùng hủy hoặc chọn giờ khác mà không làm mất lịch cũ.
+                </li>
+                <li>
+                  Nếu đơn đã bị thay đổi trước đó làm lệch số phiên bản, máy chủ trả về lỗi <code>409 VERSION_CONFLICT</code>.
+                  Giao diện tải lại dữ liệu mới nhất của đơn, xóa bản nháp cũ và yêu cầu người dùng soạn lại.
+                </li>
+              </ul>
+            </div>
+            <div class="pill-box pill-rejected">
+              <span class="pill-label">Phương án bị loại</span>
+              <p>
+                Nhóm không tin vào ảnh chụp lịch trống đã lấy từ vài phút trước để ghi đè vào cơ sở dữ liệu. Khi gặp lỗi
+                lệch phiên bản, giao diện cũng không tự động lấy số phiên bản mới rồi âm thầm gửi lại yêu cầu thay người dùng.
+              </p>
+            </div>
+            <div class="pill-box pill-observed">
+              <span class="pill-label">Kết quả quan sát được khi trình diễn</span>
+              <p>
+                Trong tình huống Nam đặt trước Sân 1 vào lúc 10:05 sau khi Minh đã có bản nháp từ lúc 10:02, lần bấm xác
+                nhận của Minh nhận về thông báo lỗi <code>409</code> trên màn hình. Bảng lịch bên trái cập nhật ô Sân 1
+                thành "Đã đặt", còn bản nháp vẫn ở nguyên đó để Minh xử lý tiếp và các đơn đã xác nhận trước đó không bị ảnh hưởng.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision 6 -->
+        <div class="decision-card">
+          <div class="decision-head">
+            <span class="decision-num">6</span>
+            <h3 class="decision-title">Phân công với Coding Agent và các điều chỉnh thực tế của nhóm</h3>
+          </div>
+          <p class="decision-question">
+            Phần việc giao cho coding agent, phần việc nhóm tự quyết định; các chỗ nhóm sửa mã do agent sinh ra vì lệch thiết kế.
+          </p>
+          <div class="tri-grid">
+            <div class="pill-box pill-chosen">
+              <span class="pill-label">Phương án nhóm chọn và các điểm đã điều chỉnh</span>
+              <p>
+                Nhóm tự quyết định kiến trúc tổng thể, phạm vi tính năng, cách xác thực cho từng lối vào và trực tiếp chạy
+                kiểm thử trên trình duyệt cũng như với Codex. Nhóm giao cho coding agent phần viết mã khung và bộ kiểm thử
+                tự động. Trong quá trình chạy thử thực tế, nhóm đã yêu cầu sửa lại sáu điểm sau:
+              </p>
+              <ol>
+                <li>
+                  <strong>Gỡ bỏ bảng điều khiển mô phỏng (Demo Panel):</strong> Phiên bản đầu có thêm một bảng chứa nhiều
+                  nút bấm kỹ thuật gây rối mắt. Nhóm đã bỏ hoàn toàn bảng này để giữ giao diện như một trang đặt sân tự
+                  nhiên, phục vụ việc trình diễn trực tiếp bằng AI Agent và AI Extension thật.
+                </li>
+                <li>
+                  <strong>Bổ sung đủ hai công cụ cho cả MCP và WebMCP:</strong> Ban đầu mỗi phía chỉ có một công cụ khác
+                  nhau. Nhóm chỉnh lại để cả MCP lẫn WebMCP đều có đủ <code>tra_gio_trong</code> và <code>dat_san_nhap</code>,
+                  đồng thời thêm tệp <code>.env</code> để MCP đăng nhập tạo đơn nháp cho Minh.
+                </li>
+                <li>
+                  <strong>Thống nhất mã đơn đặt sân:</strong> Khi kiểm thử, đơn nháp ban đầu mang mã <code>NHAP-9632</code>
+                  và sau khi xác nhận vẫn giữ nguyên mã này trong mục "Đơn đã xác nhận", gây hiểu nhầm. Nhóm đã sửa thống
+                  nhất tất cả đơn đều dùng mã <code>DS-xxxx</code> và chỉ phân biệt qua trạng thái.
+                </li>
+                <li>
+                  <strong>Tạo cấu hình MCP dùng chung cho mọi máy:</strong> Thay vì chỉ dùng đường dẫn cố định trên một máy
+                  cá nhân, nhóm bổ sung <code>.mcp.json</code>, <code>.codex/config.toml</code> và <code>.vscode/mcp.json</code>
+                  với đường dẫn tương đối để ai tải mã nguồn về cũng chạy lại được ngay.
+                </li>
+                <li>
+                  <strong>Khắc phục lỗi tương thích giữa trình duyệt mới và tiện ích WebMCP:</strong> Khi thử nghiệm với
+                  tiện ích WebMCP Agent, tiện ích truyền tham số dạng chuỗi văn bản trong khi Chromium mới yêu cầu kiểu đối
+                  tượng (<code>object</code>), dẫn đến lỗi không gọi được công cụ. Nhóm đã thêm một lớp chuyển đổi tương
+                  thích ngắn gọn trong <code>frontend/src/webmcp.js</code> và hỗ trợ cả <code>document.modelContext</code>
+                  lẫn <code>navigator.modelContext</code>, giúp tiện ích chạy ổn định cả hai công cụ.
+                </li>
+                <li>
+                  <strong>Dùng <code>node:sqlite</code> tích hợp sẵn:</strong> Trên Node.js v26.13.1, nhóm dùng mô-đun
+                  SQLite có sẵn thay cho thư viện ngoài để tránh lỗi biên dịch trên Windows mà vẫn giữ đầy đủ giao dịch và
+                  chỉ mục duy nhất.
+                </li>
+              </ol>
+            </div>
+            <div class="pill-box pill-rejected">
+              <span class="pill-label">Phương án bị loại</span>
+              <p>
+                Nhóm không giữ nguyên mã nguồn do agent tạo ra khi phát hiện trải nghiệm chưa tốt hoặc sai lệch với hành vi
+                mong muốn, và không ghi nhận kết quả thành công khi chưa chạy kiểm chứng thực tế.
+              </p>
+            </div>
+            <div class="pill-box pill-observed">
+              <span class="pill-label">Kết quả quan sát được khi trình diễn</span>
+              <p>
+                Toàn bộ 9 bài kiểm thử tự động đều vượt qua (<code>npm test</code> đạt 9/9), bản dựng giao diện hoàn tất
+                không lỗi, trợ lý AI kết nối thành công với MCP Server và tiện ích WebMCP Agent hoạt động trơn tru trên
+                trình duyệt thật như trong hai video trình diễn.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: TEST RESULTS -->
+      <section class="block">
+        <h2>3. Tóm tắt kết quả kiểm thử</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Cách kiểm thử</th>
+              <th>Kết quả</th>
+              <th>Ghi nhận thực tế</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>API Backend và giao dịch SQLite</td>
+              <td><code>npm run test:backend</code></td>
+              <td><span class="status-pass">5/5 đạt</span></td>
+              <td>Kiểm tra phân quyền, phiên bản, quy tắc 3 tiếng, gửi đồng thời và vòng đời đơn nháp.</td>
+            </tr>
+            <tr>
+              <td>MCP Server qua STDIO (tắt frontend)</td>
+              <td><code>npm run test:mcp</code></td>
+              <td><span class="status-pass">2/2 đạt</span></td>
+              <td>Tra giờ trống không ghi DB; đặt nháp qua <code>.env</code> không giữ chỗ.</td>
+            </tr>
+            <tr>
+              <td>Vòng đời công cụ WebMCP</td>
+              <td><code>npm run test:webmcp</code></td>
+              <td><span class="status-pass">2/2 đạt</span></td>
+              <td>Đăng ký, thực thi, chặn khi chưa đăng nhập và hủy đăng ký bằng <code>AbortController</code>.</td>
+            </tr>
+            <tr>
+              <td>Trình diễn thực tế trên trình duyệt</td>
+              <td>Edge/Chrome cùng WebMCP Agent</td>
+              <td><span class="status-pass">Đạt</span></td>
+              <td>Đăng ký đủ 2 công cụ, hiện hộp thoại duyệt cho <code>dat_san_nhap</code> và hiển thị đơn nháp trên web.</td>
+            </tr>
+            <tr>
+              <td>Đóng gói giao diện</td>
+              <td><code>npm run build</code></td>
+              <td><span class="status-pass">Đạt</span></td>
+              <td>Biên dịch sạch, không phát sinh lỗi.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </body>
+</html>
