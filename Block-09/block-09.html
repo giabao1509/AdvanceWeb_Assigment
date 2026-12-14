@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giao sự kiện tin cậy với outbox, inbox và webhook</title>
+<meta name="description" content="Học liệu tương tác môn Web Nâng Cao, block 9: dual-write, transactional outbox và relay, webhook với retry và replay, chữ ký HMAC trên raw body và timestamp, inbox và worker có transaction, version không giảm, bài thực hành giao kết quả tóm tắt video qua webhook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f2;--fg:#302923;--card:#fff;--muted:#f2ede6;--mf:#74685e;--primary:#765343;--accent:#eee2d2;--border:#ded4c7;
+  --bad:#a14238;--bad-bg:#f8e7e3;--good:#4d7a4f;--good-bg:#e6efe2;--blue:#386283;--blue-bg:#e3ecf3;--gold:#a8741f;--gold-bg:#f6ead3;
+  --pc:var(--primary);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{font-size:26px}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:1rem;line-height:1.4;-webkit-font-smoothing:antialiased}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 100% 0,#e4d2b54d,transparent 55%),radial-gradient(ellipse at 0 100%,#bba38c25,transparent 55%);pointer-events:none}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:Lora,Georgia,serif;font-weight:700}
+h1{font-size:2.9231rem;line-height:1.05;letter-spacing:-1px}
+h2{font-size:1.7692rem;line-height:1.25;letter-spacing:-.5px}
+h3{font-size:1.1923rem;line-height:1.2}
+h4{font-size:1.0385rem;line-height:1.2}
+code,.mono{font-family:var(--mono);font-size:.88em}
+em{font-style:normal;color:var(--pc);font-weight:600}
+.ic{width:1.1em;height:1.1em;flex:none;vertical-align:-.18em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+
+/* deck */
+#deck{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center}
+.slide{position:absolute;inset:0;padding:26px 44px 86px;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .2s}
+.slide.active{visibility:visible;opacity:1}
+#progress{height:6px;background:var(--pc);position:absolute;top:0;left:0;transition:width .2s;z-index:4}
+.head{display:flex;align-items:center;gap:18px;margin-bottom:16px;min-height:62px}
+.head .sub{font-size:0.8077rem;color:var(--mf);margin-left:auto;max-width:560px;text-align:right;line-height:1.3}
+.part{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 16px;background:var(--pc);color:#fff;font-weight:700;font-size:0.7692rem;white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;gap:18px}
+.side{grid-template-columns:1fr 500px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:16px 20px;min-height:0}
+.card h3,.card h4{margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.muted{color:var(--mf)}
+.small{font-size:0.8462rem}
+.tiny{font-size:0.7308rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.btn{display:inline-flex;align-items:center;gap:10px;border:2px solid var(--border);background:var(--card);border-radius:12px;padding:9px 16px;font-size:0.8462rem;font-weight:600;transition:background .15s,border-color .15s,transform .08s;text-align:left;line-height:1.2}
+.btn:hover:not(:disabled){background:var(--accent)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.pri{background:var(--pc);border-color:var(--pc);color:#fff}
+.btn.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--pc)}
+.btn.bad{color:var(--bad);border-color:#e2bcb5}
+.btn.bad:hover:not(:disabled){background:var(--bad-bg)}
+.btn.on{background:var(--accent);border-color:var(--pc)}
+.btn.sm{padding:6px 12px;font-size:0.7308rem}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.chk li{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--muted);font-size:0.8077rem;line-height:1.3}
+.chk li .st{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--mf)}
+.chk li .st .ic{width:20px;height:20px}
+.code{font-family:var(--mono);font-size:0.7308rem;background:#2c2520;color:#efe6da;border-radius:12px;padding:10px 14px;white-space:pre-wrap;word-break:break-all;line-height:1.4;overflow:auto;margin:0}
+.code .k{color:#e8b77a}.code .v{color:#a8d1a0}.code .x{color:#f1948a}.code .d{color:#9b8f84}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 12px;font-size:0.6923rem;font-weight:700;background:var(--accent);color:var(--primary);font-family:var(--mono)}
+.pill.ok{background:var(--good-bg);color:var(--good)}.pill.no{background:var(--bad-bg);color:var(--bad)}.pill.b{background:var(--blue-bg);color:var(--blue)}.pill.g{background:var(--gold-bg);color:var(--gold)}
+.note{display:flex;gap:12px;align-items:flex-start;background:var(--gold-bg);border-radius:12px;padding:10px 14px;font-size:0.8077rem;line-height:1.35}
+.note .ic{color:var(--gold);margin-top:3px}
+.note.b{background:var(--blue-bg)}.note.b .ic{color:var(--blue)}
+.note.r{background:var(--bad-bg)}.note.r .ic{color:var(--bad)}
+.note.g{background:var(--good-bg)}.note.g .ic{color:var(--good)}
+.note.rule{background:var(--accent)}.note.rule .ic{color:var(--pc)}
+svg text{font-family:'Be Vietnam Pro',sans-serif}
+.dia{width:100%;height:100%;display:block}
+.dia .lbl{font-size:0.8462rem;font-weight:700;fill:var(--fg)}
+.dia .sl{font-size:0.6923rem;fill:var(--mf)}
+.dia .edge{stroke:var(--mf);stroke-width:3;fill:none}
+.hit{cursor:pointer}
+.hit:hover rect{filter:brightness(.97)}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:0.8462rem;background:#fff;border:2px solid var(--border);border-radius:14px;overflow:hidden;line-height:1.3}
+table.t th,table.t td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{background:var(--muted);font-weight:700;font-size:0.8077rem}
+table.t tr:last-child td{border-bottom:0}
+table.t td .ic{color:var(--mf)}
+table.t.c th,table.t.c td{padding:6px 10px}
+.y{color:var(--good)}.n{color:var(--bad)}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--pc);background-color:var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flash .9s ease-out}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:#2c2520;color:#fff;padding:14px 20px;border-radius:14px;display:flex;gap:12px;align-items:center;font-size:0.7692rem;max-width:90vw;transition:transform .25s;z-index:20}
+#toast.show{transform:translate(-50%,0)}
+[data-reveal] .rv{transition:opacity .25s}
+[data-reveal] .rv.hide{opacity:.08}
+
+/* sơ đồ tuần tự và runner */
+.seq{display:grid;grid-template-columns:1fr 430px;gap:18px;min-height:0;height:100%}
+.seq-stage{background:#fff;border:2px solid var(--border);border-radius:16px;padding:4px 8px;min-height:0;display:flex}
+.seq-svg{width:100%;height:100%}
+.seq-side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.seq-var{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;flex:none}
+.seq-var .btn{flex:none}
+.seq-cap{flex:1;background:#fff;border:2px solid var(--border);border-radius:16px;padding:14px 18px;overflow:auto;min-height:0;font-size:0.8462rem;line-height:1.35}
+.seq-cap .n{font-size:0.6923rem;font-weight:700;color:var(--pc);text-transform:uppercase;letter-spacing:.05em}
+.seq-cap h4{margin:4px 0 8px;font-size:1rem}
+.seq-cap p+p,.seq-cap p+ul,.seq-cap ul+p{margin-top:8px}
+.seq-cap ul{margin:0;padding-left:24px}
+.seq-ctl{display:flex;gap:8px}
+.seq-ctl .pri{flex:1;justify-content:center}
+.seq-svg .actor>rect{fill:var(--muted);stroke:var(--border);stroke-width:2}
+.seq-svg .actor text{font-size:0.8077rem;font-weight:700;fill:var(--fg)}
+.seq-svg .life{stroke:var(--border);stroke-width:2;stroke-dasharray:5 5}
+.seq-svg .st line{stroke-width:3}
+.seq-svg .st text{font-size:0.7692rem;fill:var(--fg);font-weight:500}
+.seq-svg .st .num{font-weight:800}
+.seq-svg .st{transition:opacity .25s}
+.seq-svg .st.future{opacity:.07}
+.seq-svg .st.cur text{font-weight:700}
+.seq-svg .st .self{stroke-width:2}
+.ch-back line{stroke:var(--primary)} .ch-back .self{fill:var(--accent);stroke:var(--primary)}
+.ch-front line{stroke:var(--blue);stroke-dasharray:9 6} .ch-front .self{fill:var(--blue-bg);stroke:var(--blue)}
+.ch-bad line{stroke:var(--bad)} .ch-bad .self{fill:var(--bad-bg);stroke:var(--bad)} .ch-bad text{fill:var(--bad)!important}
+.ch-deny line{stroke:var(--gold)} .ch-deny .self{fill:var(--gold-bg);stroke:var(--gold)}
+.ch-ok line{stroke:var(--good)} .ch-ok .self{fill:var(--good-bg);stroke:var(--good)}
+
+/* nav */
+#nav{position:absolute;left:44px;right:44px;bottom:18px;display:flex;align-items:center;gap:10px;z-index:5}
+#nav .btn{padding:7px 12px}
+#parts{display:flex;gap:6px;margin-left:6px}
+#parts button{border-radius:99px;border:2px solid var(--border);background:var(--card);padding:5px 14px;font-size:0.6923rem;font-weight:700;white-space:nowrap}
+#parts button.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+#count{font-family:var(--mono);font-size:0.7308rem;color:var(--mf);margin-left:auto;white-space:nowrap}
+#title-mini{font-size:0.6923rem;color:var(--mf);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog{border:0;border-radius:18px;padding:26px;width:min(1100px,92vw);max-height:86vh;background:var(--bg);color:var(--fg);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#2c252080}
+#overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#overview-grid button{text-align:left;border:1.5px solid var(--border);background:#fff;border-radius:10px;padding:8px 12px;font-size:0.7308rem;display:flex;gap:10px;align-items:baseline}
+#overview-grid button small{font-family:var(--mono);color:var(--pc);font-weight:700}
+#overview-grid button[aria-current=true]{border-color:var(--pc);background:var(--accent)}
+.obj{display:flex;gap:18px;align-items:center;text-align:left;border:2px solid var(--border);background:#fff;border-radius:16px;padding:16px 22px;font-size:0.8846rem;line-height:1.35}
+.obj:hover{background:var(--accent)}
+.obj .num{flex:none;width:46px;height:46px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font:700 1rem Lora,serif}
+.obj small{display:block;margin-top:8px;font-size:0.6923rem;font-weight:700;color:var(--pc)}
+
+/* block 9 */
+.mini{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px}
+.mini .db{background:#fff;border:2px solid var(--border);border-radius:12px;padding:8px 12px;font-size:0.6923rem;line-height:1.35;min-height:0}
+.mini .db h4{font-size:0.7308rem;margin:0 0 6px;display:flex;gap:6px;align-items:center;font-family:'Be Vietnam Pro',sans-serif}
+.mini .db .r{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:0.6154rem;padding:3px 0;border-bottom:1px dashed var(--border)}
+.mini .db .r:last-child{border-bottom:0}
+.mini .db .sep{font-size:0.5769rem;font-weight:700;color:var(--mf);margin-top:6px;text-transform:uppercase;letter-spacing:.04em}
+.qz{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;background:#fff;border:2px solid var(--border);border-radius:14px;padding:8px 16px}
+.qz .t{font-size:0.7692rem;font-weight:600}
+.qz .why{grid-column:1/-1;font-size:0.7308rem}
+.qz .btn{padding:6px 12px;font-size:0.6923rem}
+.qz .btn.y{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.qz .btn.n{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+#orc-list .btn{padding:6px 12px;font-size:0.7692rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:0.7308rem;align-items:baseline}
+.kv b{font-weight:700;color:var(--mf);font-size:0.6538rem;text-transform:uppercase;letter-spacing:.04em}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.log li{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;border-radius:10px;background:var(--muted);font-size:0.7308rem;line-height:1.3}
+.log li:first-child{background:var(--accent);outline:2px solid var(--pc)}
+.log li .pill{flex:none}
+/* thuật ngữ */
+.term{border-bottom:2px dotted var(--pc);cursor:help;border-radius:3px}
+.term:hover,.term.open{background:var(--accent)}
+code .term,.term code{border-bottom-color:currentColor}
+#gl-pop{position:absolute;z-index:30;width:600px;background:#fff;border:2px solid var(--pc);border-radius:16px;padding:14px 18px;box-shadow:0 14px 44px #0003;display:none;flex-direction:column;gap:8px;font-size:0.7692rem;line-height:1.4}
+#gl-pop.show{display:flex}
+#gl-pop h4{display:flex;align-items:center;gap:10px;font-size:1rem;margin:0}
+#gl-pop .gx{margin-left:auto;border:0;background:none;padding:4px;color:var(--mf)}
+.gl-sec{display:flex;gap:10px;align-items:flex-start}
+.gl-sec .ic{color:var(--pc);margin-top:3px}
+.gl-sec b{display:block;font-size:0.6154rem;text-transform:uppercase;letter-spacing:.05em;color:var(--pc)}
+.gl-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow:auto;min-height:0}
+.gl-list .btn{padding:6px 12px;font-size:0.7308rem;justify-content:flex-start;font-weight:500}
+.gl-det{gap:14px;overflow:auto}
+.gl-det .gl-sec{font-size:0.9231rem;line-height:1.45;background:var(--muted);border-radius:14px;padding:14px 18px}
+.gl-det .gl-sec b{font-size:0.6923rem}
+</style>
+</head>
+<body>
+<div id="deck">
+<div id="progress"></div>
+<div id="gl-pop" role="dialog" aria-label="Thuật ngữ"></div>
+
+<!-- Bìa -->
+<section class="slide" data-title="Giao sự kiện tin cậy với outbox, inbox và webhook" data-part="0">
+  <div class="body" style="grid-template-columns:1fr 760px;align-items:center">
+    <div class="col" style="gap:22px">
+      <span class="pill" style="align-self:flex-start;font-family:inherit;font-size:0.8462rem"><span data-icon="webhook"></span>Web Nâng Cao, tuần 7, block 9</span>
+      <h1>Giao sự kiện tin cậy với outbox, inbox và webhook</h1>
+      <div class="note b" style="font-size:0.7692rem"><span data-icon="video"></span><span><b>Ví dụ dùng trong cả bài:</b> job J42 tóm tắt video V7 ở Block 8 đã xong. Sender phải báo sự kiện <code>summary.completed</code> cho receiver đang giữ danh sách video có bản tóm tắt.</span></div>
+    </div>
+    <svg class="dia" viewBox="0 0 760 570" role="img" aria-label="Bảy phần của bài" id="cv-svg"></svg>
+  </div>
+</section>
+
+<!-- Mục tiêu -->
+<section class="slide" data-title="Mục tiêu học tập" data-part="0">
+  <div class="head"><h2>Mục tiêu học tập</h2></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px">
+    <button class="obj" data-go="a-dual"><span class="num">1</span><span>Dùng timeline chỉ ra lỗi khi ghi DB và gửi sự kiện bằng hai thao tác riêng, kể cả khi đảo thứ tự.<small>Phần A</small></span></button>
+    <button class="obj" data-go="b-outbox"><span class="num">2</span><span>Ghi thay đổi nghiệp vụ và outbox trong một transaction; giải thích relay phục hồi ra sao và vì sao vẫn có thể gửi trùng.<small>Phần B</small></span></button>
+    <button class="obj" data-go="c-event"><span class="num">3</span><span>Phân biệt sự kiện với lần gửi; giải thích ý nghĩa của <code>202</code> từ receiver và trạng thái <code>DELIVERED</code> ở sender.<small>Phần C</small></span></button>
+    <button class="obj" data-go="d-recap"><span class="num">4</span><span>Xác minh chữ ký HMAC trên raw body và timestamp trước khi lưu inbox.<small>Phần D, nhắc lại</small></span></button>
+    <button class="obj" data-go="e-recv"><span class="num">5</span><span>Chống áp dụng nghiệp vụ lặp bằng inbox, khóa dòng và local transaction; giữ version không giảm khi sự kiện đến sai thứ tự.<small>Phần E</small></span></button>
+    <button class="obj" data-go="l-oracle"><span class="num">6</span><span>Chứng minh phục hồi bằng trạng thái hai DB, lịch sử delivery và bộ đếm thay đổi nghiệp vụ, không chỉ bằng log.<small>Thực hành</small></span></button>
+  </div>
+</section>
+
+<!-- Bài toán bằng lời thường -->
+<section class="slide" data-title="Bài toán của block" data-part="0" data-id="o-story">
+  <div class="head"><h2>Bài toán của block</h2><span class="sub">Chữ gạch chân chấm: bấm để xem giải thích</span></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card col" style="gap:8px">
+      <h4><span data-icon="book-open"></span>Câu chuyện</h4>
+      <ul class="chk">
+        <li><span class="st">1</span><span>Ở Block 8, worker tóm tắt xong job J42 và lưu kết quả vào DB của dịch vụ tóm tắt. Bài này gọi dịch vụ đó là sender.</span></li>
+        <li><span class="st">2</span><span>Ứng dụng khách hàng lấy danh sách video đã có bản tóm tắt từ một dịch vụ khác, gọi là receiver. Receiver có DB riêng, không đọc được DB của sender.</span></li>
+        <li><span class="st">3</span><span>Vì vậy sender phải báo cho receiver một sự kiện "J42 đã xong" bằng HTTP request. Cách gửi chủ động này gọi là webhook.</span></li>
+        <li><span class="st">4</span><span>Bước nào cũng có thể hỏng: process bị kill, mạng chậm, receiver đang tắt. Ghi DB của sender và gửi HTTP là hai thao tác riêng, không xảy ra cùng một lúc.</span></li>
+        <li><span class="st">5</span><span>Bài xây các cơ chế để dù hỏng ở bước nào, receiver cuối cùng vẫn có bản tóm tắt mới nhất và chỉ áp dụng mỗi sự kiện một lần.</span></li>
+      </ul>
+    </div>
+    <div class="col" style="gap:10px">
+      <table class="t" style="font-size:0.7692rem">
+        <tr><th>Rủi ro</th><th style="width:250px">Cơ chế</th><th style="width:90px">Phần</th></tr>
+        <tr><td>Sender đã lưu job xong nhưng chết trước khi gửi: sự kiện mất</td><td>Outbox và relay</td><td><button class="btn sm" data-go="b-outbox">B</button></td></tr>
+        <tr><td>Gửi xong không nhận được phản hồi: không biết receiver đã nhận chưa</td><td>Retry theo lịch, replay</td><td><button class="btn sm" data-go="c-event">C</button></td></tr>
+        <tr><td>Bên khác giả request hoặc sửa nội dung trên đường đi</td><td>Chữ ký HMAC và timestamp</td><td><button class="btn sm" data-go="d-recap">D</button></td></tr>
+        <tr><td>Cùng một sự kiện đến receiver hai lần</td><td>Inbox có ràng buộc UNIQUE</td><td><button class="btn sm" data-go="e-recv">E</button></td></tr>
+        <tr><td>Bản tóm tắt cũ đến sau bản mới</td><td>So version trước khi cập nhật</td><td><button class="btn sm" data-go="e-worker">E</button></td></tr>
+      </table>
+      <div class="note b"><span data-icon="book-open"></span><span>Mỗi phần mở đầu bằng một slide thuật ngữ. Trong các slide khác, lần đầu một thuật ngữ xuất hiện có gạch chân chấm; bấm vào để xem định nghĩa và lý do cần nó.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Thuật ngữ phần A" data-part="A" data-gls="A" style="--pc:#765343">
+  <div class="head"><span class="part">A. Dual-write</span><h2>Thuật ngữ phần A</h2><span class="sub">Phím sang phải: thuật ngữ tiếp theo</span></div>
+  <div class="body" style="grid-template-columns:620px 1fr"><div class="gl-list"></div><div class="card col gl-det"></div></div>
+</section>
+
+<!-- A0: bối cảnh -->
+<section class="slide" data-title="Từ job hoàn tất tới ứng dụng khách hàng" data-part="A" data-id="a-ctx" style="--pc:#765343">
+  <div class="head"><span class="part">A. Dual-write</span><h2>Từ job hoàn tất tới ứng dụng khách hàng</h2><span class="sub">Hai hệ thống, hai DB, nối bằng HTTP</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="ctx-svg" role="img" aria-label="Sender và receiver, mỗi bên một DB, nối bằng HTTP POST"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px">
+        <h4><span data-icon="database"></span>Ký hiệu dùng trong bài</h4>
+        <ul class="chk">
+          <li><span class="st"><span data-icon="clipboard-check"></span></span><span><b>J42, J43</b>: hai job tóm tắt video V7, version 1 và version 2. Nội dung tóm tắt là fixture giả định, lab không gọi LLM.</span></li>
+          <li><span class="st"><span data-icon="file-json"></span></span><span><b>E42</b>: sự kiện <code>summary.completed</code> của J42. <code>event_id</code> không đổi khi gửi lại.</span></li>
+          <li><span class="st"><span data-icon="send"></span></span><span><b>A1, A2</b>: từng lần gửi E42. <code>attempt_id</code> đổi sau mỗi lần.</span></li>
+        </ul>
+      </div>
+      <div class="note"><span data-icon="triangle-alert"></span><span>Sender commit vào DB của sender, receiver commit vào DB của receiver. Không có transaction nào bao quanh cả hai DB và lời gọi HTTP ở giữa.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- A1: dual-write -->
+<section class="slide" data-title="Hai cách dual-write và một cách gửi trong transaction" data-part="A" data-id="a-dual" style="--pc:#765343">
+  <div class="head"><span class="part">A. Dual-write</span><h2>Ghi DB và gửi HTTP tách rời</h2><span class="sub">Đổi thứ tự hai thao tác chỉ đổi loại lỗi</span></div>
+  <div class="body"><div id="seq-dual"></div></div>
+</section>
+
+<!-- A2: mối nối Block 8 -->
+<section class="slide" data-title="Mối nối với Block 8" data-part="A" data-id="a-b8" style="--pc:#765343" data-reveal>
+  <div class="head"><span class="part">A. Dual-write</span><h2>Mối nối với Block 8</h2><span class="sub">Khoảng hở 1 và khoảng hở 3 của Block 8</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:14px">
+    <table class="t" style="font-size:0.7692rem">
+      <tr><th style="width:420px">Block 8</th><th>Block 9</th></tr>
+      <tr data-step="1"><td>API ghi job <code>QUEUED</code> rồi publish; sập giữa hai bước thì job không có message (khoảng hở 1)</td><td>Cùng cơ chế outbox lưu job <code>QUEUED</code> và lệnh <code>SummarizeVideo</code> trong một transaction; relay publish tới broker sau</td></tr>
+      <tr data-step="2"><td>Trả <code>202</code> sau publisher confirm</td><td>Khi dùng outbox ở API nhận việc, contract có thể đổi: trả <code>202</code> sau commit job và outbox. Relay vẫn chờ publisher confirm rồi mới đánh dấu đã gửi tới broker</td></tr>
+      <tr data-step="3"><td>Worker lưu bản tóm tắt, job <code>DONE</code></td><td>Lab dùng outbox ở thời điểm hoàn tất job, giao sự kiện qua HTTP. Không dựng lại pipeline LLM, không làm lab broker thứ hai</td></tr>
+      <tr data-step="4"><td>Worker chết sau lời gọi LLM, trước commit: LLM bị gọi lại (khoảng hở 3)</td><td>Outbox và inbox không chặn được lời gọi lặp này. Cần hợp đồng idempotency phía nhà cung cấp hoặc cơ chế truy vấn, đối soát</td></tr>
+    </table>
+    <div class="note b" data-step="5"><span data-icon="lightbulb"></span><span><code>202</code> của webhook receiver trong lab chỉ xác nhận đã lưu inbox, không xác nhận đã cập nhật nghiệp vụ. Bài không tuyên bố exactly-once đầu cuối.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Thuật ngữ phần B" data-part="B" data-gls="B" style="--pc:#386283">
+  <div class="head"><span class="part">B. Outbox</span><h2>Thuật ngữ phần B</h2><span class="sub">Phím sang phải: thuật ngữ tiếp theo</span></div>
+  <div class="body" style="grid-template-columns:620px 1fr"><div class="gl-list"></div><div class="card col gl-det"></div></div>
+</section>
+
+<!-- B1: outbox -->
+<section class="slide" data-title="Transactional outbox và relay" data-part="B" data-id="b-outbox" style="--pc:#386283">
+  <div class="head"><span class="part">B. Outbox</span><h2>Transactional outbox và relay</h2><span class="sub">Lưu ý định gửi cùng dữ liệu, gửi sau</span></div>
+  <div class="body" style="grid-template-rows:1fr auto"><div id="seq-outbox"></div>
+    <div class="note rule"><span data-icon="list-ordered"></span><span><b>Quy tắc 1.</b> Đổi job sang <code>DONE</code> và INSERT outbox với <code>event_id</code> ổn định trong một transaction. Relay chỉ đọc dòng đã commit, gửi ngoài transaction, nhận <code>2xx</code> rồi mới đánh dấu <code>DELIVERED</code>.</span></div>
+  </div>
+</section>
+
+<!-- B2: relay -->
+<section class="slide" data-title="Ba đoạn của một lần gửi" data-part="B" data-id="b-relay" style="--pc:#386283" data-reveal>
+  <div class="head"><span class="part">B. Outbox</span><h2>Ba đoạn của một lần gửi</h2><span class="sub">Lab chạy một relay, không cần lease</span></div>
+  <div class="body" style="grid-template-rows:auto auto auto;align-content:start;gap:12px">
+    <svg data-step="1" viewBox="0 0 1500 200" style="width:100%;height:auto;display:block" id="rl-svg" role="img" aria-label="Transaction ghi STARTED, lời gọi HTTP ngoài transaction, transaction ghi kết quả"></svg>
+    <table class="t" style="font-size:0.7692rem">
+      <tr data-step="2"><th style="width:330px">Relay chết ở</th><th style="width:330px">Receiver đã có E42?</th><th>Sau khi restart</th></tr>
+      <tr data-step="2"><td>(a) sau transaction 1, trong lúc chờ HTTP</td><td>Có thể có, có thể chưa</td><td>A1 <code>STARTED</code> đổi thành <code>UNKNOWN</code>, tính một lượt; E42 vẫn <code>PENDING</code> nên được lên lịch gửi tiếp</td></tr>
+      <tr data-step="3"><td>(b) đã nhận <code>2xx</code>, trước transaction 2 (ca F3)</td><td>Có</td><td>Như (a). Lần gửi mới giữ <code>event_id</code> E42; receiver thấy E42 đã có trong inbox, trả <code>202</code> mà không thêm dòng</td></tr>
+      <tr data-step="4"><td>Đánh dấu <code>DELIVERED</code> trước khi gửi</td><td>Chưa</td><td class="n">Relay chỉ đọc dòng <code>PENDING</code>, nên E42 không bao giờ được gửi: mất sự kiện</td></tr>
+    </table>
+    <div class="note rule" data-step="5"><span data-icon="list-ordered"></span><span><b>Quy tắc 2.</b> Commit attempt <code>STARTED</code> trước khi gửi; không giữ transaction mở trong lúc chờ HTTP. Ghi kết quả attempt cùng trạng thái và <code>next_attempt_at</code> của outbox trong một transaction. Restart thì đóng attempt dang dở bằng <code>UNKNOWN</code>; outbox không có cờ "đang gửi" nên không bị kẹt.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Thuật ngữ phần C" data-part="C" data-gls="C" style="--pc:#a8741f">
+  <div class="head"><span class="part">C. Webhook</span><h2>Thuật ngữ phần C</h2><span class="sub">Phím sang phải: thuật ngữ tiếp theo</span></div>
+  <div class="body" style="grid-template-columns:620px 1fr"><div class="gl-list"></div><div class="card col gl-det"></div></div>
+</section>
+
+<!-- C1: sự kiện và lần gửi -->
+<section class="slide" data-title="Sự kiện và lần gửi" data-part="C" data-id="c-event" style="--pc:#a8741f">
+  <div class="head"><span class="part">C. Webhook</span><h2>Sự kiện và lần gửi</h2><span class="sub">Cùng event_id, khác attempt_id</span></div>
+  <div class="body"><div id="seq-event"></div></div>
+</section>
+
+<!-- C2: phân loại phản hồi -->
+<section class="slide" data-title="Phân loại phản hồi của receiver" data-part="C" data-id="c-class" style="--pc:#a8741f">
+  <div class="head"><span class="part">C. Webhook</span><h2>Phân loại phản hồi của receiver</h2><span class="sub" id="cl-score"></span></div>
+  <div class="body" style="align-content:start;gap:6px" id="cl-q"></div>
+</section>
+
+<!-- C3: mô phỏng relay -->
+<section class="slide" data-title="Mô phỏng relay: retry, DEAD và replay" data-part="C" data-id="c-sim" style="--pc:#a8741f">
+  <div class="head"><span class="part">C. Webhook</span><h2>Mô phỏng relay</h2><span class="sub">Giả định: tối đa 4 lần mỗi vòng, chờ 1, 3, 9 giây</span></div>
+  <div class="body" style="grid-template-columns:1fr 520px">
+    <div class="card col" style="gap:8px;padding:10px 14px">
+      <svg class="dia" viewBox="0 0 1000 190" id="rs-svg" style="height:auto;flex:none" role="img" aria-label="Các lần gửi E42 theo thời gian"></svg>
+      <div style="flex:1;overflow:auto;min-height:0" id="rs-tbl"></div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px;padding:12px 16px">
+        <div class="tiny" style="font-weight:700">Lần gửi tiếp theo nhận được</div>
+        <div class="row" id="rs-resp" style="gap:6px"></div>
+        <div class="row" id="rs-ops" style="gap:6px"></div>
+      </div>
+      <div class="card col" id="rs-ob" style="gap:6px;padding:12px 16px"></div>
+      <div class="card col" id="rs-msg" style="flex:1;gap:8px;overflow:auto"></div>
+    </div>
+  </div>
+</section>
+
+<!-- D: nhắc lại chữ ký -->
+<section class="slide" data-title="Nhắc lại: chữ ký webhook" data-part="D" data-id="d-recap" style="--pc:#5d6f3a">
+  <div class="head"><span class="part">D. Chữ ký</span><h2>Nhắc lại: chữ ký webhook</h2><span class="sub">HMAC đã học; slide này chỉ nêu cách dùng trong lab</span></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:start;gap:14px">
+    <div class="col" style="gap:10px">
+      <pre class="code" style="flex:none;font-size:0.8077rem">signed_bytes = UTF8(timestamp + ".") || raw_body_bytes
+signature    = hex(HMAC_SHA256(secret, signed_bytes))</pre>
+      <div class="card col" style="gap:8px">
+        <h4><span data-icon="list-checks"></span>Receiver kiểm theo thứ tự</h4>
+        <ul class="chk">
+          <li><span class="st">1</span><span><code>abs(now - timestamp) &lt;= 300</code>, kể cả timestamp ở tương lai</span></li>
+          <li><span class="st">2</span><span>Tính lại HMAC trên raw body, so sánh theo thời gian hằng. Sai bước 1 hoặc 2: <code>401</code>, không lưu</span></li>
+          <li><span class="st">3</span><span>Parse, kiểm schema; sai thì <code>400</code></span></li>
+          <li><span class="st">4</span><span>INSERT inbox, commit, trả <code>202</code></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card col" style="gap:8px">
+      <h4><span data-icon="triangle-alert"></span>Ba điểm riêng của bài này</h4>
+      <ul class="chk">
+        <li><span class="st"><span data-icon="file-json"></span></span><span>Ký trên raw body, nên receiver phải giữ raw body trước khi middleware parse JSON. Parse rồi serialize lại có thể đổi byte và làm chữ ký sai.</span></li>
+        <li><span class="st"><span data-icon="repeat"></span></span><span>Mỗi lần gửi, kể cả retry và replay, tạo timestamp và chữ ký mới; <code>event_id</code> và raw body giữ nguyên.</span></li>
+        <li><span class="st"><span data-icon="copy"></span></span><span>HMAC không chặn bản sao nguyên vẹn trong cửa sổ 300 giây. Bản sao được inbox xử lý ở phần E.</span></li>
+      </ul>
+    </div>
+    <div class="note rule" style="grid-column:1/-1"><span data-icon="list-ordered"></span><span><b>Quy tắc 4.</b> Ký timestamp và raw body bằng HMAC-SHA256; receiver kiểm cửa sổ thời gian và chữ ký trước khi parse. Cửa sổ 300 giây là policy giả định của lab. Endpoint cố định ở loopback, không theo redirect.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Thuật ngữ phần E" data-part="E" data-gls="E" style="--pc:#3f6f6a">
+  <div class="head"><span class="part">E. Inbox</span><h2>Thuật ngữ phần E</h2><span class="sub">Phím sang phải: thuật ngữ tiếp theo</span></div>
+  <div class="body" style="grid-template-columns:620px 1fr"><div class="gl-list"></div><div class="card col gl-det"></div></div>
+</section>
+
+<!-- E1: mô phỏng inbox -->
+<section class="slide" data-title="Mô phỏng inbox và worker" data-part="E" data-id="e-recv" style="--pc:#3f6f6a">
+  <div class="head"><span class="part">E. Inbox</span><h2>Mô phỏng inbox và worker</h2><span class="sub">Nhận bền vững trước, xử lý nghiệp vụ sau</span></div>
+  <div class="body" style="grid-template-columns:1fr 540px">
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px;padding:12px 16px">
+        <h4 style="margin:0"><span data-icon="inbox"></span>inbox <span class="pill" style="margin-left:6px">UNIQUE(source, event_id)</span></h4>
+        <div id="rv-ib"></div>
+      </div>
+      <div class="card col" style="gap:6px;padding:12px 16px">
+        <h4 style="margin:0"><span data-icon="database"></span>video_summaries</h4>
+        <div id="rv-vs"></div>
+      </div>
+      <div class="note b" style="margin-top:auto"><span data-icon="lightbulb"></span><span>Thử: gửi E43 (version 2), cho worker xử lý; gửi E42 (version 1), cho worker xử lý. Bản hiện tại vẫn là version 2 và <code>applied_count</code> không tăng.</span></div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px;padding:12px 16px">
+        <div class="tiny" style="font-weight:700">Receiver API nhận request đã qua kiểm tra chữ ký</div>
+        <div class="row" id="rv-recv" style="gap:6px"></div>
+        <div class="tiny" style="font-weight:700">Receiver worker</div>
+        <div class="row" id="rv-work" style="gap:6px"></div>
+      </div>
+      <div class="card col" style="flex:1;gap:6px;overflow:auto;padding:12px 16px"><ul class="log" id="rv-log"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- E2: transaction ở worker -->
+<section class="slide" data-title="Transaction của receiver worker" data-part="E" data-id="e-worker" style="--pc:#3f6f6a">
+  <div class="head"><span class="part">E. Inbox</span><h2>Transaction của receiver worker</h2><span class="sub">Dấu PROCESSED và thay đổi nghiệp vụ cùng commit</span></div>
+  <div class="body" style="grid-template-rows:1fr auto"><div id="seq-worker"></div>
+    <div class="note rule"><span data-icon="list-ordered"></span><span><b>Quy tắc 5.</b> INSERT inbox với UNIQUE <code>(source, event_id)</code>, commit rồi mới trả <code>202</code>. <b>Quy tắc 6.</b> Worker khóa dòng inbox, bỏ qua dòng <code>PROCESSED</code>, chỉ cập nhật khi version mới lớn hơn, ghi <code>PROCESSED</code> trong cùng transaction. Không giữ transaction mở khi gọi HTTP bên ngoài.</span></div>
+  </div>
+</section>
+
+<!-- R1: bốn trạng thái -->
+<section class="slide" data-title="Bốn trạng thái và điều mỗi trạng thái chứng minh" data-part="R" data-id="r-status" style="--pc:#765343">
+  <div class="head"><span class="part">Giới hạn</span><h2>Điều mỗi trạng thái chứng minh</h2><span class="sub">Bấm vào từng trạng thái</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="ss-svg" role="img" aria-label="DONE và DELIVERED ở DB sender, RECEIVED và PROCESSED ở DB receiver"></svg></div>
+    <div class="card col" id="ss-cap" style="gap:10px"></div>
+  </div>
+</section>
+
+<!-- R2: bảng quy tắc -->
+<section class="slide" data-title="Bảng quy tắc và lỗi tương ứng" data-part="R" data-id="r-rules" style="--pc:#765343" data-reveal>
+  <div class="head"><span class="part">Giới hạn</span><h2>Quy tắc và lỗi tương ứng</h2><span class="sub">Mỗi ca F kiểm một quy tắc</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:12px">
+    <table class="t" style="font-size:0.7308rem">
+      <tr><th style="width:80px">Số</th><th>Quy tắc</th><th>Bỏ quy tắc thì</th><th style="width:150px">Ca kiểm</th></tr>
+      <tr data-step="1"><td>1 (B)</td><td>Job <code>DONE</code> và outbox cùng transaction; <code>DELIVERED</code> chỉ sau <code>2xx</code></td><td class="n">Job <code>DONE</code> không có sự kiện, hoặc sự kiện báo dữ liệu đã rollback; đánh dấu trước thì mất sự kiện</td><td>F1, F2</td></tr>
+      <tr data-step="1"><td>2 (B)</td><td>Commit attempt <code>STARTED</code> trước HTTP; restart đóng bằng <code>UNKNOWN</code></td><td class="n">Không biết lần gửi nào dang dở; cờ "đang gửi" kẹt sau crash</td><td>F3</td></tr>
+      <tr data-step="2"><td>3 (C)</td><td>Retry timeout, lỗi kết nối, <code>429</code>, <code>5xx</code>: tối đa 4 lần, chờ 1, 3, 9 giây theo timestamp bền vững; hết lượt <code>DEAD</code>; replay giữ <code>event_id</code> và raw body</td><td class="n">Gửi dồn vào receiver đang lỗi; lịch chờ mất khi relay restart; replay tạo sự kiện mới</td><td>F4, F8</td></tr>
+      <tr data-step="3"><td>4 (D)</td><td>HMAC trên timestamp và raw body, cửa sổ 300 giây, kiểm trước khi parse</td><td class="n">Payload bị sửa hoặc request cũ được lưu vào inbox</td><td>F5</td></tr>
+      <tr data-step="4"><td>5 (E)</td><td>Inbox UNIQUE <code>(source, event_id)</code>, commit trước <code>202</code>; cùng ID khác payload trả <code>409</code></td><td class="n">Bản sao tạo nhiều dòng; <code>202</code> trước commit làm sender coi là đã giao trong khi inbox mất</td><td>F4, F6</td></tr>
+      <tr data-step="4"><td>6 (E)</td><td>Worker khóa dòng, cập nhật khi version lớn hơn, <code>PROCESSED</code> cùng commit</td><td class="n">Áp dụng lặp; sự kiện cũ ghi đè bản mới</td><td>F7, F9</td></tr>
+      <tr data-step="5"><td>7</td><td>Không đồng nhất <code>DELIVERED</code> với xử lý xong</td><td class="n">Báo ứng dụng đã có bản tóm tắt trong khi worker đang tắt</td><td>F10</td></tr>
+    </table>
+    <div class="note" data-step="6"><span data-icon="triangle-alert"></span><span>Bảy quy tắc này không bảo đảm: email hoặc lời gọi LLM chỉ xảy ra một lần; sự kiện tới được receiver ngừng hoạt động vô thời hạn (retry hữu hạn); đúng khi chạy nhiều relay (lab chạy một relay). Không tuyên bố exactly-once đầu cuối.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Thuật ngữ phần thực hành" data-part="L" data-gls="L" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Thuật ngữ phần thực hành</h2><span class="sub">Phím sang phải: thuật ngữ tiếp theo</span></div>
+  <div class="body" style="grid-template-columns:620px 1fr"><div class="gl-list"></div><div class="card col gl-det"></div></div>
+</section>
+
+<!-- L1: giao bài -->
+<section class="slide" data-title="Bài thực hành: giao kết quả tóm tắt qua webhook" data-part="L" data-id="l-lab" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Bài thực hành: giao kết quả tóm tắt qua webhook</h2></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 655" id="lab-svg" role="img" aria-label="Kiến trúc bài thực hành"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px;flex:1">
+        <h4><span data-icon="terminal"></span>Nhóm tự xây với coding agent</h4>
+        <ul class="chk">
+          <li><span class="st">1</span><span>Repo trống; không có starter, migration, service hoặc test harness</span></li>
+          <li><span class="st">2</span><span>Bốn process dừng được riêng: sender API, relay, receiver API, receiver worker</span></li>
+          <li><span class="st">3</span><span>Hai DB logic độc lập, có thể chung DB server, không transaction xuyên hai DB</span></li>
+          <li><span class="st">4</span><span>Fixture J42 (V7, version 1), J43 (V7, version 2); không gọi LLM</span></li>
+          <li><span class="st">5</span><span>Harness chờ marker rồi kill process thật</span></li>
+        </ul>
+      </div>
+      <div class="note"><span data-icon="triangle-alert"></span><span>Một endpoint cố định, một relay. Không cần frontend, broker, CDC hoặc quản trị nhiều endpoint. Route quản trị chỉ mở trên loopback.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- L2: contract -->
+<section class="slide" data-title="Contract API" data-part="L" data-id="l-contract" style="--pc:#6d5a7b" data-reveal>
+  <div class="head"><span class="part">Thực hành</span><h2>Contract API</h2><span class="sub">Đổi tên bảng hoặc route được, phải nộp bảng ánh xạ</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:12px">
+    <table class="t" style="font-size:0.7308rem">
+      <tr><th style="width:470px">API</th><th>Hành vi bắt buộc</th></tr>
+      <tr data-step="1"><td>Sender <code>POST /jobs/:job_id/complete</code></td><td>Một transaction: khóa job, đổi <code>READY</code> thành <code>DONE</code>, INSERT outbox <code>summary.completed</code>. Trả <code>200</code> sau commit với <code>job_id</code>, <code>event_id</code>. Gọi lại job đã <code>DONE</code> trả cùng event, không tạo event mới.</td></tr>
+      <tr data-step="2"><td>Sender <code>GET /events/:event_id</code></td><td>Trạng thái outbox và các lần gửi: vòng replay, attempt ID, thời gian, kết quả.</td></tr>
+      <tr data-step="3"><td>Sender <code>POST /events/:event_id/replay</code></td><td>Chỉ nhận event <code>DEAD</code>: giữ event ID và raw body, cấp vòng mới tối đa 4 lần, ghi nhận thao tác. Event chưa <code>DEAD</code> trả <code>409</code>.</td></tr>
+      <tr data-step="4"><td>Receiver <code>POST /webhooks/summaries</code></td><td>Xác minh chữ ký và schema, INSERT inbox, commit rồi trả <code>202</code>. Bản sao cùng ID cùng payload: <code>202</code>. Cùng ID khác payload: <code>409</code>. Chữ ký hoặc timestamp sai: <code>401</code>. Sai schema: <code>400</code>.</td></tr>
+      <tr data-step="5"><td>Receiver <code>GET /inbox/:event_id</code></td><td><code>RECEIVED</code> hoặc <code>PROCESSED</code>, thời điểm nhận và xử lý.</td></tr>
+      <tr data-step="6"><td>Receiver <code>GET /videos/:video_id/summary</code></td><td>Version hiện tại, nội dung, <code>applied_count</code>; chưa có bản tóm tắt trả <code>404</code>.</td></tr>
+    </table>
+    <div class="note b" data-step="7"><span data-icon="lightbulb"></span><span>Relay: gửi với timeout 2 giây, không theo redirect. <code>2xx</code>: <code>DELIVERED</code>. Timeout, lỗi kết nối, <code>429</code>, <code>5xx</code>: retry; <code>429</code> có <code>Retry-After</code> hợp lệ thì chờ ít nhất thời gian đó. <code>3xx</code> và <code>4xx</code> khác: <code>DEAD</code>.</span></div>
+  </div>
+</section>
+
+<!-- L3: schema và payload -->
+<section class="slide" data-title="Schema tối thiểu, payload và chữ ký" data-part="L" data-id="l-schema" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Schema tối thiểu, payload và chữ ký</h2><span class="sub">ID và thời gian trong ví dụ là fixture</span></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;gap:14px">
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px;padding:12px 16px">
+        <h4 style="margin:0"><span data-icon="database"></span>DB sender</h4>
+        <table class="t c" style="font-size:0.6538rem">
+          <tr><td style="width:170px"><code>jobs</code></td><td><code>job_id</code>, <code>video_id</code>, <code>version</code>, <code>summary</code>, <code>status</code> (<code>READY</code>, <code>DONE</code>)</td></tr>
+          <tr><td><code>outbox</code></td><td><code>event_id</code>, <code>job_id</code> UNIQUE, raw body bất biến, <code>status</code> (<code>PENDING</code>, <code>DELIVERED</code>, <code>DEAD</code>), <code>next_attempt_at</code>, số vòng replay</td></tr>
+          <tr><td><code>delivery_attempts</code></td><td><code>attempt_id</code>, <code>event_id</code>, vòng, lần trong vòng, bắt đầu, kết thúc, HTTP status, outcome (<code>STARTED</code>, <code>ACKNOWLEDGED</code>, <code>RETRYABLE</code>, <code>REJECTED</code>, <code>UNKNOWN</code>)</td></tr>
+        </table>
+      </div>
+      <div class="card col" style="gap:6px;padding:12px 16px">
+        <h4 style="margin:0"><span data-icon="database"></span>DB receiver</h4>
+        <table class="t c" style="font-size:0.6538rem">
+          <tr><td style="width:170px"><code>inbox</code></td><td><code>source</code>, <code>event_id</code>, raw body hoặc hash kèm payload, <code>RECEIVED</code>/<code>PROCESSED</code>, thời điểm nhận và xử lý. UNIQUE <code>(source, event_id)</code>; <code>source</code> gắn với secret cấu hình, không lấy từ header tùy ý</td></tr>
+          <tr><td><code>video_summaries</code></td><td><code>video_id</code>, <code>version</code>, <code>summary</code>, <code>applied_count</code>: chỉ tăng khi version mới thật sự thay bản hiện tại</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="col" style="gap:10px">
+      <pre class="code" style="flex:none">{
+  <span class="k">"event_id"</span>: <span class="v">"E42"</span>,
+  <span class="k">"type"</span>: <span class="v">"summary.completed"</span>,
+  <span class="k">"schema_version"</span>: 1,
+  <span class="k">"occurred_at"</span>: <span class="v">"2026-11-18T08:00:00Z"</span>,
+  <span class="k">"data"</span>: {
+    <span class="k">"job_id"</span>: <span class="v">"J42"</span>, <span class="k">"video_id"</span>: <span class="v">"V7"</span>, <span class="k">"version"</span>: 1,
+    <span class="k">"summary"</span>: <span class="v">"Nội dung tóm tắt giả định của video V7."</span>
+  }
+}</pre>
+      <pre class="code" style="flex:none"><span class="k">X-Webhook-Timestamp</span>: 1794988800      <span class="d">giây Unix, số nguyên</span>
+<span class="k">X-Webhook-Signature</span>: <span class="v">64 ký tự hex</span>
+<span class="k">X-Delivery-Attempt</span>: A2              <span class="d">chỉ để đối chiếu log</span>
+
+signed_bytes = UTF8(timestamp + ".") || raw_body_bytes
+signature    = hex(HMAC_SHA256(secret, signed_bytes))</pre>
+      <div class="note b"><span data-icon="lightbulb"></span><span>Raw body serialize một lần, lưu trong outbox, không sửa khi retry hoặc replay. Receiver kiểm kiểu dữ liệu, trường bắt buộc, <code>type</code>, <code>schema_version</code> và version nguyên dương trước khi lưu inbox.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- L4: harness -->
+<section class="slide" data-title="Harness: kill process tại marker" data-part="L" data-id="l-harness" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Harness: kill process tại marker</h2><span class="sub">Ví dụ: ca F3</span></div>
+  <div class="body"><div id="seq-harness"></div></div>
+</section>
+
+<!-- L5: oracle -->
+<section class="slide" data-title="Kết quả mong đợi của từng ca" data-part="L" data-id="l-oracle" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Kết quả mong đợi</h2><span class="sub">Mỗi ca reset fixture riêng; snapshot cả hai DB</span></div>
+  <div class="body" style="grid-template-columns:420px 1fr;gap:16px">
+    <div class="col" id="orc-list" style="gap:5px"></div>
+    <div class="card col" id="orc-panel" style="gap:10px;overflow:auto"></div>
+  </div>
+</section>
+
+<!-- L6: kế hoạch và đánh giá -->
+<section class="slide" data-title="Trình tự 65 phút, bài nộp và tiêu chí" data-part="L" data-id="l-plan" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Trình tự 65 phút, bài nộp và tiêu chí</h2><span class="sub">Tiêu chí phản hồi, không thay thang điểm</span></div>
+  <div class="body" style="grid-template-columns:500px 1fr;gap:16px">
+    <div class="col" style="gap:10px">
+      <table class="t c" style="font-size:0.7308rem">
+        <tr><th style="width:140px">Thời lượng</th><th>Công việc</th></tr>
+        <tr><td>8 phút</td><td>Chốt schema, transaction, contract và kế hoạch tạo lỗi</td></tr>
+        <tr><td>17 phút</td><td>Sender, fixture, outbox và relay</td></tr>
+        <tr><td>16 phút</td><td>Receiver, chữ ký, inbox và worker</td></tr>
+        <tr><td>24 phút</td><td>Chạy các ca, sửa lỗi và lưu bằng chứng</td></tr>
+      </table>
+      <div class="card col" style="gap:6px;flex:1;padding:12px 16px">
+        <h4 style="margin:0"><span data-icon="clipboard-check"></span>Bài nộp</h4>
+        <ul class="chk">
+          <li><span class="st">1</span><span>Repo, migration, fixture, <code>.env.example</code> không chứa secret thật, script chạy và dừng từng process</span></li>
+          <li><span class="st">2</span><span>Sơ đồ hai DB, ranh giới transaction, vị trí trả <code>202</code> và đánh dấu <code>DELIVERED</code></span></li>
+          <li><span class="st">3</span><span>Bảng expected/observed H0, F1 đến F10; bản ghi kill thật F1, F2, F3, F7</span></li>
+          <li><span class="st">4</span><span>Giải thích attempt dang dở, bản sao, version cũ, replay; giới hạn: một relay, retry hữu hạn, chống lặp chỉ trong DB</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="col" style="gap:10px">
+      <table class="t c" style="font-size:0.7308rem">
+        <tr><th style="width:280px">Tiêu chí</th><th>Đạt khi</th></tr>
+        <tr><td>Tính nguyên tử ở sender</td><td>Không có job <code>DONE</code> thiếu outbox event sau commit hợp lệ</td></tr>
+        <tr><td>Phục hồi relay</td><td>Dữ liệu đã commit vẫn được gửi sau restart; gửi lại giữ <code>event_id</code></td></tr>
+        <tr><td>Xác thực</td><td>Payload bị sửa, sai chữ ký hoặc timestamp quá hạn không được lưu inbox</td></tr>
+        <tr><td>Nhận bền vững</td><td>Không trả <code>202</code> trước commit inbox; bản sao không tạo thêm inbox</td></tr>
+        <tr><td>Tính nguyên tử ở receiver</td><td>Dấu <code>PROCESSED</code> và thay đổi nghiệp vụ cùng commit; version không giảm</td></tr>
+        <tr><td>Bằng chứng</td><td>Có expected/observed, snapshot DB, attempts và kill tại marker</td></tr>
+        <tr><td>Giới hạn</td><td>Không đồng nhất <code>DELIVERED</code> với xử lý xong, không tuyên bố exactly-once đầu cuối</td></tr>
+      </table>
+      <div class="note"><span data-icon="presentation"></span><span>Trình bày một tình huống theo thứ tự: vấn đề, giải pháp, demo, bằng chứng, đánh đổi. Mở được mã tại transaction của outbox, chỗ lưu inbox trước <code>202</code>, transaction của worker và phép kiểm chữ ký. Ca chưa đạt thì ghi rõ, không sửa expected cho khớp mã.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Exit -->
+<section class="slide" data-title="Câu hỏi kết thúc" data-part="Q" data-id="q-exit" style="--pc:#765343">
+  <div class="head"><span class="part">Tổng kết</span><h2>Câu hỏi kết thúc</h2></div>
+  <div class="body" style="grid-template-columns:1fr 480px;gap:16px">
+    <div class="col" id="ex-q" style="gap:8px;overflow:auto"></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px">
+        <h4><span data-icon="git-fork"></span>Phạm vi bảo đảm</h4>
+        <ul class="chk">
+          <li><span class="st">1</span><span>Outbox: job <code>DONE</code> luôn đi kèm ý định gửi đã commit</span></li>
+          <li><span class="st">2</span><span><code>202</code> và <code>DELIVERED</code>: receiver đã lưu inbox bền vững</span></li>
+          <li><span class="st">3</span><span>Inbox và <code>PROCESSED</code>: thay đổi trong DB receiver áp dụng một lần, version không giảm</span></li>
+          <li><span class="st">4</span><span>Ngoài phạm vi: email, lời gọi LLM, receiver ngừng vô thời hạn</span></li>
+        </ul>
+      </div>
+      <div class="note b"><span data-icon="lightbulb"></span><span>SSE hoặc WebSocket có thể tiếp nối bằng bài toán cập nhật trạng thái job cho trình duyệt. Lịch các block còn lại chưa chốt.</span></div>
+    </div>
+  </div>
+</section>
+
+<nav id="nav" aria-label="Điều hướng slide">
+  <button class="btn" id="prev" aria-label="Slide trước"><span data-icon="chevron-left"></span></button>
+  <button class="btn" id="next" aria-label="Slide sau"><span data-icon="chevron-right"></span></button>
+  <div id="parts" role="group" aria-label="Phần"></div>
+  <span id="title-mini"></span>
+  <span id="count"></span>
+  <button class="btn" id="overview" aria-label="Danh sách slide (O)"><span data-icon="layout-grid"></span></button>
+  <button class="btn" id="fullscreen" aria-label="Toàn màn hình (F)"><span data-icon="maximize"></span></button>
+</nav>
+</div>
+<dialog id="ov" aria-label="Danh sách slide">
+  <div class="row"><h3>Danh sách slide</h3><button class="btn sm" id="close-ov" style="margin-left:auto" aria-label="Đóng"><span data-icon="x"></span></button></div>
+  <div id="overview-grid"></div>
+</dialog>
+<script>
+// Biểu tượng Lucide (https://lucide.dev, giấy phép ISC), nhúng inline để chạy offline.
+const ICONS={
+  'archive':'<rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" />',
+  'book-open':'<path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />',
+  'circle-question-mark':'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" />',
+  'map-pin':'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />',
+  'chevron-left':'<path d="m15 18-6-6 6-6"/>',
+  'chevron-right':'<path d="m9 18 6-6-6-6"/>',
+  'circle-check':'<circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" />',
+  'circle-x':'<circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" />',
+  'clipboard-check':'<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" />',
+  'clock':'<circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" />',
+  'copy':'<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+  'database':'<ellipse cx="12" cy="5" rx="9" ry="3"/> <path d="M3 5V19A9 3 0 0 0 21 19V5"/> <path d="M3 12A9 3 0 0 0 21 12"/>',
+  'file-json':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1" /> <path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1" />',
+  'flask-conical':'<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" />',
+  'git-fork':'<circle cx="12" cy="18" r="3" /> <circle cx="6" cy="6" r="3" /> <circle cx="18" cy="6" r="3" /> <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /> <path d="M12 12v3" />',
+  'history':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
+  'inbox':'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />',
+  'key-round':'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />',
+  'layout-grid':'<rect width="7" height="7" x="3" y="3" rx="1"/> <rect width="7" height="7" x="14" y="3" rx="1"/> <rect width="7" height="7" x="14" y="14" rx="1"/> <rect width="7" height="7" x="3" y="14" rx="1"/>',
+  'lightbulb':'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/> <path d="M9 18h6"/> <path d="M10 22h4"/>',
+  'list-checks':'<path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" />',
+  'list-ordered':'<path d="M11 5h10" /> <path d="M11 12h10" /> <path d="M11 19h10" /> <path d="M4 4h1v5" /> <path d="M4 9h2" /> <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" />',
+  'lock':'<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" />',
+  'maximize':'<path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  'monitor':'<rect width="20" height="14" x="2" y="3" rx="2"/> <line x1="8" x2="16" y1="21" y2="21"/> <line x1="12" x2="12" y1="17" y2="21"/>',
+  'play':'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />',
+  'power':'<path d="M12 2v10" /> <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />',
+  'power-off':'<path d="M18.36 6.64A9 9 0 0 1 20.77 15" /> <path d="M6.16 6.16a9 9 0 1 0 12.68 12.68" /> <path d="M12 2v4" /> <path d="m2 2 20 20" />',
+  'presentation':'<path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" />',
+  'repeat':'<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />',
+  'rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/>',
+  'send':'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" />',
+  'server':'<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/> <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/> <line x1="6" x2="6.01" y1="6" y2="6"/> <line x1="6" x2="6.01" y1="18" y2="18"/>',
+  'skip-forward':'<path d="M21 4v16"/> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>',
+  'terminal':'<path d="M12 19h8"/> <path d="m4 17 6-6-6-6"/>',
+  'timer':'<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />',
+  'triangle-alert':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/>',
+  'video':'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" />',
+  'webhook':'<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2" /> <path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06" /> <path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8" />',
+  'x':'<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
+  'zap':'<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />'
+};
+const PARTS=[['0','Mở đầu','#765343'],['A','A. Dual-write','#765343'],['B','B. Outbox','#386283'],['C','C. Webhook','#a8741f'],['D','D. Chữ ký','#5d6f3a'],['E','E. Inbox','#3f6f6a'],['R','Giới hạn','#765343'],['L','Thực hành','#6d5a7b'],['Q','Tổng kết','#765343']];
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const COL={p:'#765343',b:'#386283',g:'#4d7a4f',r:'#a14238',o:'#a8741f',mf:'#74685e',bd:'#ded4c7',mu:'#f2ede6',ac:'#eee2d2',rbg:'#f8e7e3',gbg:'#e6efe2',bbg:'#e3ecf3',obg:'#f6ead3',fg:'#302923',c:'#5d6f3a',cbg:'#e8ecdc',e:'#3f6f6a',ebg:'#e1eeec',l:'#6d5a7b',lbg:'#ece6f0'};
+const F="'Be Vietnam Pro'",MO="'JetBrains Mono'";
+function icon(n){return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`}
+function hydrateIcons(root=document){$$('[data-icon]',root).forEach(el=>{if(!el.firstChild){el.innerHTML=icon(el.dataset.icon)}})}
+function svgIc(n,x,y,s,color){return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function flash(el){if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');document.body.append(t)}t.innerHTML=`${icon('triangle-alert')}<span>${msg}</span>`;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),6000)}
+function onErr(e){toast(`Lỗi: ${esc(String(e&&(e.message||e)||''))}`)}
+addEventListener('error',e=>onErr(e.error||e.message));
+addEventListener('unhandledrejection',e=>onErr(e.reason));
+function box(cx,cy,w,h,label,ic,o={}){
+  const x=cx-w/2,y=cy-h/2,hasSub=!!o.sub;
+  const ly=ic?(hasSub?y+h-36:y+h-20):(hasSub?cy-4:cy+8);
+  return `<g ${o.attr||''} class="${o.cls||''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??14}" style="fill:${o.fill||'#fff'};stroke:${o.stroke||COL.bd};stroke-width:${o.sw||2}${o.dash?';stroke-dasharray:6 5':''}"/>`+
+    (ic?svgIc(ic,cx-14,y+(hasSub?10:14),28,o.ic||COL.p):'')+
+    `<text x="${cx}" y="${ly}" text-anchor="middle" class="lbl" style="${o.lc?'fill:'+o.lc:''}">${label}</text>`+
+    (hasSub?`<text x="${cx}" y="${ly+23}" text-anchor="middle" class="sl">${o.sub}</text>`:'')+`</g>`;
+}
+function arrowDefs(id,colors){return `<defs>${Object.entries(colors).map(([k,c])=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`}
+const textW=s=>s.length*10.9;
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const st=(w,size,fill,font=F)=>`style="font:${w} ${size} ${font};fill:${fill}"`;
+function modeBtns(host,list,cur,onPick){host.innerHTML=list.map(([k,l,ic])=>`<button class="btn sm ${k===cur?'on':''}" data-m="${k}">${ic?icon(ic):''}${l}</button>`).join('');$$('[data-m]',host).forEach(b=>b.onclick=()=>onPick(b.dataset.m))}
+
+/* Sơ đồ tuần tự chạy từng bước */
+let SEQ_ID=0;
+class Seq{
+  constructor(host,cfg){
+    this.id=++SEQ_ID;this.host=host;this.cfg=cfg;this.vars=cfg.variants;this.v=0;this.i=0;
+    host.classList.add('seq');host._seq=this;
+    host.innerHTML=`<div class="seq-stage"><svg class="seq-svg" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Sơ đồ tuần tự"></svg></div><aside class="seq-side"><div class="seq-var" role="group" aria-label="Kịch bản">${this.vars.map((v,k)=>`<button class="btn sm" data-v="${k}">${v.icon?icon(v.icon):''}${esc(v.name)}</button>`).join('')}</div><div class="seq-cap" aria-live="polite"></div><div class="seq-ctl"><button class="btn" data-a="prev">${icon('chevron-left')}Lùi</button><button class="btn pri" data-a="next">Bước tiếp ${icon('skip-forward')}</button><button class="btn" data-a="reset" aria-label="Chạy lại từ đầu">${icon('rotate-ccw')}</button></div></aside>`;
+    this.svg=$('svg',host);this.cap=$('.seq-cap',host);
+    $('[data-a=prev]',host).onclick=()=>this.prev();
+    $('[data-a=next]',host).onclick=()=>this.next();
+    $('[data-a=reset]',host).onclick=()=>{this.i=0;this.update()};
+    $$('[data-v]',host).forEach(b=>b.onclick=()=>{this.v=+b.dataset.v;this.i=0;this.draw()});
+    this.draw();
+  }
+  get steps(){return this.vars[this.v].steps}
+  next(){if(this.i>=this.steps.length)return false;this.i++;this.update(true);return true}
+  prev(){if(this.i<=0)return false;this.i--;this.update();return true}
+  draw(){
+    const A=this.cfg.actors,W=1040,n=this.steps.length,top=6,hh=84;
+    const rowH=Math.min(62,Math.floor((700-top-hh-50)/n));
+    const y0=top+hh+40,H=y0+(n-1)*rowH+28,pad=104;
+    const xs=A.map((a,k)=>pad+k*(W-2*pad)/(A.length-1));
+    const mk={back:COL.p,front:COL.b,bad:COL.r,deny:COL.o,ok:COL.g};
+    let s=arrowDefs('sq'+this.id,mk);
+    A.forEach((a,k)=>{const x=xs[k];s+=`<line class="life" x1="${x}" y1="${top+hh}" x2="${x}" y2="${H}"/><g class="actor"><rect x="${x-99}" y="${top}" width="198" height="${hh}" rx="12"/>${svgIc(a.icon,x-15,top+9,30,COL.p)}<text x="${x}" y="${top+60}" text-anchor="middle">${esc(a.label)}</text><text x="${x}" y="${top+79}" text-anchor="middle" style="font-size:0.6154rem;font-weight:500;fill:${COL.mf}">${esc(a.sub)}</text></g>`});
+    this.steps.forEach((sp,k)=>{
+      const f=A.findIndex(a=>a.id===sp.f),t=A.findIndex(a=>a.id===(sp.t||sp.f)),y=y0+k*rowH,ch=sp.c||'back';
+      const lab=`<tspan class="num">${k+1}.</tspan> ${esc(sp.l)}`;
+      // Gắn sẵn trạng thái ẩn hoặc hiện ngay khi vẽ; nếu để update() thêm sau, transition opacity làm cả sơ đồ nháy lên rồi mờ đi.
+      let g=`<g class="st ch-${ch}${k>=this.i?' future':''}${k===this.i-1?' cur':''}" data-k="${k}">`;
+      if(f===t){const x=xs[f],w=Math.max(130,textW(sp.l)+52),left=Math.min(Math.max(x-w/2,4),W-w-4);g+=`<rect class="self" data-cx="${x}" x="${left}" y="${y-22}" width="${w}" height="34" rx="9"/><text x="${left+w/2}" y="${y+2}" text-anchor="middle">${lab}</text>`}
+      else{const x1=xs[f],x2=xs[t],d=x2>x1?1:-1,hw=(textW(sp.l)+30)/2,tx=Math.min(Math.max((x1+x2)/2,hw+4),W-hw-4);g+=`<line x1="${x1+d*4}" y1="${y}" x2="${x2-d*6}" y2="${y}" marker-end="url(#sq${this.id}-${ch})"/><text class="halo" style="stroke:#fff" x="${tx}" y="${y-9}" text-anchor="middle">${lab}</text>`}
+      s+=g+'</g>';
+    });
+    this.svg.setAttribute('viewBox',`0 0 ${W} ${H}`);this.svg.innerHTML=s;
+    // Ước lượng textW chưa tính số thứ tự và độ rộng thật của font; đo lại để khung ôm vừa chữ.
+    const fitSelf=()=>$$('rect.self',this.svg).forEach(r=>{const t=r.nextElementSibling,w=Math.max(130,t.getComputedTextLength()+40),left=Math.min(Math.max(+r.dataset.cx-w/2,4),W-w-4);r.setAttribute('x',left);r.setAttribute('width',w);t.setAttribute('x',left+w/2)});
+    fitSelf();document.fonts.ready.then(fitSelf);
+    $$('[data-v]',this.host).forEach(b=>b.classList.toggle('on',+b.dataset.v===this.v));
+    this.update();
+  }
+  update(anim){
+    const n=this.steps.length,v=this.vars[this.v];
+    $$('.st',this.svg).forEach(g=>{const k=+g.dataset.k;g.classList.toggle('future',k>=this.i);g.classList.toggle('cur',k===this.i-1)});
+    const sp=this.steps[this.i-1];
+    this.cap.innerHTML=this.i===0?`<div class="n">${esc(v.name)}</div><h4>${v.title}</h4>${v.intro}`:`<div class="n">Bước ${this.i}/${n}</div><h4>${esc(sp.l)}</h4>${sp.d||''}`;
+    hydrateIcons(this.cap);
+    $('[data-a=prev]',this.host).disabled=this.i===0;
+    $('[data-a=next]',this.host).disabled=this.i===n;
+    if(anim&&sp&&sp.t&&sp.t!==sp.f)this.pulse(this.i-1);
+  }
+  pulse(k){
+    const line=$(`.st[data-k="${k}"] line`,this.svg);if(!line)return;
+    const x1=+line.getAttribute('x1'),x2=+line.getAttribute('x2'),y=+line.getAttribute('y1');
+    const c=document.createElementNS(NS,'circle');c.setAttribute('r',7);c.setAttribute('cy',y);c.setAttribute('cx',x1);c.style.fill=getComputedStyle(line).stroke;this.svg.append(c);
+    const t0=performance.now();const tick=t=>{const p=Math.min(1,(t-t0)/550);c.setAttribute('cx',x1+(x2-x1)*p);if(p<1)requestAnimationFrame(tick);else c.remove()};requestAnimationFrame(tick);
+  }
+}
+
+/* Điều hướng slide */
+const slides=$$('.slide'),deck=$('#deck'),dialog=$('#ov'),grid=$('#overview-grid');let current=0;
+function go(n){
+  hideGl();
+  current=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i!==current);s.inert=i!==current});
+  const s=slides[current],pc=s.style.getPropertyValue('--pc')||COL.p;
+  deck.style.setProperty('--pc',pc);
+  $('#count').textContent=`${current+1} / ${slides.length}`;
+  $('#title-mini').textContent=s.dataset.title;
+  $('#progress').style.width=`${(current+1)/slides.length*100}%`;
+  $('#prev').disabled=current===0;$('#next').disabled=current===slides.length-1;
+  $$('#parts button').forEach(b=>b.classList.toggle('on',b.dataset.part===s.dataset.part));
+  [...grid.children].forEach((b,i)=>b.setAttribute('aria-current',i===current));
+  history.replaceState(null,'',`#${current+1}`);
+}
+function goId(id){const i=slides.findIndex(s=>s.dataset.id===id);if(i>=0)go(i)}
+// Hiện dần theo nhóm [data-step]: phím phải, nút trên đầu slide hoặc bấm vào phần đang mờ.
+function revealer(s){
+  if(s._rv)return s._rv;
+  const stepped=$$('[data-step]',s);
+  const groups=[...new Set(stepped.map(e=>+e.dataset.step))].sort((a,b)=>a-b).map(k=>stepped.filter(e=>+e.dataset.step===k));
+  groups.flat().forEach(r=>r.classList.add('rv','hide'));
+  const btn=document.createElement('button');btn.className='btn pri';btn.style.marginLeft='auto';$('.head',s).append(btn);
+  let n=0;const upd=()=>{groups.forEach((g,i)=>g.forEach(r=>r.classList.toggle('hide',i>=n)));btn.innerHTML=n<groups.length?`Tiếp ${icon('skip-forward')}`:`Ẩn lại ${icon('rotate-ccw')}`;if(n)groups[n-1].forEach(flash)};
+  s._rv={next(){if(n>=groups.length)return false;n++;upd();return true},prev(){if(!n)return false;n--;upd();return true}};
+  btn.onclick=()=>{if(!s._rv.next()){n=0;upd()}};
+  groups.forEach((g,i)=>g.forEach(r=>r.addEventListener('click',()=>{if(r.classList.contains('hide')){n=i+1;upd()}})));
+  upd();return s._rv;
+}
+$$('[data-reveal]').forEach(revealer);
+function step(d){const s=slides[current],sq=$('.seq',s),stp=sq&&sq._seq||s._rv;if(stp&&(d>0?stp.next():stp.prev()))return;go(current+d)}
+slides.forEach((s,i)=>{s.setAttribute('aria-label',`${i+1} / ${slides.length}: ${s.dataset.title}`);const b=document.createElement('button');b.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${esc(s.dataset.title)}`;b.onclick=()=>{dialog.close();go(i)};grid.append(b)});
+PARTS.forEach(([p,l,c])=>{const b=document.createElement('button');b.textContent=l;b.dataset.part=p;b.style.setProperty('--pc',c);b.onclick=()=>go(slides.findIndex(s=>s.dataset.part===p));$('#parts').append(b)});
+$$('[data-go]').forEach(g=>g.addEventListener('click',()=>goId(g.dataset.go)));
+const overview=()=>{dialog.showModal();grid.children[current].focus()};
+$('#overview').onclick=overview;$('#close-ov').onclick=()=>dialog.close();
+$('#prev').onclick=()=>go(current-1);$('#next').onclick=()=>go(current+1);
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})}
+$('#fullscreen').onclick=fullscreen;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#gl-pop').classList.contains('show')){hideGl();return}
+  if(e.key==='Enter'&&e.target.closest('.term')){e.preventDefault();showGl(e.target.closest('.term'));return}
+  if(e.ctrlKey||e.metaKey||e.altKey||dialog.open)return;
+  if(e.target.closest('input,textarea,select'))return;
+  if(e.target.closest('button,a,label')&&[' ','Enter'].includes(e.key))return;
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();step(e.shiftKey&&k===' '?-1:1)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();step(-1)}
+  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(slides.length-1)}
+  else if(k.toLowerCase()==='o')overview();else if(k.toLowerCase()==='f')fullscreen();
+});
+function fit(){deck.style.setProperty('--scale',Math.min(innerWidth/1600,innerHeight/900))}
+addEventListener('resize',fit);fit();
+
+/* ===== Bìa ===== */
+(()=>{
+  const P=[['a-ctx','A','Dual-write',COL.p,'DB trước hay HTTP trước'],['b-outbox','B','Transactional outbox và relay',COL.b,'outbox PENDING'],['c-event','C','Webhook, retry và replay',COL.o,'E42: A1, A2, A3'],['d-recap','D','Nhắc lại chữ ký HMAC',COL.c,'HMAC-SHA256'],['e-recv','E','Inbox, worker và version',COL.e,'UNIQUE(event_id)'],['r-status','R','Contract và giới hạn',COL.p,'DELIVERED, PROCESSED'],['l-lab','L','Bài thực hành webhook',COL.l,'H0, F1 ... F10']];
+  let s='';
+  P.forEach(([g,k,t,c,tag],i)=>{const y=4+i*80;s+=`<g class="hit" data-go="${g}"><rect x="10" y="${y}" width="740" height="72" rx="16" fill="#fff" stroke="${c}" stroke-width="2"/>${T(30,y+44,k,st(800,'0.9231rem',c,'Lora'))}${T(70,y+45,t,st(700,'0.9231rem',COL.fg,'Lora'))}<rect x="508" y="${y+16}" width="222" height="40" rx="10" fill="${COL.mu}" stroke="${COL.bd}"/>${T(619,y+42,tag,`text-anchor="middle" ${st(600,'0.6154rem',c,MO)}`)}</g>`});
+  $('#cv-svg').innerHTML=s;
+  $$('#cv-svg [data-go]').forEach(g=>g.addEventListener('click',()=>goId(g.dataset.go)));
+})();
+
+/* ===== A0: bối cảnh ===== */
+(()=>{
+  let s=arrowDefs('cx',{m:COL.mf,b:COL.b});
+  const grp=(x,w,title,c)=>`<rect x="${x}" y="20" width="${w}" height="420" rx="18" style="fill:${COL.mu};stroke:${c};stroke-width:2;stroke-dasharray:9 6"/>${T(x+18,52,title,st(700,'0.6923rem',c))}`;
+  s+=grp(10,380,'Sender: dịch vụ tóm tắt',COL.p)+grp(500,300,'Receiver: danh sách video',COL.e);
+  s+=box(200,150,280,100,'Sender API','server',{sub:'job J42 hoàn tất'});
+  s+=box(200,340,280,120,'DB sender','database',{sub:'jobs: J42 READY thành DONE'});
+  s+=box(650,150,240,100,'Receiver API','webhook',{sub:'nhận sự kiện',ic:COL.e});
+  s+=box(650,340,240,120,'DB receiver','database',{sub:'video_summaries: V7',ic:COL.e});
+  s+=box(905,150,170,100,'Ứng dụng','monitor',{sub:'khách hàng'});
+  s+=`<line x1="342" y1="150" x2="526" y2="150" class="edge" style="stroke:${COL.b}" marker-end="url(#cx-b)"/>`+T(434,132,'summary.completed',`text-anchor="middle" class="halo" ${st(700,'0.5385rem',COL.b,MO)}`)+T(434,180,'HTTP POST',`text-anchor="middle" class="halo" ${st(600,'0.5385rem',COL.b)}`);
+  s+=`<line x1="818" y1="150" x2="774" y2="150" class="edge" marker-end="url(#cx-m)"/>`+T(905,226,'GET /videos/V7/summary',`text-anchor="middle" ${st(600,'0.5rem',COL.mf,MO)}`);
+  s+=`<line x1="200" y1="202" x2="200" y2="276" class="edge" marker-end="url(#cx-m)"/><line x1="650" y1="202" x2="650" y2="276" class="edge" marker-end="url(#cx-m)"/>`;
+  s+=T(212,244,'transaction 1',st(700,'0.5769rem',COL.p))+T(662,244,'transaction 2',st(700,'0.5769rem',COL.e));
+  s+=`<rect x="10" y="470" width="980" height="70" rx="14" style="fill:${COL.rbg}"/>${svgIc('triangle-alert',30,490,28,COL.r)}${T(72,512,'Không có transaction chung bao quanh DB sender, HTTP và DB receiver',st(700,'0.6923rem',COL.r))}`;
+  $('#ctx-svg').innerHTML=s;
+})();
+
+/* ===== A1: dual-write ===== */
+new Seq($('#seq-dual'),{
+  actors:[{id:'sv',label:'Sender',sub:'API hoàn tất job',icon:'server'},{id:'sdb',label:'DB sender',sub:'jobs',icon:'database'},{id:'rc',label:'Receiver',sub:'API và DB riêng',icon:'webhook'}],
+  variants:[
+    {name:'Ghi DB rồi gửi',icon:'database',title:'Commit trước, gửi HTTP sau',intro:'<p>Sender commit J42 <code>DONE</code>, sau đó gọi HTTP báo receiver. Hai thao tác nằm ở hai hệ thống khác nhau.</p>',steps:[
+      {f:'sv',t:'sdb',l:'UPDATE J42 DONE, COMMIT',d:'<p>Job đã <code>DONE</code> và bền vững trong DB sender.</p>'},
+      {f:'sv',l:'process chết trước khi gửi',c:'bad',d:'<p>Process bị kill, máy khởi động lại hoặc deploy mới đúng lúc này.</p>'},
+      {f:'sv',l:'restart: không còn dấu vết',c:'bad',d:'<p>DB chỉ có <code>jobs.status = DONE</code>. Không dòng nào ghi rằng còn một sự kiện chưa gửi, nên sender không biết phải gửi lại.</p>'},
+      {f:'rc',l:'không bao giờ nhận E42',c:'bad',d:'<p>Ứng dụng khách hàng không thấy V7 có bản tóm tắt dù sender đã có. Lỗi này không tự hết và không có log lỗi ở receiver.</p>'}]},
+    {name:'Gửi rồi ghi DB',icon:'send',title:'Gửi HTTP trước, commit sau',intro:'<p>Đảo thứ tự để không mất sự kiện: báo receiver trước rồi mới commit.</p>',steps:[
+      {f:'sv',t:'rc',l:'POST summary.completed J42',d:''},
+      {f:'rc',l:'lưu E42, V7 có version 1',c:'ok',d:'<p>Receiver tin J42 đã xong và cập nhật danh sách video.</p>'},
+      {f:'sv',t:'sdb',l:'UPDATE J42 DONE',d:''},
+      {f:'sdb',l:'COMMIT thất bại, rollback',c:'bad',d:'<p>Ví dụ: deadlock, mất kết nối DB hoặc process chết trước COMMIT.</p>'},
+      {f:'rc',l:'giữ dữ liệu chưa từng commit',c:'bad',d:'<p>Receiver hiển thị bản tóm tắt mà DB sender coi là chưa có; J42 vẫn <code>READY</code>. Đổi thứ tự chỉ đổi lỗi mất sự kiện thành lỗi sự kiện báo dữ liệu không tồn tại.</p>'}]},
+    {name:'Gửi trong transaction',icon:'lock',title:'Giữ transaction mở trong lúc gọi HTTP',intro:'<p>Một cách sửa thường gặp: gọi HTTP ở giữa BEGIN và COMMIT, gửi lỗi thì rollback.</p>',steps:[
+      {f:'sv',t:'sdb',l:'BEGIN; UPDATE J42 DONE',d:'<p>Dòng J42 bị khóa từ đây đến khi transaction kết thúc.</p>'},
+      {f:'sv',t:'rc',l:'POST trong lúc transaction mở',d:''},
+      {f:'rc',l:'lưu E42',c:'ok',d:''},
+      {f:'rc',t:'sv',l:'response chậm, hết 2 giây',c:'deny',d:'<p>Receiver đã lưu nhưng response tới chậm hơn timeout.</p>'},
+      {f:'sv',t:'sdb',l:'ROLLBACK',c:'bad',d:'<p>Rollback không thu hồi được HTTP request đã gửi. Receiver có E42 cho thay đổi đã bị hủy, đúng như lỗi ở kịch bản 2.</p><p>Ngoài ra, khóa trên J42 và một connection DB bị giữ suốt thời gian chờ HTTP.</p>'}]}
+  ]
+});
+
+/* ===== B1: outbox ===== */
+new Seq($('#seq-outbox'),{
+  actors:[{id:'api',label:'Sender API',sub:'complete J42',icon:'server'},{id:'db',label:'DB sender',sub:'jobs, outbox, attempts',icon:'database'},{id:'rl',label:'Relay',sub:'một process',icon:'send'},{id:'rc',label:'Receiver',sub:'webhook endpoint',icon:'webhook'}],
+  variants:[
+    {name:'Chạy bình thường',icon:'circle-check',title:'Commit job và ý định gửi cùng lúc',intro:'<p>Outbox là bảng trong DB sender. Một dòng outbox ghi lại sự kiện cần gửi, kèm raw body đã serialize.</p>',steps:[
+      {f:'api',t:'db',l:'BEGIN; khóa J42',d:'<p>Khóa dòng J42 (ví dụ <code>SELECT ... FOR UPDATE</code>) để hai request complete đồng thời không tạo hai sự kiện.</p>'},
+      {f:'api',t:'db',l:'UPDATE J42 READY thành DONE',d:''},
+      {f:'api',t:'db',l:'INSERT outbox E42 PENDING',d:'<p><code>event_id</code> E42 sinh tại đây và không đổi về sau. Raw body lưu một lần; retry và replay gửi đúng các byte này.</p>'},
+      {f:'db',l:'COMMIT cả hai dòng',c:'ok',d:'<p>Rollback thì cả hai thay đổi không xuất hiện; commit thì cả hai bền vững theo cấu hình DB.</p>'},
+      {f:'api',l:'trả 200: J42, E42',c:'ok',d:'<p>Gọi lại complete cho J42 đã <code>DONE</code> trả cùng E42, không tạo event mới.</p>'},
+      {f:'rl',t:'db',l:'đọc outbox PENDING đã đến hạn',d:'<p>Relay chỉ thấy dòng đã commit.</p>'},
+      {f:'rl',t:'db',l:'commit attempt A1 STARTED',d:''},
+      {f:'rl',t:'rc',l:'POST E42, A1, có chữ ký',d:'<p>Gửi ngoài transaction, timeout 2 giây.</p>'},
+      {f:'rc',t:'rl',l:'202: đã lưu inbox',c:'ok',d:''},
+      {f:'rl',t:'db',l:'A1 ACKNOWLEDGED, E42 DELIVERED',c:'ok',d:'<p>Kết quả attempt và trạng thái outbox ghi trong cùng transaction.</p>'}]},
+    {name:'Chết trước commit',icon:'power-off',title:'Kill tại after_job_update_before_outbox (ca F1)',intro:'<p>Process sender chết sau UPDATE, trước INSERT outbox và COMMIT.</p>',steps:[
+      {f:'api',t:'db',l:'BEGIN; khóa J42',d:''},
+      {f:'api',t:'db',l:'UPDATE J42 READY thành DONE',d:''},
+      {f:'api',l:'kill tại marker',c:'bad',d:'<p>Transaction chưa commit.</p>'},
+      {f:'db',l:'rollback: J42 READY, không có outbox',c:'ok',d:'<p>Không có trạng thái nửa vời: job chưa <code>DONE</code> và chưa có sự kiện. Client không nhận response.</p>'},
+      {f:'api',t:'db',l:'gọi complete lại: commit cả hai',c:'ok',d:'<p>Sau đó relay gửi như kịch bản bình thường; kết quả cuối giống H0.</p>'}]},
+    {name:'Relay chết sau 2xx',icon:'repeat',title:'Kill tại after_http_2xx_before_delivery_commit (ca F3)',intro:'<p>Receiver đã nhận, nhưng relay chết trước khi ghi <code>DELIVERED</code>.</p>',steps:[
+      {f:'rl',t:'db',l:'commit attempt A1 STARTED',d:''},
+      {f:'rl',t:'rc',l:'POST E42, A1',d:''},
+      {f:'rc',t:'rl',l:'202',c:'ok',d:'<p>Inbox của receiver đã có E42.</p>'},
+      {f:'rl',l:'kill tại marker',c:'bad',d:'<p>E42 vẫn <code>PENDING</code>, A1 vẫn <code>STARTED</code>.</p>'},
+      {f:'rl',t:'db',l:'restart: A1 thành UNKNOWN',d:'<p>Relay không biết A1 tới đâu, ghi <code>UNKNOWN</code> và tính là đã dùng một lượt.</p>'},
+      {f:'rl',t:'rc',l:'POST E42, A2, chữ ký mới',c:'deny',d:'<p>Gửi trùng: cùng <code>event_id</code> E42, khác <code>attempt_id</code>. Outbox không ngăn được bản sao này.</p>'},
+      {f:'rc',t:'rl',l:'202: E42 đã có, không thêm dòng',c:'ok',d:'<p>Inbox của receiver chặn áp dụng lặp (phần E).</p>'},
+      {f:'rl',t:'db',l:'A2 ACKNOWLEDGED, E42 DELIVERED',c:'ok',d:''}]},
+    {name:'Đánh dấu trước khi gửi',icon:'triangle-alert',title:'Ghi DELIVERED rồi mới gửi',intro:'<p>Một cách làm để tránh gửi trùng: đánh dấu đã gửi trước, gửi sau.</p>',steps:[
+      {f:'rl',t:'db',l:'UPDATE E42 DELIVERED, COMMIT',d:''},
+      {f:'rl',l:'chết trước khi gửi',c:'bad',d:''},
+      {f:'rl',t:'db',l:'restart: chỉ đọc PENDING',d:''},
+      {f:'rc',l:'không bao giờ nhận E42',c:'bad',d:'<p>Sự kiện bị mất dù đã có outbox. Gửi trùng xử lý được ở receiver; mất sự kiện thì không bên nào phát hiện.</p>'}]}
+  ]
+});
+
+/* ===== B2: ba đoạn của một lần gửi ===== */
+(()=>{
+  let s=arrowDefs('rl',{m:COL.mf});
+  const seg=(x,w,title,sub,c,bg,dash)=>`<rect x="${x}" y="20" width="${w}" height="110" rx="14" style="fill:${bg};stroke:${c};stroke-width:2.5${dash?';stroke-dasharray:9 6':''}"/>${T(x+w/2,62,title,`text-anchor="middle" ${st(700,'0.8077rem',COL.fg)}`)}${T(x+w/2,96,sub,`text-anchor="middle" ${st(500,'0.6538rem',COL.mf)}`)}`;
+  s+=seg(20,420,'Transaction 1','INSERT A1 STARTED, COMMIT',COL.b,COL.bbg);
+  s+=seg(540,420,'HTTP POST, timeout 2 giây','không có transaction nào mở',COL.o,'#fff',true);
+  s+=seg(1060,420,'Transaction 2','kết quả A1 và trạng thái E42, COMMIT',COL.b,COL.bbg);
+  s+=`<line x1="444" y1="75" x2="534" y2="75" style="stroke:${COL.mf};stroke-width:3" marker-end="url(#rl-m)"/><line x1="964" y1="75" x2="1054" y2="75" style="stroke:${COL.mf};stroke-width:3" marker-end="url(#rl-m)"/>`;
+  // (a) nằm trong đoạn HTTP nên đặt sát mép phải khung HTTP để không đè chữ; (b) nằm giữa HTTP và transaction 2.
+  [[935,'(a)'],[1010,'(b)']].forEach(([x,l])=>{s+=`<line x1="${x}" y1="8" x2="${x}" y2="150" style="stroke:${COL.r};stroke-width:3;stroke-dasharray:6 5"/>${T(x+(l==='(a)'?-12:12),184,`relay chết tại ${l}`,`text-anchor="${l==='(a)'?'end':'start'}" ${st(700,'0.6538rem',COL.r)}`)}`});
+  $('#rl-svg').innerHTML=s;
+})();
+
+/* ===== C1: sự kiện và lần gửi ===== */
+new Seq($('#seq-event'),{
+  actors:[{id:'rl',label:'Relay',sub:'sender',icon:'send'},{id:'rc',label:'Receiver API',sub:'webhook endpoint',icon:'webhook'},{id:'rdb',label:'DB receiver',sub:'inbox',icon:'database'}],
+  variants:[
+    {name:'Timeout sau khi đã lưu',icon:'timer',title:'Receiver đã nhận, sender thấy timeout',intro:'<p>Webhook là HTTP request do hệ thống phát sự kiện chủ động gửi tới endpoint đã thỏa thuận.</p><p><code>event_id</code> nhận diện sự kiện, không đổi khi retry hoặc replay. <code>attempt_id</code> nhận diện một lần gửi, đổi mỗi lần. Theo contract lab, timeout nghĩa là chưa biết receiver đã nhận hay chưa.</p>',steps:[
+      {f:'rl',t:'rc',l:'POST E42, A1, timestamp t1',d:'<p>Chữ ký tính trên timestamp t1 và raw body của E42.</p>'},
+      {f:'rc',t:'rdb',l:'INSERT inbox E42, COMMIT',c:'ok',d:''},
+      {f:'rc',l:'response chậm hơn 2 giây',c:'deny',d:'<p>Mạng chậm hoặc receiver bận; dữ liệu đã nằm trong inbox.</p>'},
+      {f:'rl',l:'timeout: A1 RETRYABLE',c:'bad',d:'<p>Relay không phân biệt được "receiver chưa nhận" với "receiver đã nhận nhưng response mất". Cả hai đều dẫn tới retry.</p>'},
+      {f:'rl',l:'chờ 1 giây',d:'<p>Theo policy giả định của lab: chờ 1, 3, 9 giây trước lần 2, 3, 4.</p>'},
+      {f:'rl',t:'rc',l:'POST E42, A2, timestamp t2',d:'<p>Cùng <code>event_id</code> và raw body; timestamp, chữ ký và <code>attempt_id</code> mới.</p>'},
+      {f:'rc',t:'rdb',l:'E42 đã có, cùng payload',d:'<p>UNIQUE <code>(source, event_id)</code> chặn dòng thứ hai.</p>'},
+      {f:'rc',t:'rl',l:'202',c:'ok',d:'<p>Bản sao cùng payload cũng trả <code>202</code>, vì inbox đã giữ sự kiện này.</p>'},
+      {f:'rl',l:'A2 ACKNOWLEDGED, E42 DELIVERED',c:'ok',d:'<p>Lịch sử có hai attempt cho một sự kiện. <code>DELIVERED</code> chỉ nghĩa là receiver xác nhận đã lưu bền vững.</p>'}]},
+    {name:'503 trước khi lưu',icon:'server',title:'Receiver từ chối tạm thời',intro:'<p>Receiver trả <code>503</code> trước khi lưu inbox, ví dụ DB receiver đang khởi động lại.</p>',steps:[
+      {f:'rl',t:'rc',l:'POST E42, A1',d:''},
+      {f:'rc',l:'DB receiver chưa sẵn sàng',c:'deny',d:''},
+      {f:'rc',t:'rl',l:'503',c:'bad',d:'<p>Inbox không có E42.</p>'},
+      {f:'rl',l:'A1 RETRYABLE, chờ 1 giây',d:''},
+      {f:'rl',t:'rc',l:'POST E42, A2',d:''},
+      {f:'rc',t:'rdb',l:'INSERT inbox E42, COMMIT',c:'ok',d:''},
+      {f:'rc',t:'rl',l:'202',c:'ok',d:''}]},
+    {name:'401, sửa rồi replay',icon:'key-round',title:'Sai secret: dừng, sửa, replay',intro:'<p>Receiver đổi secret, sender chưa cập nhật. Gửi lại đúng các byte cũ với cùng secret thì vẫn <code>401</code>.</p>',steps:[
+      {f:'rl',t:'rc',l:'POST E42, A1, ký bằng secret cũ',d:''},
+      {f:'rc',t:'rl',l:'401, không lưu inbox',c:'bad',d:''},
+      {f:'rl',l:'A1 REJECTED, E42 DEAD',c:'bad',d:'<p><code>4xx</code> ngoài <code>429</code> không retry tự động. <code>DEAD</code> giữ payload và lịch sử, không xóa sự kiện.</p>'},
+      {f:'rl',l:'vận hành cập nhật secret',d:''},
+      {f:'rl',l:'replay: vòng 2, giữ E42 và raw body',d:'<p><code>POST /events/E42/replay</code> chỉ nhận event <code>DEAD</code>.</p>'},
+      {f:'rl',t:'rc',l:'POST E42, A2, timestamp mới',d:'<p>Replay tạo timestamp và chữ ký mới.</p>'},
+      {f:'rc',t:'rdb',l:'INSERT inbox E42, COMMIT',c:'ok',d:''},
+      {f:'rc',t:'rl',l:'202, E42 DELIVERED',c:'ok',d:'<p>Attempt A1 vẫn ghi <code>REJECTED</code>; replay không sửa lịch sử cũ thành thành công.</p>'}]}
+  ]
+});
+
+/* ===== C2: phân loại phản hồi ===== */
+(()=>{
+  const OPT=[['ok','Ghi DELIVERED'],['retry','Retry theo lịch'],['dead','DEAD, sửa rồi replay']];
+  const Q=[
+    ['202 Accepted','ok','Receiver đã commit inbox rồi mới trả 202. Sender ghi DELIVERED; chưa biết worker đã xử lý hay chưa.'],
+    ['Hết 2 giây chưa có response','retry','Chưa biết receiver đã nhận hay chưa. Gửi lại cùng event_id; nếu receiver đã nhận, inbox trả 202 mà không thêm dòng.'],
+    ['Connection refused','retry','Lỗi kết nối: receiver có thể đang khởi động lại. Retry theo lịch.'],
+    ['429, kèm Retry-After: 20','retry','Retry, chờ ít nhất 20 giây và không ngắn hơn backoff của lab.'],
+    ['503 Service Unavailable','retry','5xx được retry. Hết 4 lần trong vòng thì DEAD.'],
+    ['401: chữ ký không hợp lệ','dead','Sai secret hoặc sai cách ký. Gửi lại cùng cấu hình vẫn 401; sửa cấu hình rồi replay.'],
+    ['301 Moved Permanently','dead','Lab không theo redirect: đích mới có thể là địa chỉ nội bộ. Cập nhật endpoint trong cấu hình rồi replay.'],
+    ['409: cùng event_id, payload khác','dead','Raw body trong outbox bất biến, nên 409 cho thấy dữ liệu hai bên lệch nhau. Cần điều tra, retry không sửa được.']
+  ];
+  const ans=Q.map(()=>null);let cur=-1;
+  function draw(){
+    $('#cl-score').textContent=`Relay xử lý thế nào: đúng ${ans.filter((a,i)=>a===Q[i][1]).length}/${Q.length}`;
+    // Chỉ hiện giải thích của câu vừa chọn để slide không tràn.
+    $('#cl-q').innerHTML=Q.map(([q,ok,why],i)=>{const a=ans[i];return `<div class="qz"><div class="t">${i+1}. ${q}</div><div class="row" style="gap:6px;flex-wrap:nowrap">${OPT.map(([k,l])=>`<button class="btn ${a!=null?(k===ok?'y':k===a?'n':''):''}" data-i="${i}" data-k="${k}">${l}</button>`).join('')}</div>${a!=null&&i===cur?`<div class="why ${a===ok?'y':'n'}">${icon(a===ok?'circle-check':'circle-x')} ${why}</div>`:''}</div>`}).join('');
+    $$('#cl-q [data-k]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;ans[cur]=b.dataset.k;draw()});
+  }
+  draw();
+})();
+
+/* ===== C3: mô phỏng relay ===== */
+// Policy giả định của lab: tối đa 4 lần mỗi vòng, chờ 1, 3, 9 giây tính từ lúc lần trước kết thúc.
+// Thời gian phản hồi 0,2 giây, relay khởi động lại sau 5 giây và replay sau 5 giây cũng là giả định của mô phỏng.
+(()=>{
+  const WAIT=[1,3,9],MAX=4;let S;
+  const OC={ACKNOWLEDGED:COL.g,RETRYABLE:COL.o,REJECTED:COL.r,UNKNOWN:COL.r,STARTED:COL.b};
+  const OS={PENDING:COL.b,DELIVERED:COL.g,DEAD:COL.r};
+  const fm=t=>t==null?'':`${(Math.round(t*10)/10).toString().replace('.',',')} s`;
+  function reset(){S={r:1,n:0,next:0,st:'PENDING',up:true,att:[],k:0,last:0,replays:[],msg:['E42 vừa commit cùng J42',`Outbox E42 <code>PENDING</code>, <code>next_attempt_at</code> = 0 s. Chọn kết quả cho lần gửi đầu tiên.`]}}
+  function sched(end){if(S.n>=MAX){S.st='DEAD';S.next=null;return true}S.next=end+WAIT[S.n-1];return false}
+  function send(k){
+    const a={id:'A'+(++S.k),r:S.r,n:++S.n,t0:S.next,t1:null,code:'',out:'STARTED'};S.att.push(a);
+    if(k==='kill'){S.up=false;S.msg=[`Relay chết khi ${a.id} đang chờ`,`${a.id} đã commit <code>STARTED</code> trước khi gửi. Không biết receiver đã nhận hay chưa. E42 vẫn <code>PENDING</code>.`];return}
+    a.t1=a.t0+(k==='timeout'?2:0.2);S.last=a.t1;a.code=k==='timeout'?'timeout':k==='conn'?'lỗi kết nối':k;
+    if(k==='202'){a.out='ACKNOWLEDGED';S.st='DELIVERED';S.next=null;S.msg=[`${a.id}: 202, E42 DELIVERED`,'Receiver xác nhận đã lưu inbox. Relay không gửi E42 nữa; việc cập nhật nghiệp vụ thuộc về worker của receiver.'];return}
+    if(k==='400'){a.out='REJECTED';S.st='DEAD';S.next=null;S.msg=[`${a.id}: 400, E42 DEAD`,'<code>4xx</code> ngoài <code>429</code> không retry. E42 giữ payload và lịch sử; sửa nguyên nhân rồi replay.'];return}
+    a.out='RETRYABLE';const dead=sched(a.t1);
+    S.msg=dead?[`${a.id}: ${a.code}, hết lượt`,`Đã dùng ${MAX}/${MAX} lần trong vòng ${S.r}. E42 chuyển <code>DEAD</code>, không bị xóa. Replay cấp một vòng mới.`]:[`${a.id}: ${a.code}, chờ ${WAIT[S.n-1]} giây`,`${a.code==='timeout'?'Hết 2 giây chưa có response: receiver có thể đã lưu E42. ':''}<code>next_attempt_at</code> = ${fm(S.next)}, ghi trong DB nên relay restart vẫn giữ lịch.`];
+  }
+  function restart(){
+    const a=S.att.find(x=>x.out==='STARTED');const t=a.t0+5;a.t1=t;a.out='UNKNOWN';S.up=true;S.last=t;const dead=sched(t);
+    S.msg=[`Restart: ${a.id} thành UNKNOWN`,`Lượt dang dở vẫn được tính (${S.n}/${MAX}). ${dead?'Hết lượt: E42 <code>DEAD</code>.':`E42 gửi tiếp lúc ${fm(S.next)}, cùng <code>event_id</code>; nếu receiver đã nhận ${a.id}, inbox trả <code>202</code> mà không thêm dòng.`}`];
+  }
+  function replay(){S.r++;S.n=0;S.st='PENDING';S.next=S.last+5;S.replays.push(S.next);S.msg=[`Replay: vòng ${S.r}`,'Giữ <code>event_id</code> E42 và raw body; các lần gửi mới có timestamp, chữ ký và <code>attempt_id</code> mới. Attempt cũ giữ nguyên kết quả.']}
+  function draw(){
+    const can=S.up&&S.st==='PENDING';
+    $('#rs-resp').innerHTML=[['202','202','circle-check'],['timeout','timeout','timer'],['conn','lỗi kết nối','power-off'],['503','503','server'],['400','400','circle-x'],['kill','kill relay','zap']].map(([k,l,ic])=>`<button class="btn sm ${k==='kill'?'bad':''}" data-s="${k}" ${can?'':'disabled'}>${icon(ic)}${l}</button>`).join('');
+    $('#rs-ops').innerHTML=`<button class="btn sm" id="rs-restart" ${S.up?'disabled':''}>${icon('power')}Restart relay</button><button class="btn sm" id="rs-replay" ${S.st==='DEAD'?'':'disabled'}>${icon('repeat')}Replay</button><button class="btn sm" id="rs-reset">${icon('rotate-ccw')}Làm lại</button>`;
+    $$('#rs-resp [data-s]').forEach(b=>b.onclick=()=>{send(b.dataset.s);draw()});
+    $('#rs-restart').onclick=()=>{restart();draw()};$('#rs-replay').onclick=()=>{replay();draw()};$('#rs-reset').onclick=()=>{reset();draw()};
+    $('#rs-ob').innerHTML=`<div class="row" style="gap:8px"><b class="small">outbox E42</b><span class="pill" style="background:${OS[S.st]};color:#fff">${S.st}</span>${S.up?'':`<span class="pill no">relay đang tắt</span>`}</div><div class="kv"><b>vòng</b><span class="mono">${S.r}</span><b>đã gửi</b><span class="mono">${S.n}/${MAX} lần trong vòng</span><b>next_attempt_at</b><span class="mono">${S.next==null?'không có':fm(S.next)}</span></div>`;
+    $('#rs-msg').innerHTML=`<h4 style="margin:0">${S.msg[0]}</h4><div class="small">${S.msg[1]}</div>`;flash($('#rs-msg'));
+    // Trục thời gian
+    const tmax=Math.max(16,...S.att.map(a=>(a.t1??a.t0)+2),(S.next??0)+2),X=t=>40+t*(930/tmax);
+    let s='';
+    s+=`<line x1="${X(0)}" y1="140" x2="${X(tmax)}" y2="140" style="stroke:${COL.mf};stroke-width:2"/>`;
+    const stepT=tmax>40?10:tmax>20?5:2;
+    for(let t=0;t<=tmax;t+=stepT)s+=`<line x1="${X(t)}" y1="140" x2="${X(t)}" y2="150" style="stroke:${COL.mf};stroke-width:2"/>`+T(X(t),174,t,`text-anchor="middle" ${st(600,'0.5769rem',COL.mf,MO)}`);
+    S.replays.forEach(t=>{s+=`<line x1="${X(t)}" y1="10" x2="${X(t)}" y2="140" style="stroke:${COL.b};stroke-width:2;stroke-dasharray:5 4"/>`+T(X(t)+6,24,'replay',st(700,'0.5385rem',COL.b))});
+    S.att.forEach((a,i)=>{const x1=X(a.t0),x2=a.t1==null?x1+14:Math.max(x1+10,X(a.t1)),c=OC[a.out];s+=`<rect x="${x1}" y="${76}" width="${x2-x1}" height="34" rx="6" style="fill:${c};opacity:.9"/>`+T(x1,64-(i%2)*22,a.id,st(800,'0.5769rem',c,MO))});
+    if(S.next!=null&&S.st==='PENDING')s+=`<circle cx="${X(S.next)}" cy="93" r="10" style="fill:#fff;stroke:${COL.b};stroke-width:3"/>`+T(X(S.next),130,'lần tới',`text-anchor="middle" class="halo" ${st(700,'0.5385rem',COL.b)}`);
+    s+=T(X(tmax),190,'giây',`text-anchor="end" ${st(600,'0.5385rem',COL.mf)}`);
+    $('#rs-svg').innerHTML=s;
+    $('#rs-tbl').innerHTML=`<table class="t c" style="font-size:0.6923rem"><tr><th>attempt_id</th><th>vòng</th><th>lần</th><th>bắt đầu</th><th>kết thúc</th><th>HTTP</th><th>outcome</th></tr>${S.att.length?S.att.map(a=>`<tr><td class="mono">${a.id}</td><td>${a.r}</td><td>${a.n}</td><td class="mono">${fm(a.t0)}</td><td class="mono">${fm(a.t1)}</td><td class="mono">${a.code}</td><td class="mono" style="color:${OC[a.out]};font-weight:700">${a.out}</td></tr>`).join(''):'<tr><td colspan="7" class="muted">delivery_attempts chưa có dòng nào</td></tr>'}</table>`;
+  }
+  reset();draw();
+})();
+
+/* ===== E1: mô phỏng inbox ===== */
+(()=>{
+  let S;const reset=()=>{S={ib:[],vs:null,log:[['','Inbox và video_summaries đang trống.']]}};
+  const EV={a:{e:'E42',v:1,body:'body A'},b:{e:'E42',v:1,body:'body B'},c:{e:'E43',v:2,body:'body C'}};
+  const IS={RECEIVED:'b',PROCESSED:'ok'};
+  function recv(k){
+    const ev=EV[k],x=S.ib.find(i=>i.e===ev.e);
+    if(!x){S.ib.push({...ev,st:'RECEIVED'});S.log.unshift(['202',`${ev.e} (version ${ev.v}): INSERT inbox, commit, rồi trả 202.`])}
+    else if(x.body===ev.body)S.log.unshift(['202',`${ev.e} đã có với cùng payload: bản sao, trả 202, không thêm dòng.`]);
+    else S.log.unshift(['409',`${ev.e} đã có nhưng payload khác: trả 409, không ghi đè ${x.body}.`]);
+  }
+  function work(crash){
+    const x=S.ib.find(i=>i.st==='RECEIVED');
+    if(!x){S.log.unshift(['','Worker không tìm thấy dòng RECEIVED nào.']);return}
+    const apply=!S.vs||S.vs.v<x.v;
+    if(crash){S.log.unshift(['kill',`BEGIN, khóa ${x.e}, ${apply?`ghi V7 version ${x.v}`:'xét version'}; worker chết trước COMMIT. Rollback: ${x.e} vẫn RECEIVED, video_summaries không đổi.`]);return}
+    if(apply)S.vs={v:x.v,n:(S.vs?S.vs.n:0)+1,e:x.e};
+    x.st='PROCESSED';
+    S.log.unshift(['commit',apply?`${x.e}: V7 lên version ${x.v}, applied_count = ${S.vs.n}, ${x.e} PROCESSED, cùng commit.`:`${x.e}: version ${x.v} không lớn hơn version ${S.vs.v}, không cập nhật; ${x.e} vẫn được ghi PROCESSED.`]);
+  }
+  function draw(){
+    $('#rv-recv').innerHTML=`<button class="btn sm" data-r="a">${icon('send')}E42, version 1</button><button class="btn sm" data-r="c">${icon('send')}E43, version 2</button><button class="btn sm" data-r="b">${icon('file-json')}E42, payload khác</button>`;
+    $('#rv-work').innerHTML=`<button class="btn sm" data-w="0">${icon('play')}Xử lý một dòng</button><button class="btn sm bad" data-w="1">${icon('zap')}Chết trước commit</button><button class="btn sm" data-w="x">${icon('rotate-ccw')}Làm lại</button>`;
+    $$('#rv-recv [data-r]').forEach(b=>b.onclick=()=>{recv(b.dataset.r);draw()});
+    $$('#rv-work [data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(w==='x')reset();else work(w==='1');draw()});
+    $('#rv-ib').innerHTML=`<table class="t c" style="font-size:0.7308rem"><tr><th>source</th><th>event_id</th><th>version</th><th>raw body</th><th>status</th></tr>${S.ib.length?S.ib.map(x=>`<tr><td class="mono">sender-lab</td><td class="mono">${x.e}</td><td>${x.v}</td><td class="mono">${x.body}</td><td><span class="pill ${IS[x.st]}">${x.st}</span></td></tr>`).join(''):'<tr><td colspan="5" class="muted">chưa có dòng nào</td></tr>'}</table>`;
+    $('#rv-vs').innerHTML=`<table class="t c" style="font-size:0.7308rem"><tr><th>video_id</th><th>version</th><th>từ sự kiện</th><th>applied_count</th></tr>${S.vs?`<tr><td class="mono">V7</td><td>${S.vs.v}</td><td class="mono">${S.vs.e}</td><td><b>${S.vs.n}</b></td></tr>`:'<tr><td colspan="4" class="muted">chưa có: GET /videos/V7/summary trả 404</td></tr>'}</table>`;
+    const PC={'202':'ok','409':'no',kill:'no',commit:'b'};
+    $('#rv-log').innerHTML=S.log.slice(0,5).map(([c,t])=>`<li>${c?`<span class="pill ${PC[c]||''}">${c}</span>`:''}<span>${t}</span></li>`).join('');
+  }
+  reset();draw();
+})();
+
+/* ===== E2: transaction của worker ===== */
+new Seq($('#seq-worker'),{
+  actors:[{id:'api',label:'Receiver API',sub:'webhook endpoint',icon:'webhook'},{id:'db',label:'DB receiver',sub:'inbox, V7',icon:'database'},{id:'wk',label:'Worker',sub:'receiver worker',icon:'terminal'}],
+  variants:[
+    {name:'Xử lý bình thường',icon:'circle-check',title:'Nhận và xử lý là hai transaction',intro:'<p>Receiver API chỉ lưu inbox. Worker đọc inbox và cập nhật <code>video_summaries</code> trong transaction riêng.</p>',steps:[
+      {f:'api',t:'db',l:'INSERT inbox E42 RECEIVED, COMMIT',d:''},
+      {f:'api',l:'trả 202',c:'ok',d:'<p>Trả sau commit. Trả trước commit thì receiver có thể mất E42 trong khi sender đã ghi <code>DELIVERED</code>.</p>'},
+      {f:'wk',t:'db',l:'BEGIN; khóa một dòng RECEIVED',d:'<p>Ví dụ <code>SELECT ... FOR UPDATE SKIP LOCKED</code>: hai worker không lấy cùng một dòng.</p>'},
+      {f:'wk',t:'db',l:'UPSERT V7 khi version mới lớn hơn',d:'<p>Một câu lệnh có điều kiện, nguyên tử, để hai sự kiện của cùng video chạy đồng thời không ghi đè sai.</p>'},
+      {f:'wk',t:'db',l:'applied_count + 1 nếu có thay đổi',d:''},
+      {f:'wk',t:'db',l:'UPDATE inbox E42 PROCESSED',d:''},
+      {f:'wk',t:'db',l:'COMMIT',c:'ok',d:'<p>Thay đổi nghiệp vụ và dấu xử lý cùng bền vững.</p>'}]},
+    {name:'Chết trước commit',icon:'power-off',title:'Kill tại after_projection_write_before_commit (ca F7)',intro:'<p>Worker đã ghi <code>video_summaries</code> nhưng chưa commit.</p>',steps:[
+      {f:'wk',t:'db',l:'BEGIN; khóa E42 RECEIVED',d:''},
+      {f:'wk',t:'db',l:'UPSERT V7 version 1',d:''},
+      {f:'wk',l:'kill tại marker',c:'bad',d:''},
+      {f:'db',l:'rollback: V7 không đổi, E42 RECEIVED',c:'ok',d:'<p>Cả bước UPSERT lẫn dấu <code>PROCESSED</code> đều không có. Chưa có cập nhật nghiệp vụ nào đã commit.</p>'},
+      {f:'wk',t:'db',l:'restart: đọc lại E42, xử lý, COMMIT',c:'ok',d:'<p>Kết quả: E42 <code>PROCESSED</code>, <code>applied_count = 1</code>.</p>'}]},
+    {name:'Sự kiện cũ đến sau',icon:'history',title:'E43 (version 2) đến trước E42 (version 1), ca F9',intro:'<p>Retry hoặc replay làm sự kiện cũ đến sau sự kiện mới.</p>',steps:[
+      {f:'wk',t:'db',l:'xử lý E43: V7 version 2, applied 1',c:'ok',d:''},
+      {f:'wk',t:'db',l:'BEGIN; khóa E42',d:''},
+      {f:'wk',t:'db',l:'UPSERT khi version mới lớn hơn: 0 dòng',d:'<p>Version 1 không lớn hơn version 2, nên câu lệnh không đổi dòng nào và <code>applied_count</code> không tăng.</p>'},
+      {f:'wk',t:'db',l:'E42 PROCESSED, COMMIT',c:'ok',d:'<p>Hai inbox <code>PROCESSED</code>; bản hiện tại vẫn version 2, <code>applied_count = 1</code>.</p>'}]}
+  ]
+});
+
+/* ===== R1: bốn trạng thái ===== */
+(()=>{
+  const svg=$('#ss-svg');let cur='DELIVERED';
+  const S={
+    DONE:{x:130,c:COL.p,who:'Sender API',where:'jobs.status',yes:'J42 đã commit, và vì cùng transaction, outbox đã có E42 <code>PENDING</code>.',no:'Receiver đã biết; E42 có thể chưa được gửi lần nào.',ev:'Snapshot <code>jobs</code> và <code>outbox</code> có cùng <code>job_id</code>.'},
+    DELIVERED:{x:375,c:COL.b,who:'Relay',where:'outbox.status',yes:'Receiver trả <code>2xx</code>; theo contract lab, inbox đã commit E42.',no:'<code>video_summaries</code> đã đổi. Worker của receiver có thể đang tắt (F10).',ev:'Lịch sử <code>delivery_attempts</code> có một attempt <code>ACKNOWLEDGED</code>.'},
+    RECEIVED:{x:625,c:COL.o,who:'Receiver API',where:'inbox.status',yes:'Request qua kiểm tra chữ ký, timestamp, schema; dòng inbox đã commit.',no:'Bản tóm tắt hiện tại đã đổi. Sender có thể chưa ghi <code>DELIVERED</code> (F3, F4).',ev:'<code>GET /inbox/E42</code>, snapshot bảng <code>inbox</code>.'},
+    PROCESSED:{x:870,c:COL.g,who:'Receiver worker',where:'inbox.status',yes:'Thay đổi trên <code>video_summaries</code> (nếu version lớn hơn) và dấu xử lý cùng commit.',no:'Ứng dụng khách hàng đã hiển thị; email hoặc lời gọi ra ngoài chỉ xảy ra một lần.',ev:'<code>applied_count</code> và version của V7.'}
+  };
+  function draw(){
+    let s=arrowDefs('ss',{m:COL.mf});
+    s+=`<rect x="10" y="40" width="490" height="330" rx="18" style="fill:${COL.mu};stroke:${COL.p};stroke-width:2;stroke-dasharray:9 6"/>${T(30,72,'DB sender',st(700,'0.7308rem',COL.p))}`;
+    s+=`<rect x="510" y="40" width="480" height="330" rx="18" style="fill:${COL.mu};stroke:${COL.e};stroke-width:2;stroke-dasharray:9 6"/>${T(530,72,'DB receiver',st(700,'0.7308rem',COL.e))}`;
+    Object.entries(S).forEach(([k,v])=>{const on=k===cur;s+=`<g class="hit" data-s="${k}"><rect x="${v.x-110}" y="130" width="220" height="130" rx="16" style="fill:${on?v.c:'#fff'};stroke:${v.c};stroke-width:${on?4:2.5}"/>${T(v.x,190,k,`text-anchor="middle" ${st(800,'0.7692rem',on?'#fff':v.c,MO)}`)}${T(v.x,225,v.where,`text-anchor="middle" ${st(500,'0.5385rem',on?'#fff':COL.mf,MO)}`)}</g>${T(v.x,300,v.who,`text-anchor="middle" ${st(600,'0.5769rem',COL.mf)}`)}`});
+    s+=`<line x1="242" y1="195" x2="263" y2="195" class="edge" marker-end="url(#ss-m)"/><line x1="487" y1="195" x2="513" y2="195" class="edge" style="stroke:${COL.b}" marker-end="url(#ss-m)"/><line x1="737" y1="195" x2="758" y2="195" class="edge" marker-end="url(#ss-m)"/>`;
+    s+=T(500,110,'HTTP 202',`text-anchor="middle" class="halo" ${st(700,'0.5769rem',COL.b)}`);
+    s+=`<rect x="10" y="400" width="980" height="140" rx="16" style="fill:#fff;stroke:${COL.bd};stroke-width:2"/>`+T(30,440,'Thứ tự ghi trong một lần chạy bình thường có thể là:',st(600,'0.6154rem',COL.mf));
+    s+=T(30,480,'DONE, RECEIVED, PROCESSED, DELIVERED',st(700,'0.6923rem',COL.fg,MO));
+    s+=T(30,516,'Relay ghi DELIVERED trong transaction riêng sau khi nhận 202, nên có thể muộn hơn PROCESSED.',st(500,'0.6154rem',COL.mf));
+    svg.innerHTML=s;
+    $$('#ss-svg [data-s]').forEach(g=>g.onclick=()=>{cur=g.dataset.s;draw()});
+    const v=S[cur];
+    $('#ss-cap').innerHTML=`<div class="row"><span class="pill" style="background:${v.c};color:#fff;font-size:0.8462rem">${cur}</span><span class="small muted">ghi bởi ${v.who}</span></div>
+      <div class="note g">${icon('circle-check')}<span><b>Chứng minh:</b> ${v.yes}</span></div>
+      <div class="note r">${icon('circle-x')}<span><b>Không chứng minh:</b> ${v.no}</span></div>
+      <div class="note b" style="margin-top:auto">${icon('clipboard-check')}<span><b>Bằng chứng trong lab:</b> ${v.ev}</span></div>`;
+    flash($('#ss-cap'));
+  }
+  draw();
+})();
+
+/* ===== L1: kiến trúc bài thực hành ===== */
+(()=>{
+  let s=arrowDefs('lb',{m:COL.mf,b:COL.b});
+  s+=`<rect x="10" y="8" width="980" height="62" rx="16" style="fill:${COL.lbg};stroke:${COL.l};stroke-width:2.5"/>${svgIc('flask-conical',30,24,30,COL.l)}${T(74,46,'Harness của nhóm',st(700,'0.8077rem',COL.fg))}${T(330,46,'chờ marker, kill process, snapshot hai DB, so expected',st(500,'0.6154rem',COL.mf))}`;
+  const grp=(x,title,c)=>`<rect x="${x}" y="90" width="470" height="320" rx="18" style="fill:${COL.mu};stroke:${c};stroke-width:2;stroke-dasharray:9 6"/>${T(x+18,116,title,st(700,'0.6538rem',c))}`;
+  s+=grp(10,'Sender',COL.p)+grp(520,'Receiver',COL.e);
+  s+=box(130,180,200,100,'Sender API','server',{sub:'complete J42'})+box(365,180,200,100,'Relay','send',{ic:COL.b,sub:'POST có HMAC'});
+  s+=box(640,180,200,100,'Receiver API','webhook',{ic:COL.e,sub:'202 sau commit'})+box(870,180,200,100,'Worker','terminal',{ic:COL.e,sub:'PROCESSED'});
+  s+=`<line x1="467" y1="180" x2="536" y2="180" class="edge" style="stroke:${COL.b}" marker-end="url(#lb-b)"/>`;
+  const db=(x,title,l1,l2,c)=>`<rect x="${x}" y="280" width="430" height="114" rx="14" style="fill:#fff;stroke:${c};stroke-width:2.5"/>${svgIc('database',x+16,294,26,c)}${T(x+52,314,title,st(700,'0.6923rem',COL.fg))}${T(x+18,346,l1,st(500,'0.5385rem',COL.mf,MO))}${T(x+18,374,l2,st(500,'0.5385rem',COL.mf,MO))}`;
+  s+=db(30,'DB sender','jobs, outbox','delivery_attempts',COL.p)+db(540,'DB receiver','inbox UNIQUE(source, event_id)','video_summaries',COL.e);
+  [130,365,640,870].forEach(x=>{s+=`<line x1="${x}" y1="232" x2="${x}" y2="276" class="edge" marker-end="url(#lb-m)"/>`});
+  s+=`<rect x="10" y="430" width="980" height="215" rx="18" style="fill:${COL.obg};stroke:${COL.o};stroke-width:2;stroke-dasharray:9 6"/>${T(30,462,'Marker và fault',st(700,'0.6538rem',COL.o))}`;
+  [['sender','after_job_update_before_outbox'],['sender','after_sender_commit_before_response'],['relay','after_http_2xx_before_delivery_commit'],['receiver','after_inbox_commit_before_response'],['receiver','503 trước khi lưu inbox (F8)'],['worker','after_projection_write_before_commit']].forEach(([p,m],k)=>{const x=30+(k%2)*485,y=482+Math.floor(k/2)*52;s+=`${svgIc('zap',x,y,22,COL.o)}${T(x+30,y+17,p,st(700,'0.5385rem',COL.mf))}${T(x+112,y+17,m,st(600,'0.5385rem',COL.fg,MO))}`});
+  $('#lab-svg').innerHTML=s;
+})();
+
+/* ===== L4: harness ===== */
+new Seq($('#seq-harness'),{
+  actors:[{id:'hn',label:'Harness',sub:'script của nhóm',icon:'flask-conical'},{id:'rl',label:'Relay',sub:'process thật',icon:'send'},{id:'db',label:'DB sender',sub:'outbox, attempts',icon:'database'},{id:'rc',label:'Receiver',sub:'API, inbox',icon:'webhook'}],
+  variants:[
+    {name:'Kill tại marker',icon:'zap',title:'Marker dừng process, harness kill',intro:'<p>Marker là điểm trong mã relay: khi bật, relay in một dòng nhận diện rồi dừng tại đó cho tới khi harness cho chạy tiếp hoặc kill.</p>',steps:[
+      {f:'hn',t:'rl',l:'start relay, MARKER=after_http_2xx...',d:'<p>Bật marker qua biến môi trường hoặc tham số; không sửa mã cho từng ca.</p>'},
+      {f:'rl',t:'db',l:'commit A1 STARTED',d:''},
+      {f:'rl',t:'rc',l:'POST E42, A1',d:''},
+      {f:'rc',t:'rl',l:'202',c:'ok',d:''},
+      {f:'rl',t:'hn',l:'in MARKER after_http_2xx..., dừng',c:'front',d:'<p>Relay đứng yên đúng giữa nhận <code>2xx</code> và transaction ghi kết quả.</p>'},
+      {f:'hn',t:'rl',l:'kill -9 PID',c:'bad',d:'<p>Process chết thật: không chạy <code>finally</code>, không đóng kết nối có thứ tự.</p>'},
+      {f:'hn',t:'db',l:'snapshot: E42 PENDING, A1 STARTED',d:'<p>Đồng thời snapshot DB receiver: inbox đã có E42.</p>'},
+      {f:'hn',t:'rl',l:'start relay, không marker',d:''},
+      {f:'rl',t:'db',l:'A1 UNKNOWN; A2 ACKNOWLEDGED; DELIVERED',c:'ok',d:''},
+      {f:'hn',l:'snapshot hai DB, so expected',c:'ok',d:'<p>Một inbox, <code>applied_count = 1</code>, hai attempt cùng E42 khác <code>attempt_id</code>.</p>'}]},
+    {name:'Ném exception',icon:'triangle-alert',title:'Exception không giống process chết',intro:'<p>Cách thay thế hay gặp: tại marker thì <code>throw</code>.</p>',steps:[
+      {f:'rl',t:'rc',l:'POST E42, A1',d:''},
+      {f:'rc',t:'rl',l:'202',c:'ok',d:''},
+      {f:'rl',l:'throw tại marker',c:'deny',d:''},
+      {f:'rl',t:'db',l:'catch: ghi lỗi, đổi trạng thái',c:'bad',d:'<p>Handler lỗi, <code>finally</code> và retry trong RAM vẫn chạy. Trạng thái DB khác hẳn trường hợp process chết thật, nên ca kiểm tra không còn kiểm phục hồi sau restart.</p>'}]},
+    {name:'Sleep ngẫu nhiên',icon:'timer',title:'Kill sau một khoảng thời gian đoán trước',intro:'<p>Harness chờ 1,5 giây (giả định) rồi kill, hy vọng relay đang ở đúng điểm.</p>',steps:[
+      {f:'hn',t:'rl',l:'start relay',d:''},
+      {f:'hn',l:'sleep 1,5 giây',c:'deny',d:''},
+      {f:'hn',t:'rl',l:'kill -9 PID',c:'bad',d:'<p>Lần chạy này relay có thể chưa gửi, lần sau có thể đã ghi <code>DELIVERED</code>. Kết quả đổi theo tải máy, không tái hiện được.</p>'}]}
+  ]
+});
+
+/* ===== L5: oracle ===== */
+// Mô hình dữ liệu hai DB; J42, J43, E42, E43, A1... và thời điểm t là dữ liệu giả định của bài.
+const W0=()=>({jobs:{J42:'READY',J43:'READY'},ver:{J42:1,J43:2,E42:1,E43:2},ob:[],at:[],ib:[],vs:null,cli:null,rx:[],k:0,wk:1});
+const X9={
+  complete:(s,j,e)=>{s.jobs[j]='DONE';if(!s.ob.find(o=>o.e===e))s.ob.push({e,j,st:'PENDING',r:1})},
+  start:(s,e,t='')=>{const o=s.ob.find(x=>x.e===e);const n=s.at.filter(a=>a.e===e&&a.r===o.r).length+1;s.at.push({a:'A'+(++s.k),e,r:o.r,n,out:'STARTED',code:'',t})},
+  fin:(s,out,code)=>{const a=[...s.at].reverse().find(x=>x.out==='STARTED');a.out=out;a.code=code},
+  recover:s=>{s.at.forEach(a=>{if(a.out==='STARTED')a.out='UNKNOWN'})},
+  ob:(s,e,stt)=>{s.ob.find(x=>x.e===e).st=stt},
+  inb:(s,e)=>{if(!s.ib.find(x=>x.e===e))s.ib.push({e,st:'RECEIVED'})},
+  proc:(s,e)=>{const x=s.ib.find(i=>i.e===e);if(x.st==='PROCESSED')return;const v=s.ver[e];if(!s.vs||s.vs.v<v)s.vs={v,n:(s.vs?s.vs.n:0)+1};x.st='PROCESSED'}
+};
+const OBC={PENDING:COL.b,DELIVERED:COL.g,DEAD:COL.r,READY:COL.mf,DONE:COL.g,RECEIVED:COL.b,PROCESSED:COL.g};
+const ATC={STARTED:COL.b,ACKNOWLEDGED:COL.g,RETRYABLE:COL.o,REJECTED:COL.r,UNKNOWN:COL.r};
+function miniWorld(s){
+  const r=(l,v,c)=>`<div class="r"><span>${l}</span><b style="color:${c||COL.fg}">${v}</b></div>`;
+  const jobs=Object.entries(s.jobs).map(([j,st])=>r(`${j} (version ${s.ver[j]})`,st,OBC[st])).join('');
+  const ob=s.ob.length?s.ob.map(o=>r(`${o.e} ${o.j} vòng ${o.r}`,o.st,OBC[o.st])).join(''):r('outbox','trống');
+  const cli=s.cli?r('client nhận',s.cli,s.cli.startsWith('200')?COL.g:COL.r):'';
+  const at=s.at.length?s.at.map(a=>r(`${a.a} ${a.e} v${a.r} lần ${a.n}${a.t!==''?' t='+a.t:''}`,`${a.out}${a.code?' '+a.code:''}`,ATC[a.out])).join(''):r('chưa có lần gửi','');
+  const ib=s.ib.length?s.ib.map(x=>r(`${x.e} (version ${s.ver[x.e]})`,x.st,OBC[x.st])).join(''):r('inbox','trống');
+  const vs=s.vs?r('V7',`version ${s.vs.v}, applied ${s.vs.n}`,COL.g):r('V7','chưa có, GET trả 404',COL.mf);
+  const rx=s.rx.length?`<div class="sep">Phản hồi của receiver</div>`+s.rx.map(([l,c])=>r(l,c,c==='202'?COL.g:COL.r)).join(''):'';
+  return `<div class="mini"><div class="db"><h4>${icon('database')}DB sender</h4>${cli}<div class="sep">jobs</div>${jobs}<div class="sep">outbox</div>${ob}</div><div class="db"><h4>${icon('history')}delivery_attempts</h4>${at}</div><div class="db"><h4>${icon('database')}DB receiver</h4><div class="sep">inbox</div>${ib}<div class="sep">video_summaries</div>${vs}${rx}</div></div>`;
+}
+const stateAt=(steps,i)=>{const s=W0();steps.slice(0,i).forEach(f=>f(s));return s};
+const finalOf=steps=>stateAt(steps,steps.length);
+const C42=s=>{X9.complete(s,'J42','E42');s.cli='200 J42, E42'};
+const OK=(e,t)=>[s=>X9.start(s,e,t),s=>X9.inb(s,e),s=>{X9.fin(s,'ACKNOWLEDGED','202');X9.ob(s,e,'DELIVERED')}];
+const P=e=>s=>X9.proc(s,e);
+const SCN={
+  H0:[C42,...OK('E42'),P('E42')],
+  F1:[s=>{s.cli='không có: sender bị kill'},C42,...OK('E42'),P('E42')],
+  F2:[s=>{X9.complete(s,'J42','E42');s.cli='không có: sender bị kill'},s=>{X9.complete(s,'J42','E42');s.cli='200 J42, E42 (event cũ)'},...OK('E42'),P('E42')],
+  F3:[C42,s=>X9.start(s,'E42'),s=>X9.inb(s,'E42'),P('E42'),s=>X9.recover(s),s=>{X9.start(s,'E42');s.rx.push(['A2: E42 đã có','202'])},s=>{X9.fin(s,'ACKNOWLEDGED','202');X9.ob(s,'E42','DELIVERED')}],
+  F4:[C42,s=>X9.start(s,'E42','0 s'),s=>X9.inb(s,'E42'),s=>X9.fin(s,'RETRYABLE','mất kết nối'),s=>{X9.start(s,'E42','1 s');s.rx.push(['A2: E42 đã có','202'])},s=>{X9.fin(s,'ACKNOWLEDGED','202');X9.ob(s,'E42','DELIVERED')},P('E42')],
+  F5:[s=>{s.rx=[['E42 payload bị sửa','401'],['E42 chữ ký sai','401'],['E42 timestamp cũ hơn 300 s','401'],['E42 timestamp tương lai hơn 300 s','401']]}],
+  F6:[s=>{X9.inb(s,'E42');for(let i=1;i<=5;i++)s.rx.push([`E42 bản sao ${i}`,'202'])},P('E42'),s=>s.rx.push(['E42, body khác','409'])],
+  F7:[C42,...OK('E42'),s=>{s.wk=0},P('E42')],
+  F8:[C42,...[['0 s'],['1 s'],['4 s'],['13 s']].map(([t])=>s=>{X9.start(s,'E42',t);X9.fin(s,'RETRYABLE','503')}),s=>X9.ob(s,'E42','DEAD'),s=>{const o=s.ob[0];o.r=2;o.st='PENDING'},...OK('E42','replay'),P('E42')],
+  F9:[s=>{X9.complete(s,'J43','E43');X9.complete(s,'J42','E42')},...OK('E43'),P('E43'),...OK('E42'),P('E42')],
+  F10:[C42,...OK('E42'),P('E42')]
+};
+(()=>{
+  const O=[
+    {id:'H0',f:'Hoàn tất J42, không fault',k:'Tự động',o:'Job <code>DONE</code>, một outbox <code>DELIVERED</code>, một inbox <code>PROCESSED</code>, V7 version 1, <code>applied_count = 1</code>.',snaps:[['cuối cùng',finalOf(SCN.H0)]]},
+    {id:'F1',f:'Kill sender trước khi INSERT outbox',k:'Kill thật',o:'Marker <code>after_job_update_before_outbox</code>, transaction chưa commit. Sau restart J42 vẫn <code>READY</code>, không có outbox. Gọi complete lại: cuối cùng đạt H0.',snaps:[['sau khi kill',stateAt(SCN.F1,1)],['cuối cùng',finalOf(SCN.F1)]]},
+    {id:'F2',f:'Kill sender sau commit, trước response',k:'Kill thật',o:'Tắt relay, hoàn tất J42; marker <code>after_sender_commit_before_response</code>. DB có <code>DONE</code> và outbox <code>PENDING</code> dù client không nhận response. Bật relay: đạt H0; gọi complete lại không tạo event mới.',snaps:[['sau khi kill',stateAt(SCN.F2,1)],['cuối cùng',finalOf(SCN.F2)]]},
+    {id:'F3',f:'Kill relay sau 2xx, trước DELIVERED',k:'Kill thật',o:'Marker <code>after_http_2xx_before_delivery_commit</code>. Receiver đã có inbox, sender chưa <code>DELIVERED</code>. Restart relay: gửi lại cùng event, attempt ID mới; một inbox, <code>applied_count = 1</code>.',snaps:[['sau khi kill',stateAt(SCN.F3,4)],['cuối cùng',finalOf(SCN.F3)]]},
+    {id:'F4',f:'Receiver đóng kết nối sau commit inbox',k:'Tự động',o:'Marker <code>after_inbox_commit_before_response</code>, bật một lần. Sender thấy lỗi hoặc timeout và retry. Receiver vẫn một inbox; sau khi worker chạy, <code>applied_count = 1</code>.',snaps:[['sau lần gửi 1',stateAt(SCN.F4,4)],['cuối cùng',finalOf(SCN.F4)]]},
+    {id:'F5',f:'Payload sửa, chữ ký sai, timestamp lệch',k:'Tự động',o:'Mỗi request trả <code>401</code>; không có inbox, không thay đổi nghiệp vụ. Timestamp lệch quá 300 giây kiểm ở cả hai phía: quá cũ và quá xa trong tương lai.',snaps:[['cuối cùng',finalOf(SCN.F5)]]},
+    {id:'F6',f:'5 bản sao đồng thời; cùng ID khác body',k:'Tự động',o:'Cả 5 nhận <code>202</code>, một inbox, cuối cùng <code>applied_count = 1</code>. Cùng ID nhưng body khác, chữ ký hợp lệ: <code>409</code>, dữ liệu cũ không đổi.',snaps:[['cuối cùng',finalOf(SCN.F6)]]},
+    {id:'F7',f:'Kill worker trước commit',k:'Kill thật',o:'Marker <code>after_projection_write_before_commit</code>. Sau kill: inbox <code>RECEIVED</code>, chưa có cập nhật nghiệp vụ đã commit. Restart: <code>PROCESSED</code>, <code>applied_count = 1</code>.',snaps:[['sau khi kill',stateAt(SCN.F7,5)],['cuối cùng',finalOf(SCN.F7)]]},
+    {id:'F8',f:'503 cả 4 lần, rồi replay',k:'Tự động',o:'4 attempt lỗi, event <code>DEAD</code>, inbox rỗng. Khoảng chờ kiểm qua timestamp attempt, sai số đo do nhóm công bố. Gỡ fault, replay giữ ID và body, thêm vòng và attempt mới; cuối cùng <code>DELIVERED</code>, <code>PROCESSED</code>, <code>applied_count = 1</code>.',snaps:[['trước replay',stateAt(SCN.F8,6)],['cuối cùng',finalOf(SCN.F8)]]},
+    {id:'F9',f:'E43 (version 2) trước E42 (version 1)',k:'Tự động',o:'Chờ worker xử lý từng event. Cả hai inbox <code>PROCESSED</code>; bản hiện tại vẫn version 2, <code>applied_count = 1</code>.',snaps:[['cuối cùng',finalOf(SCN.F9)]]},
+    {id:'F10',f:'Worker tắt, hoàn tất J42',k:'Tự động',o:'Sender <code>DELIVERED</code>, inbox <code>RECEIVED</code>, API bản tóm tắt trả <code>404</code>. Bật worker: inbox <code>PROCESSED</code>, bản tóm tắt xuất hiện.',snaps:[['worker đang tắt',stateAt(SCN.F10,4)],['cuối cùng',finalOf(SCN.F10)]]}
+  ];
+  let cur=0;
+  function draw(){
+    $('#orc-list').innerHTML=O.map((x,i)=>`<button class="btn ${i===cur?'on':''}" data-i="${i}" style="justify-content:flex-start;font-weight:500"><span class="pill ${x.k==='Kill thật'?'g':'ok'}" style="min-width:56px;justify-content:center">${x.id}</span><span>${x.f}</span></button>`).join('');
+    $$('#orc-list [data-i]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
+    const x=O[cur];
+    $('#orc-panel').innerHTML=`<div class="row"><h3 style="margin:0">${x.id}: ${x.f}</h3><span class="pill ${x.k==='Kill thật'?'g':'ok'}" style="margin-left:auto">${x.k}</span></div><div class="small"><b>Kết quả bắt buộc:</b> ${x.o}</div>${x.snaps.map(([l,s])=>`<div class="tiny muted" style="font-weight:700">SNAPSHOT ${l.toUpperCase()}</div>${miniWorld(s)}`).join('')}<div class="note b" style="margin-top:auto">${icon('clipboard-check')}<span>Bằng chứng mỗi ca: snapshot DB sender và DB receiver, response phía client, lịch sử attempts, marker và lệnh kill/start. Nối dữ liệu hai bên bằng <code>event_id</code>; log báo thành công không thay snapshot.</span></div>`;
+    flash($('#orc-panel'));
+  }
+  draw();
+})();
+
+/* ===== Câu hỏi kết thúc ===== */
+(()=>{
+  const Q=[
+    ['Relay gửi xong rồi chết trước khi đánh dấu DELIVERED. Dữ liệu nào giúp gửi tiếp, dữ liệu nào giúp receiver không áp dụng lặp?','Phía sender: outbox E42 vẫn PENDING kèm raw body, attempt STARTED được đóng thành UNKNOWN khi restart, rồi relay gửi lại cùng event_id. Phía receiver: UNIQUE(source, event_id) trên inbox làm bản sao chỉ nhận 202, dấu PROCESSED chặn worker áp dụng lần hai.'],
+    ['Receiver trả 202 khi inbox đã commit nhưng worker đang tắt. Sender được phép kết luận điều gì?','Chỉ kết luận receiver đã lưu E42 bền vững, nên ghi DELIVERED. Không kết luận video_summaries đã đổi; trạng thái đó xem ở GET /inbox/E42 hoặc API bản tóm tắt (F10).'],
+    ['Payload không đổi nhưng timestamp cũ quá 300 giây. Replay hợp lệ phải thay những gì và giữ những gì?','Giữ event_id và raw body. Thay timestamp, chữ ký tính trên timestamp mới, attempt_id; replay thêm một vòng mới. Timestamp nằm trong dữ liệu được ký nên không sửa riêng được.'],
+    ['Worker cập nhật DB rồi chết trước commit. Dấu xử lý và dữ liệu nghiệp vụ ở trạng thái nào sau restart?','Cả thay đổi video_summaries và dấu PROCESSED bị rollback. Inbox vẫn RECEIVED, V7 giữ giá trị cũ; worker đọc lại dòng đó và áp dụng một lần (F7).'],
+    ['HMAC hợp lệ có ngăn một request bị gửi lại ngay trong cửa sổ 300 giây không?','Không. HMAC chứng minh request do bên giữ secret tạo và chưa bị sửa; bản sao nguyên vẹn trong cửa sổ vẫn hợp lệ. Inbox chặn áp dụng lặp theo event_id.'],
+    ['Nếu thay cập nhật DB bằng gửi email, inbox có bảo đảm email chỉ gửi một lần không?','Không. Inbox và dấu PROCESSED chỉ bảo vệ thay đổi trong DB receiver cùng transaction. Worker gửi email rồi chết trước commit thì lần sau gửi lại; cần idempotency key phía nhà cung cấp email hoặc cơ chế đối soát.']
+  ];
+  $('#ex-q').innerHTML=Q.map(([q,a],i)=>`<div class="card col" style="padding:10px 16px;gap:6px;flex:none"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="font-weight:600;font-size:0.7692rem;flex:1">${i+1}. ${q}</div><button class="btn sm" data-ex="${i}">${icon('lightbulb')}Gợi ý</button></div><div class="small muted" id="ex-a${i}" hidden>${a}</div></div>`).join('');
+  $$('[data-ex]').forEach(b=>b.onclick=()=>{const el=$('#ex-a'+b.dataset.ex),open=el.hidden;$$('[id^=ex-a]').forEach(x=>x.hidden=true);el.hidden=!open;if(open)flash(el)});
+})();
+
+/* ===== Thuật ngữ: slide thuật ngữ đầu mỗi phần và gạch chân lần xuất hiện đầu tiên trên mỗi slide ===== */
+// Mỗi mục: k khóa, p phần có slide thuật ngữ, t tên hiển thị, a các cách viết xuất hiện trong bài, w là gì, y vì sao cần, e ví dụ trong bài.
+// Cách viết chỉ gồm chữ số (mã HTTP) chỉ được gạch chân khi nằm trong <code>, để "400 giây" không bị hiểu là mã 400.
+const GL=[
+  {k:'sender',p:'A',t:'Sender',a:['sender','Sender'],w:'Hệ thống phát sự kiện. Trong bài là dịch vụ tóm tắt video của Block 8, giữ bảng <code>jobs</code> trong DB của nó.',y:'Đặt tên riêng cho bên gửi để nói rõ bên nào ghi dữ liệu gì và bên nào chịu trách nhiệm gửi lại khi lỗi.',e:'Sender API nhận lệnh hoàn tất J42; relay của sender gửi sự kiện đi.'},
+  {k:'receiver',p:'A',t:'Receiver',a:['receiver','Receiver'],w:'Hệ thống nhận sự kiện. Trong bài là dịch vụ giữ danh sách video đã có bản tóm tắt cho ứng dụng khách hàng, có DB riêng.',y:'Receiver không đọc được DB của sender, nên chỉ biết J42 đã xong khi sender báo.',e:'Receiver API nhận request; receiver worker cập nhật bảng <code>video_summaries</code>.'},
+  {k:'event',p:'A',t:'Sự kiện (event)',a:['sự kiện','Sự kiện','event'],w:'Bản tin báo một việc đã xảy ra, gồm mã <code>event_id</code>, loại sự kiện, thời điểm và dữ liệu.',y:'Hệ thống khác biết có thay đổi mà không phải truy cập DB của bên gửi.',e:'E42 có loại <code>summary.completed</code>: job J42 của video V7 đã có bản tóm tắt version 1.'},
+  {k:'summary.completed',p:'A',a:['summary.completed'],w:'Tên loại sự kiện trong bài: một job tóm tắt đã hoàn tất.',y:'Receiver dựa vào trường <code>type</code> để biết cách đọc payload; loại không đúng bị từ chối khi kiểm schema.'},
+  {k:'job',p:'A',t:'Job',a:['job','Job'],w:'Một yêu cầu tóm tắt video, lưu thành một dòng trong bảng <code>jobs</code> của sender, như ở Block 8.',y:'Trạng thái job là dữ liệu nghiệp vụ mà sender cần báo cho receiver.',e:'J42 tóm tắt video V7, version 1; J43 tóm tắt lại V7, version 2.'},
+  {k:'READY',p:'A',w:'Trạng thái job ở sender: bản tóm tắt đã có trong fixture nhưng job chưa được đánh dấu hoàn tất.',y:'Là điểm xuất phát của mỗi ca kiểm chứng. Ca F1 kiểm rằng crash trước commit để job vẫn ở READY.'},
+  {k:'DONE',p:'A',w:'Trạng thái job ở sender: job đã hoàn tất.',y:'Đổi READY thành DONE là thay đổi nghiệp vụ cần báo. Khi dùng outbox, mỗi job DONE luôn đi kèm một sự kiện đã commit.'},
+  {k:'transaction',p:'A',t:'Transaction',a:['transaction','Transaction','local transaction'],w:'Nhóm thao tác DB được áp dụng cùng nhau: hoặc tất cả có hiệu lực (commit), hoặc không thao tác nào có hiệu lực (rollback).',y:'Tránh trạng thái nửa vời khi process chết giữa chừng. Một transaction chỉ bao được một DB; không bao được lời gọi HTTP hay DB của hệ thống khác.',e:'Đổi J42 sang DONE và INSERT outbox E42 nằm trong cùng một transaction.'},
+  {k:'commit',p:'A',t:'Commit',a:['commit','Commit','COMMIT'],w:'Lệnh kết thúc transaction và lưu bền vững mọi thay đổi trong đó.',y:'Trước commit, thay đổi chưa chắc tồn tại. Mọi xác nhận gửi ra ngoài, như <code>200</code> hay <code>202</code>, phải đặt sau commit.'},
+  {k:'rollback',p:'A',t:'Rollback',a:['rollback','Rollback','ROLLBACK'],w:'Hủy transaction: DB trở về trạng thái trước khi transaction bắt đầu. Xảy ra khi gọi ROLLBACK, khi lỗi, hoặc khi process chết trước commit.',y:'Crash trước commit không để lại dữ liệu dở. Rollback không thu hồi được HTTP request đã gửi ra ngoài.'},
+  {k:'dual-write',p:'A',t:'Dual-write',a:['dual-write','Dual-write'],w:'Ghi một thay đổi vào hai nơi, ví dụ DB và một hệ thống khác qua HTTP, bằng hai thao tác riêng, không có transaction chung.',y:'Process chết giữa hai thao tác làm hai nơi lệch nhau: DB đã đổi mà không có sự kiện, hoặc có sự kiện cho dữ liệu đã rollback. Block 9 xử lý lỗi này.'},
+  {k:'fixture',p:'A',t:'Fixture',a:['fixture','Fixture'],w:'Dữ liệu mẫu cố định, nạp lại trước mỗi lần chạy.',y:'Mỗi ca kiểm chứng bắt đầu từ cùng một trạng thái nên kết quả so sánh được; lab không phải gọi LLM để có bản tóm tắt.',e:'J42 (V7, version 1) và J43 (V7, version 2) với nội dung tóm tắt giả định.'},
+  {k:'version',p:'A',t:'Version',a:['version','Version'],w:'Số thứ tự bản tóm tắt của một video; yêu cầu tóm tắt sau có version lớn hơn.',y:'Sự kiện có thể đến sai thứ tự do retry hoặc replay. So version cho biết bản nào mới hơn, để bản cũ không ghi đè bản mới.'},
+  {k:'exactly-once',p:'A',t:'Exactly-once',a:['exactly-once'],w:'Cam kết mỗi thông điệp được xử lý đúng một lần.',y:'Bài không có cam kết này từ đầu đến cuối: sender có thể gửi một sự kiện nhiều lần; receiver chỉ bảo đảm thay đổi trong DB của nó được áp dụng một lần.'},
+  {k:'idempotency',p:'A',t:'Idempotency',a:['idempotency','idempotent'],w:'Tính chất của một thao tác: thực hiện nhiều lần cho cùng kết quả như thực hiện một lần.',y:'Khi không tránh được bản sao, bên nhận phải xử lý lặp mà không đổi kết quả. Với dịch vụ ngoài như LLM hay email, tính chất này phải do nhà cung cấp hỗ trợ.'},
+  {k:'LLM',p:'A',w:'Mô hình ngôn ngữ lớn. Ở Block 8, worker gọi LLM để tóm tắt video; mỗi lời gọi tính tiền theo token.',y:'Lời gọi LLM nằm ngoài DB nên transaction không hủy được nó; gọi lặp là tốn tiền thật. Lab Block 9 không gọi LLM.'},
+  {k:'broker',p:'A',t:'Broker',a:['broker'],w:'Hệ thống trung gian nhận, lưu và giao message, ví dụ RabbitMQ ở Block 8.',y:'Nhắc lại để nối với Block 8: outbox cũng dùng được khi đích gửi là broker thay vì HTTP.'},
+  {k:'publisher confirm',p:'A',t:'Publisher confirm',a:['publisher confirm'],w:'Tín hiệu broker gửi về bên publish để báo đã lưu message.',y:'Chỉ sau tín hiệu này mới chắc message không mất; relay gửi tới broker phải chờ nó rồi mới đánh dấu đã gửi.'},
+
+  {k:'outbox',p:'B',t:'Outbox',a:['outbox','Outbox','transactional outbox','Transactional outbox'],w:'Bảng trong DB của sender lưu các sự kiện cần gửi. Mỗi dòng có <code>event_id</code>, raw body và trạng thái gửi.',y:'INSERT outbox nằm trong cùng transaction với thay đổi job: commit thì có cả hai, rollback thì không có cả hai. Nhờ vậy job DONE luôn có sự kiện chờ gửi, kể cả khi process chết ngay sau commit.'},
+  {k:'relay',p:'B',t:'Relay',a:['relay','Relay'],w:'Process riêng của sender: đọc dòng outbox chưa gửi, gửi HTTP tới receiver, ghi lại kết quả.',y:'Tách việc gửi khỏi transaction của API. Relay chết thì khởi động lại và đọc outbox để gửi tiếp, vì dữ liệu cần gửi đã nằm trong DB.'},
+  {k:'PENDING',p:'B',w:'Trạng thái outbox: sự kiện chưa được receiver xác nhận.',y:'Relay chỉ chọn các dòng PENDING đã đến hạn để gửi.'},
+  {k:'DELIVERED',p:'B',w:'Trạng thái outbox: receiver đã trả mã <code>2xx</code>; theo contract lab, nghĩa là receiver đã lưu sự kiện vào inbox.',y:'Báo relay dừng gửi lại. DELIVERED không có nghĩa receiver đã cập nhật bản tóm tắt.'},
+  {k:'DEAD',p:'B',w:'Trạng thái outbox: đã hết lượt gửi tự động, hoặc gặp lỗi mà gửi lại không sửa được. Dòng outbox và lịch sử gửi vẫn được giữ.',y:'Dừng gửi vô ích vào receiver đang lỗi, chờ người vận hành sửa nguyên nhân rồi replay.'},
+  {k:'raw body',p:'B',t:'Raw body',a:['raw body','Raw body','raw_body'],w:'Chuỗi byte chính xác của phần thân HTTP request, trước khi parse JSON.',y:'Chữ ký HMAC tính trên đúng các byte này. Outbox lưu raw body một lần để mọi lần gửi lại giống hệt nhau từng byte.'},
+  {k:'lock',p:'B',t:'Khóa dòng',a:['khóa dòng','khóa J42','khóa E42','khóa một dòng','FOR UPDATE'],w:'Lệnh <code>SELECT ... FOR UPDATE</code> giữ khóa trên dòng đến hết transaction; transaction khác muốn sửa dòng đó phải chờ.',y:'Hai request hoàn tất J42 chạy đồng thời không cùng đổi J42 và tạo hai sự kiện; hai worker không cùng xử lý một dòng inbox.'},
+  {k:'attempt',p:'B',t:'Attempt (lần gửi)',a:['attempt','delivery_attempts','lần gửi','Lần gửi'],w:'Một lần relay gửi HTTP cho một sự kiện, ghi thành một dòng trong bảng <code>delivery_attempts</code>: <code>attempt_id</code>, thời điểm, HTTP status và outcome.',y:'Bảng này cho biết đã gửi mấy lần, khi nào, kết quả ra sao. Số lượt được đếm trong DB nên không về 0 khi relay restart.'},
+  {k:'outcome',p:'B',t:'Outcome',a:['outcome'],w:'Kết quả của một attempt: STARTED, ACKNOWLEDGED, RETRYABLE, REJECTED hoặc UNKNOWN.',y:'Quyết định bước tiếp theo của relay: dừng, gửi lại theo lịch, hay chuyển DEAD.'},
+  {k:'STARTED',p:'B',w:'Outcome của attempt đã ghi vào DB trước khi gửi HTTP, chưa có kết quả.',y:'Nếu relay chết khi đang gửi, dòng STARTED còn lại cho biết lần gửi nào dang dở.'},
+  {k:'ACKNOWLEDGED',p:'B',w:'Outcome khi receiver trả <code>2xx</code>.',y:'Ghi cùng transaction với việc chuyển outbox sang DELIVERED, để hai thông tin không lệch nhau.'},
+  {k:'RETRYABLE',p:'B',w:'Outcome khi gặp lỗi có thể tự hết: timeout, lỗi kết nối, <code>429</code>, <code>5xx</code>.',y:'Relay gửi lại theo lịch backoff cho đến khi hết lượt.'},
+  {k:'REJECTED',p:'B',w:'Outcome khi receiver trả <code>3xx</code> hoặc <code>4xx</code> khác <code>429</code>.',y:'Gửi lại y nguyên vẫn bị từ chối, nên chuyển DEAD ngay để người vận hành sửa.'},
+  {k:'UNKNOWN',p:'B',w:'Outcome relay ghi khi khởi động lại và gặp attempt còn STARTED: không biết receiver đã nhận hay chưa.',y:'Đóng lần gửi dang dở và tính là một lượt, để outbox được lên lịch gửi tiếp thay vì kẹt.'},
+  {k:'next_attempt_at',p:'B',w:'Cột trong outbox: thời điểm sớm nhất được gửi lần tiếp theo.',y:'Lịch chờ nằm trong DB nên relay restart vẫn giữ đúng lịch, không gửi dồn ngay khi chạy lại.'},
+  {k:'lease',p:'B',t:'Lease',a:['lease'],w:'Cơ chế cho một relay giữ quyền gửi một dòng outbox trong một thời hạn, dùng khi chạy nhiều relay.',y:'Tránh hai relay cùng gửi một dòng. Lab chạy một relay nên không cần.'},
+  {k:'kill',p:'B',t:'Kill',a:['kill -9','kill','Kill'],w:'Dừng process ngay bằng tín hiệu của hệ điều hành; <code>kill -9</code> (SIGKILL) không cho process chạy thêm lệnh nào.',y:'Giống crash thật: không chạy <code>catch</code>, <code>finally</code> hay lệnh dọn dẹp. Đây là cách kiểm khả năng phục hồi đúng nghĩa.'},
+  {k:'restart',p:'B',t:'Restart',a:['restart','Restart'],w:'Khởi động lại process sau khi nó dừng.',y:'Mã phục hồi chạy lúc restart: relay đóng attempt dang dở, worker đọc lại dòng RECEIVED.'},
+
+  {k:'webhook',p:'C',t:'Webhook',a:['webhook','Webhook'],w:'HTTP request do hệ thống phát sự kiện chủ động gửi tới một URL bên nhận đã thỏa thuận trước.',y:'Receiver nhận sự kiện ngay khi có, không phải liên tục hỏi sender có gì mới.',e:'Relay gửi <code>POST /webhooks/summaries</code> tới receiver.'},
+  {k:'endpoint',p:'C',t:'Endpoint',a:['endpoint','Endpoint'],w:'Một URL cụ thể nhận request. Trong lab là <code>POST /webhooks/summaries</code> của receiver.',y:'Endpoint cố định trong cấu hình, không nhận từ người dùng, để sender không bị dẫn tới địa chỉ lạ.'},
+  {k:'payload',p:'C',t:'Payload',a:['payload','Payload'],w:'Phần dữ liệu của sự kiện, đặt trong body request dưới dạng JSON.',y:'Receiver đọc payload để biết video nào, version nào, nội dung gì.'},
+  {k:'header',p:'C',t:'Header',a:['header','Header'],w:'Các cặp tên và giá trị đi kèm HTTP request, tách khỏi body.',y:'Timestamp, chữ ký và attempt ID nằm ở header để receiver kiểm trước khi đọc body.'},
+  {k:'schema',p:'C',t:'Schema',a:['schema','Schema'],w:'Mô tả cấu trúc dữ liệu. Với JSON: trường nào bắt buộc, kiểu gì. Với DB: có những bảng, cột nào.',y:'Kiểm schema chặn payload sai cấu trúc trước khi lưu, để inbox không chứa dữ liệu hỏng.'},
+  {k:'event_id',p:'C',w:'Mã định danh sự kiện, sinh khi INSERT outbox, không đổi qua mọi lần gửi, retry và replay.',y:'Receiver dựa vào <code>event_id</code> để nhận ra bản sao của cùng một sự kiện.'},
+  {k:'attempt_id',p:'C',a:['attempt_id','attempt ID'],w:'Mã của một lần gửi, đổi mỗi lần, gửi trong header <code>X-Delivery-Attempt</code>.',y:'Dùng để đối chiếu log hai bên. Không dùng để chống lặp, vì bản sao của cùng sự kiện mang attempt_id khác.'},
+  {k:'timeout',p:'C',t:'Timeout',a:['timeout','Timeout'],w:'Giới hạn thời gian chờ phản hồi; lab dùng 2 giây.',y:'Relay không chờ vô hạn. Hết giờ chỉ có nghĩa là chưa biết kết quả: receiver có thể đã lưu sự kiện nhưng phản hồi tới chậm.'},
+  {k:'retry',p:'C',t:'Retry',a:['retry','Retry'],w:'Gửi lại sau một lỗi tạm thời.',y:'Lỗi mạng hoặc receiver quá tải thường tự hết sau một lúc; retry giúp sự kiện vẫn tới mà không cần người can thiệp.'},
+  {k:'backoff',p:'C',t:'Backoff',a:['backoff'],w:'Khoảng chờ tăng dần giữa các lần retry. Lab chờ 1, 3, 9 giây trước lần gửi thứ 2, 3, 4.',y:'Không dồn request vào receiver đang lỗi, cho receiver thời gian hồi phục.'},
+  {k:'round',p:'C',t:'Vòng gửi',a:['vòng','Vòng'],w:'Nhóm tối đa 4 lần gửi của một sự kiện. Vòng đầu bắt đầu khi tạo sự kiện; mỗi lần replay mở một vòng mới.',y:'Giới hạn số lần gửi tự động, đồng thời giữ lịch sử từng vòng riêng.'},
+  {k:'replay',p:'C',t:'Replay',a:['replay','Replay'],w:'Thao tác người vận hành cho gửi lại một sự kiện DEAD: giữ <code>event_id</code> và raw body, mở vòng gửi mới với timestamp và chữ ký mới.',y:'Sửa xong nguyên nhân (secret sai, endpoint đổi) thì giao được sự kiện cũ mà không tạo sự kiện mới và không xóa lịch sử.'},
+  {k:'2xx',p:'C',a:['2xx'],w:'Nhóm mã HTTP từ 200 đến 299: request thành công.',y:'Relay coi mọi mã 2xx là receiver đã nhận bền vững.'},
+  {k:'200',p:'C',a:['200'],w:'Mã HTTP OK: thành công, có kết quả trả về.',y:'Sender trả 200 cho client sau khi commit job và outbox.'},
+  {k:'202',p:'C',a:['202 Accepted','202'],w:'Mã HTTP Accepted: đã nhận yêu cầu, việc xử lý diễn ra sau.',y:'Trong lab, receiver trả 202 sau khi commit inbox. Mã này tách "đã nhận bền vững" khỏi "đã cập nhật nghiệp vụ".'},
+  {k:'3xx',p:'C',a:['3xx','301 Moved Permanently','301','redirect'],w:'Nhóm mã HTTP yêu cầu chuyển sang URL khác (redirect), ví dụ 301.',y:'Lab không tự theo redirect: đích mới có thể là địa chỉ nội bộ, và đổi endpoint cần người kiểm tra cấu hình.'},
+  {k:'4xx',p:'C',a:['4xx'],w:'Nhóm mã HTTP báo lỗi ở phía request.',y:'Gửi lại y nguyên vẫn lỗi, nên relay chuyển DEAD, trừ <code>429</code>.'},
+  {k:'400',p:'C',a:['400'],w:'Mã HTTP Bad Request. Trong lab: payload sai schema.',y:'Receiver không lưu dữ liệu sai cấu trúc.'},
+  {k:'401',p:'C',a:['401'],w:'Mã HTTP Unauthorized: không xác thực được request. Trong lab: thiếu hoặc sai chữ ký, timestamp sai định dạng hoặc ngoài cửa sổ thời gian.',y:'Request giả hoặc bị sửa không được lưu vào inbox.'},
+  {k:'404',p:'C',a:['404'],w:'Mã HTTP Not Found: không có tài nguyên được hỏi.',y:'API bản tóm tắt trả 404 khi worker chưa xử lý; đây là cách quan sát DELIVERED khác PROCESSED.'},
+  {k:'409',p:'C',a:['409'],w:'Mã HTTP Conflict: request mâu thuẫn với dữ liệu hiện có. Trong lab: cùng <code>event_id</code> nhưng payload khác bản đã lưu.',y:'Không ghi đè sự kiện đã nhận, đồng thời báo cho sender biết dữ liệu hai bên lệch nhau.'},
+  {k:'429',p:'C',a:['429'],w:'Mã HTTP Too Many Requests: receiver đang giới hạn tần suất.',y:'Là lỗi tạm thời nên relay retry; nếu có header <code>Retry-After</code> thì chờ ít nhất thời gian đó.'},
+  {k:'Retry-After',p:'C',w:'Header phản hồi cho biết bao nhiêu giây nữa mới nên gửi lại.',y:'Receiver chủ động báo thời gian cần để hồi phục; gửi sớm hơn chỉ nhận thêm 429.'},
+  {k:'5xx',p:'C',a:['5xx','503 Service Unavailable','503'],w:'Nhóm mã HTTP báo lỗi phía server; 503 là server tạm thời không phục vụ được.',y:'Lỗi này thường tự hết, nên relay retry theo lịch.'},
+  {k:'conn',p:'C',t:'Lỗi kết nối',a:['lỗi kết nối','Connection refused'],w:'Không mở được kết nối tới receiver, ví dụ receiver đang tắt.',y:'Request chưa tới receiver, hoặc kết nối đứt nên không biết đã tới chưa; relay retry.'},
+
+  {k:'HMAC',p:'D',a:['HMAC-SHA256','HMAC'],w:'Hàm tính một mã ngắn từ một secret và một chuỗi dữ liệu. Đổi một byte dữ liệu hoặc dùng secret khác cho ra mã khác hoàn toàn; không có secret thì không tính được mã đúng.',y:'Receiver tính lại HMAC rồi so với chữ ký nhận được, để biết request do bên có secret tạo và chưa bị sửa.'},
+  {k:'signature',p:'D',t:'Chữ ký',a:['chữ ký','Chữ ký','signature'],w:'Kết quả HMAC dạng hex 64 ký tự, gửi trong header <code>X-Webhook-Signature</code>.',y:'Là bằng chứng request đến từ sender thật. Mỗi lần gửi tính lại chữ ký vì timestamp đổi.'},
+  {k:'secret',p:'D',t:'Secret',a:['secret','Secret'],w:'Chuỗi bí mật chỉ sender và receiver biết, cấu hình qua biến môi trường.',y:'Không có secret thì không tạo được chữ ký hợp lệ. Lộ secret thì ai cũng giả được request.'},
+  {k:'timestamp',p:'D',t:'Timestamp',a:['timestamp','Timestamp'],w:'Thời điểm ký request, tính bằng số giây Unix: số giây kể từ 00:00:00 UTC ngày 1/1/1970.',y:'Timestamp được ký cùng body nên không sửa riêng được; receiver dùng nó để từ chối request quá cũ hoặc quá xa trong tương lai.'},
+  {k:'window',p:'D',t:'Cửa sổ thời gian',a:['cửa sổ thời gian','Cửa sổ thời gian','cửa sổ'],w:'Độ lệch tối đa receiver chấp nhận giữa giờ hiện tại và timestamp; lab đặt 300 giây.',y:'Giới hạn khoảng thời gian một request bị ghi lại còn dùng được, đồng thời chịu được đồng hồ hai máy lệch nhau một chút.'},
+  {k:'consttime',p:'D',t:'So sánh theo thời gian hằng',a:['thời gian hằng'],w:'Cách so hai chuỗi luôn tốn cùng một thời gian, không dừng ở ký tự sai đầu tiên.',y:'Nếu dừng sớm, kẻ tấn công đo thời gian phản hồi để đoán dần chữ ký từng ký tự.'},
+  {k:'middleware',p:'D',t:'Middleware',a:['middleware','Middleware'],w:'Đoạn mã của framework web chạy trước handler, ví dụ tự parse JSON body.',y:'Nếu middleware parse trước, handler không còn raw body gốc để tính HMAC.'},
+  {k:'parse',p:'D',t:'Parse',a:['parse','Parse'],w:'Chuyển chuỗi JSON thành đối tượng trong chương trình.',y:'Chỉ parse sau khi chữ ký hợp lệ, để không xử lý nội dung của request giả.'},
+  {k:'serialize',p:'D',t:'Serialize',a:['serialize'],w:'Chuyển đối tượng thành chuỗi JSON.',y:'Serialize lại có thể đổi khoảng trắng hoặc thứ tự khóa, nên byte khác bản gốc và chữ ký không còn khớp.'},
+  {k:'loopback',p:'D',t:'Loopback',a:['loopback'],w:'Địa chỉ 127.0.0.1 (localhost), chỉ truy cập được từ chính máy đó.',y:'Endpoint và route quản trị của lab không lộ ra mạng.'},
+  {k:'dup',p:'D',t:'Bản sao',a:['bản sao','Bản sao','gửi trùng','Gửi trùng'],w:'Cùng một sự kiện, tức cùng <code>event_id</code>, đến receiver nhiều lần.',y:'Không tránh được khi sender gửi lại sau timeout hoặc crash; receiver phải nhận ra và không áp dụng lần hai.'},
+
+  {k:'inbox',p:'E',t:'Inbox',a:['inbox','Inbox'],w:'Bảng trong DB của receiver lưu mỗi sự kiện đã nhận thành một dòng, có ràng buộc UNIQUE trên <code>(source, event_id)</code>.',y:'Receiver lưu sự kiện bền vững trước khi trả 202 và nhờ UNIQUE nhận ra bản sao. Worker xử lý sau, nên worker tắt cũng không mất sự kiện.'},
+  {k:'UNIQUE',p:'E',w:'Ràng buộc DB không cho hai dòng trùng giá trị trên các cột chỉ định.',y:'DB tự chặn dòng trùng, kể cả khi 5 bản sao đến cùng lúc. Mã ứng dụng kiểm "đã có chưa" rồi mới INSERT thì không chặn được trường hợp đồng thời.'},
+  {k:'source',p:'E',t:'Source',a:['source'],w:'Định danh bên gửi trong inbox, suy ra từ secret dùng để xác minh, không lấy từ header.',y:'Hai sender khác nhau có thể dùng trùng <code>event_id</code>; ghép với source thì vẫn phân biệt được.'},
+  {k:'worker',p:'E',t:'Worker',a:['worker','Worker'],w:'Process của receiver đọc dòng inbox RECEIVED và cập nhật dữ liệu nghiệp vụ.',y:'Tách nhận khỏi xử lý: receiver API trả lời nhanh; worker chết thì dòng RECEIVED còn đó để xử lý lại.'},
+  {k:'RECEIVED',p:'E',w:'Trạng thái inbox: đã nhận và lưu, chưa xử lý.',y:'Worker chọn các dòng này để xử lý; dòng còn RECEIVED sau crash nghĩa là cần xử lý lại.'},
+  {k:'PROCESSED',p:'E',w:'Trạng thái inbox: worker đã xử lý và commit cùng thay đổi nghiệp vụ.',y:'Worker bỏ qua dòng PROCESSED, nên một sự kiện không được áp dụng hai lần.'},
+  {k:'video_summaries',p:'E',w:'Bảng của receiver giữ bản tóm tắt hiện tại của mỗi video.',y:'Đây là dữ liệu nghiệp vụ cần bảo vệ khỏi áp dụng lặp và khỏi bị bản cũ ghi đè.'},
+  {k:'applied_count',p:'E',w:'Cột đếm số lần bản tóm tắt hiện tại của video thật sự bị thay.',y:'Là bằng chứng đo được: bản sao hay sự kiện cũ không làm tăng bộ đếm.'},
+  {k:'UPSERT',p:'E',w:'Một lệnh SQL: chèn dòng nếu chưa có, cập nhật nếu đã có, ví dụ <code>INSERT ... ON CONFLICT DO UPDATE</code>.',y:'Kèm điều kiện version mới lớn hơn, lệnh chạy nguyên tử nên hai sự kiện của cùng video đến đồng thời không ghi đè sai.'},
+  {k:'SKIP LOCKED',p:'E',w:'Tùy chọn của <code>FOR UPDATE</code>: bỏ qua dòng đang bị transaction khác khóa thay vì chờ.',y:'Nhiều worker cùng chạy sẽ lấy các dòng khác nhau.'},
+  {k:'atomic',p:'E',t:'Nguyên tử',a:['nguyên tử'],w:'Tính chất của một nhóm thay đổi: xảy ra trọn vẹn hoặc không xảy ra.',y:'Là tính chất transaction cung cấp; tiêu chí "tính nguyên tử" ở sender và receiver kiểm đúng điều này.'},
+
+  {k:'harness',p:'L',t:'Harness',a:['harness','Harness'],w:'Script của nhóm điều khiển một ca kiểm chứng: khởi động process, chờ marker, kill, chụp snapshot, so kết quả.',y:'Tạo lỗi đúng thời điểm và lặp lại được, thay vì tắt process bằng tay theo cảm giác.'},
+  {k:'marker',p:'L',t:'Marker',a:['marker','Marker','MARKER'],w:'Điểm dừng có tên đặt sẵn trong mã, bật bằng cấu hình. Khi tới đó, process in tên marker rồi đứng chờ.',y:'Harness biết chắc process đang ở giữa hai bước cần kiểm, ví dụ đã nhận 2xx nhưng chưa ghi DELIVERED, rồi mới kill.',e:'<code>after_http_2xx_before_delivery_commit</code> trong ca F3.'},
+  {k:'snapshot',p:'L',t:'Snapshot',a:['snapshot','Snapshot'],w:'Bản chụp dữ liệu các bảng tại một thời điểm.',y:'Là bằng chứng trạng thái thật của hai DB; log chỉ cho biết mã đã in ra gì.'},
+  {k:'expected',p:'L',t:'Expected và observed',a:['expected/observed','expected','Expected','observed'],w:'Expected: kết quả mong đợi, viết trước khi chạy. Observed: kết quả quan sát được khi chạy.',y:'So hai giá trị cho biết ca đạt hay không; không sửa expected cho khớp mã.'},
+  {k:'case',p:'L',t:'Ca kiểm chứng',a:['H0','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','ca F'],w:'Tình huống dựng có chủ đích trong bài thực hành: H0 chạy bình thường, F1 đến F10 có lỗi.',y:'Mỗi quy tắc có ít nhất một ca chứng minh bằng dữ liệu.'},
+  {k:'CDC',p:'L',w:'Change Data Capture: đọc nhật ký thay đổi của DB để phát sự kiện.',y:'Là cách khác thay cho relay đọc bảng outbox; lab không dùng.'},
+  {k:'migration',p:'L',t:'Migration',a:['migration'],w:'Script tạo hoặc sửa cấu trúc DB, chạy theo thứ tự phiên bản.',y:'Người khác dựng lại đúng schema từ repo trống.'}
+];
+const GLK={},GLA={};
+GL.forEach(g=>{g.t=g.t||g.k;g.a=g.a||[g.k];GLK[g.k]=g;g.a.forEach(a=>{GLA[a]=g})});
+const GL_ALT=Object.keys(GLA).sort((a,b)=>b.length-a.length).map(a=>a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+const GL_RE=new RegExp('(?<![\\p{L}\\p{N}_./-])('+GL_ALT+')(?![\\p{L}\\p{N}_-]|\\.[\\p{L}])','gu');
+const GL_SKIP='svg,pre,button,.part,.pill,.term,.term-self,h1,h2,label,.code,.mono,.gl-list,dialog,#gl-pop';
+// Gạch chân lần xuất hiện đầu tiên của mỗi thuật ngữ trong root; thuật ngữ đã gạch chân ở chỗ khác trong root thì bỏ qua.
+function linkTerms(root){
+  const seen=new Set($$('.term,.term-self',root).map(e=>e.dataset.k));
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(GL_SKIP)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const txt=n.nodeValue,inCode=!!n.parentElement.closest('code');let m,last=0,frag=null;GL_RE.lastIndex=0;
+    while((m=GL_RE.exec(txt))){
+      const g=GLA[m[1]];if(seen.has(g.k)||(/^\d+$/.test(m[1])&&!inCode))continue;seen.add(g.k);
+      frag=frag||document.createDocumentFragment();frag.append(txt.slice(last,m.index));
+      const sp=document.createElement('span');sp.className='term';sp.tabIndex=0;sp.setAttribute('role','button');sp.dataset.k=g.k;sp.textContent=m[1];frag.append(sp);last=m.index+m[1].length;
+    }
+    if(frag){frag.append(txt.slice(last));n.replaceWith(frag)}
+  });
+}
+const glBody=g=>`<div class="gl-sec">${icon('book-open')}<span><b>Là gì</b>${g.w}</span></div><div class="gl-sec">${icon('circle-question-mark')}<span><b>Vì sao cần</b>${g.y}</span></div>${g.e?`<div class="gl-sec">${icon('map-pin')}<span><b>Trong bài</b>${g.e}</span></div>`:''}`;
+let glCur=null;
+function showGl(el){
+  const g=GLK[el.dataset.k],p=$('#gl-pop');if(!g)return;
+  if(glCur===el){hideGl();return}
+  hideGl();glCur=el;el.classList.add('open');
+  p.style.setProperty('--pc',getComputedStyle(el).getPropertyValue('--pc'));
+  p.innerHTML=`<h4>${icon('book-open')}${g.t}<button class="gx" aria-label="Đóng">${icon('x')}</button></h4>${glBody(g)}`;
+  p.classList.add('show');
+  // Popover nằm trong #deck đã scale, nên đổi tọa độ màn hình về tọa độ 1600x900 của deck.
+  const d=deck.getBoundingClientRect(),sc=d.width/1600,r=el.getBoundingClientRect(),h=p.offsetHeight;
+  const x=Math.min(Math.max((r.left-d.left)/sc,12),1600-612),below=(r.bottom-d.top)/sc+8;
+  p.style.left=x+'px';p.style.top=(below+h>890?Math.max(8,(r.top-d.top)/sc-h-8):below)+'px';
+  $('.gx',p).onclick=hideGl;
+}
+function hideGl(){const p=document.getElementById('gl-pop');if(!p)return;p.classList.remove('show');if(glCur)glCur.classList.remove('open');glCur=null}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.term');if(t){e.stopPropagation();showGl(t);return}if(!(e.target.closest&&e.target.closest('#gl-pop')))hideGl()},true);
+// Slide thuật ngữ đầu mỗi phần: danh sách bên trái, chi tiết bên phải; phím sang phải đi tới thuật ngữ tiếp theo.
+$$('[data-gls]').forEach(s=>{
+  const list=GL.filter(g=>g.p===s.dataset.gls),L=$('.gl-list',s),D=$('.gl-det',s);let i=0;
+  L.innerHTML=list.map((g,k)=>`<button class="btn" data-g="${k}">${g.t}</button>`).join('');
+  const draw=()=>{$$('[data-g]',L).forEach(b=>b.classList.toggle('on',+b.dataset.g===i));const g=list[i];D.innerHTML=`<div class="row"><h3 class="term-self" data-k="${g.k}" style="margin:0;font-size:1.5rem">${g.t}</h3><span class="pill" style="margin-left:auto">${i+1}/${list.length}</span></div>${glBody(g)}`;flash(D)};
+  $$('[data-g]',L).forEach(b=>b.onclick=()=>{i=+b.dataset.g;draw()});
+  s._rv={next(){if(i>=list.length-1)return false;i++;draw();return true},prev(){if(i<=0)return false;i--;draw();return true}};
+  draw();
+});
+slides.forEach(linkTerms);
+// Nội dung sinh lại khi bấm (sơ đồ tuần tự, mô phỏng) được gạch chân lại sau mỗi lần thay đổi.
+(()=>{const dirty=new Set();let raf=0;new MutationObserver(ms=>{ms.forEach(m=>{const s=m.target.closest&&m.target.closest('.slide');if(s)dirty.add(s)});if(!raf)raf=requestAnimationFrame(()=>{raf=0;const d=[...dirty];dirty.clear();d.forEach(linkTerms)})}).observe(deck,{childList:true,subtree:true})})();
+
+hydrateIcons();
+function fromHash(){const v=Number(location.hash.slice(1));go(Number.isInteger(v)&&v>0?v-1:0)}
+addEventListener('hashchange',fromHash);fromHash();
+</script>
+</body>
+</html>

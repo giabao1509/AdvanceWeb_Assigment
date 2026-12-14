@@ -1,0 +1,2 @@
+# Preserve standalone HTML bytes, including their original line endings.
+*.html -text

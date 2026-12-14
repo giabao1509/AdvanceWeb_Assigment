@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài tập Block 3: REST và gRPC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf6f0;
+    --paper-2: #f3ece1;
+    --card: #fffdf9;
+    --ink: #2a1f1a;
+    --ink-2: #5c4a40;
+    --coffee: #644a40;
+    --coffee-dark: #3f2c24;
+    --cream: #ffdfb5;
+    --cream-ink: #582d1d;
+    --rule: #dccfbe;
+    --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-head: 'Lora', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  .hero {
+    background: var(--coffee-dark);
+    color: var(--paper);
+    padding: 56px 0 48px;
+    border-bottom: 6px solid var(--cream);
+  }
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  h1, h2, h3 { font-family: var(--font-head); line-height: 1.25; }
+  h1 { margin: 0 0 16px; font-size: 40px; font-weight: 700; }
+  .hero p { margin: 0; max-width: 680px; color: #eadfd2; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding: 0; list-style: none; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    background: rgba(255, 223, 181, 0.14);
+    border: 1px solid rgba(255, 223, 181, 0.4);
+    border-radius: 999px;
+    font-size: 14px;
+  }
+
+  section { padding: 36px 0 0; }
+  h2 {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 14px;
+    font-size: 26px; font-weight: 700;
+    color: var(--coffee-dark);
+  }
+  h2 .ic { width: 26px; height: 26px; color: var(--coffee); }
+  p { margin: 0 0 12px; }
+
+  .ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.2em; }
+
+  figure {
+    margin: 20px 0 0;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+
+  .box { fill: var(--card); stroke: var(--coffee); stroke-width: 2; }
+  .box-soft { fill: var(--paper-2); stroke: var(--rule); stroke-width: 2; }
+  .box-hot { fill: var(--cream); stroke: var(--coffee); stroke-width: 2; }
+  .link { stroke: var(--coffee); stroke-width: 2; fill: none; }
+  .link-dash { stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
+  .svg-text { font-family: var(--font-body); font-size: 15px; fill: var(--ink); }
+  .svg-small { font-family: var(--font-body); font-size: 13px; fill: var(--ink-2); }
+  .svg-bold { font-weight: 600; }
+  .svg-ic { fill: none; stroke: var(--coffee); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .cards { display: grid; gap: 16px; margin-top: 8px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 5px solid var(--coffee);
+    border-radius: 6px;
+    padding: 16px 20px;
+  }
+  .card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 19px; color: var(--coffee-dark); }
+  .card h3 .ic { color: var(--coffee); }
+  .card p { margin: 0; color: var(--ink); }
+
+  ul.plain, ol.plain { margin: 0; padding-left: 22px; }
+  ul.plain li, ol.plain li { margin-bottom: 6px; }
+  ol.plain li::marker { font-weight: 600; color: var(--coffee); }
+
+  .note {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--cream);
+    color: var(--cream-ink);
+    border-radius: 6px;
+    font-size: 15px;
+  }
+
+  footer { margin-top: 48px; padding: 20px 0 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+
+  @media print {
+    .hero { color: #000; background: #fff; border-bottom: 2px solid #000; }
+    .hero p, .eyebrow { color: #000; }
+    .chips li { border-color: #000; background: none; }
+  }
+
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Web nâng cao, Tuần 2, Block 3</p>
+    <h1>Bài tập: REST và gRPC giữa các service</h1>
+    <p>Hệ thống gồm browser, Order API và Inventory Service. Ban đầu Order API gọi Inventory bằng REST. Bài tập chuyển giao tiếp nội bộ sang gRPC, giữ nguyên API mà browser đang dùng, thêm một field vào schema, kiểm tra client cũ, rồi quan sát payload và developer experience.</p>
+    <ul class="chips">
+      <li><span data-icon="target"></span>Làm theo nhóm</li>
+      <li><span data-icon="gauge"></span>65 phút thực hành</li>
+      <li><span data-icon="presentation"></span>Trình bày sau phần thực hành</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span data-icon="warehouse"></span>Bối cảnh</h2>
+    <p>Người dùng đặt hàng qua <code>POST /orders</code> với <code>sku</code> và <code>quantity</code>. Order API xin Inventory giữ hàng: đủ hàng thì tạo order, thiếu hàng thì trả lỗi nghiệp vụ. Luồng này đi qua hai boundary với hai nhóm consumer khác nhau. Browser và bên thứ ba gọi Order API, và nhóm không quyết định lịch cập nhật của họ. Order API gọi Inventory, nhóm viết cả hai đầu nhưng triển khai từng service riêng, nên một client cũ có thể chạy với server mới.</p>
+
+    <figure>
+      <svg viewBox="0 80 880 265" role="img" aria-labelledby="diagram-title">
+        <title id="diagram-title">Hai boundary của luồng đặt hàng và các client gọi Inventory</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" fill="#644a40"></path>
+          </marker>
+          <marker id="arrow-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" fill="#5c4a40"></path>
+          </marker>
+        </defs>
+
+        <rect class="box-hot" x="10" y="115" width="130" height="90" rx="8"></rect>
+        <text class="svg-text svg-bold" x="75" y="157" text-anchor="middle">Browser</text>
+        <text class="svg-small" x="75" y="179" text-anchor="middle">và bên thứ ba</text>
+
+        <rect class="box" x="270" y="115" width="170" height="90" rx="8"></rect>
+        <text class="svg-text svg-bold" x="355" y="157" text-anchor="middle">Order API</text>
+        <text class="svg-small" x="355" y="179" text-anchor="middle">client gRPC mới</text>
+
+        <rect class="box-soft" x="270" y="250" width="170" height="80" rx="8"></rect>
+        <text class="svg-text svg-bold" x="355" y="284" text-anchor="middle">Client cũ</text>
+        <text class="svg-small" x="355" y="306" text-anchor="middle">build từ proto trước</text>
+
+        <rect class="box" x="650" y="95" width="220" height="235" rx="8"></rect>
+        <text class="svg-text svg-bold" x="760" y="200" text-anchor="middle">Inventory Service</text>
+        <text class="svg-small" x="760" y="222" text-anchor="middle">server dùng proto mới</text>
+
+        <path class="link" d="M140 160 L270 160" marker-end="url(#arrow)"></path>
+        <text class="svg-small" x="205" y="148" text-anchor="middle">REST/JSON</text>
+        <text class="svg-small" x="205" y="184" text-anchor="middle">giữ nguyên</text>
+
+        <path class="link-dash" d="M440 135 L650 135" marker-end="url(#arrow-dash)"></path>
+        <text class="svg-small" x="545" y="124" text-anchor="middle">REST, baseline</text>
+
+        <path class="link" d="M440 185 L650 185" marker-end="url(#arrow)"></path>
+        <text class="svg-small" x="545" y="208" text-anchor="middle">gRPC, sau khi chuyển</text>
+
+        <path class="link" d="M440 290 L650 290" marker-end="url(#arrow)"></path>
+        <text class="svg-small" x="545" y="280" text-anchor="middle">gRPC, proto cũ</text>
+      </svg>
+      <figcaption>Chặng ngoài giữ REST/JSON. Chặng trong chuyển từ REST sang gRPC, và client build từ proto cũ vẫn phải gọi được server mới.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span data-icon="target"></span>Mục tiêu</h2>
+    <div class="cards">
+      <article class="card">
+        <h3><span data-icon="route"></span>Baseline</h3>
+        <p>Dựng Order API và Inventory Service giao tiếp bằng REST, với fixture tồn kho xác định. Có hai đường: đủ hàng và thiếu hàng. Ghi status và body mà browser nhận ở cả hai đường, cùng log lời gọi nội bộ. Loại các giá trị động như ID và timestamp trước khi đối chiếu.</p>
+      </article>
+      <article class="card">
+        <h3><span data-icon="cable"></span>gRPC</h3>
+        <p>Viết file proto cho Inventory, sinh code, hiện thực Inventory server và gRPC client trong Order API. Order API gọi Inventory bằng gRPC thay cho REST. URL, status và body của API ngoài giữ nguyên. Bài tập không làm streaming và gRPC-Web.</p>
+      </article>
+      <article class="card">
+        <h3><span data-icon="file-diff"></span>Thêm field</h3>
+        <p>Thêm một field vào message bằng tag mới; tag, kiểu và nghĩa của các field cũ không đổi. Sinh lại code và cập nhật client mới để đọc field đó. Nhóm tự chọn field và ghi cách xử lý khi field vắng, vì giá trị mặc định có thể bị hiểu sai: với field không có presence, giá trị 0 và field vắng không phân biệt được.</p>
+      </article>
+      <article class="card">
+        <h3><span data-icon="history"></span>Client cũ</h3>
+        <p>Giữ một client build từ proto trước khi thêm field và không build lại. Chạy client này với server mới: flow đặt hàng phải hoàn tất. Chạy client mới với server mới: field mới được đọc đúng. Nếu còn thời gian, chạy client mới với server cũ để quan sát field vắng. Log ghi version của client để chứng minh đúng client cũ đang chạy.</p>
+      </article>
+      <article class="card">
+        <h3><span data-icon="triangle-alert"></span>Lỗi</h3>
+        <p>Thiếu hàng không biến thành HTTP 500 tùy tiện: nhóm ghi cách biểu diễn ở gRPC (status hoặc message) và cách ánh xạ sang response ngoài. Làm Inventory chậm, rồi tắt Inventory: Order API đặt deadline và trả lỗi theo contract ngoài trong thời gian hữu hạn, không để request treo.</p>
+      </article>
+      <article class="card">
+        <h3><span data-icon="gauge"></span>Đo và quan sát</h3>
+        <p>Ghi payload của chặng nội bộ trước và sau, nêu rõ đại lượng đo: message đã serialize, HTTP body hoặc wire bytes. Dùng cùng một đại lượng cho cả hai bên; không so JSON body với wire gRPC có header rồi kết luận chung. Ghi developer experience bằng quan sát thật: bước sinh code, lỗi compile và runtime đã gặp, cách đọc log và debug, độ khó khi phát hành client và server riêng. Nếu báo thời gian phản hồi, chạy ít nhất 5 lần, báo median và khoảng giá trị; ngưỡng 5 lần là đề xuất của bài tập, không phải quy chuẩn.</p>
+      </article>
+    </div>
+
+    <div class="note">
+      <strong>Tiêu chí đạt.</strong> Status và body của API ngoài giống nhau trước và sau khi đổi, ở cả đường đủ hàng và thiếu hàng. Log của Order API cho thấy lời gọi nội bộ là gRPC. Field mới dùng tag mới và các field cũ giữ nguyên. Client build từ proto cũ, chưa build lại, hoàn tất flow với server mới. Khi Inventory chậm hoặc tắt, request kết thúc trong thời gian hữu hạn. Số liệu nộp là kết quả chạy thật, kể cả kết quả chưa đạt.
+    </div>
+  </section>
+
+  <section>
+    <h2><span data-icon="bot"></span>Cách làm</h2>
+    <ol class="plain">
+      <li><strong>Làm rõ với agent.</strong> Đề bài chỉ nêu mục tiêu. Nhóm brainstorm với agent để chốt contract của API ngoài, file proto, cách biểu diễn thiếu hàng, ánh xạ lỗi, deadline, field sẽ thêm và cách xử lý khi field vắng, cách chứng minh client cũ, đại lượng đo payload. Ghi các quyết định vào plan trước khi viết code.</li>
+      <li><strong>Hiện thực theo luồng</strong> inspect, plan, implement, run, test, verify. Thứ tự gợi ý: baseline và snapshot, proto và gRPC, thêm field, client cũ, Inventory chậm hoặc tắt, đo.</li>
+      <li><strong>Tự kiểm soát.</strong> Nhóm đọc diff, giải thích log và bảo vệ quyết định. Câu trả lời của agent không dùng làm evidence.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span data-icon="package-check"></span>Sản phẩm nộp</h2>
+    <ul class="plain">
+      <li>Repo có README để chạy lại toàn bộ, gồm lệnh sinh code.</li>
+      <li>Plan gồm các quyết định đã chốt với agent, viết trước khi hiện thực gRPC.</li>
+      <li>Snapshot status và body của API ngoài trước và sau, cho đường đủ hàng và thiếu hàng.</li>
+      <li>Log của Order API và Inventory cho thấy lời gọi nội bộ trước (REST) và sau (gRPC).</li>
+      <li>Diff proto trước và sau khi thêm field, cùng output của bước sinh code.</li>
+      <li>Bằng chứng về client cũ: cách build từ proto cũ, log version, kết quả chạy với server mới; kết quả của client mới.</li>
+      <li>Kết quả khi thiếu hàng, Inventory chậm và Inventory tắt: timestamp, status và response ngoài.</li>
+      <li>Bảng payload kèm đại lượng đo và cách đo; ghi chú về developer experience.</li>
+      <li>Ghi chú trade-off và giới hạn của phép đo.</li>
+    </ul>
+    <div class="note">Dùng dữ liệu giả. Che secret, token và dữ liệu cá nhân thật trước khi nộp.</div>
+  </section>
+
+  <section>
+    <h2><span data-icon="presentation"></span>Trình bày</h2>
+    <p>Mỗi nhóm trình bày năm phần: Problem, Solution, Demo, Evidence, Trade-off. Demo chạy thật cùng một business flow qua hai boundary, gồm cả client cũ với server mới, không thay bằng ảnh chụp code.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">Web nâng cao, Tuần 2, Block 3. Biểu tượng: Lucide (ISC).</div>
+</footer>
+
+<script>
+  const ICONS = {
+    'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    'warehouse': '<path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/>',
+    'route': '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+    'cable': '<path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z"/><path d="M17 21v-2"/><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10"/><path d="M21 21v-2"/><path d="M3 5V3"/><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z"/><path d="M7 5V3"/>',
+    'file-diff': '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M9 10h6"/><path d="M12 13V7"/><path d="M9 17h6"/>',
+    'history': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    'gauge': '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    'package-check': '<path d="M12 22V12"/><path d="m16 17 2 2 4-4"/><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753"/><path d="M3.29 7 12 12l8.71-5"/><path d="m7.5 4.27 8.997 5.148"/>',
+    'bot': '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+    'triangle-alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    'presentation': '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>'
+  };
+
+  function icon(name) {
+    return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  function hydrateIcons(root) {
+    (root || document).querySelectorAll('[data-icon]').forEach(function (el) {
+      el.innerHTML = icon(el.dataset.icon);
+    });
+  }
+
+  hydrateIcons();
+</script>
+</body>
+</html>

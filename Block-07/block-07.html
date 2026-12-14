@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giao dịch phân tán và Saga</title>
+<meta name="description" content="Học liệu tương tác môn Web Nâng Cao, block 7: giới hạn local ACID, 2PC, prepared và in-doubt, Saga, compensation, orchestration và choreography, durable intent, unknown outcome, bài thực hành Checkout Saga.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f2;--fg:#302923;--card:#fff;--muted:#f2ede6;--mf:#74685e;--primary:#765343;--accent:#eee2d2;--border:#ded4c7;
+  --bad:#a14238;--bad-bg:#f8e7e3;--good:#4d7a4f;--good-bg:#e6efe2;--blue:#386283;--blue-bg:#e3ecf3;--gold:#a8741f;--gold-bg:#f6ead3;
+  --pc:var(--primary);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:1rem;line-height:1.4;-webkit-font-smoothing:antialiased}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 100% 0,#e4d2b54d,transparent 55%),radial-gradient(ellipse at 0 100%,#bba38c25,transparent 55%);pointer-events:none}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:Lora,Georgia,serif;font-weight:700}
+h1{font-size:3.5385rem;line-height:1.05;letter-spacing:-1px}
+h2{font-size:1.7692rem;line-height:1.25;letter-spacing:-.5px}
+h3{font-size:1.1923rem;line-height:1.2}
+h4{font-size:1.0385rem;line-height:1.2}
+code,.mono{font-family:var(--mono);font-size:.88em}
+em{font-style:normal;color:var(--pc);font-weight:600}
+.ic{width:1.1em;height:1.1em;flex:none;vertical-align:-.18em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+input,select,textarea{font:inherit;font-size:0.8462rem;color:var(--fg);background:#fff;border:2px solid var(--border);border-radius:10px;padding:6px 12px;width:100%}
+textarea{font-family:var(--mono);font-size:0.7308rem;resize:none;line-height:1.35}
+
+/* deck */
+#deck{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center}
+.slide{position:absolute;inset:0;padding:26px 44px 86px;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .2s}
+.slide.active{visibility:visible;opacity:1}
+#progress{height:6px;background:var(--pc);position:absolute;top:0;left:0;transition:width .2s;z-index:4}
+.head{display:flex;align-items:center;gap:18px;margin-bottom:16px;min-height:62px}
+.head .sub{font-size:0.8077rem;color:var(--mf);margin-left:auto;max-width:560px;text-align:right;line-height:1.3}
+.part{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 16px;background:var(--pc);color:#fff;font-weight:700;font-size:0.7692rem;white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.side{grid-template-columns:1fr 500px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:16px 20px;min-height:0}
+.card h3,.card h4{margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.muted{color:var(--mf)}
+.small{font-size:0.8462rem}
+.tiny{font-size:0.7308rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.btn{display:inline-flex;align-items:center;gap:10px;border:2px solid var(--border);background:var(--card);border-radius:12px;padding:9px 16px;font-size:0.8462rem;font-weight:600;transition:background .15s,border-color .15s,transform .08s;text-align:left;line-height:1.2}
+.btn:hover:not(:disabled){background:var(--accent)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.pri{background:var(--pc);border-color:var(--pc);color:#fff}
+.btn.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--pc)}
+.btn.bad{color:var(--bad);border-color:#e2bcb5}
+.btn.bad:hover:not(:disabled){background:var(--bad-bg)}
+.btn.on{background:var(--accent);border-color:var(--pc)}
+.btn.sm{padding:6px 12px;font-size:0.7308rem}
+.switch{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:0.8462rem;cursor:pointer;user-select:none}
+.switch input{appearance:none;width:58px;height:32px;border-radius:99px;background:var(--border);position:relative;padding:0;border:0;cursor:pointer;transition:background .15s;flex:none}
+.switch input:before{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--pc)}
+.switch input:checked:before{left:30px}
+input[type=range]{accent-color:var(--pc);height:30px}
+.stamp{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-family:var(--mono);border-radius:10px;padding:4px 14px;font-size:0.9231rem}
+.stamp.ok{background:var(--good-bg);color:var(--good)}
+.stamp.no{background:var(--bad-bg);color:var(--bad)}
+.stamp.wait{background:var(--muted);color:var(--mf)}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.chk li{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--muted);font-size:0.8077rem;line-height:1.3}
+.chk li .st{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--mf)}
+.chk li.ok{background:var(--good-bg)} .chk li.ok .st{background:var(--good);color:#fff}
+.chk li.fail{background:var(--bad-bg)} .chk li.fail .st{background:var(--bad);color:#fff}
+.chk li.skip{opacity:.45}
+.chk li .st .ic{width:20px;height:20px}
+.chk li small{display:block;color:var(--mf);font-size:0.6923rem}
+.code{font-family:var(--mono);font-size:0.7308rem;background:#2c2520;color:#efe6da;border-radius:12px;padding:10px 14px;white-space:pre-wrap;word-break:break-all;line-height:1.4;overflow:auto;margin:0}
+.code .k{color:#e8b77a}.code .v{color:#a8d1a0}.code .x{color:#f1948a}.code .d{color:#9b8f84}
+.log{font-family:var(--mono);font-size:0.7308rem;background:var(--muted);border-radius:12px;padding:10px 14px;overflow:auto;flex:1;min-height:0;line-height:1.4}
+.log div{padding:4px 0;border-bottom:1px dashed var(--border)}
+.log .ok{color:var(--good)}.log .no{color:var(--bad)}.log .warn{color:var(--gold)}
+.log:empty:before{content:'Kết quả hiện ở đây.';color:var(--mf);font-family:'Be Vietnam Pro',sans-serif}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 12px;font-size:0.6923rem;font-weight:700;background:var(--accent);color:var(--primary);font-family:var(--mono)}
+.pill.ok{background:var(--good-bg);color:var(--good)}.pill.no{background:var(--bad-bg);color:var(--bad)}.pill.b{background:var(--blue-bg);color:var(--blue)}.pill.g{background:var(--gold-bg);color:var(--gold)}
+.note{display:flex;gap:12px;align-items:flex-start;background:var(--gold-bg);border-radius:12px;padding:10px 14px;font-size:0.8077rem;line-height:1.35}
+.note .ic{color:var(--gold);margin-top:3px}
+.note.b{background:var(--blue-bg)}.note.b .ic{color:var(--blue)}
+.note.r{background:var(--bad-bg)}.note.r .ic{color:var(--bad)}
+svg text{font-family:'Be Vietnam Pro',sans-serif}
+.dia{width:100%;height:100%;display:block}
+.dia .lbl{font-size:0.8462rem;font-weight:700;fill:var(--fg)}
+.dia .sl{font-size:0.6923rem;fill:var(--mf)}
+.dia .edge{stroke:var(--mf);stroke-width:3;fill:none}
+.hit{cursor:pointer}
+.hit:hover rect{filter:brightness(.97)}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:0.8462rem;background:#fff;border:2px solid var(--border);border-radius:14px;overflow:hidden;line-height:1.3}
+table.t th,table.t td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{background:var(--muted);font-weight:700;font-size:0.8077rem}
+table.t tr:last-child td{border-bottom:0}
+table.t td .ic{color:var(--mf)}
+.y{color:var(--good)}.n{color:var(--bad)}
+/* phản hồi khi bấm: vùng kết quả vừa đổi nháy nền */
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--pc);background-color:var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flash .9s ease-out}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:#2c2520;color:#fff;padding:14px 20px;border-radius:14px;display:flex;gap:12px;align-items:center;font-size:0.7692rem;max-width:90vw;transition:transform .25s;z-index:20}
+#toast.show{transform:translate(-50%,0)}
+/* hiện dần từng dòng: phím phải hoặc nút Hiện tiếp */
+[data-reveal] .rv{transition:opacity .25s}
+[data-reveal] .rv.hide{opacity:.08}
+
+/* sequence diagrams */
+.seq{display:grid;grid-template-columns:1fr 430px;gap:18px;min-height:0;height:100%}
+.seq-stage{background:#fff;border:2px solid var(--border);border-radius:16px;padding:4px 8px;min-height:0;display:flex}
+.seq-svg{width:100%;height:100%}
+.seq-side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.seq-var{display:flex;flex-direction:column;gap:6px}
+.seq-cap{flex:1;background:#fff;border:2px solid var(--border);border-radius:16px;padding:14px 18px;overflow:auto;min-height:0;font-size:0.8462rem;line-height:1.35}
+.seq-cap .n{font-size:0.6923rem;font-weight:700;color:var(--pc);text-transform:uppercase;letter-spacing:.05em}
+.seq-cap h4{margin:4px 0 8px;font-size:1rem}
+.seq-cap .code{font-size:0.6538rem}
+.seq-cap p+p,.seq-cap p+.code,.seq-cap .code+p{margin-top:8px}
+.seq-ctl{display:flex;gap:8px}
+.seq-ctl .pri{flex:1;justify-content:center}
+.seq-svg .actor>rect{fill:var(--muted);stroke:var(--border);stroke-width:2}
+.seq-svg .actor text{font-size:0.8077rem;font-weight:700;fill:var(--fg)}
+.seq-svg .actor svg{color:var(--pc)}
+.seq-svg .life{stroke:var(--border);stroke-width:2;stroke-dasharray:5 5}
+.seq-svg .st line{stroke-width:3}
+.seq-svg .st text{font-size:0.7692rem;fill:var(--fg);font-weight:500}
+.seq-svg .st .num{font-weight:800}
+.seq-svg .st{transition:opacity .25s}
+.seq-svg .st.future{opacity:.07}
+.seq-svg .st.cur text{font-weight:700}
+.seq-svg .st .self{stroke-width:2}
+.ch-back line{stroke:var(--primary)} .ch-back .self{fill:var(--accent);stroke:var(--primary)} .mk-back{fill:var(--primary)}
+.ch-front line{stroke:var(--blue);stroke-dasharray:9 6} .ch-front .self{fill:var(--blue-bg);stroke:var(--blue)} .mk-front{fill:var(--blue)}
+.ch-bad line{stroke:var(--bad)} .ch-bad .self{fill:var(--bad-bg);stroke:var(--bad)} .ch-bad text{fill:var(--bad)!important} .mk-bad{fill:var(--bad)}
+.ch-deny line{stroke:var(--gold)} .ch-deny .self{fill:var(--gold-bg);stroke:var(--gold)} .mk-deny{fill:var(--gold)}
+.ch-ok line{stroke:var(--good)} .ch-ok .self{fill:var(--good-bg);stroke:var(--good)} .mk-ok{fill:var(--good)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:0.6923rem;color:var(--mf)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:28px;height:0;border-top:3px solid}
+
+/* nav */
+#nav{position:absolute;left:44px;right:44px;bottom:18px;display:flex;align-items:center;gap:10px;z-index:5}
+#nav .btn{padding:7px 12px}
+#parts{display:flex;gap:6px;margin-left:6px}
+#parts button{border-radius:99px;border:2px solid var(--border);background:var(--card);padding:5px 14px;font-size:0.6923rem;font-weight:700}
+#parts button.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+#count{font-family:var(--mono);font-size:0.7308rem;color:var(--mf);margin-left:auto}
+#title-mini{font-size:0.6923rem;color:var(--mf);max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog{border:0;border-radius:18px;padding:26px;width:min(1100px,92vw);max-height:86vh;background:var(--bg);color:var(--fg);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#2c252080}
+#overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#overview-grid button{text-align:left;border:1.5px solid var(--border);background:#fff;border-radius:10px;padding:8px 12px;font-size:0.7308rem;display:flex;gap:10px;align-items:baseline}
+#overview-grid button small{font-family:var(--mono);color:var(--pc);font-weight:700}
+#overview-grid button[aria-current=true]{border-color:var(--pc);background:var(--accent)}
+html{font-size:26px}
+.obj{display:flex;gap:18px;align-items:center;text-align:left;border:2px solid var(--border);background:#fff;border-radius:16px;padding:20px 24px;font-size:0.9615rem;line-height:1.35}
+.obj:hover{background:var(--accent)}
+.obj .num{flex:none;width:46px;height:46px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font:700 1rem Lora,serif}
+.obj small{display:block;margin-top:8px;font-size:0.6923rem;font-weight:700;color:var(--pc)}
+.chk li.skip .st{background:#fff}
+/* block 7 */
+.seq-stage .dia{width:100%;height:100%}
+.seq-var{flex:none;flex-direction:row;flex-wrap:wrap}
+.seq-var .btn{flex:none}
+.mini{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}
+.mini .db{background:#fff;border:2px solid var(--border);border-radius:12px;padding:8px 12px;font-size:0.6923rem;line-height:1.35;min-height:0}
+.mini .db h4{font-size:0.7308rem;margin:0 0 6px;display:flex;gap:6px;align-items:center;font-family:'Be Vietnam Pro',sans-serif}
+.mini .db .r{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:0.6154rem;padding:3px 0;border-bottom:1px dashed var(--border)}
+.mini .db .r:last-child{border-bottom:0}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:0.7308rem;align-items:baseline}
+.kv b{font-weight:700;color:var(--mf);font-size:0.6538rem;text-transform:uppercase;letter-spacing:.04em}
+.kv code{font-size:0.95em}
+#gp-res .r{font-family:var(--mono);font-size:0.6538rem}
+#sm-log{flex:1}
+#ct-tbl td,#ct-tbl th{padding:4px 12px}
+.ui-win{background:#fff;border:2px solid var(--border);border-radius:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ui-top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--muted);border-bottom:2px solid var(--border);font-size:0.6538rem}
+.ui-top .url{flex:1;background:#fff;border-radius:8px;padding:3px 10px;font-family:var(--mono);color:var(--mf);font-size:0.5769rem}
+.ui-dot{width:12px;height:12px;border-radius:50%;background:var(--border)}
+.ui-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;padding:10px;min-height:0}
+.ui-p{border:1.5px solid var(--border);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;position:relative}
+.ui-p h5{margin:0;font:700 0.7308rem 'Be Vietnam Pro';display:flex;gap:6px;align-items:center}
+.ui-p table{width:100%;border-collapse:collapse;font-size:0.5769rem}
+.ui-p td,.ui-p th{padding:3px 6px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.ui-p th{color:var(--mf);font-weight:700}
+.ui-p tr.new td{background:var(--gold-bg)}
+.ui-p tr.sel td{background:var(--accent)}
+.ui-p tr[data-run]{cursor:pointer}
+.ui-p.down .ui-body{opacity:.35}
+.ui-down{display:flex;gap:6px;align-items:center;background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:4px 10px;font-size:0.6154rem;font-weight:700}
+.ui-tabs{display:flex;gap:4px}
+.ui-tabs button{border:1.5px solid var(--border);background:#fff;border-radius:99px;padding:1px 10px;font-size:0.5769rem;font-weight:700}
+.ui-tabs button.on{background:var(--pc);border-color:var(--pc);color:#fff}
+.ui-kpi{font:700 1.0385rem Lora}
+#sg-list .btn,#uq-list .btn,#or-list .btn{padding:7px 12px}
+#parts button{white-space:nowrap}
+#title-mini{flex:1;min-width:0}
+#count{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="deck">
+<div id="progress"></div>
+
+<!-- Bìa -->
+<section class="slide" data-title="Giao dịch phân tán và Saga" data-part="0">
+  <div class="body" style="grid-template-columns:1fr 760px;align-items:center">
+    <div class="col" style="gap:22px">
+      <span class="pill" style="align-self:flex-start;font-family:inherit;font-size:0.8462rem"><span data-icon="workflow"></span>Web Nâng Cao, tuần 5, block 7</span>
+      <h1 style="font-size:2.9231rem">Giao dịch phân tán và Saga</h1>
+      <p style="font-size:1.2308rem;max-width:660px" class="muted">Checkout ghi vào ba DB độc lập. Khi confirm lỗi, transaction của Order không gỡ được charge đã commit ở Payment.</p>
+    </div>
+    <svg class="dia" viewBox="0 0 760 560" role="img" aria-label="Năm phần của bài" id="cv-svg"></svg>
+  </div>
+</section>
+
+<!-- Mục tiêu -->
+<section class="slide" data-title="Mục tiêu học tập" data-part="0">
+  <div class="head"><h2>Mục tiêu học tập</h2></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:16px">
+    <button class="obj" data-go="a-commit"><span class="num">1</span><span>Xác định giới hạn của local ACID khi một nghiệp vụ đi qua nhiều service có kho dữ liệu độc lập.<small>Phần A</small></span></button>
+    <button class="obj" data-go="b-idea"><span class="num">2</span><span>Giải thích hai pha của 2PC, trạng thái prepared, in-doubt và lý do participant phải chờ khi coordinator lỗi.<small>Phần B</small></span></button>
+    <button class="obj" data-go="c-idea"><span class="num">3</span><span>Phân biệt Saga với distributed ACID transaction, compensation với rollback, orchestration với choreography.<small>Phần C</small></span></button>
+    <button class="obj" data-go="c-idea"><span class="num">4</span><span>Thiết kế bước tiến, bước bù và điều kiện kết thúc của checkout theo tác động ở Order, Inventory, Payment.<small>Phần C, D</small></span></button>
+    <button class="obj" data-go="d-crash"><span class="num">5</span><span>Hiện thực orchestrator lưu trạng thái bền vững, xử lý kết quả chưa rõ, tiếp tục sau khi process dừng hoặc bù thất bại.<small>Phần D</small></span></button>
+    <button class="obj" data-go="e-oracle"><span class="num">6</span><span>Chứng minh kết quả bằng automated tests và snapshot của cả ba kho dữ liệu, không chỉ bằng HTTP response.<small>Phần E</small></span></button>
+  </div>
+</section>
+
+<!-- A0: vì sao cần transaction và commit -->
+<section class="slide" data-title="Vì sao cần transaction và commit" data-part="A" data-id="a-commit" style="--pc:#765343">
+  <div class="head"><span class="part">A. Ranh giới</span><h2>Vì sao cần transaction và commit</h2><span class="sub">Một app, một DB, hai lệnh ghi cho cùng một đơn</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="tx-svg" role="img" aria-label="App ghi hai lệnh vào một DB"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px;padding:12px 16px">
+        <label class="switch"><input type="checkbox" id="tx-on">Bọc hai lệnh ghi trong một transaction</label>
+        <div class="row" style="gap:6px">
+          <button class="btn sm" data-tx="w1"><span data-icon="package"></span>1. Trừ kho</button>
+          <button class="btn sm" data-tx="w2"><span data-icon="file-text"></span>2. Tạo đơn</button>
+          <button class="btn sm" data-tx="commit"><span data-icon="save"></span>COMMIT</button>
+          <button class="btn sm" data-tx="rollback"><span data-icon="undo-2"></span>ROLLBACK</button>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="btn sm bad" data-tx="crash"><span data-icon="power-off"></span>Server sập</button>
+          <button class="btn sm" data-tx="restart"><span data-icon="power"></span>Khởi động lại</button>
+          <button class="btn sm" data-tx="reset" style="margin-left:auto"><span data-icon="rotate-ccw"></span>Làm lại</button>
+        </div>
+      </div>
+      <div class="card col" id="tx-res" style="flex:1;gap:8px"></div>
+      <div class="note b"><span data-icon="lightbulb"></span><span>Thử: bấm Trừ kho, rồi Server sập. Sau đó bật transaction và làm lại.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- A0b: từ một DB sang ba service -->
+<section class="slide" data-title="Từ một DB sang ba service" data-part="A" data-id="a-split" style="--pc:#765343">
+  <div class="head"><span class="part">A. Ranh giới</span><h2>Từ một DB sang ba service</h2><span class="sub">Cùng nghiệp vụ checkout, đổi kiến trúc</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="sp-svg" role="img" aria-label="Checkout trong một DB và trong ba service"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="col" id="sp-btns" style="gap:6px"></div>
+      <div class="card col" id="sp-cap" style="flex:1;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- A1: checkout lỗi -->
+<section class="slide" data-title="Checkout báo lỗi, tiền đã bị thu" data-part="A" data-id="a-fail" style="--pc:#765343">
+  <div class="head"><span class="part">A. Ranh giới</span><h2>Checkout báo lỗi, tiền đã bị thu</h2></div>
+  <div class="body"><div id="run-naive"></div></div>
+</section>
+
+<!-- A2: ranh giới local ACID -->
+<section class="slide" data-title="Ranh giới của local ACID" data-part="A" style="--pc:#765343">
+  <div class="head"><span class="part">A. Ranh giới</span><h2>Ranh giới của local ACID</h2><span class="sub">Một transaction chỉ kiểm soát DB của chính nó</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="bd-svg" role="img" aria-label="Ba service và ba DB boundary"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px">
+        <div class="tiny muted" style="font-weight:700">Chọn transaction để xem phạm vi ROLLBACK:</div>
+        <div class="col" id="bd-btns" style="gap:6px"></div>
+      </div>
+      <div class="card col" style="flex:1;gap:8px" id="bd-res"></div>
+      <div class="note"><span data-icon="triangle-alert"></span><span>Không service nào ghi trực tiếp DB của service khác. Vì vậy không có transaction nào bao cả ba DB.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- B0: ý tưởng 2PC -->
+<section class="slide" data-title="Ý tưởng của 2PC: hỏi trước, chốt sau" data-part="B" data-id="b-idea" style="--pc:#386283">
+  <div class="head"><span class="part">B. 2PC</span><h2>Ý tưởng của 2PC: hỏi trước, chốt sau</h2><span class="sub">Làm sao để hai DB cùng commit hoặc cùng hủy</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="ip-svg" role="img" aria-label="Commit lần lượt so với 2PC"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px;padding:12px 16px">
+        <div class="row" id="ip-mode" style="gap:6px"></div>
+        <label class="switch"><input type="checkbox" id="ip-no" checked>Payment không đủ tiền</label>
+        <div class="row" style="gap:6px"><button class="btn sm pri" id="ip-next"></button><button class="btn sm" id="ip-reset"><span data-icon="rotate-ccw"></span>Làm lại</button></div>
+      </div>
+      <div class="card col" id="ip-cap" style="flex:1;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- B1: 2PC prepare -->
+<section class="slide" data-title="2PC: pha prepare" data-part="B" data-id="b-prepare" style="--pc:#386283">
+  <div class="head"><span class="part">B. 2PC</span><h2>2PC: pha prepare</h2></div>
+  <div class="body"><div id="seq-prepare"></div></div>
+</section>
+
+<!-- B2: 2PC decision -->
+<section class="slide" data-title="2PC: pha decision" data-part="B" style="--pc:#386283">
+  <div class="head"><span class="part">B. 2PC</span><h2>2PC: pha decision</h2><span class="sub">Quyết định được ghi bền vững trước khi gửi đi</span></div>
+  <div class="body"><div id="seq-decide"></div></div>
+</section>
+
+<!-- B2b: in-doubt là tình huống gì -->
+<section class="slide" data-title="In-doubt là tình huống gì" data-part="B" data-id="b-doubt-why" style="--pc:#386283">
+  <div class="head"><span class="part">B. 2PC</span><h2>In-doubt là tình huống gì</h2><span class="sub">Đã vote YES, nhưng không nhận được quyết định</span></div>
+  <div class="body"><div id="seq-indoubt"></div></div>
+</section>
+
+<!-- B3: in-doubt -->
+<section class="slide" data-title="In-doubt: participant có được tự quyết" data-part="B" data-id="b-doubt" style="--pc:#386283">
+  <div class="head"><span class="part">B. 2PC</span><h2>In-doubt: participant có được tự quyết</h2><span class="sub">Thử ba điểm dừng và ba lựa chọn của Payment</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="dt-svg" role="img" aria-label="Coordinator và hai participant"></svg></div>
+    <div class="col" style="gap:8px">
+      <div class="card col" style="gap:6px;padding:10px 16px">
+        <div class="tiny" style="font-weight:700">1. Coordinator dừng tại</div>
+        <div class="col" id="dt-crash" style="gap:6px"></div>
+      </div>
+      <div class="card col" style="gap:6px;padding:10px 16px">
+        <div class="tiny" style="font-weight:700">2. Payment hết timeout. Payment làm gì?</div>
+        <div class="row" id="dt-act" style="gap:6px"></div>
+      </div>
+      <div class="card col" id="dt-res" style="flex:1;gap:8px;overflow:auto"></div>
+      <label class="switch tiny"><input type="checkbox" id="dt-all">Xem cả 9 trường hợp</label>
+    </div>
+  </div>
+</section>
+
+<!-- B4: cái giá của 2PC -->
+<section class="slide" data-title="Cái giá của 2PC: giữ tài nguyên trong lúc chờ" data-part="B" data-id="b-cost" style="--pc:#386283">
+  <div class="head"><span class="part">B. 2PC</span><h2>Cái giá của 2PC: giữ tài nguyên trong lúc chờ</h2><span class="sub">Chờ thì đúng, nhưng tài nguyên bị khóa</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="bc-svg" role="img" aria-label="Thời gian giữ hàng và giữ tiền khi coordinator dừng"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px">
+        <label class="small" for="bc-min" style="font-weight:700">Coordinator dừng trong <span id="bc-v" class="mono"></span> phút</label>
+        <input type="range" id="bc-min" min="1" max="60" value="10" style="padding:0">
+        <label class="switch"><input type="checkbox" id="bc-lost">Coordinator mất log, không tự phục hồi</label>
+        <div class="tiny muted">Giả định: sản phẩm A còn đúng 1 chiếc; mỗi phút có 2 khách khác đặt sản phẩm A.</div>
+      </div>
+      <div class="card col" id="bc-res" style="flex:1;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- B5: 3PC -->
+<section class="slide" data-title="3PC: thêm một pha để bớt chờ" data-part="B" data-id="b-3pc" style="--pc:#386283">
+  <div class="head"><span class="part">B. 2PC</span><h2>3PC: thêm một pha để bớt chờ</h2><span class="sub">Ý tưởng và giới hạn, không cài đặt trong lab</span></div>
+  <div class="body"><div id="seq-3pc"></div></div>
+</section>
+
+<!-- B6: checkout không dùng 2PC -->
+<section class="slide" data-title="Checkout không dùng được 2PC" data-part="B" style="--pc:#386283" data-reveal>
+  <div class="head"><span class="part">B. 2PC</span><h2>Checkout không dùng được 2PC</h2><span class="sub">Lý do chuyển sang Saga</span></div>
+  <div class="body" style="grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr auto;gap:14px 16px">
+    <div class="card col" data-step="1" style="gap:10px">
+      <h4><span data-icon="credit-card"></span>Payment không có pha prepare</h4>
+      <table class="t" style="font-size:0.7308rem">
+        <tr><th>Thao tác</th><th>2PC cần</th><th>Cổng thanh toán thường có</th></tr>
+        <tr><td>Giữ tiền, chưa trừ hẳn, chờ lệnh</td><td class="y">PREPARE</td><td class="n">không có</td></tr>
+        <tr><td>Chốt hoặc hủy theo lệnh coordinator</td><td class="y">COMMIT, ABORT</td><td class="n">không có</td></tr>
+        <tr><td>Trừ tiền ngay</td><td class="muted">không dùng</td><td class="y">charge</td></tr>
+        <tr><td>Hoàn tiền đã trừ</td><td class="muted">không dùng</td><td class="y">refund</td></tr>
+        <tr><td>Hỏi kết quả theo mã</td><td class="muted">không dùng</td><td class="y">query</td></tr>
+      </table>
+      <div class="small" style="margin-top:auto">Service của bên khác không cài giao thức commit theo ý app. App chỉ gọi được những API họ cung cấp.</div>
+    </div>
+    <div class="card col" data-step="2" style="gap:10px">
+      <h4><span data-icon="send"></span>Ba lời gọi HTTP không phải 2PC</h4>
+      <pre class="code" style="font-size:0.8462rem;line-height:1.6;padding:16px 18px">reserve(order)
+<span class="d">// Inventory đã commit</span>
+charge(order)
+<span class="d">// Payment đã commit</span>
+confirm(order)
+<span class="x">// lỗi: hai commit trên vẫn còn</span></pre>
+      <div class="small" style="margin-top:auto">Đặt ba lời gọi trong cùng một hàm không tạo ra prepare, vote hay decision log. Mỗi lời gọi commit ngay ở service nhận.</div>
+    </div>
+    <div class="card col" data-step="3" style="gap:10px">
+      <h4><span data-icon="hourglass"></span>Giữ tài nguyên qua mạng</h4>
+      <div class="small">Nếu Inventory và Payment có prepare, mỗi đơn vẫn phải giữ hàng và tiền cho tới khi coordinator gửi quyết định.</div>
+      <div class="small">Coordinator dừng thì thời gian giữ kéo dài theo thời gian phục hồi, như slide "Cái giá của 2PC".</div>
+      <div class="note r" style="margin-top:auto"><span data-icon="triangle-alert"></span><span>Một service chậm hoặc dừng làm các service còn lại phải chờ.</span></div>
+    </div>
+    <div class="note b" data-step="4" style="grid-column:1/-1;font-size:0.9231rem"><span data-icon="lightbulb"></span><span>Saga đổi cách làm: không tìm một commit chung nữa. Mỗi bước commit ngay trong DB của mình; khi một bước sau lỗi, chạy các bước bù cho những gì đã commit.</span></div>
+  </div>
+</section>
+
+<!-- C0: ý tưởng Saga -->
+<section class="slide" data-title="Saga: commit từng bước, lỗi thì bù" data-part="C" data-id="c-idea" style="--pc:#5d6f3a">
+  <div class="head"><span class="part">C. Saga</span><h2>Saga: commit từng bước, lỗi thì bù</h2><span class="sub">Chọn bước bị lỗi, xem cần bù những gì</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="si-svg" role="img" aria-label="Bước tiến và bước bù của checkout"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px;padding:12px 16px">
+        <div class="tiny" style="font-weight:700">Bước nào bị lỗi?</div>
+        <div class="col" id="si-btns" style="gap:6px"></div>
+      </div>
+      <div class="card col" id="si-cap" style="flex:1;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- C1: Saga -->
+<section class="slide" data-title="Saga chạy với orchestrator" data-part="C" data-id="c-saga" style="--pc:#5d6f3a">
+  <div class="head"><span class="part">C. Saga</span><h2>Saga chạy với orchestrator</h2><span class="sub">Chọn kịch bản, theo dõi ba DB và Saga record</span></div>
+  <div class="body"><div id="run-saga"></div></div>
+</section>
+
+<!-- C2: compensation không phải rollback -->
+<section class="slide" data-title="Compensation không phải rollback" data-part="C" style="--pc:#5d6f3a">
+  <div class="head"><span class="part">C. Saga</span><h2>Compensation không phải rollback</h2><span class="sub">Charge C1 đã commit, confirm bị từ chối</span></div>
+  <div class="body" style="grid-template-columns:1fr 1fr 430px;gap:16px">
+    <div class="card col" style="gap:8px;border-color:#e2bcb5">
+      <h4><span data-icon="trash-2"></span>Xóa dòng charge</h4>
+      <div class="tiny muted">Giả vờ chưa từng thu tiền</div>
+      <div id="cp-l" class="col" style="gap:6px"></div>
+      <button class="btn bad" id="cp-del"><span data-icon="trash-2"></span>DELETE charge C1</button>
+      <div id="cp-lw" class="col" style="gap:6px;flex:1"></div>
+    </div>
+    <div class="card col" style="gap:8px;border-color:#b5cfb0">
+      <h4><span data-icon="undo-2"></span>Refund: thao tác nghiệp vụ mới</h4>
+      <div class="tiny muted">Thêm một dòng, giữ dòng cũ</div>
+      <div id="cp-r" class="col" style="gap:6px"></div>
+      <button class="btn" id="cp-ref"><span data-icon="undo-2"></span>POST refund RF1 cho C1</button>
+      <div id="cp-rw" class="col" style="gap:6px;flex:1"></div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px">
+        <h4><span data-icon="megaphone"></span>Vẫn còn sau refund</h4>
+        <ul class="chk">
+          <li><span class="st"><span data-icon="mail"></span></span><span>Thông báo "đã thu tiền" đã gửi cho khách</span></li>
+          <li><span class="st"><span data-icon="hourglass"></span></span><span>Khoảng thời gian từ charge tới refund, khách thấy tiền đã bị trừ</span></li>
+          <li><span class="st"><span data-icon="banknote"></span></span><span>Phí giao dịch, nếu provider tính phí cho charge (giả định)</span></li>
+        </ul>
+      </div>
+      <div class="card col" style="gap:6px;flex:1" id="cp-ord"></div>
+    </div>
+  </div>
+</section>
+
+<!-- C3: orchestration và choreography -->
+<section class="slide" data-title="Orchestration và choreography" data-part="C" style="--pc:#5d6f3a">
+  <div class="head"><span class="part">C. Saga</span><h2>Orchestration và choreography</h2><span class="sub">Cùng tình huống charge thất bại, hai nơi ra quyết định</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="oc-svg" role="img" aria-label="Hai cách phối hợp Saga"></svg></div>
+    <div class="col" style="gap:8px">
+      <div class="card col" style="gap:6px;padding:10px 16px">
+        <div class="row" id="oc-mode" style="gap:6px"></div>
+        <div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" id="oc-prev"><span data-icon="chevron-left"></span>Lùi</button><button class="btn sm pri" id="oc-next" style="flex:1;justify-content:center;white-space:nowrap">Bước tiếp<span data-icon="skip-forward"></span></button><button class="btn sm" id="oc-trace" style="white-space:nowrap"><span data-icon="search"></span>Tra cứu O1</button></div>
+      </div>
+      <div class="card col" id="oc-cap" style="flex:1;gap:8px;overflow:auto"></div>
+      <div class="note b"><span data-icon="lightbulb"></span><span>Cả hai cách đều phải bù tác động đã commit. Lab dùng orchestration; broker, outbox và delivery thuộc block sau.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- D0: orchestrator sập giữa chừng -->
+<section class="slide" data-title="Khi orchestrator sập giữa chừng" data-part="D" data-id="d-crash" style="--pc:#a8741f">
+  <div class="head"><span class="part">D. Phục hồi</span><h2>Khi orchestrator sập giữa chừng</h2><span class="sub">Process sập thì mất RAM, chỉ còn DB</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="oc0-svg" role="img" aria-label="RAM và Order DB của orchestrator"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px;padding:12px 16px">
+        <div class="row" id="oc0-mode" style="gap:6px"></div>
+        <div class="row" style="gap:6px"><button class="btn sm bad" id="oc0-crash"><span data-icon="power-off"></span>Sập</button><button class="btn sm" id="oc0-up"><span data-icon="power"></span>Khởi động lại</button></div>
+      </div>
+      <div class="card col" id="oc0-cap" style="flex:1;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- D1: crash gap -->
+<section class="slide" data-title="Orchestrator phải nhớ điều gì" data-part="D" data-id="d-gap" style="--pc:#a8741f">
+  <div class="head"><span class="part">D. Phục hồi</span><h2>Orchestrator phải nhớ điều gì</h2><span class="sub">Ba điểm dừng quanh lời gọi charge</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="gp-svg" role="img" aria-label="Các khoảng hở quanh lời gọi charge"></svg></div>
+    <div class="col" style="gap:8px">
+      <div class="card col" style="gap:6px;padding:10px 16px">
+        <div class="tiny" style="font-weight:700">1. Điểm dừng (bấm số trên sơ đồ hoặc nút)</div>
+        <div class="row" id="gp-gap" style="gap:6px"></div>
+        <div class="tiny" style="font-weight:700;margin-top:4px">2. Thiết kế của orchestrator</div>
+        <div class="col" id="gp-des" style="gap:6px"></div>
+      </div>
+      <div class="card col" id="gp-res" style="flex:1;gap:8px;overflow:auto"></div>
+    </div>
+  </div>
+</section>
+
+<!-- D1b: timeout không có nghĩa là thất bại -->
+<section class="slide" data-title="Timeout không có nghĩa là thất bại" data-part="D" data-id="d-timeout" style="--pc:#a8741f">
+  <div class="head"><span class="part">D. Phục hồi</span><h2>Timeout không có nghĩa là thất bại</h2><span class="sub">Order chờ quá lâu, không nhận được response</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 560" id="to-svg" role="img" aria-label="Ba khả năng phía sau một timeout"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px;padding:12px 16px">
+        <div class="tiny" style="font-weight:700">Thực tế ở Payment (Order không nhìn thấy):</div>
+        <div class="col" id="to-btns" style="gap:6px"></div>
+        <button class="btn sm pri" id="to-q"><span data-icon="search"></span>Order hỏi lại Payment theo mã C1</button>
+      </div>
+      <div class="card col" id="to-cap" style="flex:1;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- D2: unknown outcome -->
+<section class="slide" data-title="Kết quả charge chưa rõ" data-part="D" data-id="d-unknown" style="--pc:#a8741f">
+  <div class="head"><span class="part">D. Phục hồi</span><h2>Kết quả charge chưa rõ</h2><span class="sub" id="uq-score"></span></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;gap:20px">
+    <div class="col" style="gap:8px">
+      <div class="small">Order đang <code>RECOVERING</code>, intent <code>charge C1</code>, reservation R1 còn giữ. Orchestrator query <code>GET /payments/operations/C1</code> và nhận:</div>
+      <div class="col" id="uq-list" style="gap:6px"></div>
+      <label class="switch tiny" style="margin-top:auto"><input type="checkbox" id="uq-contract">Contract provider bảo đảm: NOT_FOUND nghĩa là C1 không thể commit về sau</label>
+    </div>
+    <div class="card col" id="uq-panel" style="gap:10px"></div>
+  </div>
+</section>
+
+<!-- D3: timeline phục hồi -->
+<section class="slide" data-title="Timeline phục hồi" data-part="D" data-id="d-timeline" style="--pc:#a8741f">
+  <div class="head"><span class="part">D. Phục hồi</span><h2>Timeline phục hồi</h2><span class="sub">Kịch bản khái niệm; evidence thật lấy từ lần chạy của nhóm</span></div>
+  <div class="body"><div id="run-rec"></div></div>
+</section>
+
+<!-- D4: state machine -->
+<section class="slide" data-title="State machine và guard" data-part="D" data-id="d-sm" style="--pc:#a8741f">
+  <div class="head"><span class="part">D. Phục hồi</span><h2>State machine và guard</h2><span class="sub">Guard chặn chuyển trạng thái thiếu bằng chứng</span></div>
+  <div class="body" style="grid-template-columns:1fr 470px;gap:16px">
+    <div class="col" style="gap:10px">
+      <div class="card" style="padding:8px;flex:1;min-height:0"><svg class="dia" viewBox="0 0 1000 580" id="sm-svg" role="img" aria-label="State machine của Order"></svg></div>
+      <div class="card col" style="gap:6px;padding:10px 16px">
+        <div class="row"><span class="tiny" style="font-weight:700">Sự kiện từ trạng thái hiện tại</span><button class="btn sm" id="sm-restart" style="margin-left:auto"><span data-icon="power"></span>Restart orchestrator</button><button class="btn sm" id="sm-reset"><span data-icon="rotate-ccw"></span>Đơn mới</button></div>
+        <div class="row" id="sm-ev" style="gap:6px"></div>
+      </div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:8px"><div class="row"><h4 style="margin:0">Saga record của O1</h4><span id="sm-stamp" class="stamp wait" style="margin-left:auto"></span></div><div class="kv" id="sm-kv"></div></div>
+      <div class="card col" style="gap:6px;flex:1;min-height:0"><h4 style="margin:0"><span data-icon="history"></span>Nhật ký</h4><div class="log" id="sm-log"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- E1: giao bài -->
+<section class="slide" data-title="Bài thực hành: Checkout Saga" data-part="E" data-id="e-lab" style="--pc:#3f6f6a">
+  <div class="head"><span class="part">E. Thực hành</span><h2>Bài thực hành: Checkout Saga</h2></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 640" id="lab-svg" role="img" aria-label="Kiến trúc bài thực hành"></svg></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px;flex:1">
+        <h4><span data-icon="terminal"></span>Nhóm tự xây với coding agent</h4>
+        <ul class="chk">
+          <li><span class="st">1</span><span>Ba service HTTP, ba process, ba DB riêng</span></li>
+          <li><span class="st">2</span><span>Schema, seed, handler; orchestrator và Saga record trong Order</span></li>
+          <li><span class="st">3</span><span>Scripts start/stop/reset/resume, fault hooks, script kill process thật</span></li>
+          <li><span class="st">4</span><span>Web UI hiển thị đơn hàng, lịch sử kho, lịch sử thanh toán và trạng thái từng service</span></li>
+          <li><span class="st">5</span><span>Automated tests H0, F1-F3; demo F4-F6 trên UI</span></li>
+        </ul>
+      </div>
+      <div class="note"><span data-icon="triangle-alert"></span><span>Chỉ bind loopback. Không broker, đăng nhập mới hay cổng thanh toán thật.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- E1b: giao diện -->
+<section class="slide" data-title="Web UI: xem Saga chạy trên giao diện" data-part="E" data-id="e-ui" style="--pc:#3f6f6a">
+  <div class="head"><span class="part">E. Thực hành</span><h2>Web UI: xem Saga chạy trên giao diện</h2><span class="sub">Mẫu tham khảo; nhóm tự thiết kế giao diện</span></div>
+  <div class="body" style="grid-template-columns:1fr 420px;gap:16px">
+    <div class="ui-win" id="ui-win"></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px;padding:10px 14px">
+        <div class="tiny" style="font-weight:700">Chạy một tình huống</div>
+        <div class="row" id="ui-sc" style="gap:6px"></div>
+        <div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" id="ui-prev"><span data-icon="chevron-left"></span>Lùi</button><button class="btn sm pri" id="ui-next" style="flex:1;justify-content:center;white-space:nowrap">Bước tiếp<span data-icon="skip-forward"></span></button><button class="btn sm" id="ui-clear" title="Xóa lịch sử"><span data-icon="rotate-ccw"></span></button></div>
+      </div>
+      <div class="card col" id="ui-cap" style="flex:1;gap:6px;overflow:auto"></div>
+      <div class="note b"><span data-icon="lightbulb"></span><span>UI đọc dữ liệu qua API của từng service. Service nào dừng thì phần dữ liệu của service đó báo không truy cập được.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- E2: contract -->
+<section class="slide" data-title="Contract API" data-part="E" style="--pc:#3f6f6a" data-reveal>
+  <div class="head"><span class="part">E. Thực hành</span><h2>Contract API</h2><span class="sub">Được đổi tên route nếu ghi rõ ánh xạ; giữ nguyên semantics</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:12px">
+    <table class="t" id="ct-tbl" style="font-size:0.7308rem">
+      <tr><th style="width:520px">API</th><th>Dữ liệu và ý nghĩa bắt buộc</th></tr>
+      <tr data-step="1"><td><code>POST /orders</code>, <code>GET /orders/:order_id</code></td><td>Trả <code>order_id</code>, <code>saga_id</code>; retry tạo đơn dùng cùng create operation ID</td></tr>
+      <tr data-step="2"><td><code>POST /inventory/reservations</code></td><td><code>order_id</code>, item, quantity, <code>reserve_op_id</code>; trả reservation ID hoặc từ chối dứt khoát</td></tr>
+      <tr data-step="3"><td><code>POST /inventory/reservations/:id/release</code></td><td><code>release_op_id</code> ổn định; replay không tạo tác động thứ hai</td></tr>
+      <tr data-step="4"><td><code>POST /payments/charges</code></td><td><code>order_id</code>, amount, <code>charge_op_id</code>; trả charge ID hoặc thất bại dứt khoát</td></tr>
+      <tr data-step="5"><td><code>POST /payments/charges/:id/refund</code></td><td><code>refund_op_id</code> ổn định, tham chiếu charge gốc; ledger giữ cả charge và refund</td></tr>
+      <tr data-step="6"><td><code>GET /inventory/operations/:op_id</code>, <code>GET /payments/operations/:op_id</code></td><td>Kết quả bền vững của đúng operation, không suy từ kết nối HTTP</td></tr>
+      <tr data-step="7"><td>Confirm, cancel Order và đọc Saga</td><td>Handler local trong Order DB; <code>confirm_op_id</code>, cancel có ID riêng; Saga query trả phase, intent, pending work</td></tr>
+      <tr data-step="8"><td>Resume theo <code>saga_id</code></td><td>Đọc durable record để tiếp tục; không chạy checkout mới với operation ID mới</td></tr>
+      <tr data-step="9"><td><code>GET /orders</code>, <code>GET /orders/:order_id/saga</code></td><td>Cho UI: danh sách đơn và trạng thái; lịch sử từng bước Saga, intent, bước bù còn thiếu</td></tr>
+      <tr data-step="10"><td><code>GET /inventory/items</code>, <code>GET /inventory/movements</code></td><td>Cho UI: tồn kho hiện tại; lịch sử vào ra kho (giữ, nhả) theo đơn</td></tr>
+      <tr data-step="11"><td><code>GET /payments/ledger</code></td><td>Cho UI: lịch sử charge, refund theo đơn, đọc từ ledger</td></tr>
+      <tr data-step="12"><td><code>GET /health</code> ở mỗi service</td><td>Cho UI: service đang chạy hay không truy cập được</td></tr>
+    </table>
+    <div class="note b" data-step="13"><span data-icon="lightbulb"></span><span>Operation status: <code>PENDING</code>, <code>SUCCEEDED</code>, <code>FAILED</code>. <code>FAILED</code> nghĩa là operation không thể commit về sau; HTTP 5xx hay mất kết nối không tương đương <code>FAILED</code>. <code>NOT_FOUND</code> chỉ là chưa thấy bản ghi ở lần query đó.</span></div>
+  </div>
+</section>
+
+<!-- E3: V1-V3 -->
+<section class="slide" data-title="Ba phiên bản nâng cấp" data-part="E" style="--pc:#3f6f6a" data-reveal>
+  <div class="head"><span class="part">E. Thực hành</span><h2>Ba phiên bản nâng cấp</h2><span class="sub">V1-V3 đều là phần cốt lõi</span></div>
+  <div class="body" style="grid-template-columns:repeat(3,1fr);grid-template-rows:1fr auto;gap:14px">
+    <div class="card col" data-step="1" style="gap:8px">
+      <div class="row"><h3 style="margin:0">V1</h3><span class="pill ok">automated</span></div>
+      <div class="small" style="font-weight:700">Đúng trạng thái, đúng compensation</div>
+      <ul class="chk">
+        <li><span class="st">1</span><span>State machine và điều kiện kết thúc cho flow bốn bước</span></li>
+        <li><span class="st">2</span><span>Bù cho thất bại dứt khoát; sau charge thì refund trước, release sau</span></li>
+        <li><span class="st">3</span><span>H0 và ba automated tests F1, F2, F3</span></li>
+        <li><span class="st">4</span><span>Assert cả ba kho, kể cả "không có charge, refund ngoài dự kiến"</span></li>
+        <li><span class="st">5</span><span>UI hiện đúng lịch sử đơn, kho, thanh toán của H0, F1-F3</span></li>
+      </ul>
+    </div>
+    <div class="card col" data-step="2" style="gap:8px">
+      <div class="row"><h3 style="margin:0">V2</h3><span class="pill g">demo F4</span></div>
+      <div class="small" style="font-weight:700">Kết quả charge chưa rõ</div>
+      <ul class="chk">
+        <li><span class="st">1</span><span>Script kiểm thử dừng Payment sau khi charge commit, trước response</span></li>
+        <li><span class="st">2</span><span>Order giữ <code>RECOVERING</code>, không báo <code>CANCELLED</code> hay <code>CONFIRMED</code></span></li>
+        <li><span class="st">3</span><span>Payment trở lại: query cùng charge ID, thấy <code>CHARGED</code> thì confirm</span></li>
+        <li><span class="st">4</span><span>Không charge mới để vượt qua timeout</span></li>
+        <li><span class="st">5</span><span>UI hiện Payment không truy cập được, đơn <code>RECOVERING</code>, rồi tự chuyển <code>CONFIRMED</code></span></li>
+      </ul>
+    </div>
+    <div class="card col" data-step="3" style="gap:8px">
+      <div class="row"><h3 style="margin:0">V3</h3><span class="pill g">demo F5, F6</span></div>
+      <div class="small" style="font-weight:700">Restart và bù thất bại</div>
+      <ul class="chk">
+        <li><span class="st">1</span><span>Kill orchestrator tại khoảng hở intent, call, result; restart cùng DB</span></li>
+        <li><span class="st">2</span><span>Refund lỗi tạm thời: <code>COMPENSATING</code> và pending work được lưu</span></li>
+        <li><span class="st">3</span><span>Phục hồi: refund rồi release đúng một lần</span></li>
+        <li><span class="st">4</span><span>Evidence trước dừng, sau khởi động, sau hội tụ</span></li>
+        <li><span class="st">5</span><span>UI hiện <code>COMPENSATING</code> và bước bù đang chờ, rồi lịch sử hoàn tiền, nhả hàng</span></li>
+      </ul>
+    </div>
+    <div class="note" data-step="4" style="grid-column:1/-1"><span data-icon="triangle-alert"></span><span>Demo F4-F6 là bắt buộc. Tự động hóa thêm được, nhưng không thay ba automated failure tests của V1.</span></div>
+  </div>
+</section>
+
+<!-- E4: oracle -->
+<section class="slide" data-title="Ma trận failure oracle" data-part="E" data-id="e-oracle" style="--pc:#3f6f6a">
+  <div class="head"><span class="part">E. Thực hành</span><h2>Ma trận failure oracle</h2><span class="sub">Reset fixture mỗi tình huống; giữ saga_id và operation ID</span></div>
+  <div class="body" style="grid-template-columns:440px 1fr;gap:16px">
+    <div class="col" id="or-list" style="gap:6px"></div>
+    <div class="card col" id="or-panel" style="gap:10px;overflow:auto"></div>
+  </div>
+</section>
+
+<!-- E5: chấm snapshot -->
+<section class="slide" data-title="Chấm snapshot" data-part="E" style="--pc:#3f6f6a">
+  <div class="head"><span class="part">E. Thực hành</span><h2>Chấm snapshot</h2><span class="sub" id="sg-score"></span></div>
+  <div class="body" style="grid-template-columns:440px 1fr;gap:16px">
+    <div class="col" id="sg-list" style="gap:6px"></div>
+    <div class="card col" id="sg-panel" style="gap:10px"></div>
+  </div>
+</section>
+
+<!-- E7: bài nộp và rubric -->
+<section class="slide" data-title="Bài nộp, trình bày và rubric" data-part="E" data-id="e-submit" style="--pc:#3f6f6a" data-reveal>
+  <div class="head"><span class="part">E. Thực hành</span><h2>Bài nộp, trình bày và rubric</h2></div>
+  <div class="body" style="grid-template-rows:auto;align-content:start">
+    <table class="t" style="font-size:0.7308rem">
+      <tr><th style="width:250px">Tiêu chí</th><th>Bài nộp cần có</th><th>Đạt</th><th>Cần sửa</th></tr>
+      <tr data-step="1"><td><span data-icon="network"></span> <b>Boundary và giao thức</b></td><td>State machine có guard, bảng bước tiến và bước bù</td><td>Chỉ rõ local ACID, prepared, in-doubt, giới hạn 3PC</td><td class="n">Coi chuỗi HTTP là atomic; participant tự abort sau timeout</td></tr>
+      <tr data-step="2"><td><span data-icon="save"></span> <b>State và restart</b></td><td>Toàn bộ repo, scripts start/stop/reset/resume, hướng dẫn chạy lại</td><td>Intent bền vững trước call; phase, outcome, ID đủ để resume</td><td class="n">State ở RAM; retry tạo charge ID mới</td></tr>
+      <tr data-step="3"><td><span data-icon="undo-2"></span> <b>Compensation và terminal</b></td><td>Kết quả H0, F1-F3 với snapshot ba kho</td><td>Refund, release có thứ tự; pending thật; ledger giữ lịch sử</td><td class="n">Xóa charge; cancel khi còn reservation hoặc charge chưa xử lý</td></tr>
+      <tr data-step="4"><td><span data-icon="circle-help"></span> <b>Unknown outcome</b></td><td>Cấu hình timeout, resume, retry; thời gian phục hồi quan sát được</td><td><code>RECOVERING</code> cho tới khi có kết luận theo contract</td><td class="n">Coi NOT_FOUND hoặc timeout là chắc chắn chưa charge</td></tr>
+      <tr data-step="5"><td><span data-icon="monitor"></span> <b>Web UI</b></td><td>Video demo H0, F1-F6 trên UI; ảnh UI lúc pending và lúc kết thúc</td><td>UI đọc qua API, số liệu khớp DB, tự cập nhật khi trạng thái đổi</td><td class="n">UI tự tính trạng thái, dữ liệu cứng, hoặc đọc thẳng DB của service khác</td></tr>
+      <tr data-step="6"><td><span data-icon="flask-conical"></span> <b>Evidence</b></td><td>Trace F4-F6: marker, operation ID trước và sau restart, lệnh phục hồi</td><td>Nhóm giải thích diff do agent tạo, đối chiếu với contract</td><td class="n">Chỉ có ảnh test xanh; mô phỏng restart bằng reset DB</td></tr>
+    </table>
+    <div class="note b" data-step="7"><span data-icon="clipboard-check"></span><span>Mỗi nhóm trình bày năm phần: vấn đề, thiết kế, demo, bằng chứng, đánh đổi. GV chia 20 phút theo số nhóm; cả lớp so snapshot và hỏi về một khoảng hở cụ thể.</span></div>
+  </div>
+</section>
+
+<!-- Exit -->
+<section class="slide" data-title="Câu hỏi kết thúc" data-part="Q" data-id="q-exit" style="--pc:#765343">
+  <div class="head"><span class="part">Tổng kết</span><h2>Câu hỏi kết thúc</h2></div>
+  <div class="body" style="grid-template-columns:1fr 520px;gap:16px">
+    <div class="col" id="ex-q" style="gap:8px;overflow:auto"></div>
+    <div class="col" style="gap:10px">
+      <div class="card col" style="gap:6px">
+        <h4><span data-icon="git-fork"></span>Block sau: broker và reliable messaging</h4>
+        <div class="small">Broker, queue/topic, producer/consumer. Reliable messaging xử lý delivery, retry và khoảng hở giữa commit DB local với publish message; outbox nằm đúng ở khoảng hở này.</div>
+      </div>
+      <div class="note"><span data-icon="triangle-alert"></span><span>Durable Saga record bảo toàn ý định điều phối và đường phục hồi. Nó không bảo đảm message đã được publish, cũng không làm external effect xảy ra đúng một lần.</span></div>
+      <div class="note b"><span data-icon="lightbulb"></span><span>Outbox giải quyết tính nhất quán giữa DB và publish; terminal invariant, compensation và query outcome Payment vẫn giữ nguyên.</span></div>
+    </div>
+  </div>
+</section>
+
+<nav id="nav" aria-label="Điều hướng slide">
+  <button class="btn" id="prev" aria-label="Slide trước"><span data-icon="chevron-left"></span></button>
+  <button class="btn" id="next" aria-label="Slide sau"><span data-icon="chevron-right"></span></button>
+  <div id="parts" role="group" aria-label="Phần"></div>
+  <span id="title-mini"></span>
+  <span id="count"></span>
+  <button class="btn" id="overview" aria-label="Danh sách slide (O)"><span data-icon="layout-grid"></span></button>
+  <button class="btn" id="fullscreen" aria-label="Toàn màn hình (F)"><span data-icon="maximize"></span></button>
+</nav>
+</div>
+<dialog id="ov" aria-label="Danh sách slide">
+  <div class="row"><h3>Danh sách slide</h3><button class="btn sm" id="close-ov" style="margin-left:auto" aria-label="Đóng"><span data-icon="x"></span></button></div>
+  <div id="overview-grid"></div>
+</dialog>
+<script>
+// Biểu tượng Lucide (https://lucide.dev, giấy phép ISC), nhúng inline để chạy offline.
+const ICONS={
+  'ban':'<circle cx="12" cy="12" r="10"/> <path d="M4.929 4.929 19.07 19.071"/>',
+  'banknote':'<rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" />',
+  'bug':'<path d="M12 20v-9"/> <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/> <path d="M14.12 3.88 16 2"/> <path d="M21 21a4 4 0 0 0-3.81-4"/> <path d="M21 5a4 4 0 0 1-3.55 3.97"/> <path d="M22 13h-4"/> <path d="M3 21a4 4 0 0 1 3.81-4"/> <path d="M3 5a4 4 0 0 0 3.55 3.97"/> <path d="M6 13H2"/> <path d="m8 2 1.88 1.88"/> <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>',
+  'check':'<path d="M20 6 9 17l-5-5"/>',
+  'chevron-left':'<path d="m15 18-6-6 6-6"/>',
+  'chevron-right':'<path d="m9 18 6-6-6-6"/>',
+  'circle-check':'<circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" />',
+  'circle-help':'<circle cx="12" cy="12" r="10"/> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/> <path d="M12 17h.01"/>',
+  'circle-x':'<circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" />',
+  'clipboard-check':'<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" />',
+  'credit-card':'<rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /> <path d="M6 14h2" />',
+  'database':'<ellipse cx="12" cy="5" rx="9" ry="3"/> <path d="M3 5V19A9 3 0 0 0 21 19V5"/> <path d="M3 12A9 3 0 0 0 21 12"/>',
+  'eye':'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />',
+  'file-text':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" />',
+  'flask-conical':'<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" />',
+  'gavel':'<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381" /> <path d="m16 16 6-6" /> <path d="m21.5 10.5-8-8" /> <path d="m8 8 6-6" /> <path d="m8.5 7.5 8 8" />',
+  'git-fork':'<circle cx="12" cy="18" r="3" /> <circle cx="6" cy="6" r="3" /> <circle cx="18" cy="6" r="3" /> <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /> <path d="M12 12v3" />',
+  'history':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
+  'hourglass':'<path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />',
+  'layout-grid':'<rect width="7" height="7" x="3" y="3" rx="1"/> <rect width="7" height="7" x="14" y="3" rx="1"/> <rect width="7" height="7" x="14" y="14" rx="1"/> <rect width="7" height="7" x="3" y="14" rx="1"/>',
+  'lightbulb':'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/> <path d="M9 18h6"/> <path d="M10 22h4"/>',
+  'list-todo':'<path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <rect x="3" y="4" width="6" height="6" rx="1" />',
+  'lock':'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  'mail':'<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" />',
+  'maximize':'<path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  'megaphone':'<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />',
+  'monitor':'<rect width="20" height="14" x="2" y="3" rx="2"/> <line x1="8" x2="16" y1="21" y2="21"/> <line x1="12" x2="12" y1="17" y2="21"/>',
+  'network':'<rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" />',
+  'package':'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" />',
+  'play':'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  'power':'<path d="M12 2v10" /> <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />',
+  'power-off':'<path d="M18.36 6.64A9 9 0 0 1 20.77 15" /> <path d="M6.16 6.16a9 9 0 1 0 12.68 12.68" /> <path d="M12 2v4" /> <path d="m2 2 20 20" />',
+  'radio':'<path d="M16.247 7.761a6 6 0 0 1 0 8.478" /> <path d="M19.075 4.933a10 10 0 0 1 0 14.134" /> <path d="M4.925 19.067a10 10 0 0 1 0-14.134" /> <path d="M7.753 16.239a6 6 0 0 1 0-8.478" /> <circle cx="12" cy="12" r="2" />',
+  'repeat':'<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />',
+  'rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/>',
+  'save':'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" />',
+  'search':'<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />',
+  'send':'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/> <path d="m21.854 2.147-10.94 10.939"/>',
+  'server':'<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/> <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/> <line x1="6" x2="6.01" y1="6" y2="6"/> <line x1="6" x2="6.01" y1="18" y2="18"/>',
+  'shopping-cart':'<path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /> <circle cx="18" cy="20" r="2" /> <circle cx="8" cy="20" r="2" />',
+  'skip-forward':'<path d="M21 4v16"/> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>',
+  'terminal':'<path d="M12 19h8"/> <path d="m4 17 6-6-6-6"/>',
+  'trash-2':'<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
+  'triangle-alert':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/>',
+  'undo-2':'<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />',
+  'wifi-off':'<path d="M12 20h.01" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> <path d="M5 12.859a10 10 0 0 1 5.17-2.69" /> <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /> <path d="M2 8.82a15 15 0 0 1 4.177-2.643" /> <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /> <path d="m2 2 20 20" />',
+  'workflow':'<rect width="8" height="8" x="3" y="3" rx="2" /> <path d="M7 11v4a2 2 0 0 0 2 2h4" /> <rect width="8" height="8" x="13" y="13" rx="2" />',
+  'timer':'<line x1="10" x2="14" y1="2" y2="2"/> <line x1="12" x2="15" y1="14" y2="11"/> <circle cx="12" cy="14" r="8"/>',
+  'x':'<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
+  'zap':'<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />'
+};
+const PARTS=[['0','Mở đầu','#765343'],['A','A. Ranh giới','#765343'],['B','B. 2PC','#386283'],['C','C. Saga','#5d6f3a'],['D','D. Phục hồi','#a8741f'],['E','E. Thực hành','#3f6f6a'],['Q','Tổng kết','#765343']];
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const COL={p:'#765343',b:'#386283',g:'#4d7a4f',r:'#a14238',o:'#a8741f',mf:'#74685e',bd:'#ded4c7',mu:'#f2ede6',ac:'#eee2d2',rbg:'#f8e7e3',gbg:'#e6efe2',bbg:'#e3ecf3',obg:'#f6ead3',fg:'#302923',c:'#5d6f3a'};
+function icon(n){return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`}
+function hydrateIcons(root=document){$$('[data-icon]',root).forEach(el=>{if(!el.firstChild){el.innerHTML=icon(el.dataset.icon)}})}
+function svgIc(n,x,y,s,color){return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function flash(el){if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function logTo(el,html,cls=''){const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;el.prepend(d);el.scrollTop=0;flash(d)}
+function chk(el,items){el.innerHTML=items.map(it=>`<li class="${it.s||''}"><span class="st">${it.s==='ok'?icon('check'):it.s==='fail'?icon('x'):''}</span><span>${it.t}${it.d?`<small>${it.d}</small>`:''}</span></li>`).join('');if(items.some(i=>i.s))flash(el)}
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');document.body.append(t)}t.innerHTML=`${icon('triangle-alert')}<span>${msg}</span>`;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),6000)}
+
+function onErr(e){toast(`Lỗi: ${esc(String(e&&(e.message||e)||''))}`)}
+addEventListener('error',e=>onErr(e.error||e.message));
+addEventListener('unhandledrejection',e=>onErr(e.reason));
+
+function setStamp(el,ok,txt){el.className='stamp '+(ok===null?'wait':ok?'ok':'no');el.textContent=txt;flash(el)}
+function box(cx,cy,w,h,label,ic,o={}){
+  const x=cx-w/2,y=cy-h/2,hasSub=!!o.sub;
+  const ly=ic?(hasSub?y+h-36:y+h-20):(hasSub?cy-4:cy+8);
+  return `<g ${o.attr||''} class="${o.cls||''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??14}" style="fill:${o.fill||'#fff'};stroke:${o.stroke||COL.bd};stroke-width:${o.sw||2}${o.dash?';stroke-dasharray:6 5':''}"/>`+
+    (ic?svgIc(ic,cx-14,y+(hasSub?10:14),28,o.ic||COL.p):'')+
+    `<text x="${cx}" y="${ly}" text-anchor="middle" class="lbl" style="${o.lc?'fill:'+o.lc:''}">${label}</text>`+
+    (hasSub?`<text x="${cx}" y="${ly+23}" text-anchor="middle" class="sl">${o.sub}</text>`:'')+`</g>`;
+}
+function arrowDefs(id,colors){return `<defs>${Object.entries(colors).map(([k,c])=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`}
+const textW=s=>s.length*10.9;
+/* Sơ đồ tuần tự chạy từng bước */
+let SEQ_ID=0;
+class Seq{
+  constructor(host,cfg){
+    this.id=++SEQ_ID;this.host=host;this.cfg=cfg;this.vars=cfg.variants||[{name:'',steps:cfg.steps,intro:cfg.intro,title:cfg.title}];this.v=0;this.i=0;
+    host.classList.add('seq');host._seq=this;
+    host.innerHTML=`<div class="seq-stage"><svg class="seq-svg" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Sơ đồ tuần tự"></svg></div><aside class="seq-side">${this.vars.length>1?`<div class="seq-var" role="group" aria-label="Kịch bản">${this.vars.map((v,k)=>`<button class="btn sm" data-v="${k}">${v.icon?icon(v.icon):''}${esc(v.name)}</button>`).join('')}</div>`:''}<div class="seq-cap" aria-live="polite"></div><div class="seq-ctl"><button class="btn" data-a="prev">${icon('chevron-left')}Lùi</button><button class="btn pri" data-a="next">Bước tiếp ${icon('skip-forward')}</button><button class="btn" data-a="reset" aria-label="Chạy lại từ đầu">${icon('rotate-ccw')}</button></div></aside>`;
+    this.svg=$('svg',host);this.cap=$('.seq-cap',host);
+    $('[data-a=prev]',host).onclick=()=>this.prev();
+    $('[data-a=next]',host).onclick=()=>this.next();
+    $('[data-a=reset]',host).onclick=()=>{this.i=0;this.update()};
+    $$('[data-v]',host).forEach(b=>b.onclick=()=>{this.v=+b.dataset.v;this.i=0;this.draw()});
+    this.draw();
+  }
+  get steps(){return this.vars[this.v].steps}
+  next(){if(this.i>=this.steps.length)return false;this.i++;this.update(true);return true}
+  prev(){if(this.i<=0)return false;this.i--;this.update();return true}
+  draw(){
+    const A=this.cfg.actors,W=1040,n=this.steps.length,top=6,hh=84;
+    const rowH=this.cfg.rowH||Math.min(62,Math.floor((700-top-hh-50)/n));
+    const y0=top+hh+40,H=y0+(n-1)*rowH+28,pad=this.cfg.pad||104;
+    const xs=A.map((a,k)=>pad+k*(W-2*pad)/(A.length-1));
+    const mk={back:COL.p,front:COL.b,bad:COL.r,deny:COL.o,ok:COL.g};
+    let s=arrowDefs('sq'+this.id,mk);
+    A.forEach((a,k)=>{const x=xs[k];s+=`<line class="life" x1="${x}" y1="${top+hh}" x2="${x}" y2="${H}"/><g class="actor"><rect x="${x-99}" y="${top}" width="198" height="${hh}" rx="12"${a.bad?` style="fill:${COL.rbg};stroke:#e2bcb5"`:''}/>${svgIc(a.icon,x-15,top+9,30,a.bad?COL.r:null)}<text x="${x}" y="${top+(a.sub?60:68)}" text-anchor="middle"${a.bad?` style="fill:${COL.r}"`:''}>${esc(a.label)}</text>${a.sub?`<text x="${x}" y="${top+79}" text-anchor="middle" style="font-size:0.6154rem;font-weight:500;fill:${COL.mf}">${esc(a.sub)}</text>`:''}</g>`});
+    this.steps.forEach((st,k)=>{
+      const f=A.findIndex(a=>a.id===st.f),t=A.findIndex(a=>a.id===(st.t||st.f)),y=y0+k*rowH,ch=st.c||'back';
+      const lab=`<tspan class="num">${k+1}.</tspan> ${esc(st.l)}`;
+      let g=`<g class="st ch-${ch}" data-k="${k}">`;
+      if(f===t){const x=xs[f],w=Math.max(130,textW(st.l)+52),left=Math.min(Math.max(x-w/2,4),W-w-4);g+=`<rect class="self" x="${left}" y="${y-22}" width="${w}" height="34" rx="9"/><text x="${left+w/2}" y="${y+2}" text-anchor="middle">${lab}</text>`}
+      else{const x1=xs[f],x2=xs[t],d=x2>x1?1:-1,hw=(textW(st.l)+30)/2,tx=Math.min(Math.max((x1+x2)/2,hw+4),W-hw-4);g+=`<line x1="${x1+d*4}" y1="${y}" x2="${x2-d*6}" y2="${y}" marker-end="url(#sq${this.id}-${ch})"/><text class="halo" style="stroke:#fff" x="${tx}" y="${y-9}" text-anchor="middle">${lab}</text>`}
+      s+=g+'</g>';
+    });
+    this.svg.setAttribute('viewBox',`0 0 ${W} ${H}`);this.svg.innerHTML=s;
+    $$('[data-v]',this.host).forEach(b=>b.classList.toggle('on',+b.dataset.v===this.v));
+    this.update();
+  }
+  update(anim){
+    const n=this.steps.length,v=this.vars[this.v];
+    $$('.st',this.svg).forEach(g=>{const k=+g.dataset.k;g.classList.toggle('future',k>=this.i);g.classList.toggle('cur',k===this.i-1)});
+    const st=this.steps[this.i-1];
+    this.cap.innerHTML=this.i===0?`<div class="n">${esc(v.name||'Sơ đồ tuần tự')}</div><h4>${v.title||this.cfg.title||''}</h4>${v.intro||this.cfg.intro||''}<p class="muted small" style="margin-top:10px">Bấm Bước tiếp hoặc phím phải.</p>`:`<div class="n">Bước ${this.i}/${n}</div><h4>${esc(st.l)}</h4>${st.d||''}`;
+    hydrateIcons(this.cap);
+    $('[data-a=prev]',this.host).disabled=this.i===0;
+    $('[data-a=next]',this.host).disabled=this.i===n;
+    if(anim&&st&&st.t&&st.t!==st.f)this.pulse(this.i-1);
+  }
+  pulse(k){
+    const line=$(`.st[data-k="${k}"] line`,this.svg);if(!line)return;
+    const x1=+line.getAttribute('x1'),x2=+line.getAttribute('x2'),y=+line.getAttribute('y1');
+    const c=document.createElementNS(NS,'circle');c.setAttribute('r',7);c.setAttribute('cy',y);c.setAttribute('cx',x1);c.style.fill=getComputedStyle(line).stroke;this.svg.append(c);
+    const t0=performance.now();const tick=t=>{const p=Math.min(1,(t-t0)/550);c.setAttribute('cx',x1+(x2-x1)*p);if(p<1)requestAnimationFrame(tick);else c.remove()};requestAnimationFrame(tick);
+  }
+}
+
+/* Điều hướng slide */
+const slides=$$('.slide'),deck=$('#deck'),dialog=$('#ov'),grid=$('#overview-grid');let current=0;
+function go(n){
+  current=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i!==current);s.inert=i!==current});
+  const s=slides[current],pc=s.style.getPropertyValue('--pc')||COL.p;
+  deck.style.setProperty('--pc',pc);
+  $('#count').textContent=`${current+1} / ${slides.length}`;
+  $('#title-mini').textContent=s.dataset.title;
+  $('#progress').style.width=`${(current+1)/slides.length*100}%`;
+  $('#prev').disabled=current===0;$('#next').disabled=current===slides.length-1;
+  $$('#parts button').forEach(b=>b.classList.toggle('on',b.dataset.part===s.dataset.part));
+  [...grid.children].forEach((b,i)=>b.setAttribute('aria-current',i===current));
+  history.replaceState(null,'',`#${current+1}`);
+}
+function goId(id){const i=slides.findIndex(s=>s.dataset.id===id);if(i>=0)go(i)}
+// Hiện dần: theo nhóm [data-step] nếu slide có, nếu không thì theo từng dòng bảng. Phím phải, nút trên đầu slide hoặc bấm vào phần đang mờ.
+function revealer(s){
+  if(s._rv)return s._rv;
+  const stepped=$$('[data-step]',s),byStep=stepped.length;
+  const groups=byStep?[...new Set(stepped.map(e=>+e.dataset.step))].sort((a,b)=>a-b).map(k=>stepped.filter(e=>+e.dataset.step===k)):$$('table.t tr',s).slice(1).map(r=>[r]);
+  groups.flat().forEach(r=>r.classList.add('rv','hide'));
+  const btn=document.createElement('button');btn.className='btn pri';btn.style.marginLeft='auto';$('.head',s).append(btn);
+  let n=0;const upd=()=>{groups.forEach((g,i)=>g.forEach(r=>r.classList.toggle('hide',i>=n)));btn.innerHTML=n<groups.length?`Tiếp ${icon('skip-forward')}`:`Ẩn lại ${icon('rotate-ccw')}`;if(n)groups[n-1].forEach(flash)};
+  s._rv={next(){if(n>=groups.length)return false;n++;upd();return true},prev(){if(!n)return false;n--;upd();return true}};
+  btn.onclick=()=>{if(!s._rv.next()){n=0;upd()}};
+  groups.forEach((g,i)=>g.forEach(r=>r.addEventListener('click',()=>{if(r.classList.contains('hide')){n=i+1;upd()}})));
+  upd();return s._rv;
+}
+$$('[data-reveal]').forEach(revealer);
+function step(d){const s=slides[current],sq=$('.seq',s),st=sq&&sq._seq||s._rv;if(st&&(d>0?st.next():st.prev()))return;go(current+d)}
+slides.forEach((s,i)=>{s.setAttribute('aria-label',`${i+1} / ${slides.length}: ${s.dataset.title}`);const b=document.createElement('button');b.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${esc(s.dataset.title)}`;b.onclick=()=>{dialog.close();go(i)};grid.append(b)});
+PARTS.forEach(([p,l,c])=>{const b=document.createElement('button');b.textContent=l;b.dataset.part=p;b.style.setProperty('--pc',c);b.onclick=()=>go(slides.findIndex(s=>s.dataset.part===p));$('#parts').append(b)});
+$$('[data-go]').forEach(g=>g.addEventListener('click',()=>goId(g.dataset.go)));
+const overview=()=>{dialog.showModal();grid.children[current].focus()};
+$('#overview').onclick=overview;$('#close-ov').onclick=()=>dialog.close();
+$('#prev').onclick=()=>go(current-1);$('#next').onclick=()=>go(current+1);
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})}
+$('#fullscreen').onclick=fullscreen;
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||dialog.open)return;
+  if(e.target.closest('input,textarea,select'))return;
+  if(e.target.closest('button,a,label')&&[' ','Enter'].includes(e.key))return;
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();step(e.shiftKey&&k===' '?-1:1)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();step(-1)}
+  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(slides.length-1)}
+  else if(k.toLowerCase()==='o')overview();else if(k.toLowerCase()==='f')fullscreen();
+});
+function fit(){deck.style.setProperty('--scale',Math.min(innerWidth/1600,innerHeight/900))}
+addEventListener('resize',fit);fit();
+COL.e='#3f6f6a';COL.ebg='#e1eeec';
+
+/* ===== Runner: chạy từng bước một kịch bản, vẽ lại từ trạng thái tính lại (Lùi được) ===== */
+class Runner{
+  constructor(host,cfg){
+    this.host=host;this.cfg=cfg;this.v=0;this.i=0;
+    host.classList.add('seq');host._seq=this;
+    const V=cfg.scenarios;
+    host.innerHTML=`<div class="seq-stage"><svg class="dia" viewBox="0 0 1000 580" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(cfg.label||'Trạng thái ba DB')}"></svg></div><aside class="seq-side">${V.length>1?`<div class="seq-var" role="group" aria-label="Kịch bản">${V.map((v,k)=>`<button class="btn sm" data-v="${k}">${v.icon?icon(v.icon):''}${esc(v.name)}</button>`).join('')}</div>`:''}<div class="seq-cap" aria-live="polite"></div><div class="seq-ctl"><button class="btn" data-a="prev">${icon('chevron-left')}Lùi</button><button class="btn pri" data-a="next">Bước tiếp ${icon('skip-forward')}</button><button class="btn" data-a="reset" aria-label="Chạy lại từ đầu">${icon('rotate-ccw')}</button></div></aside>`;
+    this.svg=$('svg',host);this.svg.id='rs'+(++SEQ_ID);this.cap=$('.seq-cap',host);
+    $('[data-a=prev]',host).onclick=()=>this.prev();
+    $('[data-a=next]',host).onclick=()=>this.next();
+    $('[data-a=reset]',host).onclick=()=>{this.i=0;this.update()};
+    $$('[data-v]',host).forEach(b=>b.onclick=()=>{this.v=+b.dataset.v;this.i=0;this.update()});
+    this.update();
+  }
+  get sc(){return this.cfg.scenarios[this.v]}
+  next(){if(this.i>=this.sc.steps.length)return false;this.i++;this.update();return true}
+  prev(){if(this.i<=0)return false;this.i--;this.update();return true}
+  update(){
+    const sc=this.sc,n=sc.steps.length,cur=stateAt(sc,this.i),prev=this.i?stateAt(sc,this.i-1):null;
+    (this.cfg.render||storesSVG)(this.svg,cur,prev);
+    const st=sc.steps[this.i-1];
+    this.cap.innerHTML=this.i===0?`<div class="n">${esc(sc.name)}</div><h4>${sc.title||''}</h4>${sc.intro||''}<p class="muted small" style="margin-top:10px">Bấm Bước tiếp hoặc phím phải.</p>`:`<div class="n">${st.t?esc(st.t)+', ':''}bước ${this.i}/${n}</div><h4>${st.l}</h4>${st.d||''}`;
+    hydrateIcons(this.cap);flash(this.cap);
+    $$('[data-v]',this.host).forEach(b=>b.classList.toggle('on',+b.dataset.v===this.v));
+    $('[data-a=prev]',this.host).disabled=this.i===0;
+    $('[data-a=next]',this.host).disabled=this.i===n;
+  }
+}
+
+/* ===== Trạng thái ba kho dữ liệu và các thao tác dùng chung ===== */
+// Mã đơn, mã operation và số tiền là dữ liệu giả định của bài.
+const AMOUNT='100.000 đ';
+const S0=()=>({order:null,saga:null,res:null,ledger:[],proc:{o:1,i:1,p:1},flow:['','','',''],comp:['','','',''],http:null,net:null});
+function stateAt(sc,i){const s=sc.init?sc.init():S0();for(let k=0;k<i;k++){s.net=null;sc.steps[k].fx&&sc.steps[k].fx(s)}return s}
+const ord=(s,st)=>{s.order=st};
+const sg=(s,o)=>{s.saga=Object.assign(s.saga||{phase:'',intent:'',known:'',pending:[]},o)};
+const charge=(s,st)=>{const c=s.ledger.find(r=>r.id==='C1');if(c)c.st=st;else s.ledger.push({id:'C1',kind:'charge',st})};
+const refund=s=>{s.ledger.push({id:'RF1',kind:'refund',ref:'C1',st:'REFUNDED'})};
+const ST_COL={PENDING:COL.b,RESERVED:COL.b,CHARGED:COL.b,CONFIRMED:COL.g,CANCELLED:COL.mf,RECOVERING:COL.o,COMPENSATING:COL.o};
+
+function storesSVG(svg,s,p){
+  const id=svg.id,X=[130,380,630,880];
+  const FW=[['CreateOrder','Order DB'],['ReserveInventory','Inventory DB'],['ChargePayment','Payment DB'],['ConfirmOrder','Order DB']];
+  const CP=['CancelOrder','ReleaseInventory','RefundPayment','không bù trong lab'];
+  const FC={'':[COL.bd,'#fff',COL.mf],run:[COL.b,COL.bbg,COL.b],ok:[COL.g,COL.gbg,COL.g],fail:[COL.r,COL.rbg,COL.r],unk:[COL.o,COL.obg,COL.o]};
+  const FT={run:'đang gọi',ok:'đã commit',fail:'thất bại',unk:'chưa rõ kết quả'};
+  const CC={'':[COL.bd,'#fff',COL.mf],pend:[COL.o,COL.obg,COL.o],ok:[COL.g,COL.gbg,COL.g],fail:[COL.r,COL.rbg,COL.r]};
+  const CT={pend:'cần chạy',ok:'đã bù',fail:'lỗi, chờ chạy lại'};
+  let h=arrowDefs(id,{m:COL.mf,o:COL.o,b:COL.b,r:COL.r});
+  h+=`<text x="25" y="20" class="sl" style="font-weight:700;letter-spacing:.05em">BƯỚC TIẾN: MỖI BƯỚC LÀ MỘT LOCAL COMMIT</text>`;
+  FW.forEach(([n,db],k)=>{const f=s.flow[k],[c,fill,tc]=FC[f],x=X[k];
+    h+=`<rect x="${x-105}" y="30" width="210" height="64" rx="14" style="fill:${fill};stroke:${c};stroke-width:${f?3.5:2}"/><text x="${x}" y="57" text-anchor="middle" class="lbl" style="font-size:0.7308rem">${n}</text><text x="${x}" y="82" text-anchor="middle" class="sl" style="fill:${tc};font-weight:${f?700:500}">${FT[f]||db}</text>`;
+    if(k<3)h+=`<line x1="${x+107}" y1="62" x2="${X[k+1]-109}" y2="62" class="edge" style="stroke-width:2.5" marker-end="url(#${id}-m)"/>`;
+  });
+  h+=`<text x="25" y="122" class="sl halo" style="stroke:#fff;font-weight:700;letter-spacing:.05em">BƯỚC BÙ: CHẠY NGƯỢC CHIỀU KHI CẦN</text>`;
+  CP.forEach((n,k)=>{const c0=s.comp[k],[c,fill,tc]=CC[c0],x=X[k],na=k===3;
+    h+=`<line x1="${x}" y1="94" x2="${x}" y2="132" style="stroke:${COL.bd};stroke-width:2;stroke-dasharray:3 4"/>`;
+    h+=`<rect x="${x-105}" y="132" width="210" height="48" rx="12" style="fill:${fill};stroke:${c};stroke-width:${c0?3:1.5};${c0?'':'stroke-dasharray:6 5'}"/><text x="${x}" y="${c0?152:162}" text-anchor="middle" style="font:${na?500:600} 0.6538rem 'Be Vietnam Pro';fill:${na?COL.mf:COL.fg}">${n}</text>${c0?`<text x="${x}" y="171" text-anchor="middle" class="sl" style="fill:${tc};font-weight:700;font-size:0.6154rem">${CT[c0]}</text>`:''}`;
+    if(k>0&&k<3)h+=`<line x1="${x-107}" y1="156" x2="${X[k-1]+109}" y2="156" style="stroke:${COL.o};stroke-width:2;stroke-dasharray:5 4;opacity:.6" marker-end="url(#${id}-o)"/>`;
+  });
+  // dải giữa: response cho client hoặc lời gọi đang xảy ra
+  if(s.http)h+=`<rect x="10" y="194" width="320" height="38" rx="10" style="fill:${COL.rbg};stroke:#e2bcb5;stroke-width:2"/>${svgIc('monitor',22,201,24,COL.r)}<text x="56" y="219" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.r}">${esc(s.http)}</text>`;
+  const CX={o:170,i:500,p:830};
+  if(s.net){const n=s.net,x1=CX[n.f],x2=CX[n.t],d=x2>x1?1:-1,c=n.bad?COL.r:COL.b;
+    h+=`<line x1="${x1+d*20}" y1="226" x2="${x2-d*24}" y2="226" style="stroke:${c};stroke-width:4;${n.bad?'stroke-dasharray:9 6':''}" marker-end="url(#${id}-${n.bad?'r':'b'})"/><text class="halo" x="${(x1+x2)/2}" y="216" text-anchor="middle" style="font:700 0.6538rem 'JetBrains Mono';fill:${c}">${esc(n.l)}</text>`;}
+  const chg=(a,b)=>p&&JSON.stringify(a)!==JSON.stringify(b);
+  const card=(x,title,sub,ic,up,changed,body)=>{
+    const w=320,y=244;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="330" rx="16" style="fill:${up?'#fff':'#f4f0ea'};stroke:${changed?COL.o:up?COL.bd:COL.r};stroke-width:${changed?4.5:2};${up?'':'stroke-dasharray:9 6'}"/>${svgIc(ic,x+16,y+14,26,COL.p)}<text x="${x+50}" y="${y+35}" style="font:700 0.8077rem 'Be Vietnam Pro';fill:${COL.fg}">${title}</text><text x="${x+16}" y="${y+62}" class="sl" style="font-size:0.6154rem">${sub}</text><rect x="${x+w-112}" y="${y+14}" width="98" height="28" rx="14" style="fill:${up?COL.gbg:COL.rbg}"/><text x="${x+w-63}" y="${y+33}" text-anchor="middle" style="font:700 0.5769rem 'Be Vietnam Pro';fill:${up?COL.g:COL.r}">${up?'đang chạy':'đã dừng'}</text>${changed?`<text x="${x+w-16}" y="${y+316}" text-anchor="end" style="font:700 0.5769rem 'Be Vietnam Pro';fill:${COL.o}">vừa thay đổi</text>`:''}${body(x,y,w)}</g>`;
+  };
+  const sec=(x,y,t)=>`<text x="${x+16}" y="${y}" style="font:700 0.5769rem 'JetBrains Mono';fill:${COL.mf};letter-spacing:.04em">${t}</text>`;
+  const row=(x,y,w,l,r,rc,fill)=>`<rect x="${x+12}" y="${y}" width="${w-24}" height="40" rx="9" style="fill:${fill||COL.mu}"/><text x="${x+24}" y="${y+26}" style="font:600 0.6154rem 'JetBrains Mono';fill:${COL.fg}">${l}</text><text x="${x+w-24}" y="${y+26}" text-anchor="end" style="font:800 0.6154rem 'JetBrains Mono';fill:${rc}">${r}</text>`;
+  const none=(x,y,t)=>`<text x="${x+24}" y="${y+26}" style="font:500 0.6538rem 'Be Vietnam Pro';fill:${COL.mf};font-style:italic">${t}</text>`;
+  h+=card(10,'Order DB','Order service, orchestrator','database',s.proc.o,chg([s.order,s.saga],[p&&p.order,p&&p.saga])||(p&&p.proc.o!==s.proc.o),(x,y,w)=>{
+    let b=sec(x,y+92,'orders');
+    b+=s.order?row(x,y+100,w,'O1',s.order,ST_COL[s.order]):none(x,y+100,'không có dòng O1');
+    b+=sec(x,y+186,'saga record');
+    if(!s.saga)b+=none(x,y+190,'chưa có');
+    else{const g=s.saga,L=[['phase',g.phase||'-'],['intent',g.intent||'-'],['đã biết',g.known||'-']];
+      L.forEach(([k,v],j)=>{b+=`<text x="${x+16}" y="${y+210+j*24}" style="font:600 0.5769rem 'JetBrains Mono';fill:${COL.mf}">${k}</text><text x="${x+108}" y="${y+210+j*24}" style="font:700 0.5769rem 'JetBrains Mono';fill:${COL.fg}">${esc(v)}</text>`});
+      b+=`<text x="${x+16}" y="${y+282}" style="font:600 0.5769rem 'JetBrains Mono';fill:${COL.mf}">pending</text>`;
+      if(!g.pending.length)b+=`<text x="${x+108}" y="${y+282}" style="font:700 0.5769rem 'JetBrains Mono';fill:${COL.fg}">-</text>`;
+      g.pending.forEach((v,j)=>{b+=`<rect x="${x+104}" y="${y+266+j*28}" width="${w-120}" height="24" rx="6" style="fill:${COL.obg}"/><text x="${x+112}" y="${y+283+j*28}" style="font:700 0.5769rem 'JetBrains Mono';fill:${COL.o}">${esc(v)}</text>`});}
+    return b;
+  });
+  h+=card(340,'Inventory DB','Inventory service','package',s.proc.i,chg(s.res,p&&p.res)||(p&&p.proc.i!==s.proc.i),(x,y,w)=>{
+    let b=sec(x,y+92,'reservations');
+    b+=s.res?row(x,y+100,w,'R1  order O1  x1',s.res==='active'?'ACTIVE':'RELEASED',s.res==='active'?COL.g:COL.mf,s.res==='active'?COL.gbg:COL.mu):none(x,y+100,'không có reservation');
+    if(s.res==='active')b+=`<text x="${x+16}" y="${y+170}" class="sl" style="font-size:0.6154rem">Mặt hàng đang được giữ cho O1</text>`;
+    return b;
+  });
+  h+=card(670,'Payment DB','Payment service','credit-card',s.proc.p,chg(s.ledger,p&&p.ledger)||(p&&p.proc.p!==s.proc.p),(x,y,w)=>{
+    let b=sec(x,y+92,'ledger');
+    if(!s.ledger.length)b+=none(x,y+100,'ledger trống');
+    s.ledger.forEach((r,j)=>{const yy=y+100+j*50;
+      if(r.kind==='charge')b+=row(x,yy,w,`${r.id}  charge ${AMOUNT}`,r.st,r.st==='CHARGED'?COL.g:r.st==='FAILED'?COL.r:COL.o,r.st==='CHARGED'?COL.gbg:r.st==='FAILED'?COL.rbg:COL.obg);
+      else b+=row(x,yy,w,`${r.id}  refund ${r.ref}`,r.st,COL.b,COL.bbg);
+    });
+    b+=`<text x="${x+16}" y="${y+316}" class="sl" style="font-size:0.5769rem">Số tiền là giả định</text>`;
+    return b;
+  });
+  svg.innerHTML=h;
+}
+
+/* Bảng ba kho thu gọn, dùng cho oracle và chấm snapshot */
+function miniStores(s){
+  const st=s.order?`<span class="pill" style="background:${ST_COL[s.order]}22;color:${ST_COL[s.order]}">${s.order}</span>`:'<span class="muted">không có O1</span>';
+  const pend=s.saga&&s.saga.pending.length?s.saga.pending.map(p=>`<div class="r"><span>pending</span><b style="color:${COL.o}">${esc(p)}</b></div>`).join(''):'<div class="r"><span>pending</span><span>-</span></div>';
+  const res=s.res?`<div class="r"><span>R1</span><b style="color:${s.res==='active'?COL.g:COL.mf}">${s.res==='active'?'ACTIVE':'RELEASED'}</b></div>`:'<div class="r"><span>không có reservation</span></div>';
+  const led=s.ledger.length?s.ledger.map(r=>`<div class="r"><span>${r.id} ${r.kind}${r.ref?' '+r.ref:''}</span><b style="color:${r.st==='CHARGED'?COL.g:r.st==='FAILED'?COL.r:COL.b}">${r.st}</b></div>`).join(''):'<div class="r"><span>ledger trống</span></div>';
+  return `<div class="mini"><div class="db"><h4>${icon('database')}Order DB</h4><div class="r"><span>O1</span>${st}</div>${pend}</div><div class="db"><h4>${icon('package')}Inventory DB</h4>${res}</div><div class="db"><h4>${icon('credit-card')}Payment DB</h4>${led}</div></div>`;
+}
+
+/* ===== Bìa ===== */
+(()=>{
+  const P=[['a-commit','A','Ranh giới của local ACID','Checkout lỗi, ba DB lệch nhau',COL.p,'ROLLBACK'],['b-idea','B','2PC, prepared và in-doubt','Prepare, decision, 3PC',COL.b,'VOTE YES'],['c-idea','C','Saga và compensation','Refund không phải rollback',COL.c,'refund RF1'],['d-crash','D','Durable intent và phục hồi','RECOVERING, query cùng C1',COL.o,'intent C1'],['e-lab','E','Bài thực hành Checkout Saga','V1-V3, H0, F1-F6',COL.e,'F1 ... F6']];
+  let s='';
+  P.forEach(([go,k,t,sub,c,tag],i)=>{const y=6+i*110;s+=`<g class="hit" data-go="${go}"><rect x="10" y="${y}" width="740" height="98" rx="18" fill="#fff" stroke="${c}" stroke-width="2"/><text x="34" y="${y+32}" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${c}">PHẦN ${k}</text><text x="34" y="${y+64}" style="font:700 1.0385rem Lora;fill:${COL.fg}">${t}</text><text x="34" y="${y+88}" class="sl" style="font-size:0.6538rem">${sub}</text><rect x="548" y="${y+28}" width="174" height="42" rx="10" fill="${COL.mu}" stroke="${COL.bd}"/><text x="635" y="${y+55}" text-anchor="middle" style="font:600 0.6538rem 'JetBrains Mono';fill:${c}">${tag}</text></g>`});
+  $('#cv-svg').innerHTML=s;
+  $$('#cv-svg [data-go]').forEach(g=>g.addEventListener('click',()=>goId(g.dataset.go)));
+})();
+
+/* ===== A0: vì sao cần transaction ===== */
+// Tồn kho 5 là số giả định. Không transaction: mỗi lệnh ghi lưu hẳn ngay (autocommit).
+(()=>{
+  const svg=$('#tx-svg');let S;
+  const init=()=>{S={tx:$('#tx-on').checked,stock:5,order:false,pStock:null,pOrder:false,inTx:false,down:false,msg:null}};
+  const act={
+    w1(){if(S.tx){S.inTx=true;S.pStock=4;S.msg=['Lệnh trừ kho đã chạy nhưng chưa lưu hẳn: nó đang chờ COMMIT.','b']}else{S.stock=4;S.msg=['Không có transaction: lệnh trừ kho được lưu hẳn ngay.','b']}},
+    w2(){if(S.tx){S.inTx=true;S.pOrder=true;S.msg=['Lệnh tạo đơn cũng đang chờ COMMIT.','b']}else{S.order=true;S.msg=['Lệnh tạo đơn được lưu hẳn ngay.','b']}},
+    commit(){if(S.pStock!==null)S.stock=S.pStock;if(S.pOrder)S.order=true;S.pStock=null;S.pOrder=false;S.inTx=false;S.msg=['COMMIT: các lệnh chờ được lưu hẳn cùng lúc. Từ đây server sập cũng không mất.','b']},
+    rollback(){S.pStock=null;S.pOrder=false;S.inTx=false;S.msg=['ROLLBACK: hủy mọi lệnh chưa commit, DB trở về như trước transaction.','b']},
+    crash(){const had=S.inTx;S.down=true;S.pStock=null;S.pOrder=false;S.inTx=false;S.msg=[had?'Server sập giữa transaction. DB tự hủy các lệnh chưa commit.':'Server sập. DB giữ nguyên những gì đã lưu hẳn.','r']},
+    restart(){S.down=false;S.msg=['Server chạy lại và đọc DB. Chỉ dữ liệu đã lưu hẳn còn ở đó.','b']},
+    reset(){init()}
+  };
+  function draw(){
+    const ok=(S.stock===5&&!S.order)||(S.stock===4&&S.order),busy=S.inTx;
+    let s=arrowDefs('tx',{m:COL.mf});
+    // app
+    s+=`<rect x="20" y="170" width="250" height="180" rx="18" style="fill:${S.down?COL.rbg:'#fff'};stroke:${S.down?COL.r:COL.bd};stroke-width:${S.down?4:2};${S.down?'stroke-dasharray:9 6':''}"/>${svgIc('server',125,190,40,S.down?COL.r:COL.p)}<text x="145" y="270" text-anchor="middle" class="lbl">App bán hàng</text><text x="145" y="304" text-anchor="middle" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${S.down?COL.r:COL.g}">${S.down?'đã sập':'đang chạy'}</text>`;
+    s+=`<line x1="272" y1="260" x2="356" y2="260" class="edge" marker-end="url(#tx-m)"/>`;
+    // db
+    s+=`<rect x="360" y="20" width="620" height="440" rx="20" style="fill:#fff;stroke:${busy?COL.o:COL.bd};stroke-width:${busy?4:2}"/>${svgIc('database',384,38,32,COL.p)}<text x="428" y="64" style="font:700 0.9231rem 'Be Vietnam Pro';fill:${COL.fg}">DB của app</text>${busy?`<text x="956" y="64" text-anchor="end" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.o}">đang trong transaction</text>`:''}`;
+    const tbl=(y,name,committed,pending,pendingTxt)=>`<text x="390" y="${y}" style="font:700 0.6538rem 'JetBrains Mono';fill:${COL.mf}">${name}</text><rect x="390" y="${y+12}" width="560" height="64" rx="12" style="fill:${COL.mu}"/><text x="412" y="${y+52}" style="font:700 0.8077rem 'Be Vietnam Pro';fill:${COL.fg}">${committed}</text>${pending?`<rect x="660" y="${y+20}" width="280" height="48" rx="10" style="fill:${COL.obg};stroke:${COL.o};stroke-width:2;stroke-dasharray:6 5"/><text x="800" y="${y+50}" text-anchor="middle" style="font:700 0.6923rem 'Be Vietnam Pro';fill:${COL.o}">${pendingTxt}</text>`:''}`;
+    s+=tbl(116,'bảng kho',`Sản phẩm A: còn ${S.stock}`,S.pStock!==null,`còn ${S.pStock}, chờ COMMIT`);
+    s+=tbl(236,'bảng đơn hàng',S.order?'Đơn D1: 1 sản phẩm A':'(chưa có đơn)',S.pOrder,'Đơn D1, chờ COMMIT');
+    s+=`<text x="390" y="372" style="font:600 0.6154rem 'Be Vietnam Pro';fill:${COL.mf}">Ô xám: đã lưu hẳn. Ô cam: đã chạy, chưa lưu hẳn.</text>`;
+    s+=`<rect x="390" y="388" width="560" height="50" rx="12" style="fill:${ok?COL.gbg:COL.rbg}"/>${svgIc(ok?'circle-check':'circle-x',406,401,24,ok?COL.g:COL.r)}<text x="442" y="420" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${ok?COL.g:COL.r}">${ok?(S.order?'Khớp: đã trừ kho và có đơn':'Khớp: chưa trừ kho, chưa có đơn'):(S.order?'Lệch: có đơn nhưng kho chưa trừ':'Lệch: kho đã trừ nhưng không có đơn')}</text>`;
+    s+=`<text x="990" y="550" text-anchor="end" class="sl" style="font-size:0.5769rem">Số lượng tồn kho là giả định</text>`;
+    svg.innerHTML=s;
+    const done1=S.stock<5||S.pStock!==null,done2=S.order||S.pOrder,D=S.down;
+    const en={w1:!D&&!done1,w2:!D&&!done2,commit:!D&&S.inTx,rollback:!D&&S.inTx,crash:!D,restart:D,reset:true};
+    $$('[data-tx]').forEach(b=>b.disabled=!en[b.dataset.tx]);
+    $('#tx-res').innerHTML=`<div class="kv" style="grid-template-columns:130px 1fr"><b>transaction</b><span class="small">Nhóm nhiều lệnh ghi: lưu hết hoặc không lưu lệnh nào</span><b>COMMIT</b><span class="small">Lưu hẳn các lệnh trong transaction</span><b>ROLLBACK</b><span class="small">Hủy các lệnh chưa commit</span></div>${S.msg?`<div class="note ${S.msg[1]==='r'?'r':'b'}" style="margin-top:auto">${icon(S.msg[1]==='r'?'power-off':'lightbulb')}<span>${S.msg[0]}</span></div>`:''}`;
+    flash($('#tx-res'));
+  }
+  $$('[data-tx]').forEach(b=>b.onclick=()=>{act[b.dataset.tx]();draw()});
+  $('#tx-on').onchange=()=>{init();draw()};
+  init();draw();
+})();
+
+/* ===== A0b: từ một DB sang ba service ===== */
+(()=>{
+  const svg=$('#sp-svg'),sl=svg.closest('.slide');let st=0;
+  const ST=[
+    {b:'1. Một app, một DB',t:'Một app, một DB',d:'<p>Kho, đơn hàng và thanh toán là ba bảng trong cùng một DB. Một transaction bao cả ba bảng: COMMIT một lần, server sập giữa chừng thì DB hủy hết.</p>'},
+    {b:'2. Tách thành ba service',t:'Tách thành ba service',d:'<p>Order, Inventory, Payment chạy thành ba chương trình riêng, mỗi service có DB riêng. Service này gọi service kia qua HTTP, không đọc ghi trực tiếp DB của nhau.</p><p>Ví dụ: Payment thường là cổng thanh toán của bên khác; app không có quyền ghi vào DB của họ.</p>'},
+    {b:'3. Transaction chỉ bao được một DB',t:'Transaction chỉ bao được một DB',d:'<p>Mỗi service commit trong DB của mình. Không còn transaction nào bao cả ba DB, nên không có một COMMIT chung hay một ROLLBACK chung.</p><p><b>Câu hỏi:</b> bước xác nhận đơn lỗi và Order ROLLBACK, thì hàng đã giữ ở Inventory và tiền đã thu ở Payment còn không?</p>'}
+  ];
+  const TB=[['kho','package'],['đơn hàng','file-text'],['thanh toán','credit-card']];
+  const chip=(x,y,l,ic)=>`<rect x="${x-105}" y="${y-28}" width="210" height="56" rx="12" style="fill:${COL.mu};stroke:${COL.bd};stroke-width:2"/>${svgIc(ic,x-89,y-12,24,COL.p)}<text x="${x-57}" y="${y+7}" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">bảng ${l}</text>`;
+  const tx=(x,y,w,h,l,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" style="fill:none;stroke:${c};stroke-width:3;stroke-dasharray:9 6"/><text x="${x+w/2}" y="${y+h+24}" text-anchor="middle" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${c}">${l}</text>`;
+  function draw(){
+    let s=`<defs><marker id="sp-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="${COL.mf}"/></marker></defs>`;
+    const ar=d=>`<path d="${d}" style="fill:none;stroke:${COL.mf};stroke-width:2.5;stroke-linejoin:round" marker-end="url(#sp-h)"/>`;
+    if(st===0){
+      s+=box(500,80,300,90,'App bán hàng','server');
+      s+=ar('M500 126 V206');
+      s+=`<rect x="90" y="210" width="820" height="250" rx="20" style="fill:#fff;stroke:${COL.bd};stroke-width:2"/>${svgIc('database',114,226,30,COL.p)}<text x="156" y="250" style="font:700 0.8462rem 'Be Vietnam Pro';fill:${COL.fg}">DB của app</text>`;
+      [250,500,750].forEach((x,k)=>{s+=chip(x,350,...TB[[0,1,2][k]])});
+      s+=tx(120,290,760,120,'một transaction bao cả ba bảng',COL.o);
+    }else{
+      const X=[170,500,830],SV=[['Order','shopping-cart',1],['Inventory','package',0],['Payment','credit-card',2]];
+      SV.forEach(([n,ic,t],k)=>{const x=X[k];
+        s+=box(x,110,240,90,n+' service',ic);
+        s+=ar(`M${x} 156 V236`);
+        s+=`<rect x="${x-150}" y="240" width="300" height="190" rx="18" style="fill:#fff;stroke:${COL.bd};stroke-width:2"/>${svgIc('database',x-130,256,26,COL.p)}<text x="${x-96}" y="277" style="font:700 0.7692rem 'Be Vietnam Pro';fill:${COL.fg}">${n} DB</text>`;
+        s+=chip(x,350,...TB[t]);
+        if(st===2)s+=tx(x-122,306,244,88,'transaction riêng',COL.o);
+      });
+      s+=ar('M291 100 H376')+ar('M170 64 V30 H830 V61');
+      s+=`<rect x="470" y="18" width="60" height="24" rx="6" style="fill:#fff"/><text x="500" y="36" text-anchor="middle" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.mf}">HTTP</text>`;
+      if(st===2)s+=`<rect x="10" y="470" width="980" height="64" rx="14" style="fill:${COL.rbg};stroke:#e2bcb5;stroke-width:2"/>${svgIc('ban',28,488,28,COL.r)}<text x="70" y="509" style="font:700 0.7692rem 'Be Vietnam Pro';fill:${COL.r}">Không có transaction nào bao cả ba DB</text>`;
+    }
+    svg.innerHTML=s;
+    $('#sp-btns').innerHTML=ST.map((x,k)=>`<button class="btn sm ${k===st?'on':''}" data-k="${k}">${x.b}</button>`).join('');
+    $$('#sp-btns [data-k]').forEach(b=>b.onclick=()=>{st=+b.dataset.k;draw()});
+    $('#sp-cap').innerHTML=`<h4 style="margin:0">${ST[st].t}</h4><div class="small col" style="gap:8px">${ST[st].d}</div>`;
+    flash($('#sp-cap'));
+  }
+  sl._rv={next(){if(st>=2)return false;st++;draw();return true},prev(){if(!st)return false;st--;draw();return true}};
+  draw();
+})();
+
+/* ===== A1: checkout tuần tự, Order bọc mọi bước trong một transaction ===== */
+// Chỉ dùng DB, transaction, commit, ROLLBACK (đã giới thiệu ở A0); Saga record và ledger xuất hiện từ phần C.
+function plainSVG(svg,s,p){
+  const id=svg.id,X=[130,380,630,880];
+  const FW=[['1. Tạo đơn','Order DB'],['2. Giữ hàng','Inventory DB'],['3. Thu tiền','Payment DB'],['4. Xác nhận đơn','Order DB']];
+  const FC={'':[COL.bd,'#fff',COL.mf],run:[COL.b,COL.bbg,COL.b],ok:[COL.g,COL.gbg,COL.g],fail:[COL.r,COL.rbg,COL.r],rb:[COL.mf,COL.mu,COL.mf]};
+  const FT={run:'chưa commit',ok:'đã commit',fail:'lỗi',rb:'đã ROLLBACK'};
+  let h=arrowDefs(id,{m:COL.mf,b:COL.b,r:COL.r});
+  h+=`<text x="25" y="24" class="sl" style="font-weight:700;letter-spacing:.05em">CÁC BƯỚC CHECKOUT</text>`;
+  FW.forEach(([n,db],k)=>{const f=s.flow[k],[c,fill,tc]=FC[f],x=X[k];
+    h+=`<rect x="${x-105}" y="36" width="210" height="72" rx="14" style="fill:${fill};stroke:${c};stroke-width:${f?3.5:2}"/><text x="${x}" y="66" text-anchor="middle" class="lbl" style="font-size:0.8077rem">${n}</text><text x="${x}" y="92" text-anchor="middle" class="sl" style="fill:${tc};font-weight:${f?700:500}">${FT[f]||db}</text>`;
+    if(k<3)h+=`<line x1="${x+107}" y1="72" x2="${X[k+1]-109}" y2="72" class="edge" style="stroke-width:2.5" marker-end="url(#${id}-m)"/>`;
+  });
+  const CX={o:170,i:500,p:830};
+  if(s.http)h+=`<rect x="10" y="132" width="320" height="44" rx="10" style="fill:${COL.rbg};stroke:#e2bcb5;stroke-width:2"/>${svgIc('monitor',24,142,24,COL.r)}<text x="58" y="161" style="font:700 0.6923rem 'Be Vietnam Pro';fill:${COL.r}">${esc(s.http)}</text>`;
+  if(s.net){const n=s.net,x1=CX[n.f],x2=CX[n.t],d=x2>x1?1:-1,c=n.bad?COL.r:COL.b;
+    h+=`<line x1="${x1+d*20}" y1="170" x2="${x2-d*24}" y2="170" style="stroke:${c};stroke-width:4;${n.bad?'stroke-dasharray:9 6':''}" marker-end="url(#${id}-${n.bad?'r':'b'})"/><text class="halo" x="${(x1+x2)/2}" y="158" text-anchor="middle" style="stroke:#fff;font:700 0.7308rem 'Be Vietnam Pro';fill:${c}">${esc(n.l)}</text>`;}
+  const chg=(a,b)=>p&&JSON.stringify(a)!==JSON.stringify(b);
+  const card=(x,title,sub,ic,changed,lines,col)=>{
+    const w=320,y=200;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="352" rx="16" style="fill:#fff;stroke:${changed?COL.o:COL.bd};stroke-width:${changed?4.5:2}"/>${svgIc(ic,x+18,y+18,30,COL.p)}<text x="${x+58}" y="${y+42}" style="font:700 0.8846rem 'Be Vietnam Pro';fill:${COL.fg}">${title}</text><text x="${x+18}" y="${y+74}" class="sl" style="font-size:0.6538rem">${sub}</text><line x1="${x+18}" y1="${y+92}" x2="${x+w-18}" y2="${y+92}" style="stroke:${COL.bd};stroke-width:1.5"/>${lines.map((l,j)=>`<text x="${x+w/2}" y="${y+170+j*34}" text-anchor="middle" style="font:${j?500:700} ${j?'0.7308rem':'0.8846rem'} 'Be Vietnam Pro';fill:${j?COL.mf:col}">${l}</text>`).join('')}${changed?`<text x="${x+w-16}" y="${y+336}" text-anchor="end" style="font:700 0.6154rem 'Be Vietnam Pro';fill:${COL.o}">vừa thay đổi</text>`:''}</g>`;
+  };
+  const O=s.order?[['Có đơn O1','chưa commit'],COL.b]:s.rolled?[['Không có đơn O1','ROLLBACK đã xóa đơn'],COL.mf]:[['Chưa có đơn',''],COL.mf];
+  const I=s.res==='active'?[['Đang giữ 1 sản phẩm','cho đơn O1','đã commit'],COL.g]:[['Chưa giữ hàng',''],COL.mf];
+  const c=s.ledger[0],P=!c?[['Chưa thu tiền',''],COL.mf]:c.st==='CHARGED'?[['Đã thu '+AMOUNT,'của khách, cho đơn O1','đã commit'],COL.g]:[['Thu tiền bị từ chối','khách không bị trừ tiền'],COL.r];
+  h+=card(10,'Order DB','DB của service Order','database',chg([s.order,s.rolled],[p&&p.order,p&&p.rolled]),...O);
+  h+=card(340,'Inventory DB','DB của service Inventory','package',chg(s.res,p&&p.res),...I);
+  h+=card(670,'Payment DB','DB của service Payment','credit-card',chg(s.ledger,p&&p.ledger),...P);
+  h+=`<text x="10" y="578" style="font:600 0.6154rem 'Be Vietnam Pro';fill:${COL.fg}">Đã commit: thay đổi đã lưu hẳn vào DB, ROLLBACK không xóa được nữa.</text><text x="990" y="578" text-anchor="end" class="sl" style="font-size:0.5769rem">Số tiền là giả định</text>`;
+  svg.innerHTML=h;
+}
+const NAIVE_INTRO='<p>Khách đặt mua một sản phẩm. Service Order mở một transaction trên Order DB, gọi Inventory giữ hàng, gọi Payment thu tiền, rồi xác nhận đơn. Inventory và Payment mỗi bên tự commit vào DB riêng. Gặp lỗi ở bước nào, Order cũng ROLLBACK.</p>';
+new Runner($('#run-naive'),{label:'Ba DB sau checkout lỗi',render:plainSVG,scenarios:[
+  {name:'Lỗi ở bước 4',icon:'circle-x',title:'Xác nhận đơn bị lỗi',intro:`${NAIVE_INTRO}<p><b>Dự đoán:</b> bước 4 bị lỗi. Sau ROLLBACK, mỗi DB còn lại gì?</p>`,steps:[
+    {l:'Order tạo đơn O1, chưa commit',fx:s=>{ord(s,'PENDING');s.flow[0]='run'},d:'<p>Order mở transaction trên Order DB và ghi đơn O1. Transaction này chưa commit.</p>'},
+    {l:'Inventory giữ hàng và commit',fx:s=>{s.res='active';s.flow[1]='ok';s.net={f:'o',t:'i',l:'giữ hàng'}},d:'<p>Inventory ghi vào DB của chính nó và commit ngay. Transaction đang mở ở Order không chứa thay đổi này.</p>'},
+    {l:'Payment thu tiền và commit',fx:s=>{charge(s,'CHARGED');s.flow[2]='ok';s.net={f:'o',t:'p',l:'thu tiền'}},d:'<p>Payment ghi giao dịch thu tiền vào Payment DB và commit. Khách đã bị trừ tiền.</p>'},
+    {l:'Xác nhận đơn bị lỗi',fx:s=>{s.flow[3]='fail'},d:'<p>Order không cập nhật được đơn O1 sang trạng thái đã xác nhận, code chuyển sang nhánh xử lý lỗi.</p>'},
+    {l:'Order ROLLBACK, báo lỗi cho khách',fx:s=>{ord(s,null);s.rolled=true;s.flow[0]='rb';s.http='Khách thấy lỗi 500'},d:'<p>ROLLBACK chỉ hủy thay đổi chưa commit trong Order DB: đơn O1 biến mất.</p>'},
+    {l:'So sánh ba DB',d:'<ul class="chk"><li class="fail"><span class="st">'+icon('x')+'</span><span>Order DB: không còn đơn O1</span></li><li class="fail"><span class="st">'+icon('x')+'</span><span>Inventory DB: vẫn giữ hàng cho một đơn không tồn tại</span></li><li class="fail"><span class="st">'+icon('x')+'</span><span>Payment DB: vẫn ghi đã thu tiền, khách mất tiền</span></li></ul><p style="margin-top:8px">Order không ghi lại đã gọi những bước nào, nên không service nào nhả hàng hay hoàn tiền.</p>'}
+  ]},
+  {name:'Lỗi ở bước 3',icon:'credit-card',title:'Thu tiền bị từ chối',intro:`${NAIVE_INTRO}<p><b>Dự đoán:</b> Payment từ chối thu tiền. Sau ROLLBACK, mỗi DB còn lại gì?</p>`,steps:[
+    {l:'Order tạo đơn O1, chưa commit',fx:s=>{ord(s,'PENDING');s.flow[0]='run'}},
+    {l:'Inventory giữ hàng và commit',fx:s=>{s.res='active';s.flow[1]='ok';s.net={f:'o',t:'i',l:'giữ hàng'}}},
+    {l:'Payment từ chối thu tiền',fx:s=>{charge(s,'FAILED');s.flow[2]='fail';s.net={f:'p',t:'o',l:'từ chối',bad:true}},d:'<p>Payment không trừ tiền của khách.</p>'},
+    {l:'Order ROLLBACK, báo lỗi cho khách',fx:s=>{ord(s,null);s.rolled=true;s.flow[0]='rb';s.http='Khách thấy lỗi 500'}},
+    {l:'So sánh ba DB',d:'<p>Khách không mất tiền, nhưng Inventory vẫn giữ hàng cho một đơn không còn tồn tại. Sản phẩm này không bán được cho khách khác cho tới khi có người nhả thủ công.</p>'}
+  ]}
+]});
+
+/* ===== A2: phạm vi rollback ===== */
+(()=>{
+  const svg=$('#bd-svg');let sel='o';
+  const SV={o:{x:170,n:'Order',ic:'shopping-cart',row:'O1 PENDING'},i:{x:500,n:'Inventory',ic:'package',row:'R1 ACTIVE'},p:{x:830,n:'Payment',ic:'credit-card',row:'C1 CHARGED'}};
+  const TXT={
+    o:{can:'Hủy INSERT O1 và các UPDATE chưa commit trong Order DB',cant:'R1 trong Inventory DB, C1 trong Payment DB'},
+    i:{can:'Hủy reservation chưa commit trong Inventory DB',cant:'Sau khi Inventory đã commit R1, rollback của Inventory cũng không gỡ được R1; cần thao tác release'},
+    p:{can:'Hủy charge chưa commit trong Payment DB',cant:'Charge C1 đã commit; muốn trả tiền phải tạo refund'},
+    all:{can:'Không có',cant:'Kiến trúc này không có coordinator hay giao thức commit chung cho ba DB'}
+  };
+  function draw(){
+    let s=arrowDefs('bd',{m:COL.mf});
+    s+=`<rect x="14" y="60" width="972" height="420" rx="22" style="fill:none;stroke:${sel==='all'?COL.r:COL.bd};stroke-width:${sel==='all'?4:2};stroke-dasharray:12 9"/><text x="40" y="44" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${sel==='all'?COL.r:COL.mf}">Một transaction bao cả ba DB: không tồn tại</text>`;
+    Object.entries(SV).forEach(([k,v])=>{const on=sel===k;
+      s+=`<rect x="${v.x-145}" y="90" width="290" height="360" rx="18" style="fill:${on?COL.gbg:'#fff'};stroke:${on?COL.g:COL.bd};stroke-width:${on?5:2}"/>`;
+      s+=box(v.x,160,220,90,v.n+' service',v.ic,{fill:'#fff'});
+      s+=`<line x1="${v.x}" y1="205" x2="${v.x}" y2="262" class="edge" marker-end="url(#bd-m)"/>`;
+      s+=box(v.x,320,220,110,v.n+' DB','database',{sub:v.row,fill:'#fff'});
+      s+=`<text x="${v.x}" y="425" text-anchor="middle" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${on?COL.g:COL.mf}">${on?'phạm vi ROLLBACK':'local transaction riêng'}</text>`;
+    });
+    s+=`<defs><marker id="bd-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="${COL.mf}"/></marker></defs>`;
+    s+=`<path d="M282 160 H386" style="fill:none;stroke:${COL.mf};stroke-width:2.5" marker-end="url(#bd-h)"/><path d="M170 114 V75 H830 V112" style="fill:none;stroke:${COL.mf};stroke-width:2.5;stroke-linejoin:round" marker-end="url(#bd-h)"/><rect x="468" y="63" width="64" height="24" rx="6" style="fill:#fff"/><text x="500" y="81" text-anchor="middle" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.mf}">HTTP</text>`;
+    s+=`<rect x="14" y="500" width="972" height="48" rx="12" style="fill:${COL.obg}"/><text x="36" y="531" style="font:600 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">Mỗi service sở hữu DB riêng; dữ liệu đi qua ranh giới bằng API, không bằng transaction.</text>`;
+    svg.innerHTML=s;
+    $('#bd-btns').innerHTML=[['o','ROLLBACK trong Order DB','shopping-cart'],['i','ROLLBACK trong Inventory DB','package'],['p','ROLLBACK trong Payment DB','credit-card'],['all','Một ROLLBACK cho cả ba DB','ban']].map(([k,l,ic])=>`<button class="btn sm ${k===sel?'on':''}" data-k="${k}">${icon(ic)}${l}</button>`).join('');
+    $$('#bd-btns [data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;draw()});
+    const t=TXT[sel];
+    $('#bd-res').innerHTML=`<div class="small"><span class="pill ok">thay đổi được</span></div><div class="small">${t.can}</div><div class="small" style="margin-top:6px"><span class="pill no">không thay đổi được</span></div><div class="small">${t.cant}</div>`;
+    flash($('#bd-res'));
+  }
+  draw();
+})();
+
+/* ===== B0: ý tưởng 2PC ===== */
+(()=>{
+  const svg=$('#ip-svg'),sl=svg.closest('.slide');let S;
+  const init=m=>{S={mode:m||(S&&S.mode)||'seq',ph:0,inv:'idle',pay:'idle',dec:null}};
+  const no=()=>$('#ip-no').checked;
+  const LAST=()=>S.mode==='seq'?1:2;
+  function step(){
+    if(S.ph>=LAST())return false;
+    if(S.mode==='seq'){S.inv='committed';S.pay=no()?'aborted':'committed'}
+    else if(S.ph===0){S.inv='prepared';S.pay=no()?'no':'prepared'}
+    else{S.dec=S.inv==='prepared'&&S.pay==='prepared'?'COMMIT':'ABORT';S.inv=S.pay=S.dec==='COMMIT'?'committed':'aborted'}
+    S.ph++;draw();return true;
+  }
+  const LB={idle:['chưa làm gì',COL.mf,'#fff'],prepared:['đã chuẩn bị, chưa commit',COL.o,COL.obg],no:['từ chối',COL.r,COL.rbg],committed:['đã commit',COL.g,COL.gbg],aborted:['đã hủy',COL.mf,COL.mu]};
+  function draw(){
+    const two=S.mode==='2pc';
+    let s=arrowDefs('ip',{b:COL.b,r:COL.r,g:COL.g,m:COL.mf});
+    s+=box(500,80,320,100,two?'Coordinator':'Order service',two?'gavel':'shopping-cart',{sub:two?'bên hỏi ý kiến và ra quyết định':'gọi lần lượt từng DB',stroke:two?COL.b:COL.bd,sw:two?3:2});
+    const P=[[250,'Inventory DB','package','inv','giữ hàng'],[750,'Payment DB','credit-card','pay','trừ tiền']];
+    P.forEach(([x,n,ic,k,job])=>{const [l,c,f]=LB[S[k]];
+      s+=`<rect x="${x-180}" y="290" width="360" height="160" rx="16" style="fill:#fff;stroke:${c};stroke-width:${S[k]==='idle'?2:3.5}"/>${svgIc(ic,x-160,306,28,COL.p)}<text x="${x-120}" y="329" style="font:700 0.8462rem 'Be Vietnam Pro';fill:${COL.fg}">${n}</text><text x="${x+160}" y="329" text-anchor="end" class="sl">việc: ${job}</text><rect x="${x-160}" y="352" width="320" height="60" rx="12" style="fill:${f}"/><text x="${x}" y="390" text-anchor="middle" style="font:700 0.8077rem 'Be Vietnam Pro';fill:${c}">${l}</text>`;
+    });
+    // tin nhắn của bước vừa chạy
+    const msg=(x,lab,up,c,mk)=>{const x1=up?x:500+(x<500?-60:60),x2=up?500+(x<500?-60:60):x;s+=`<line x1="${x1}" y1="${up?286:134}" x2="${x2}" y2="${up?136:284}" style="stroke:${c};stroke-width:3.5" marker-end="url(#ip-${mk})"/><text class="halo" x="${(x1+x2)/2+(x<500?-20:20)}" y="210" text-anchor="${x<500?'end':'start'}" style="stroke:#fff;font:700 0.7308rem 'Be Vietnam Pro';fill:${c}">${lab}</text>`};
+    if(!two&&S.ph===1){msg(250,'giữ hàng, commit ngay',false,COL.b,'b');msg(750,no()?'trừ tiền: bị từ chối':'trừ tiền, commit ngay',false,no()?COL.r:COL.b,no()?'r':'b')}
+    if(two&&S.ph===1){msg(250,'YES',true,COL.g,'g');msg(750,no()?'NO':'YES',true,no()?COL.r:COL.g,no()?'r':'g');s+=`<text x="500" y="262" text-anchor="middle" class="sl" style="font-weight:700">Pha 1: "chuẩn bị được không?"</text>`}
+    if(two&&S.ph===2){const c=S.dec==='COMMIT'?COL.g:COL.r,mk=S.dec==='COMMIT'?'g':'r';msg(250,S.dec,false,c,mk);msg(750,S.dec,false,c,mk);s+=`<text x="500" y="262" text-anchor="middle" class="sl" style="font-weight:700">Pha 2: gửi cùng một quyết định</text>`}
+    if(S.ph===LAST()){const ok=S.inv===S.pay;
+      s+=`<rect x="10" y="476" width="980" height="60" rx="14" style="fill:${ok?COL.gbg:COL.rbg}"/>${svgIc(ok?'circle-check':'circle-x',28,492,28,ok?COL.g:COL.r)}<text x="70" y="513" style="font:700 0.7692rem 'Be Vietnam Pro';fill:${ok?COL.g:COL.r}">${ok?(S.inv==='committed'?'Khớp: cả hai DB cùng commit':'Khớp: cả hai DB cùng hủy'):'Lệch: Inventory đã commit, Payment hủy. Inventory không quay lại được'}</text>`;}
+    svg.innerHTML=s;
+    $('#ip-mode').innerHTML=[['seq','Commit lần lượt'],['2pc','2PC']].map(([k,l])=>`<button class="btn sm ${k===S.mode?'on':''}" data-m="${k}">${l}</button>`).join('');
+    $$('#ip-mode [data-m]').forEach(b=>b.onclick=()=>{init(b.dataset.m);draw()});
+    const nx=$('#ip-next');nx.disabled=S.ph>=LAST();nx.innerHTML=`${icon('play')}${two?(S.ph===0?'Pha 1: hỏi chuẩn bị':'Pha 2: gửi quyết định'):'Chạy'}`;
+    $('#ip-no').disabled=S.ph>0;
+    const cap=!two?(S.ph===0?'<p>Order gọi Inventory rồi gọi Payment. Mỗi DB commit ngay khi làm xong phần của mình.</p>':`<p>${no()?'Inventory đã commit trước khi biết Payment từ chối. Không còn cách hủy phần đã commit của Inventory.':'Lần này cả hai thành công nên không lệch. Bật "Payment không đủ tiền" để thấy lỗi.'}</p>`)
+      :S.ph===0?'<p>Commit được tách làm hai pha. Coordinator hỏi trước, chưa DB nào commit.</p>'
+      :S.ph===1?`<p><b>Pha 1 (prepare):</b> mỗi DB làm xong phần việc và giữ khóa nhưng chưa commit, rồi trả lời YES nếu chắc chắn commit được, NO nếu không.</p>${no()?'<p>Payment trả NO. Inventory đang giữ hàng, chờ quyết định.</p>':''}`
+      :`<p><b>Pha 2 (decision):</b> đủ YES thì coordinator gửi COMMIT cho tất cả; có một NO thì gửi ABORT cho tất cả.</p>`;
+    $('#ip-cap').innerHTML=`<div class="kv" style="grid-template-columns:170px 1fr"><b>2PC</b><span class="small">two-phase commit, commit hai pha</span><b>coordinator</b><span class="small">bên hỏi ý kiến và ra quyết định</span><b>participant</b><span class="small">mỗi DB tham gia</span></div><div class="small col" style="gap:6px;margin-top:6px">${cap}</div>`;
+    hydrateIcons($('#ip-cap'));flash($('#ip-cap'));
+  }
+  $('#ip-next').onclick=step;$('#ip-reset').onclick=()=>{init();draw()};
+  $('#ip-no').onchange=()=>{init();draw()};
+  sl._rv={next:step,prev(){if(!S.ph)return false;init();draw();return true}};
+  init('seq');draw();
+})();
+
+/* ===== B1, B2: 2PC ===== */
+const TPC_ACT=[{id:'co',label:'Coordinator',sub:'điều phối commit',icon:'gavel'},{id:'inv',label:'Inventory',sub:'participant 1',icon:'package'},{id:'pay',label:'Payment',sub:'participant 2',icon:'credit-card'}];
+new Seq($('#seq-prepare'),{
+  actors:TPC_ACT,
+  variants:[
+    {name:'Cả hai vote YES',icon:'check',title:'Transaction T1: giữ hàng và trừ tiền',intro:'<p>Giả định Inventory và Payment đều hỗ trợ 2PC. Coordinator hỏi từng participant có commit được T1 hay không.</p>',steps:[
+      {f:'co',t:'inv',l:'PREPARE(T1)',d:'<p>Coordinator yêu cầu Inventory chuẩn bị phần việc của T1.</p>'},
+      {f:'co',t:'pay',l:'PREPARE(T1)'},
+      {f:'inv',l:'Giữ hàng, ghi PREPARED xuống đĩa',d:'<p>Participant ghi trạng thái prepared bền vững và giữ khóa trên tài nguyên trước khi trả lời. Sau khi restart, participant đọc lại log và biết T1 đang prepared.</p>'},
+      {f:'inv',t:'co',c:'ok',l:'VOTE YES',d:'<p>YES là cam kết: "tôi commit được và sẽ làm theo quyết định chung". Từ đây Inventory mất quyền tự abort.</p><p>Đây không phải một response 200 thông thường.</p>'},
+      {f:'pay',l:'Giữ tiền, ghi PREPARED xuống đĩa'},
+      {f:'pay',t:'co',c:'ok',l:'VOTE YES'},
+      {f:'co',c:'ok',l:'Đủ YES: được phép quyết định COMMIT',d:'<p>Coordinator chỉ được quyết định COMMIT khi mọi participant đã YES. Pha decision ở slide sau.</p>'}
+    ]},
+    {name:'Payment vote NO',icon:'ban',title:'Một participant không chuẩn bị được',intro:'<p>Payment không đủ số dư để giữ tiền cho T1.</p>',steps:[
+      {f:'co',t:'inv',l:'PREPARE(T1)'},
+      {f:'co',t:'pay',l:'PREPARE(T1)'},
+      {f:'inv',l:'Giữ hàng, ghi PREPARED xuống đĩa'},
+      {f:'inv',t:'co',c:'ok',l:'VOTE YES'},
+      {f:'pay',c:'deny',l:'Không đủ số dư, không ghi PREPARED',d:'<p>Participant chưa prepared thì còn quyền tự abort phần việc của mình.</p>'},
+      {f:'pay',t:'co',c:'deny',l:'VOTE NO'},
+      {f:'co',c:'deny',l:'Có một NO: quyết định ABORT',d:'<p>Inventory đã prepared và đang giữ hàng. Nó phải chờ coordinator gửi ABORT rồi mới nhả hàng.</p>'}
+    ]}
+  ]
+});
+new Seq($('#seq-decide'),{
+  actors:TPC_ACT,
+  variants:[
+    {name:'Bình thường',icon:'check',title:'Ghi quyết định, gửi, nhận ACK',intro:'<p>Cả hai participant đã vote YES ở pha prepare.</p>',steps:[
+      {f:'co',l:'Ghi COMMIT(T1) vào log bền vững',d:'<p>Đây là điểm quyết định. Khi log đã ghi, kết quả của T1 là COMMIT, kể cả nếu coordinator dừng ngay sau đó.</p>'},
+      {f:'co',t:'inv',l:'COMMIT(T1)'},
+      {f:'co',t:'pay',l:'COMMIT(T1)'},
+      {f:'inv',c:'ok',l:'Commit local, nhả khóa'},
+      {f:'inv',t:'co',c:'ok',l:'ACK'},
+      {f:'pay',c:'ok',l:'Commit local, nhả khóa'},
+      {f:'pay',t:'co',c:'ok',l:'ACK'},
+      {f:'co',l:'Đủ ACK: ghi END, quên T1',d:'<p>ACK chỉ cho coordinator biết lúc nào được xóa trạng thái T1. ACK không phải quyết định. Thiếu ACK thì coordinator gửi lại COMMIT.</p>'}
+    ]},
+    {name:'Dừng sau khi ghi log',icon:'power-off',title:'Recovery gửi lại quyết định đã ghi',intro:'<p>Coordinator dừng sau khi gửi COMMIT cho Inventory.</p>',steps:[
+      {f:'co',l:'Ghi COMMIT(T1) vào log bền vững'},
+      {f:'co',t:'inv',l:'COMMIT(T1)'},
+      {f:'co',c:'bad',l:'Coordinator dừng'},
+      {f:'inv',c:'ok',l:'Commit local, nhả khóa'},
+      {f:'pay',c:'deny',l:'PREPARED, chưa nhận quyết định',d:'<p>Payment ở trạng thái in-doubt và vẫn giữ tiền.</p>'},
+      {f:'co',l:'Khởi động lại, đọc log: COMMIT(T1)',d:'<p>Recovery đọc quyết định đã ghi rồi gửi lại. Coordinator không quyết định lại.</p>'},
+      {f:'co',t:'pay',l:'COMMIT(T1), gửi lại'},
+      {f:'pay',c:'ok',l:'Commit local, nhả khóa'},
+      {f:'pay',t:'co',c:'ok',l:'ACK'}
+    ]},
+    {name:'Gửi trước, ghi sau',icon:'bug',title:'Thiếu decision log',intro:'<p>Coordinator gửi COMMIT trước khi ghi log quyết định.</p>',steps:[
+      {f:'co',t:'inv',l:'COMMIT(T1), log chưa ghi'},
+      {f:'inv',c:'ok',l:'Commit local, nhả khóa'},
+      {f:'co',c:'bad',l:'Coordinator dừng trước khi ghi log'},
+      {f:'co',c:'bad',l:'Khởi động lại: log trống, chọn ABORT',d:'<p>Recovery không tìm thấy quyết định nên theo giao thức chọn ABORT.</p>'},
+      {f:'co',t:'pay',c:'deny',l:'ABORT(T1)'},
+      {f:'pay',c:'bad',l:'Abort; Inventory đã commit',d:'<p>Inventory commit, Payment abort: hàng bị trừ nhưng không thu tiền. Vì vậy quyết định phải bền vững trước khi được gửi.</p>'}
+    ]}
+  ]
+});
+
+/* ===== B2b: in-doubt là tình huống gì ===== */
+new Seq($('#seq-indoubt'),{
+  actors:TPC_ACT,
+  title:'Theo dõi Payment',
+  intro:'<p>Cùng ví dụ 2PC: Inventory giữ hàng, Payment giữ tiền cho một đơn. Theo dõi Payment từ lúc vote tới lúc coordinator dừng.</p>',
+  steps:[
+    {f:'co',t:'inv',l:'PREPARE'},
+    {f:'co',t:'pay',l:'PREPARE',d:'<p>Payment giữ tiền của khách, chưa commit.</p>'},
+    {f:'inv',t:'co',c:'ok',l:'YES'},
+    {f:'pay',t:'co',c:'ok',l:'YES: hứa làm theo quyết định chung',d:'<p>Sau khi trả YES, Payment không được tự commit hay tự hủy nữa. Chỉ coordinator được quyết định.</p>'},
+    {f:'co',l:'Ghi quyết định COMMIT vào log'},
+    {f:'co',t:'inv',l:'COMMIT',d:'<p>Inventory nhận COMMIT, commit và nhả khóa.</p>'},
+    {f:'co',c:'bad',l:'Coordinator sập',d:'<p>Lệnh COMMIT cho Payment chưa kịp gửi đi.</p>'},
+    {f:'pay',c:'deny',l:'Payment chờ, không nhận được gì',d:'<p>Payment đã hứa làm theo quyết định chung nhưng không biết quyết định là gì. Trạng thái này gọi là <b>in-doubt</b>: chưa chắc kết quả.</p><p>Trong lúc chờ, tiền của khách vẫn bị giữ.</p>'},
+    {f:'pay',c:'deny',l:'Hết thời gian chờ: làm gì?',d:'<p><b>Câu hỏi:</b> Payment có được tự ABORT để nhả tiền không? Slide sau cho thử từng lựa chọn.</p>'}
+  ]
+});
+
+/* ===== B3: in-doubt ===== */
+(()=>{
+  const svg=$('#dt-svg');let c=2,a=null;
+  const CR=['Trước khi ghi quyết định','Sau khi ghi COMMIT, chưa gửi','Đã gửi COMMIT tới Inventory'];
+  const AC=[['abort','Tự ABORT','ban'],['commit','Tự COMMIT','check'],['wait','Chờ quyết định','hourglass']];
+  const dec=k=>k===0?'ABORT':'COMMIT';
+  const fin=(k,x)=>x==='wait'?dec(k):x==='abort'?'ABORT':'COMMIT';
+  const ok=(k,x)=>fin(k,x)===dec(k);
+  function draw(){
+    let s=arrowDefs('dt',{p:COL.p,g:COL.g});
+    // coordinator
+    s+=`<rect x="330" y="20" width="340" height="120" rx="16" style="fill:${COL.rbg};stroke:${COL.r};stroke-width:3;stroke-dasharray:9 6"/>${svgIc('gavel',346,34,30,COL.r)}<text x="386" y="58" style="font:700 0.8462rem 'Be Vietnam Pro';fill:${COL.fg}">Coordinator</text><text x="386" y="84" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.r}">đã dừng</text><rect x="346" y="96" width="308" height="32" rx="8" style="fill:#fff;stroke:${COL.bd}"/><text x="360" y="118" style="font:600 0.6154rem 'JetBrains Mono';fill:${COL.fg}">log: ${c===0?'(chưa có quyết định)':'COMMIT(T1)'}</text>`;
+    const P=[{x:220,n:'Inventory',ic:'package',st:c===2?'COMMITTED':'PREPARED',lock:c===2?'đã nhả hàng':'đang giữ hàng'},{x:780,n:'Payment',ic:'credit-card',st:a?fin(c,a)==='ABORT'?'ABORTED':a==='wait'?'PREPARED':'COMMITTED':'PREPARED',lock:a==='wait'||!a?'đang giữ tiền':'đã nhả tiền'}];
+    P.forEach((q,k)=>{const prep=q.st==='PREPARED',col=prep?COL.o:q.st==='COMMITTED'?COL.g:COL.r;
+      s+=`<rect x="${q.x-170}" y="250" width="340" height="150" rx="16" style="fill:#fff;stroke:${col};stroke-width:3.5"/>${svgIc(q.ic,q.x-154,264,28,COL.p)}<text x="${q.x-116}" y="287" style="font:700 0.8462rem 'Be Vietnam Pro';fill:${COL.fg}">${q.n}</text><rect x="${q.x-150}" y="306" width="300" height="42" rx="10" style="fill:${col}22"/><text x="${q.x}" y="334" text-anchor="middle" style="font:800 0.8077rem 'JetBrains Mono';fill:${col}">${q.st}</text><text x="${q.x}" y="380" text-anchor="middle" class="sl">${q.lock}</text>`;
+    });
+    s+=`<line x1="400" y1="140" x2="260" y2="244" style="stroke:${c===2?COL.g:COL.bd};stroke-width:${c===2?4:2};${c===2?'':'stroke-dasharray:6 6'}" ${c===2?'marker-end="url(#dt-g)"':''}/><text class="halo" x="292" y="184" text-anchor="middle" style="font:700 0.6538rem 'JetBrains Mono';fill:${c===2?COL.g:COL.mf}">${c===2?'COMMIT đã tới':'chưa gửi'}</text>`;
+    s+=`<line x1="600" y1="140" x2="740" y2="244" style="stroke:${COL.bd};stroke-width:2;stroke-dasharray:6 6"/><text class="halo" x="708" y="184" text-anchor="middle" style="font:700 0.6538rem 'JetBrains Mono';fill:${COL.mf}">chưa gửi</text>`;
+    // góc nhìn của Payment: giống nhau ở cả ba điểm dừng
+    s+=`<rect x="560" y="420" width="430" height="124" rx="14" style="fill:${COL.bbg};stroke:${COL.b};stroke-width:2"/>${svgIc('eye',576,434,26,COL.b)}<text x="612" y="454" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.b}">Payment nhìn thấy</text><text x="580" y="484" style="font:500 0.6538rem 'Be Vietnam Pro';fill:${COL.fg}">Đã vote YES, chưa nhận quyết định,</text><text x="580" y="508" style="font:500 0.6538rem 'Be Vietnam Pro';fill:${COL.fg}">coordinator không trả lời.</text><text x="580" y="532" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.b}">Giống hệt nhau ở cả ba điểm dừng.</text>`;
+    s+=`<rect x="10" y="420" width="530" height="124" rx="14" style="fill:${COL.mu}"/><text x="30" y="454" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">Khi coordinator phục hồi</text><text x="30" y="486" style="font:500 0.6538rem 'Be Vietnam Pro';fill:${COL.fg}">Đọc log: ${c===0?'không có quyết định, chọn ABORT':'COMMIT(T1), gửi lại COMMIT'}</text><text x="30" y="520" style="font:800 0.8462rem 'JetBrains Mono';fill:${c===0?COL.r:COL.g}">Quyết định chung: ${dec(c)}</text>`;
+    svg.innerHTML=s;
+    $('#dt-crash').innerHTML=CR.map((l,k)=>`<button class="btn sm ${k===c?'on':''}" data-c="${k}">${icon('power-off')}${k+1}. ${l}</button>`).join('');
+    $('#dt-act').innerHTML=AC.map(([k,l,ic])=>`<button class="btn sm ${k===a?'on':''}" data-a="${k}">${icon(ic)}${l}</button>`).join('');
+    $$('#dt-crash [data-c]').forEach(b=>b.onclick=()=>{c=+b.dataset.c;draw()});
+    $$('#dt-act [data-a]').forEach(b=>b.onclick=()=>{a=b.dataset.a;draw()});
+    const R=$('#dt-res');
+    if($('#dt-all').checked){
+      R.innerHTML=`<table class="t" style="font-size:0.6538rem"><tr><th>Điểm dừng</th>${AC.map(x=>`<th>${x[1]}</th>`).join('')}</tr>${CR.map((l,k)=>`<tr><td>${k+1}. ${l}</td>${AC.map(([x])=>`<td class="${ok(k,x)?'y':'n'}">${icon(ok(k,x)?'check':'x')} ${ok(k,x)?(x==='wait'?'đúng, bị chặn':'đúng'):'trái nhau'}</td>`).join('')}</tr>`).join('')}</table><div class="small">Tự ABORT sai ở điểm 2, 3; tự COMMIT sai ở điểm 1. Payment không phân biệt được ba điểm, nên chỉ có chờ là an toàn.</div>`;
+    }else if(!a)R.innerHTML=`<div class="muted small">Chọn hành động của Payment.</div>`;
+    else{const g=ok(c,a),bl=a==='wait';
+      R.innerHTML=`<div class="row"><h4 style="margin:0">Kết quả</h4><span class="stamp ${g?bl?'wait':'ok':'no'}" style="margin-left:auto">${g?bl?'đúng, bị chặn':'khớp':'trái nhau'}</span></div><div class="small">${bl?`Payment giữ tiền cho tới khi coordinator phục hồi và gửi ${dec(c)}. Kết quả nhất quán, nhưng tài nguyên bị khóa trong suốt thời gian chờ: đây là blocking của 2PC.`:g?`Lần này Payment đoán trúng quyết định ${dec(c)}. Ở điểm dừng khác, cùng hành động này cho kết quả trái nhau, mà Payment không phân biệt được đang ở điểm nào.`:`Payment ${fin(c,a)==='ABORT'?'abort':'commit'}, còn quyết định chung là ${dec(c)}${c===2?' và Inventory đã commit':''}. Hai participant kết thúc khác nhau.`}</div>`;}
+    hydrateIcons(R);flash(R);
+  }
+  $('#dt-all').onchange=draw;draw();
+})();
+
+/* ===== B4: cái giá của 2PC ===== */
+// Số chiếc còn lại và số khách mỗi phút là giả định để minh họa.
+(()=>{
+  const svg=$('#bc-svg'),X=t=>250+t*(720/60);
+  function draw(){
+    const m=+$('#bc-min').value,lost=$('#bc-lost').checked,end=lost?62:m;
+    $('#bc-v').textContent=lost?'không rõ bao nhiêu':m;$('#bc-min').disabled=lost;
+    let s=arrowDefs('bc',{r:COL.r,m:COL.mf});
+    s+=`<line x1="${X(0)}" y1="70" x2="${X(60)}" y2="70" style="stroke:${COL.bd};stroke-width:2"/>`;
+    for(let t=0;t<=60;t+=10)s+=`<line x1="${X(t)}" y1="64" x2="${X(t)}" y2="76" style="stroke:${COL.mf};stroke-width:2"/><text x="${X(t)}" y="54" text-anchor="middle" class="sl" style="font-size:0.6154rem">${t} phút</text>`;
+    const bar=(y,ic,name,what)=>`${svgIc(ic,16,y-14,28,COL.p)}<text x="52" y="${y-2}" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">${name}</text><text x="52" y="${y+20}" class="sl" style="font-size:0.6154rem">${what}</text><rect x="${X(0)}" y="${y-22}" width="${Math.min(X(end),X(60)+20)-X(0)}" height="44" rx="10" style="fill:${COL.obg};stroke:${COL.o};stroke-width:2;${lost?'stroke-dasharray:8 6':''}"/>${end>=25?`<text x="${X(0)+14}" y="${y+6}" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.o}">PREPARED: đang giữ, chờ quyết định</text>`:`<text x="${X(end)+12}" y="${y+6}" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.o}">PREPARED: đang giữ, chờ quyết định</text>`}`;
+    s+=bar(150,'package','Inventory','giữ sản phẩm A')+bar(240,'credit-card','Payment','giữ tiền của khách X');
+    s+=`<line x1="${X(0)}" y1="96" x2="${X(0)}" y2="300" style="stroke:${COL.r};stroke-width:3;stroke-dasharray:6 5"/><text x="${X(0)+4}" y="318" text-anchor="end" style="font:700 0.6154rem 'Be Vietnam Pro';fill:${COL.r}">coordinator dừng</text>`;
+    if(!lost)s+=`<line x1="${X(m)}" y1="96" x2="${X(m)}" y2="300" style="stroke:${COL.g};stroke-width:3;stroke-dasharray:6 5"/><text x="${X(m)}" y="${m<15?340:318}" text-anchor="${m>45?'end':m<15?'start':'middle'}" style="font:700 0.6154rem 'Be Vietnam Pro';fill:${COL.g}">phục hồi, gửi quyết định</text>`;
+    else s+=`<text x="${X(60)}" y="320" text-anchor="end" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.r}">chưa biết khi nào kết thúc</text>`;
+    s+=`<text x="16" y="370" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">Khách khác đặt sản phẩm A</text><text x="16" y="392" class="sl" style="font-size:0.6154rem">mỗi chấm là một khách (giả định 2 khách/phút)</text>`;
+    const n=lost?120:m*2;
+    for(let i=0;i<n;i++){const x=28+(i%40)*24,row=Math.floor(i/40);s+=`<circle cx="${x}" cy="${420+row*24}" r="8" style="fill:${COL.rbg};stroke:${COL.r};stroke-width:2"/>`}
+    s+=`<text x="16" y="512" style="font:700 0.6923rem 'Be Vietnam Pro';fill:${COL.r}">Phải chờ hoặc bị từ chối vì sản phẩm A đang bị giữ</text>`;
+    svg.innerHTML=s;
+    $('#bc-res').innerHTML=`<div class="muted small">Khách khác phải chờ hoặc bị từ chối</div><div style="font:700 1.6923rem Lora;color:${COL.r}">${lost?'tăng mãi':n+' khách'}</div><div class="small">Tiền của khách X bị giữ ${lost?'cho tới khi có người can thiệp tay':m+' phút'}, dù đơn chưa có kết quả.</div><div class="note">${icon('triangle-alert')}<span>Hiện tượng participant phải chờ và giữ tài nguyên khi coordinator dừng gọi là <b>blocking</b> của 2PC.</span></div>`;
+  }
+  $('#bc-min').oninput=draw;$('#bc-lost').onchange=draw;draw();
+})();
+
+/* ===== B5: 3PC ===== */
+new Seq($('#seq-3pc'),{
+  actors:TPC_ACT,
+  variants:[
+    {name:'Coordinator dừng',icon:'power-off',title:'Participant tự kết thúc, không chờ',intro:'<p>3PC (three-phase commit) chèn pha <b>PreCommit</b> giữa vote và commit. PreCommit báo cho participant: "mọi bên đã vote YES".</p><p>Khi coordinator dừng, các participant hỏi nhau: có bên đã nhận PreCommit thì cả nhóm commit; chưa bên nào nhận thì cả nhóm abort.</p>',steps:[
+      {f:'co',t:'inv',l:'CanCommit?'},
+      {f:'co',t:'pay',l:'CanCommit?'},
+      {f:'inv',t:'co',c:'ok',l:'YES'},
+      {f:'pay',t:'co',c:'ok',l:'YES'},
+      {f:'co',t:'inv',l:'PreCommit',d:'<p>Inventory biết: mọi bên đã vote YES.</p>'},
+      {f:'co',c:'bad',l:'Coordinator dừng',d:'<p>Payment chưa nhận PreCommit.</p>'},
+      {f:'inv',t:'pay',l:'Tôi đã nhận PreCommit',d:'<p>Hết thời gian chờ, các participant hỏi nhau.</p>'},
+      {f:'pay',c:'ok',l:'Có bên đã PreCommit: commit'},
+      {f:'inv',c:'ok',l:'Commit',d:'<p>Hai bên cùng commit mà không chờ coordinator phục hồi. Với 2PC, Payment phải chờ ở tình huống này.</p>'}
+    ]},
+    {name:'Mạng bị chia cắt',icon:'wifi-off',title:'Hai nhóm quyết định khác nhau',intro:'<p>Cùng luật của 3PC, nhưng lần này không node nào dừng. Đường mạng tới Payment bị đứt (network partition).</p>',steps:[
+      {f:'co',t:'inv',l:'CanCommit?'},
+      {f:'co',t:'pay',l:'CanCommit?'},
+      {f:'inv',t:'co',c:'ok',l:'YES'},
+      {f:'pay',t:'co',c:'ok',l:'YES'},
+      {f:'co',t:'inv',l:'PreCommit'},
+      {f:'pay',c:'bad',l:'Mạng đứt: Payment không liên lạc được ai',d:'<p>Coordinator và Inventory vẫn chạy. Payment không phân biệt được "các bên khác đã dừng" với "mạng bị đứt".</p>'},
+      {f:'inv',c:'ok',l:'Nhóm có PreCommit: commit'},
+      {f:'pay',c:'deny',l:'Một mình, chưa có PreCommit: abort',d:'<p>Mỗi nhóm làm đúng luật của 3PC, nhưng hai nhóm không hỏi được nhau.</p>'},
+      {f:'pay',c:'bad',l:'Inventory commit, Payment abort',d:'<p>Tính an toàn và không phải chờ của 3PC dựa trên giả định: mạng không bị chia cắt và timeout phát hiện đúng node đã dừng (Skeen, 1981). Lab không cài đặt 3PC.</p>'}
+    ]}
+  ]
+});
+
+/* ===== C0: ý tưởng Saga ===== */
+(()=>{
+  const svg=$('#si-svg');let f=4;
+  const FW=[['1. Tạo đơn','CreateOrder'],['2. Giữ hàng','ReserveInventory'],['3. Thu tiền','ChargePayment'],['4. Xác nhận đơn','ConfirmOrder']];
+  const CP=[['Hủy đơn','CancelOrder'],['Nhả hàng','ReleaseInventory'],['Hoàn tiền','RefundPayment'],['không bù trong lab','']];
+  const OPT=[[0,'Không lỗi'],[2,'2. Giữ hàng lỗi'],[3,'3. Thu tiền lỗi'],[4,'4. Xác nhận đơn lỗi']];
+  const X=[130,380,630,880];
+  function draw(){
+    let s=arrowDefs('si',{m:COL.mf,o:COL.o});
+    s+=`<text x="25" y="40" class="sl" style="font-weight:700;letter-spacing:.05em">BƯỚC TIẾN: MỖI BƯỚC COMMIT NGAY TRONG DB CỦA SERVICE ĐÓ</text>`;
+    s+=`<text x="25" y="262" class="sl halo" style="stroke:#fff;font-weight:700;letter-spacing:.05em">BƯỚC BÙ (COMPENSATION): THAO TÁC MỚI LÀM NGƯỢC TÁC ĐỘNG</text>`;
+    const need=f?[...Array(f-1).keys()].reverse():[];
+    FW.forEach(([n,api],k)=>{const st=!f||k<f-1?'ok':k===f-1?'fail':'skip',x=X[k];
+      const [c,fill,txt]={ok:[COL.g,COL.gbg,'đã commit'],fail:[COL.r,COL.rbg,'lỗi'],skip:[COL.bd,'#fff','không chạy']}[st];
+      s+=`<rect x="${x-110}" y="60" width="220" height="100" rx="14" style="fill:${fill};stroke:${c};stroke-width:${st==='skip'?2:3.5}"/><text x="${x}" y="94" text-anchor="middle" class="lbl" style="font-size:0.8077rem">${n}</text><text x="${x}" y="118" text-anchor="middle" style="font:600 0.5769rem 'JetBrains Mono';fill:${COL.mf}">${api}</text><text x="${x}" y="144" text-anchor="middle" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${c}">${txt}</text>`;
+      if(k<3)s+=`<line x1="${x+112}" y1="110" x2="${X[k+1]-114}" y2="110" class="edge" style="stroke-width:2.5" marker-end="url(#si-m)"/>`;
+      const [cn,capi]=CP[k],idx=need.indexOf(k),on=idx>=0;
+      s+=`<line x1="${x}" y1="162" x2="${x}" y2="298" style="stroke:${COL.bd};stroke-width:2;stroke-dasharray:3 4"/>`;
+      s+=`<rect x="${x-110}" y="300" width="220" height="90" rx="14" style="fill:${on?COL.obg:'#fff'};stroke:${on?COL.o:COL.bd};stroke-width:${on?3.5:1.5};${on?'':'stroke-dasharray:6 5'}"/><text x="${x}" y="${capi?336:350}" text-anchor="middle" style="font:${capi?700:500} ${capi?'0.8077rem':'0.6538rem'} 'Be Vietnam Pro';fill:${capi?COL.fg:COL.mf}">${cn}</text>${capi?`<text x="${x}" y="360" text-anchor="middle" style="font:600 0.5769rem 'JetBrains Mono';fill:${COL.mf}">${capi}</text>`:''}`;
+      if(on)s+=`<circle cx="${x+96}" cy="304" r="20" style="fill:${COL.o}"/><text x="${x+96}" y="311" text-anchor="middle" style="font:800 0.7308rem 'JetBrains Mono';fill:#fff">${idx+1}</text>`;
+    });
+    need.forEach((k,i)=>{if(i<need.length-1){const x1=X[k]-112,x2=X[need[i+1]]+114;s+=`<line x1="${x1}" y1="345" x2="${x2}" y2="345" style="stroke:${COL.o};stroke-width:3" marker-end="url(#si-o)"/>`}});
+    const ok=!f;
+    s+=`<rect x="10" y="440" width="980" height="80" rx="14" style="fill:${ok?COL.gbg:COL.obg}"/><text x="30" y="474" style="font:700 0.7692rem 'Be Vietnam Pro';fill:${ok?COL.g:COL.o}">${ok?'Bốn bước đều commit: đơn hoàn tất, không cần bù':need.length?`Cần bù ${need.length} bước, theo thứ tự ngược với bước tiến`:''}</text><text x="30" y="502" class="sl" style="font-size:0.6538rem">${ok?'':'Mỗi bước bù cũng commit riêng trong DB của service đó; không có ROLLBACK chung.'}</text>`;
+    svg.innerHTML=s;
+    $('#si-btns').innerHTML=OPT.map(([k,l])=>`<button class="btn sm ${k===f?'on':''}" data-f="${k}">${l}</button>`).join('');
+    $$('#si-btns [data-f]').forEach(b=>b.onclick=()=>{f=+b.dataset.f;draw()});
+    $('#si-cap').innerHTML=`<div class="kv" style="grid-template-columns:170px 1fr"><b>Saga</b><span class="small">chuỗi bước, mỗi bước commit trong DB của mình</span><b>compensation</b><span class="small">bước bù: thao tác mới làm ngược tác động đã commit</span><b>orchestrator</b><span class="small">chương trình trong Order chạy các bước và bước bù</span></div>`;
+  }
+  draw();
+})();
+
+/* ===== D0: orchestrator sập giữa chừng ===== */
+(()=>{
+  const svg=$('#oc0-svg');let mode='ram',st='run';
+  function draw(){
+    const db=mode==='db';
+    let s=arrowDefs('o0',{m:COL.mf});
+    const ramRows=st==='run'?['đơn O1','đã giữ hàng R1','đang gọi charge, mã C1']:st==='down'?[]:db?['đơn O1','đã giữ hàng R1','đang gọi charge, mã C1']:['đơn O1','đã giữ hàng R1','?'];
+    const dbRows=db?['O1: RESERVED','intent: sắp gọi charge, mã C1']:['O1: RESERVED'];
+    const card=(x,w,title,sub,ic,rows,c,dash,empty)=>`<rect x="${x}" y="40" width="${w}" height="300" rx="18" style="fill:${dash?COL.rbg:'#fff'};stroke:${c};stroke-width:${dash?3:2};${dash?'stroke-dasharray:9 6':''}"/>${svgIc(ic,x+20,58,30,COL.p)}<text x="${x+62}" y="82" style="font:700 0.8462rem 'Be Vietnam Pro';fill:${COL.fg}">${title}</text><text x="${x+20}" y="114" class="sl" style="font-size:0.6538rem">${sub}</text>${rows.length?rows.map((r,i)=>`<rect x="${x+20}" y="${134+i*58}" width="${w-40}" height="46" rx="10" style="fill:${r==='?'?COL.rbg:COL.mu}"/><text x="${x+36}" y="${163+i*58}" style="font:600 0.6923rem 'Be Vietnam Pro';fill:${r==='?'?COL.r:COL.fg}">${r==='?'?'đã gọi charge chưa? không biết':r}</text>`).join(''):`<text x="${x+w/2}" y="220" text-anchor="middle" style="font:700 0.8077rem 'Be Vietnam Pro';fill:${COL.r}">${empty}</text>`}`;
+    s+=card(20,450,'Process orchestrator','RAM: biến trong bộ nhớ','server',ramRows,st==='down'?COL.r:COL.bd,st==='down','RAM đã mất');
+    s+=card(530,450,'Order DB','ghi xuống đĩa, còn sau khi sập','database',dbRows,db?COL.g:COL.bd,false,'');
+    s+=`<rect x="530" y="380" width="450" height="90" rx="14" style="fill:#fff;stroke:${COL.bd};stroke-width:2"/>${svgIc('credit-card',550,396,26,COL.p)}<text x="588" y="416" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">Payment DB</text><text x="550" y="452" style="font:600 0.6923rem 'Be Vietnam Pro';fill:${COL.g}">C1 đã thu ${AMOUNT} (trước lúc sập)</text>`;
+    if(st==='up')s+=`<path d="M530 190 H474" style="fill:none;stroke:${COL.mf};stroke-width:2.5" marker-end="url(#o0-m)"/><text x="40" y="400" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">Khởi động lại: đọc Order DB vào RAM</text>`;
+    svg.innerHTML=s;
+    $('#oc0-mode').innerHTML=[['ram','Chỉ nhớ trong RAM'],['db','Ghi vào Order DB trước khi gọi']].map(([k,l])=>`<button class="btn sm ${k===mode?'on':''}" data-m="${k}">${l}</button>`).join('');
+    $$('#oc0-mode [data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;st='run';draw()});
+    $('#oc0-crash').disabled=st!=='run';$('#oc0-up').disabled=st!=='down';
+    const msg=st==='run'?'<p>Orchestrator đang gọi charge với mã C1. Payment đã thu tiền, nhưng response chưa về. Bấm Sập.</p>':st==='down'?'<p>Process dừng: mọi biến trong RAM mất. Chỉ còn những gì đã ghi vào Order DB.</p>':db?'<p>Order DB cho biết: đang charge với mã <b>C1</b>. Orchestrator hỏi Payment theo C1, hoặc gọi lại charge với cùng C1. Payment thấy C1 đã có nên không thu lần hai.</p>':'<p>Order DB chỉ có RESERVED. Orchestrator không biết đã gọi charge chưa: gọi lại với mã mới thì khách bị thu hai lần, hủy đơn thì tiền đã thu không ai hoàn.</p>';
+    $('#oc0-cap').innerHTML=`<div class="kv" style="grid-template-columns:170px 1fr"><b>intent</b><span class="small">ghi lại việc sắp làm, trước khi làm</span><b>operation ID</b><span class="small">mã cố định cho một thao tác, ví dụ C1; gọi lại cùng mã thì Payment trả kết quả cũ (idempotency đã học)</span></div><div class="small col" style="gap:6px;margin-top:6px">${msg}</div>`;
+    flash($('#oc0-cap'));
+  }
+  $('#oc0-crash').onclick=()=>{st='down';draw()};$('#oc0-up').onclick=()=>{st='up';draw()};
+  draw();
+})();
+
+/* ===== D1b: timeout không có nghĩa là thất bại ===== */
+(()=>{
+  const svg=$('#to-svg');let c='done',q=false;
+  const C={lost:['Request chưa tới Payment',null,'NOT_FOUND','Chưa thấy C1. Request cũ vẫn có thể tới Payment sau lần hỏi này, nên NOT_FOUND chưa chứng minh charge thất bại.'],slow:['Payment đang xử lý','PENDING','PENDING','C1 đã được nhận nhưng chưa có kết quả. Hỏi lại sau.'],done:['Payment đã thu, response bị mất','CHARGED','SUCCEEDED: CHARGED','Tiền đã thu. Nếu coi timeout là thất bại rồi hủy đơn, khách mất tiền mà không có hàng.']};
+  function draw(){
+    const [l,pst,qr]=C[c];let s=arrowDefs('to',{b:COL.b,r:COL.r,m:COL.mf,g:COL.g});
+    s+=box(170,150,260,120,'Order','shopping-cart',{sub:'orchestrator'});
+    s+=`<rect x="620" y="60" width="360" height="200" rx="16" style="fill:#fff;stroke:${COL.bd};stroke-width:2"/>${svgIc('credit-card',640,76,28,COL.p)}<text x="680" y="98" style="font:700 0.8462rem 'Be Vietnam Pro';fill:${COL.fg}">Payment DB</text><rect x="640" y="140" width="320" height="56" rx="12" style="fill:${pst==='CHARGED'?COL.gbg:pst?COL.obg:COL.mu}"/><text x="800" y="175" text-anchor="middle" style="font:700 0.7308rem 'JetBrains Mono';fill:${pst==='CHARGED'?COL.g:pst?COL.o:COL.mf}">${pst?'C1 '+pst:'không có C1'}</text>`;
+    const reqEnd=c==='lost'?450:614;
+    s+=`<line x1="302" y1="120" x2="${reqEnd}" y2="120" style="stroke:${COL.b};stroke-width:3.5;${c==='lost'?'stroke-dasharray:9 6':''}" marker-end="url(#to-b)"/><text class="halo" x="${(302+reqEnd)/2}" y="108" text-anchor="middle" style="stroke:#fff;font:700 0.6538rem 'JetBrains Mono';fill:${COL.b}">charge(C1)</text>`;
+    if(c==='lost')s+=`<text x="470" y="126" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.r}">kẹt trên đường</text>`;
+    if(c==='done')s+=`<line x1="614" y1="200" x2="470" y2="200" style="stroke:${COL.g};stroke-width:3.5;stroke-dasharray:9 6"/><text x="440" y="206" text-anchor="end" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.r}">response bị mất</text>`;
+    s+=`<rect x="20" y="300" width="460" height="90" rx="14" style="fill:${COL.rbg}"/>${svgIc('timer',38,318,28,COL.r)}<text x="78" y="338" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.r}">Order thấy: timeout</text><text x="38" y="372" style="font:500 0.6538rem 'Be Vietnam Pro';fill:${COL.fg}">Chờ quá thời hạn, không có response</text>`;
+    s+=`<text x="500" y="350" style="font:700 0.6538rem 'Be Vietnam Pro';fill:${COL.b}">giống nhau ở cả ba trường hợp</text>`;
+    if(q)s+=`<line x1="302" y1="440" x2="614" y2="440" style="stroke:${COL.b};stroke-width:3" marker-end="url(#to-b)"/><text class="halo" x="458" y="428" text-anchor="middle" style="stroke:#fff;font:700 0.6538rem 'JetBrains Mono';fill:${COL.b}">GET operations/C1</text><line x1="614" y1="480" x2="302" y2="480" style="stroke:${COL.g};stroke-width:3" marker-end="url(#to-g)"/><text class="halo" x="458" y="506" text-anchor="middle" style="stroke:#fff;font:800 0.7308rem 'JetBrains Mono';fill:${qr==='NOT_FOUND'?COL.o:qr==='PENDING'?COL.o:COL.g}">${qr}</text>`;
+    svg.innerHTML=s;
+    $('#to-btns').innerHTML=Object.entries(C).map(([k,v])=>`<button class="btn sm ${k===c?'on':''}" data-c="${k}">${v[0]}</button>`).join('');
+    $$('#to-btns [data-c]').forEach(b=>b.onclick=()=>{c=b.dataset.c;q=false;draw()});
+    $('#to-q').disabled=q;
+    $('#to-cap').innerHTML=`<div class="kv" style="grid-template-columns:170px 1fr"><b>timeout</b><span class="small">hết thời gian chờ mà chưa có response</span><b>query</b><span class="small">hỏi Payment kết quả của mã C1</span><b>RECOVERING</b><span class="small">trạng thái của đơn khi chưa biết kết quả charge</span></div>${q?`<div class="note b" style="margin-top:auto">${icon('lightbulb')}<span>${C[c][3]}</span></div>`:`<div class="small" style="margin-top:6px">Ba trường hợp, Order thấy giống nhau. Bấm hỏi lại để xem Payment trả gì.</div>`}`;
+    flash($('#to-cap'));
+  }
+  $('#to-q').onclick=()=>{q=true;draw()};
+  draw();
+})();
+
+/* ===== C1: Saga runner ===== */
+const SAGA_SCN=[
+  {id:'H0',name:'H0: thành công',icon:'check',title:'Bốn local commit',intro:'<p>Orchestrator trong Order chạy lần lượt từng bước. Mỗi bước commit trong DB của service sở hữu bước đó, rồi Saga record ghi lại kết quả.</p><ul class="small" style="margin:6px 0 0;padding-left:24px"><li><b>Saga record</b>: nằm trong Order DB, do orchestrator ghi: bước đang chạy, kết quả đã biết, các bước bù còn thiếu.</li><li><b>Ledger</b>: nằm trong Payment DB, do Payment service ghi: mỗi lần thu tiền (charge) hoặc hoàn tiền (refund) là một dòng. Orchestrator không ghi vào ledger, chỉ gọi API charge, refund của Payment.</li></ul>',steps:[
+    {l:'CreateOrder',fx:s=>{ord(s,'PENDING');sg(s,{phase:'create',known:'O1 đã tạo'});s.flow[0]='ok'},d:'<p>Order DB có O1 và Saga record trong cùng một local transaction.</p>'},
+    {l:'ReserveInventory',fx:s=>{s.res='active';ord(s,'RESERVED');sg(s,{phase:'reserve',known:'R1 active'});s.flow[1]='ok';s.net={f:'o',t:'i',l:'reserve(RV1)'}}},
+    {l:'ChargePayment',fx:s=>{charge(s,'CHARGED');ord(s,'CHARGED');sg(s,{phase:'charge',known:'C1 CHARGED'});s.flow[2]='ok';s.net={f:'o',t:'p',l:'charge(C1)'}}},
+    {l:'ConfirmOrder',fx:s=>{ord(s,'CONFIRMED');sg(s,{phase:'done'});s.flow[3]='ok'}},
+    {l:'Kiểm invariant CONFIRMED',d:'<ul class="chk"><li class="ok"><span class="st">'+icon('check')+'</span><span>Order CONFIRMED</span></li><li class="ok"><span class="st">'+icon('check')+'</span><span>Đúng một reservation active</span></li><li class="ok"><span class="st">'+icon('check')+'</span><span>Đúng một charge thành công, không refund</span></li></ul>'}
+  ]},
+  {id:'F1',name:'F1: reserve bị từ chối',icon:'package',title:'Chưa có tác động cần bù',intro:'<p>Inventory từ chối dứt khoát: hết hàng. Chưa có reservation, chưa có charge.</p>',steps:[
+    {l:'CreateOrder',fx:s=>{ord(s,'PENDING');sg(s,{phase:'create',known:'O1 đã tạo'});s.flow[0]='ok'}},
+    {l:'Reserve bị từ chối dứt khoát',fx:s=>{s.flow[1]='fail';sg(s,{phase:'reserve',known:'reserve REJECTED'});s.net={f:'i',t:'o',l:'REJECTED',bad:true}},d:'<p>Không có R1 nên không có gì để release. Release giả cho một reservation không tồn tại là sai.</p>'},
+    {l:'Không gọi charge; CancelOrder',fx:s=>{ord(s,'CANCELLED');sg(s,{phase:'done'});s.comp[0]='ok'},d:'<p>Guard: reserve chưa thành công thì không đi charge.</p>'},
+    {l:'Kiểm invariant CANCELLED',d:'<p>Không reservation active, ledger không có charge. Test F1 còn phải chứng minh charge không được gọi sau reject.</p>'}
+  ]},
+  {id:'F2',name:'F2: charge thất bại',icon:'credit-card',title:'Bù reservation',intro:'<p>Payment trả FAILED dứt khoát sau khi Inventory đã giữ hàng.</p>',steps:[
+    {l:'CreateOrder',fx:s=>{ord(s,'PENDING');sg(s,{phase:'create',known:'O1 đã tạo'});s.flow[0]='ok'}},
+    {l:'ReserveInventory',fx:s=>{s.res='active';ord(s,'RESERVED');sg(s,{phase:'reserve',known:'R1 active'});s.flow[1]='ok'}},
+    {l:'Charge FAILED dứt khoát',fx:s=>{charge(s,'FAILED');s.flow[2]='fail';ord(s,'COMPENSATING');sg(s,{phase:'compensate',known:'C1 FAILED',pending:['release R1']});s.comp[1]='pend';s.comp[0]='pend';s.net={f:'p',t:'o',l:'FAILED',bad:true}},d:'<p>Orchestrator ghi <code>COMPENSATING</code> và danh sách việc bù còn thiếu vào Order DB trước khi gọi bù.</p>'},
+    {l:'Release R1',fx:s=>{s.res='released';sg(s,{pending:[],known:'C1 FAILED, R1 released'});s.comp[1]='ok';s.net={f:'o',t:'i',l:'release(RL1)'}}},
+    {l:'CancelOrder',fx:s=>{ord(s,'CANCELLED');sg(s,{phase:'done'});s.comp[0]='ok'}},
+    {l:'Kiểm invariant CANCELLED',d:'<p>R1 đã released, ledger chỉ có C1 FAILED, không refund. Không có charge thành công nên không cần refund.</p>'}
+  ]},
+  {id:'F3',name:'F3: confirm bị từ chối',icon:'circle-x',title:'Bù ngược thứ tự: refund rồi release',intro:'<p>Confirm bị từ chối trước khi commit, sau khi charge đã thành công.</p>',steps:[
+    {l:'CreateOrder',fx:s=>{ord(s,'PENDING');sg(s,{phase:'create',known:'O1 đã tạo'});s.flow[0]='ok'}},
+    {l:'ReserveInventory',fx:s=>{s.res='active';ord(s,'RESERVED');sg(s,{phase:'reserve',known:'R1 active'});s.flow[1]='ok'}},
+    {l:'ChargePayment',fx:s=>{charge(s,'CHARGED');ord(s,'CHARGED');sg(s,{phase:'charge',known:'C1 CHARGED'});s.flow[2]='ok'}},
+    {l:'Confirm bị từ chối trước commit',fx:s=>{s.flow[3]='fail';ord(s,'COMPENSATING');sg(s,{phase:'compensate',pending:['refund RF1 (C1)','release R1']});s.comp[2]='pend';s.comp[1]='pend';s.comp[0]='pend'},d:'<p>Hai tác động đã commit cần bù: charge C1 và reservation R1. Thứ tự của lab: refund trước, release sau.</p>'},
+    {l:'Refund C1 bằng RF1',fx:s=>{refund(s);sg(s,{pending:['release R1'],known:'RF1 REFUNDED'});s.comp[2]='ok';s.net={f:'o',t:'p',l:'refund(RF1)'}},d:'<p>Ledger thêm dòng refund, dòng C1 vẫn giữ nguyên.</p>'},
+    {l:'Release R1',fx:s=>{s.res='released';sg(s,{pending:[],known:'RF1 REFUNDED, R1 released'});s.comp[1]='ok';s.net={f:'o',t:'i',l:'release(RL1)'}}},
+    {l:'CancelOrder',fx:s=>{ord(s,'CANCELLED');sg(s,{phase:'done'});s.comp[0]='ok'}},
+    {l:'Kiểm invariant CANCELLED',d:'<p>Không reservation active; C1 có đúng một refund; lịch sử charge và refund còn đủ. Trong lúc bù, hệ thống đã ở trạng thái trung gian chưa thỏa invariant của trạng thái cuối.</p>'}
+  ]}
+];
+new Runner($('#run-saga'),{scenarios:SAGA_SCN});
+
+/* ===== C2: compensation và rollback ===== */
+(()=>{
+  let del=false,ref=false,ordSel=null;
+  const L=(rows)=>rows.length?rows.map(([a,b,c])=>`<div class="r" style="display:flex;justify-content:space-between;background:var(--muted);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-size:0.6538rem"><span>${a}</span><b style="color:${c}">${b}</b></div>`).join(''):`<div class="muted small" style="padding:8px 12px">ledger trống</div>`;
+  function draw(){
+    $('#cp-l').innerHTML=L(del?[]:[['C1 charge '+AMOUNT,'CHARGED',COL.g]]);
+    $('#cp-r').innerHTML=L(ref?[['C1 charge '+AMOUNT,'CHARGED',COL.g],['RF1 refund C1','REFUNDED',COL.b]]:[['C1 charge '+AMOUNT,'CHARGED',COL.g]]);
+    $('#cp-del').disabled=del;$('#cp-ref').disabled=ref;
+    $('#cp-lw').innerHTML=del?`<ul class="chk"><li class="fail"><span class="st">${icon('x')}</span><span>Đối soát với ngân hàng: có giao dịch thu tiền nhưng ledger không có dòng nào</span></li><li class="fail"><span class="st">${icon('x')}</span><span>Không còn bằng chứng để trả lời khách "đã thu bao nhiêu, đã hoàn chưa"</span></li><li class="fail"><span class="st">${icon('x')}</span><span>Order không có quyền ghi Payment DB; lệnh này chỉ chạy được trong lab nếu phá ranh giới service</span></li></ul>`:'';
+    $('#cp-rw').innerHTML=ref?`<ul class="chk"><li class="ok"><span class="st">${icon('check')}</span><span>Số tiền ròng của O1 bằng 0</span></li><li class="ok"><span class="st">${icon('check')}</span><span>Ledger giữ cả charge và refund, đối soát được</span></li><li class="ok"><span class="st">${icon('check')}</span><span>Refund có <code>refund_op_id</code> riêng, replay không hoàn tiền hai lần</span></li></ul>`:'';
+    const O=[['rr','Refund C1, rồi release R1'],['rl','Release R1, rồi refund C1']];
+    $('#cp-ord').innerHTML=`<h4 style="margin:0"><span data-icon="list-todo"></span>Thứ tự bù trong lab?</h4>${O.map(([k,l])=>`<button class="btn sm ${ordSel===k?'on':''}" data-o="${k}" style="${ordSel&&k==='rr'?`border-color:${COL.g};background:${COL.gbg}`:ordSel===k?`border-color:${COL.r};background:${COL.rbg}`:''}">${l}</button>`).join('')}${ordSel?`<div class="small">${ordSel==='rr'?'Đúng với policy lab.':'Policy lab cố định thứ tự khác.'} Bù theo thứ tự ngược với bước tiến: charge chạy sau reserve nên refund chạy trước release. Mỗi bước bù được ghi riêng khi hoàn thành, để restart không chạy lại bước đã xong.</div>`:''}`;
+    hydrateIcons($('#cp-ord'));
+    $$('#cp-ord [data-o]').forEach(b=>b.onclick=()=>{ordSel=b.dataset.o;draw();flash($('#cp-ord'))});
+  }
+  $('#cp-del').onclick=()=>{del=true;draw();flash($('#cp-lw'))};
+  $('#cp-ref').onclick=()=>{ref=true;draw();flash($('#cp-rw'))};
+  draw();
+})();
+
+/* ===== C3: orchestration và choreography ===== */
+(()=>{
+  const svg=$('#oc-svg'),sl=svg.closest('.slide');let mode='orc',i=0,trace=false;
+  const M={
+    orc:{n:'Orchestration',ic:'workflow',dec:'Orchestrator trong Order quyết định mọi bước tiếp theo và ghi tiến trình vào Saga record.',
+      node:{orc:[590,90],o:[140,90],i:[260,400],p:[740,400]},lb:{o:'Order DB'},nic:{o:'database'},
+      steps:[['orc','p','charge(C1)','Orchestrator gọi Payment: charge(C1)'],['p','orc','FAILED','Payment trả FAILED'],['orc','o','ghi COMPENSATING','Orchestrator ghi COMPENSATING, pending release R1'],['orc','i','release(R1)','Orchestrator gọi Inventory: release(R1)'],['i','orc','released','Inventory trả released'],['orc','o','ghi CANCELLED','Orchestrator ghi CANCELLED vào Saga record']],
+      trace:['o'],tr:'Đọc một bản ghi: Saga record của O1 trong Order DB cho biết phase, intent và pending.'},
+    cho:{n:'Choreography',ic:'radio',dec:'Không có bộ điều khiển trung tâm. Mỗi service nghe sự kiện liên quan và tự quyết định phản ứng của mình.',
+      node:{o:[170,140],i:[500,140],p:[830,140],bus:[500,430]},lb:{o:'Order'},nic:{o:'shopping-cart'},
+      steps:[['o','bus','OrderCreated','Order phát OrderCreated'],['bus','i','OrderCreated','Inventory nhận OrderCreated, giữ R1'],['i','bus','InventoryReserved','Inventory phát InventoryReserved'],['bus','p','InventoryReserved','Payment nhận InventoryReserved, charge thất bại'],['p','bus','PaymentFailed','Payment phát PaymentFailed'],['bus','i','PaymentFailed','Inventory nhận PaymentFailed, release R1'],['bus','o','PaymentFailed','Order nhận PaymentFailed, cancel O1']],
+      trace:['o','i','p'],tr:'Không có bản ghi nào chứa cả luồng. Phải ghép trạng thái cục bộ và sự kiện từ cả ba service mới biết O1 đang ở đâu.'}
+  };
+  const LB={orc:'Orchestrator',i:'Inventory',p:'Payment',bus:'Kênh sự kiện'};
+  const IC={orc:'workflow',i:'package',p:'credit-card',bus:'radio'};
+  function draw(){
+    const m=M[mode],N=m.node;let s=arrowDefs('oc',{b:COL.b,r:COL.r,m:COL.mf});
+    if(mode==='orc')s+=`<rect x="30" y="20" width="680" height="150" rx="18" style="fill:none;stroke:${COL.bd};stroke-width:2;stroke-dasharray:8 6"/><text x="56" y="192" class="sl">Order service: orchestrator và Order DB cùng process</text>`;
+    else s+=`<text x="500" y="520" text-anchor="middle" class="sl">Kênh sự kiện chỉ ở mức khái niệm; broker thuộc block sau</text>`;
+    // bước đã qua: nét mờ, không nhãn; bước hiện tại: nét đậm có nhãn
+    m.steps.forEach(([f,t,l],k)=>{if(k>=i)return;const [x1,y1]=N[f],[x2,y2]=N[t],cur=k===i-1,bad=/FAILED|Failed|thất bại/.test(l);
+      const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,wf=f==='bus'?200:100,wt=t==='bus'?200:100;
+      const kf=Math.min(wf/Math.abs(dx||1e-9),48/Math.abs(dy||1e-9)),kt=Math.min((wt+6)/Math.abs(dx||1e-9),54/Math.abs(dy||1e-9));
+      const ax=x1+dx*Math.min(kf,1)*.999,ay=y1+dy*Math.min(kf,1)*.999,bx=x2-dx*Math.min(kt,1),by=y2-dy*Math.min(kt,1);
+      s+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" style="stroke:${bad?COL.r:COL.b};stroke-width:${cur?5:2.5};opacity:${cur?1:.25}" marker-end="url(#oc-${bad?'r':'b'})"/>`;
+      if(cur)s+=`<text class="halo" x="${(ax+bx)/2}" y="${(ay+by)/2-10}" text-anchor="middle" style="stroke:#fff;font:700 0.7308rem 'JetBrains Mono';fill:${bad?COL.r:COL.b}">${k+1}. ${l}</text>`});
+    Object.entries(N).forEach(([k,[x,y]])=>{const hot=trace&&m.trace.includes(k),w=k==='bus'?400:200;
+      s+=box(x,y,w,96,m.lb[k]||LB[k],m.nic[k]||IC[k],{stroke:hot?COL.o:k==='orc'?COL.c:COL.bd,sw:hot?5:k==='orc'?3:2,fill:hot?COL.obg:'#fff',dash:k==='bus',sub:k==='orc'?'Saga record':k==='bus'?'publish và subscribe':''})});
+    svg.innerHTML=s;
+    $('#oc-mode').innerHTML=Object.entries(M).map(([k,v])=>`<button class="btn sm ${k===mode?'on':''}" data-m="${k}">${icon(v.ic)}${v.n}</button>`).join('');
+    $$('#oc-mode [data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;i=0;trace=false;draw()});
+    $('#oc-prev').disabled=i===0;$('#oc-next').disabled=i===m.steps.length;
+    $('#oc-trace').classList.toggle('on',trace);
+    $('#oc-cap').innerHTML=`<div class="tiny muted" style="font-weight:700">NƠI QUYẾT ĐỊNH BƯỚC TIẾP THEO</div><div class="small">${m.dec}</div><ol class="small" style="margin:4px 0 0;padding-left:26px">${m.steps.map(([f,t,l,d],k)=>`<li style="${k<i?'':'opacity:.3'};${k===i-1?'font-weight:700':''}">${d}</li>`).join('')}</ol>${trace?`<div class="note">${icon('search')}<span>${m.tr}</span></div>`:''}`;
+    flash($('#oc-cap'));
+  }
+  const nav={next(){if(i>=M[mode].steps.length)return false;i++;draw();return true},prev(){if(!i)return false;i--;draw();return true}};
+  sl._rv=nav;
+  $('#oc-next').onclick=()=>nav.next();$('#oc-prev').onclick=()=>nav.prev();
+  $('#oc-trace').onclick=()=>{trace=!trace;draw()};
+  draw();
+})();
+
+/* ===== D1: khoảng hở quanh lời gọi charge ===== */
+(()=>{
+  const svg=$('#gp-svg');let g=3,d='intent';
+  const DES={
+    newid:{n:'Chỉ lưu status; retry với ID mới',ic:'repeat'},
+    cancel:{n:'Chỉ lưu status; RESERVED thì hủy',ic:'ban'},
+    intent:{n:'Lưu intent và C1; restart replay C1',ic:'save'}
+  };
+  const GAP=['Sau intent, trước call','Đã gửi call, chưa biết kết quả','Payment đã commit, chưa ghi outcome'];
+  const EX=[170,350,540,720,890];
+  function result(){
+    const paid=g>=2; // ở điểm 2, request đã tới Payment và Payment commit sau khi orchestrator dừng
+    if(d==='newid')return {led:paid?[['C1','CHARGED'],['C2','CHARGED']]:[['C2','CHARGED']],ok:!paid,act:'Đọc O1 = RESERVED, không biết đã gọi charge. Gọi charge với ID mới C2.',v:paid?'Khách bị thu hai lần: C1 và C2.':'Một charge C2. Đúng do Payment chưa nhận C1, không phải do thiết kế.'};
+    if(d==='cancel')return {led:paid?[['C1','CHARGED']]:[],ok:!paid,act:'Đọc O1 = RESERVED, giả định chưa charge. Release R1, cancel O1.',v:paid?'O1 CANCELLED nhưng C1 CHARGED: tiền đã thu, không ai refund.':'Không có charge. Đúng do Payment chưa nhận C1.'};
+    return {led:[['C1','CHARGED']],ok:true,act:'Đọc phase charge, intent C1, chưa có outcome. Replay charge(C1) cùng payload: Payment trả C1 đã có, hoặc thực hiện C1 lần đầu.',v:'Đúng một charge C1 ở cả ba điểm dừng. Sau đó ghi CHARGED và confirm.'};
+  }
+  function draw(){
+    const r=result(),it=d==='intent';let s=arrowDefs('gp',{b:COL.b,m:COL.mf});
+    s+=`<text x="20" y="40" style="font:700 0.6923rem 'Be Vietnam Pro';fill:${COL.fg}">Order DB</text><line x1="20" y1="120" x2="990" y2="120" style="stroke:${COL.bd};stroke-width:3"/>`;
+    s+=`<text x="20" y="250" style="font:700 0.6923rem 'Be Vietnam Pro';fill:${COL.fg}">Payment DB</text><line x1="20" y1="260" x2="990" y2="260" style="stroke:${COL.bd};stroke-width:3"/>`;
+    const E=[
+      {x:EX[0],y:120,l:it?'1. ghi intent':'1. (không ghi)',s:it?'charge, C1':'chỉ có RESERVED',dim:!it},
+      {x:EX[1],y:120,l:'2. gửi charge',s:'charge(C1)'},
+      {x:EX[2],y:260,l:'3. Payment commit',s:'C1 CHARGED'},
+      {x:EX[3],y:260,l:'4. response',s:'C1 CHARGED'},
+      {x:EX[4],y:120,l:'5. ghi outcome',s:'CHARGED'}
+    ];
+    const live=k=>k<g||(k===2&&g===2);
+    s+=`<line x1="${EX[1]+8}" y1="130" x2="${EX[2]-10}" y2="250" style="stroke:${COL.b};stroke-width:3;opacity:${live(1)?1:.15}" marker-end="url(#gp-b)"/><line x1="${EX[3]+8}" y1="250" x2="${EX[4]-10}" y2="132" style="stroke:${COL.b};stroke-width:3;opacity:${live(3)?1:.15}" marker-end="url(#gp-b)"/>`;
+    E.forEach((e,k)=>{const on=live(k),late=k===2&&g===2,top=e.y<200;
+      const ly=top?e.y-44:e.y+38,sy=top?e.y-20:e.y+62;
+      s+=`<g style="opacity:${on?(e.dim?.5:1):.15}"><circle cx="${e.x}" cy="${e.y}" r="13" style="fill:${late?COL.o:COL.p}"/><text x="${e.x}" y="${ly}" text-anchor="middle" style="font:700 0.6154rem 'Be Vietnam Pro';fill:${COL.fg}">${e.l}</text><text x="${e.x}" y="${sy}" text-anchor="middle" style="font:600 0.5769rem 'JetBrains Mono';fill:${COL.mf}">${e.s}</text>${late?`<text x="${e.x}" y="${e.y+86}" text-anchor="middle" style="font:700 0.5769rem 'Be Vietnam Pro';fill:${COL.o}">commit sau khi orchestrator dừng</text>`:''}</g>`;});
+    [[260,'1'],[445,'2'],[630,'3']].forEach(([x,n],k)=>{const on=g===k+1;
+      s+=`<g class="hit" data-g="${k+1}"><line x1="${x}" y1="50" x2="${x}" y2="350" style="stroke:${on?COL.r:COL.bd};stroke-width:${on?4:2};stroke-dasharray:8 6"/><circle cx="${x}" cy="190" r="24" style="fill:${on?COL.r:'#fff'};stroke:${on?COL.r:COL.mf};stroke-width:2"/><text x="${x}" y="199" text-anchor="middle" style="font:800 0.8462rem 'JetBrains Mono';fill:${on?'#fff':COL.mf}">${n}</text></g>`;});
+    // ảnh chụp hai DB ngay sau khi orchestrator dừng
+    s+=`<rect x="10" y="370" width="480" height="176" rx="14" style="fill:#fff;stroke:${COL.b};stroke-width:2.5"/>${svgIc('database',26,384,26,COL.p)}<text x="62" y="404" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">Order DB sau khi dừng</text>`;
+    const OL=it?['O1      RESERVED','phase   charge','intent  charge, C1','outcome (chưa có)']:['O1      RESERVED','(không có intent, không có ID)'];
+    OL.forEach((l,k)=>{s+=`<text x="30" y="${434+k*22}" style="font:600 0.6154rem 'JetBrains Mono';fill:${COL.fg}">${l}</text>`});
+    s+=`<text x="30" y="532" style="font:700 0.6154rem 'Be Vietnam Pro';fill:${COL.b}">Giống nhau ở cả ba điểm dừng</text>`;
+    s+=`<rect x="510" y="370" width="480" height="176" rx="14" style="fill:#fff;stroke:${COL.bd};stroke-width:2"/>${svgIc('credit-card',526,384,26,COL.p)}<text x="562" y="404" style="font:700 0.7308rem 'Be Vietnam Pro';fill:${COL.fg}">Payment DB sau khi dừng</text><text x="530" y="446" style="font:600 0.6154rem 'JetBrains Mono';fill:${g>=2?COL.g:COL.mf}">${g>=2?'C1  charge  CHARGED':'(chưa có C1)'}</text><text x="530" y="534" style="font:500 0.6154rem 'Be Vietnam Pro';fill:${COL.mf}">Orchestrator không đọc được DB này</text>`;
+    svg.innerHTML=s;
+    $$('[data-g]',svg).forEach(el=>el.addEventListener('click',()=>{g=+el.dataset.g;draw()}));
+    $('#gp-gap').innerHTML=GAP.map((l,k)=>`<button class="btn sm ${g===k+1?'on':''}" data-gg="${k+1}" title="${l}">${icon('zap')}${k+1}</button>`).join('')+`<span class="tiny muted">${GAP[g-1]}</span>`;
+    $$('#gp-gap [data-gg]').forEach(b=>b.onclick=()=>{g=+b.dataset.gg;draw()});
+    $('#gp-des').innerHTML=Object.entries(DES).map(([k,v])=>`<button class="btn sm ${k===d?'on':''}" data-d="${k}">${icon(v.ic)}${v.n}</button>`).join('');
+    $$('#gp-des [data-d]').forEach(b=>b.onclick=()=>{d=b.dataset.d;draw()});
+    $('#gp-res').innerHTML=`<div class="row"><h4 style="margin:0">${icon('power')}Sau khi restart</h4><span class="stamp ${r.ok?'ok':'no'}" style="margin-left:auto">${r.ok?'đúng':'sai'}</span></div><div class="small">${r.act}</div><div class="tiny muted" style="font-weight:700">PAYMENT LEDGER CUỐI</div>${r.led.length?r.led.map(([id,st])=>`<div class="r" style="display:flex;justify-content:space-between;background:${COL.gbg};border-radius:10px;padding:6px 12px"><span>${id} charge ${AMOUNT}</span><b style="color:${COL.g}">${st}</b></div>`).join(''):`<div class="muted small">ledger trống</div>`}<div class="note ${r.ok?'b':'r'}">${icon(r.ok?'lightbulb':'bug')}<span>${r.v}${d!=='intent'&&r.ok?' Đổi sang điểm dừng 2 hoặc 3 để thấy lỗi.':''}</span></div>${d==='intent'?`<div class="tiny muted">Ở điểm 2, replay có thể tới Payment cùng lúc request cũ. Payment dùng ràng buộc unique trên <code>charge_op_id</code> để chỉ tạo một C1.</div>`:''}`;
+    flash($('#gp-res'));
+  }
+  draw();
+})();
+
+/* ===== D2: kết quả chưa rõ ===== */
+(()=>{
+  const OPT=[['confirm','Ghi CHARGED, tiếp tục confirm','check'],['release','COMPENSATING: release R1, rồi cancel','package'],['refund','Refund C1, release R1, cancel','undo-2'],['wait','Giữ RECOVERING, query hoặc replay cùng C1','hourglass'],['newid','Charge lại với ID mới C2','repeat']];
+  const WHY={
+    confirm:'Chỉ confirm khi đã biết C1 CHARGED.',
+    release:'Release rồi cancel chỉ hợp lệ khi biết chắc C1 không thể commit. Nếu C1 xuất hiện sau đó, đơn đã hủy mà tiền đã thu.',
+    refund:'Refund mù: chưa biết C1 tồn tại. Refund một charge chưa có, hoặc refund một charge mà policy lab muốn tiếp tục confirm.',
+    wait:'Chưa đủ bằng chứng thì giữ RECOVERING và tiếp tục hỏi Payment bằng cùng C1.',
+    newid:'ID mới tạo một operation mới. Nếu C1 cũng commit, khách bị thu hai lần.'
+  };
+  const Q=c=>[
+    {q:'Timeout: Payment không truy cập được',ok:'wait',w:'Timeout không cho biết C1 đã commit hay chưa. Order giữ RECOVERING trong suốt thời gian Payment dừng.'},
+    {q:'Query trả PENDING',ok:'wait',w:'C1 đã được tiếp nhận nhưng chưa có kết luận. Tiếp tục query cùng C1.'},
+    {q:'Query trả NOT_FOUND',ok:c?'release':'wait',w:c?'Contract đã bảo đảm C1 không thể commit về sau, nên NOT_FOUND là kết luận dứt khoát: bù reservation rồi cancel.':'NOT_FOUND chỉ là chưa thấy bản ghi ở lần query này. Theo contract mặc định, C1 vẫn có thể commit về sau.'},
+    {q:'Query trả SUCCEEDED: CHARGED',ok:'confirm',w:'Kết quả đã biết. Policy lab: tiếp tục confirm, không chọn cancel.'},
+    {q:'Query trả FAILED dứt khoát',ok:'release',w:'FAILED nghĩa là C1 không thể commit về sau. Không có tiền để refund; chỉ release R1 rồi cancel.'}
+  ];
+  const ans=[null,null,null,null,null];let cur=0;
+  function draw(){
+    const c=$('#uq-contract').checked,L=Q(c);
+    $('#uq-score').textContent=`Đúng ${L.filter((q,i)=>ans[i]===q.ok).length}/${L.length}`;
+    $('#uq-list').innerHTML=L.map((q,i)=>{const a=ans[i],ok=a===q.ok;return `<button class="btn ${i===cur?'on':''}" data-q="${i}" style="justify-content:flex-start;font-weight:500"><span style="color:${a?(ok?COL.g:COL.r):COL.mf}">${icon(a?(ok?'check':'x'):'circle-help')}</span><span>${i+1}. ${q.q}</span></button>`}).join('');
+    const q=L[cur],a=ans[cur];
+    $('#uq-panel').innerHTML=`<div class="tiny muted" style="font-weight:700">TÌNH HUỐNG ${cur+1}. Orchestrator làm gì?</div><h3 style="font-size:1rem">${q.q}</h3><div class="col" style="gap:6px">${OPT.map(([k,l,ic])=>{const st=a?(k===q.ok?'y':k===a?'n':''):'';return `<button class="btn" data-o="${k}" style="${st==='y'?`border-color:${COL.g};background:${COL.gbg}`:st==='n'?`border-color:${COL.r};background:${COL.rbg}`:''}">${st==='y'?icon('check'):st==='n'?icon('x'):icon(ic)}${l}</button>`}).join('')}</div>${a?`<div class="note ${a===q.ok?'b':'r'}">${icon('lightbulb')}<span>${a===q.ok?q.w:WHY[a]+' '+q.w}</span></div>`:''}`;
+    $$('#uq-list [data-q]').forEach(b=>b.onclick=()=>{cur=+b.dataset.q;draw()});
+    $$('#uq-panel [data-o]').forEach(b=>b.onclick=()=>{ans[cur]=b.dataset.o;draw();flash($('#uq-panel .note'))});
+  }
+  $('#uq-contract').onchange=()=>{ans[2]=null;cur=2;draw()};
+  draw();
+})();
+
+/* ===== D3: timeline phục hồi F4, F5, F6 ===== */
+const preF3=()=>{const s=S0();ord(s,'COMPENSATING');sg(s,{phase:'compensate',known:'C1 CHARGED, confirm REJECTED',pending:['refund RF1 (C1)','release R1']});s.res='active';charge(s,'CHARGED');s.flow=['ok','ok','ok','fail'];s.comp=['pend','pend','pend',''];return s};
+const preRes=()=>{const s=S0();ord(s,'RESERVED');sg(s,{phase:'reserve',known:'R1 active'});s.res='active';s.flow=['ok','ok','',''];return s};
+const REC_SCN=[
+  {id:'F4',name:'F4: mất response sau charge',icon:'wifi-off',title:'Charge đã commit, response không về',intro:'<p>Script kiểm thử dừng Payment ngay sau khi C1 commit, trước khi response rời Payment. Theo dõi Order: không được báo kết quả cuối khi chưa biết C1.</p>',steps:[
+    {t:'T0',l:'CreateOrder: O1 PENDING',fx:s=>{ord(s,'PENDING');sg(s,{phase:'create'});s.flow[0]='ok'}},
+    {t:'T1',l:'Lưu intent reserve, RV1',fx:s=>{sg(s,{phase:'reserve',intent:'reserve, RV1'})},d:'<p>Intent và operation ID được commit vào Order DB trước lời gọi ra ngoài.</p>'},
+    {t:'T2',l:'Inventory giữ R1; Order ghi RESERVED',fx:s=>{s.res='active';ord(s,'RESERVED');sg(s,{intent:'',known:'R1 active'});s.flow[1]='ok';s.net={f:'o',t:'i',l:'reserve(RV1)'}}},
+    {t:'T3',l:'Lưu intent charge, charge_op_id = C1',fx:s=>{sg(s,{phase:'charge',intent:'charge, C1'})}},
+    {t:'T4',l:'Gọi charge(C1); Payment commit CHARGED',fx:s=>{charge(s,'CHARGED');s.flow[2]='run';s.net={f:'o',t:'p',l:'charge(C1)'}},d:'<p>Marker của script kiểm thử xác nhận C1 đã có trong Payment ledger.</p>'},
+    {t:'T5',l:'Script dừng Payment trước response',fx:s=>{s.proc.p=0},d:'<p>Dừng process thật, không ném exception giả. Order chưa nhận được gì.</p>'},
+    {t:'T6',l:'Timeout; Order ghi RECOVERING',fx:s=>{ord(s,'RECOVERING');s.flow[2]='unk';sg(s,{known:'R1 active; C1 chưa rõ'})},d:'<p>Order DB vẫn giữ intent <code>charge, C1</code>. Không refund, không release, không cancel.</p>'},
+    {t:'T7',l:'Query C1: không truy cập được',fx:s=>{s.net={f:'o',t:'p',l:'GET operations/C1: timeout',bad:true}},d:'<p>Chưa có bằng chứng, vẫn RECOVERING. Snapshot lúc này là evidence "pending đúng" của F4.</p>'},
+    {t:'T8',l:'Khôi phục Payment; query C1 trả CHARGED',fx:s=>{s.proc.p=1;s.net={f:'p',t:'o',l:'C1: SUCCEEDED, CHARGED'}}},
+    {t:'T9',l:'Ghi kết quả đã biết: CHARGED',fx:s=>{ord(s,'CHARGED');s.flow[2]='ok';sg(s,{intent:'',known:'C1 CHARGED'})}},
+    {t:'T10',l:'Confirm: O1 CONFIRMED',fx:s=>{ord(s,'CONFIRMED');s.flow[3]='ok';sg(s,{phase:'done'})},d:'<p>Cuối như H0: một reservation active, đúng một charge C1, không refund, không charge mới.</p>'}
+  ]},
+  {id:'F5',name:'F5: refund lỗi tạm thời',icon:'undo-2',title:'Bù thất bại, pending được lưu',intro:'<p>Tiếp từ F3: confirm bị từ chối sau khi C1 đã CHARGED. Script kiểm thử bật fault làm refund lỗi tạm thời.</p>',init:preF3,steps:[
+    {l:'Lưu intent refund RF1, gọi refund',fx:s=>{sg(s,{intent:'refund, RF1'});s.net={f:'o',t:'p',l:'refund(RF1)'}}},
+    {l:'Payment trả lỗi tạm thời',fx:s=>{s.comp[2]='fail';s.net={f:'p',t:'o',l:'503',bad:true}},d:'<p>Lỗi tạm thời không phải FAILED dứt khoát. RF1 vẫn nằm trong pending.</p>'},
+    {l:'Giữ COMPENSATING; chưa release',d:'<p>Thứ tự lab: refund xong mới release. Order không được báo CANCELLED khi C1 chưa được hoàn. Đây là snapshot "pending đúng" của F5.</p>'},
+    {l:'Gỡ fault; resume theo saga_id',fx:s=>{s.comp[2]='pend'},d:'<p>Resume đọc Saga record: phase compensate, pending refund RF1 rồi release R1. Không chạy checkout mới.</p>'},
+    {l:'Replay refund RF1 cùng ID: REFUNDED',fx:s=>{refund(s);sg(s,{intent:'',pending:['release R1'],known:'RF1 REFUNDED'});s.comp[2]='ok';s.net={f:'o',t:'p',l:'refund(RF1)'}},d:'<p>Nếu RF1 đã commit ở lần trước mà Order chưa ghi nhận, replay cùng ID trả lại RF1 đã có, không hoàn tiền lần hai.</p>'},
+    {l:'Release R1',fx:s=>{s.res='released';sg(s,{pending:[],known:'RF1 REFUNDED, R1 released'});s.comp[1]='ok';s.net={f:'o',t:'i',l:'release(RL1)'}}},
+    {l:'CancelOrder: O1 CANCELLED',fx:s=>{ord(s,'CANCELLED');sg(s,{phase:'done'});s.comp[0]='ok'},d:'<p>Cuối như F3: một charge, đúng một refund, R1 released.</p>'}
+  ]},
+  {id:'F6',name:'F6: orchestrator dừng tại khoảng hở',icon:'power-off',title:'Restart cùng DB, dùng lại ID cũ',intro:'<p>Marker đặt sau khi Payment commit C1, trước khi Order ghi outcome. Script kiểm thử kill process Order (chứa orchestrator).</p>',init:preRes,steps:[
+    {l:'Lưu intent charge, charge_op_id = C1',fx:s=>{sg(s,{phase:'charge',intent:'charge, C1'})}},
+    {l:'Gọi charge(C1); Payment commit CHARGED',fx:s=>{charge(s,'CHARGED');s.flow[2]='run';s.net={f:'o',t:'p',l:'charge(C1)'}}},
+    {l:'Script kill orchestrator tại marker',fx:s=>{s.proc.o=0;s.flow[2]='unk'},d:'<p>Order DB còn: RESERVED, phase charge, intent C1, chưa có outcome. Bộ nhớ của process mất hết.</p>'},
+    {l:'Khởi động lại cùng Order DB',fx:s=>{s.proc.o=1},d:'<p>Không reset DB. Resume đọc phase và intent, không suy ra hành động từ tên trạng thái RESERVED.</p>'},
+    {l:'Query C1: SUCCEEDED, CHARGED',fx:s=>{s.net={f:'p',t:'o',l:'C1: CHARGED'}},d:'<p>Dùng lại C1 đã lưu, không sinh ID mới.</p>'},
+    {l:'Ghi CHARGED, confirm: CONFIRMED',fx:s=>{ord(s,'CONFIRMED');s.flow[2]='ok';s.flow[3]='ok';sg(s,{phase:'done',intent:'',known:'C1 CHARGED'})},d:'<p>Cuối như H0: không nhân đôi charge hay reservation, không mất việc còn lại.</p>'}
+  ]}
+];
+new Runner($('#run-rec'),{scenarios:REC_SCN});
+
+/* ===== D4: state machine ===== */
+(()=>{
+  const svg=$('#sm-svg');
+  const NP={PENDING:[100,100],RESERVED:[360,100],CHARGED:[640,100],CONFIRMED:[900,100],RECOVERING:[500,280],COMPENSATING:[640,460],CANCELLED:[170,460]};
+  // [từ, tới, nhãn, path, vị trí nhãn x, y, canh lề]
+  const ED=[
+    ['PENDING','RESERVED','reserve OK','M187 100 L271 100',229,80,'middle'],
+    ['RESERVED','CHARGED','charge OK','M447 100 L551 100',499,80,'middle'],
+    ['CHARGED','CONFIRMED','confirm OK','M727 100 L811 100',769,80,'middle'],
+    ['PENDING','CANCELLED','reserve bị từ chối','M110 130 L160 428',150,300,'start'],
+    ['RESERVED','RECOVERING','charge timeout','M400 130 L468 248',445,170,'start'],
+    ['RECOVERING','CHARGED','biết CHARGED','M532 250 L600 132',592,215,'start'],
+    ['RECOVERING','COMPENSATING','biết FAILED','M560 310 L618 428',600,372,'start'],
+    ['RESERVED','COMPENSATING','charge FAILED','M330 130 C 290 380, 430 440, 551 452',360,396,'end'],
+    ['CHARGED','COMPENSATING','confirm bị từ chối','M700 130 L700 428',712,280,'start'],
+    ['COMPENSATING','CANCELLED','đã bù xong','M553 472 L259 472',405,494,'middle'],
+    ['RECOVERING','RECOVERING','chưa chắc','M470 310 C 440 380, 560 380, 532 314',500,396,'middle'],
+    ['COMPENSATING','COMPENSATING','bù lỗi','M610 490 C 590 550, 690 550, 668 494',690,540,'start']
+  ];
+  let S,last,log=$('#sm-log');
+  const init=()=>{S={st:'PENDING',res:null,ch:null,rf:null,pending:[],intent:''};last=null;log.innerHTML=''};
+  const go=(to,msg,cls='ok',edge=true)=>{const from=S.st;S.st=to;last=edge?[from,to]:null;logTo(log,msg,cls);draw()};
+  const guard=msg=>{logTo(log,`${icon('lock')} Guard chặn: ${msg}`,'no');last=null;draw()};
+  const EV={
+    PENDING:[['reserve thành công',()=>{S.res='active';go('RESERVED','Reserve R1 thành công.')}],['reserve bị từ chối dứt khoát',()=>go('CANCELLED','Reserve bị từ chối. Không có tác động cần bù: cancel.')]],
+    RESERVED:[['charge thành công',()=>{S.ch='CHARGED';S.intent='';go('CHARGED','Biết C1 CHARGED.')}],['charge FAILED dứt khoát',()=>{S.ch='FAILED';S.pending=['release R1'];go('COMPENSATING','C1 FAILED. Pending: release R1.','warn')}],['charge timeout',()=>{S.ch='?';S.intent='charge, C1';go('RECOVERING','Timeout. C1 chưa rõ, giữ intent charge C1.','warn')}]],
+    RECOVERING:[['query C1: CHARGED',()=>{S.ch='CHARGED';S.intent='';go('CHARGED','Query C1: CHARGED. Tiếp tục confirm.')}],['query C1: FAILED',()=>{S.ch='FAILED';S.intent='';S.pending=['release R1'];go('COMPENSATING','Query C1: FAILED dứt khoát. Pending: release R1.','warn')}],['query C1: NOT_FOUND hoặc timeout',()=>go('RECOVERING','Chưa đủ bằng chứng: vẫn RECOVERING.','warn')]],
+    CHARGED:[['confirm thành công',()=>go('CONFIRMED','Confirm O1.')],['confirm bị từ chối trước commit',()=>{S.pending=['refund RF1','release R1'];go('COMPENSATING','Confirm bị từ chối. Pending: refund RF1, release R1.','warn')}]],
+    COMPENSATING:[
+      ['refund thành công',()=>{if(!S.pending.includes('refund RF1'))return guard('không có refund nào đang chờ. Chỉ refund charge đã biết là thành công.');S.rf='REFUNDED';S.pending=S.pending.filter(p=>p!=='refund RF1');go('COMPENSATING','Refund RF1 xong.','ok',false)}],
+      ['refund lỗi tạm thời',()=>{if(!S.pending.includes('refund RF1'))return guard('không có refund nào đang chờ.');go('COMPENSATING','Refund lỗi. Giữ COMPENSATING, pending không đổi.','warn')}],
+      ['release thành công',()=>{if(!S.pending.includes('release R1'))return guard('R1 đã release.');if(S.pending[0]!=='release R1')return guard('thứ tự lab là refund trước, release sau.');S.res='released';S.pending=S.pending.filter(p=>p!=='release R1');go('COMPENSATING','Release R1 xong.','ok',false)}],
+      ['release lỗi tạm thời',()=>{if(!S.pending.includes('release R1'))return guard('R1 đã release.');go('COMPENSATING','Release lỗi. Giữ COMPENSATING, pending không đổi.','warn')}],
+      ['CancelOrder',()=>{if(S.pending.length)return guard(`còn pending: ${S.pending.join(', ')}.`);go('CANCELLED','Không còn pending: cancel O1.')}]
+    ]
+  };
+  function inv(){
+    if(S.st==='CONFIRMED')return [{t:'Một reservation active',s:S.res==='active'?'ok':'fail'},{t:'Đúng một charge thành công',s:S.ch==='CHARGED'?'ok':'fail'},{t:'Không refund',s:!S.rf?'ok':'fail'}];
+    if(S.st==='CANCELLED')return [{t:'Không reservation active',s:S.res!=='active'?'ok':'fail'},{t:'Không charge thành công, hoặc đã refund đúng một lần',s:S.ch!=='CHARGED'||S.rf?'ok':'fail'},{t:'Không còn pending',s:!S.pending.length?'ok':'fail'}];
+    return null;
+  }
+  function draw(){
+    let s=arrowDefs('sm',{m:COL.mf,p:COL.o,g:COL.g});
+    const W=170,H=56;
+    ED.forEach(([a,b,l,path,tx,ty,an])=>{const from=a===S.st,taken=last&&last[0]===a&&last[1]===b;
+      const c=taken?COL.g:from?COL.o:COL.bd,sw=taken?5:from?3.5:2,mk=taken?'g':from?'p':'m';
+      s+=`<path d="${path}" style="fill:none;stroke:${c};stroke-width:${sw}" marker-end="url(#sm-${mk})"/><text class="halo" x="${tx}" y="${ty}" text-anchor="${an}" style="stroke:#fff;font:600 0.5769rem 'Be Vietnam Pro';fill:${taken?COL.g:from?COL.o:COL.mf}">${l}</text>`;
+    });
+    Object.entries(NP).forEach(([n,[x,y]])=>{const on=n===S.st,term=n==='CONFIRMED'||n==='CANCELLED',c=ST_COL[n];
+      s+=`<rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" rx="${term?28:12}" style="fill:${on?c:'#fff'};stroke:${c};stroke-width:${on?4:2.5}"/><text x="${x}" y="${y+7}" text-anchor="middle" style="font:800 0.6538rem 'JetBrains Mono';fill:${on?'#fff':c}">${n}</text>`});
+    s+=`<text x="20" y="572" class="sl" style="font-size:0.6154rem">Ô bo tròn: trạng thái cuối. Cạnh cam: sự kiện có thể xảy ra từ trạng thái hiện tại. Cạnh xanh: vừa đi qua.</text>`;
+    svg.innerHTML=s;
+    const E=EV[S.st]||[];
+    $('#sm-ev').innerHTML=E.length?E.map(([l],k)=>`<button class="btn sm" data-e="${k}">${icon('zap')}${l}</button>`).join(''):`<span class="small muted">Trạng thái cuối. Bấm "Đơn mới" để chạy lại.</span>`;
+    $$('#sm-ev [data-e]').forEach(b=>b.onclick=()=>E[+b.dataset.e][1]());
+    const term=S.st==='CONFIRMED'||S.st==='CANCELLED';
+    setStamp($('#sm-stamp'),term?true:null,S.st);
+    const chs=S.ch==='?'?'C1 chưa rõ':S.ch?'C1 '+S.ch:'chưa có';
+    $('#sm-kv').innerHTML=`<b>reservation</b><span><code>${S.res?'R1 '+S.res.toUpperCase():'chưa có'}</code></span><b>charge</b><span><code>${chs}</code></span><b>refund</b><span><code>${S.rf?'RF1 '+S.rf:'chưa có'}</code></span><b>intent</b><span><code>${S.intent||'-'}</code></span><b>pending</b><span>${S.pending.length?S.pending.map(p=>`<span class="pill g">${p}</span>`).join(' '):'<code>-</code>'}</span>`;
+    const iv=inv();
+    if(iv)$('#sm-kv').innerHTML+=`<b>invariant</b><ul class="chk">${iv.map(x=>`<li class="${x.s}" style="padding:4px 10px"><span class="st" style="width:24px;height:24px">${icon(x.s==='ok'?'check':'x')}</span><span>${x.t}</span></li>`).join('')}</ul>`;
+  }
+  $('#sm-reset').onclick=()=>{init();draw()};
+  $('#sm-restart').onclick=()=>{logTo(log,`${icon('power')} Restart: đọc trạng thái ${S.st}, intent ${S.intent||'-'}, pending ${S.pending.join(', ')||'-'}. Tiếp tục từ đây với operation ID đã lưu.`,'warn');last=null;draw()};
+  init();draw();
+})();
+
+/* ===== E1: kiến trúc bài thực hành ===== */
+(()=>{
+  let s=arrowDefs('lb',{m:COL.mf,r:COL.r});
+  s+=`<defs><marker id="lb-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="${COL.mf}"/></marker><marker id="lb-u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="${COL.b}"/></marker></defs>`;
+  // Web UI ở trên cùng, đọc dữ liệu qua API của từng service
+  s+=`<rect x="20" y="8" width="960" height="62" rx="16" style="fill:${COL.bbg};stroke:${COL.b};stroke-width:2.5"/>${svgIc('monitor',40,24,30,COL.b)}<text x="84" y="46" style="font:700 0.8077rem 'Be Vietnam Pro';fill:${COL.fg}">Web UI của nhóm</text><text x="330" y="46" style="font:500 0.6538rem 'Be Vietnam Pro';fill:${COL.mf}">đặt hàng, lịch sử đơn, lịch sử kho, lịch sử thanh toán, trạng thái service</text>`;
+  const P=[[170,'Order','shopping-cart','orders, Saga record'],[500,'Inventory','package','reservations, lịch sử kho'],[830,'Payment','credit-card','ledger charge/refund']];
+  P.forEach(([x,n,ic,sub])=>{
+    s+=`<rect x="${x-150}" y="120" width="300" height="320" rx="18" style="fill:#fff;stroke:${COL.e};stroke-width:2.5"/><text x="${x-130}" y="430" style="font:700 0.6154rem 'JetBrains Mono';fill:${COL.e}">process ${n==='Order'?1:n==='Inventory'?2:3}</text>`;
+    s+=box(x,220,240,88,n+' service',ic);
+    s+=`<line x1="${x}" y1="266" x2="${x}" y2="316" class="edge" marker-end="url(#lb-m)"/>`;
+    s+=box(x,366,240,92,n+' DB','database',{sub});
+  });
+  s+=`<path d="M291 220 H374" style="fill:none;stroke:${COL.mf};stroke-width:2.5" marker-end="url(#lb-h)"/><path d="M170 175 V138 H830 V174" style="fill:none;stroke:${COL.mf};stroke-width:2.5;stroke-linejoin:round" marker-end="url(#lb-h)"/><rect x="620" y="128" width="64" height="20" rx="5" style="fill:#fff"/><text x="652" y="143" text-anchor="middle" style="font:700 0.5769rem 'Be Vietnam Pro';fill:${COL.mf}">HTTP</text>`;
+  [110,440,890].forEach(x=>{s+=`<line x1="${x}" y1="72" x2="${x}" y2="172" style="stroke:#fff;stroke-width:9"/><line x1="${x}" y1="72" x2="${x}" y2="172" style="stroke:${COL.b};stroke-width:2.5;stroke-dasharray:7 5" marker-end="url(#lb-u)"/>`});
+  s+=`<text class="halo" x="452" y="104" style="stroke:#fff;font:700 0.6154rem 'Be Vietnam Pro';fill:${COL.b}">đọc qua API</text>`;
+  s+=`<rect x="20" y="476" width="960" height="150" rx="18" style="fill:${COL.obg};stroke:${COL.o};stroke-width:2;stroke-dasharray:9 6"/>${svgIc('flask-conical',40,494,30,COL.o)}<text x="82" y="518" style="font:700 0.8077rem 'Be Vietnam Pro';fill:${COL.fg}">Tests và script tạo lỗi do nhóm viết</text>`;
+  ['reserve reject','charge fail','confirm reject','Payment pause sau commit','refund fail tạm thời','orchestrator pause tại gap'].forEach((m,k)=>{const x=40+(k%3)*315,y=540+Math.floor(k/3)*38;s+=`${svgIc('zap',x,y,22,COL.o)}<text x="${x+30}" y="${y+17}" style="font:600 0.6154rem 'JetBrains Mono';fill:${COL.fg}">${m}</text>`});
+  s+=`<line x1="170" y1="474" x2="170" y2="444" style="stroke:${COL.r};stroke-width:3;stroke-dasharray:5 4" marker-end="url(#lb-r)"/><line x1="830" y1="474" x2="830" y2="444" style="stroke:${COL.r};stroke-width:3;stroke-dasharray:5 4" marker-end="url(#lb-r)"/><text class="halo" x="500" y="464" text-anchor="middle" style="font:700 0.6154rem 'Be Vietnam Pro';fill:${COL.r}">script kill, start process thật</text>`;
+  $('#lab-svg').innerHTML=s;
+})();
+
+/* ===== E1b: Web UI mẫu ===== */
+// Tồn kho ban đầu 10 và số tiền mỗi đơn là giả định. Mỗi lần chạy hết một tình huống tạo thêm một đơn trong lịch sử.
+(()=>{
+  const win=$('#ui-win'),sl=win.closest('.slide'),SC=[...SAGA_SCN,...REC_SCN],STOCK0=10;
+  let v=0,i=0,runs=[],sel=null,filter='all';
+  const FINAL=['CONFIRMED','CANCELLED'];
+  function evOf(sc,upto){
+    const states=[sc.init?sc.init():S0()];for(let k=1;k<=upto;k++)states.push(stateAt(sc,k));
+    const ev={ord:[],mv:[],pay:[]};let prev=S0();
+    states.forEach((s,k)=>{const t=k===0?'trước tình huống':(sc.steps[k-1].t||'bước '+k);
+      if(s.order&&s.order!==prev.order)ev.ord.push({t,st:s.order,k});
+      if(s.res!==prev.res){if(s.res==='active')ev.mv.push({t,l:'Giữ hàng',q:-1,k});if(s.res==='released')ev.mv.push({t,l:'Nhả hàng',q:1,k})}
+      s.ledger.forEach(r=>{const o=prev.ledger.find(x=>x.id===r.id);if(!o||o.st!==r.st)ev.pay.push({t,kind:r.kind,st:r.st,k})});
+      prev=s});
+    return {ev,last:states[states.length-1]};
+  }
+  const cur=()=>{const sc=SC[v],{ev,last}=evOf(sc,i);return {n:runs.length+1,sc,ev,last,live:true,k:i}};
+  const rid=(n,x)=>x+n;
+  function render(){
+    const c=cur(),all=[...runs,c],P=c.last.proc,s=sel===null?c:all.find(r=>r.n===sel)||c;
+    const st=r=>r.last.order||'-',stCol=x=>ST_COL[x]||COL.mf;
+    const okF={all:()=>true,ok:r=>st(r)==='CONFIRMED',no:r=>st(r)==='CANCELLED',run:r=>!FINAL.includes(st(r))};
+    const rows=all.slice().reverse().filter(okF[filter]);
+    // kho: lịch sử vào ra theo thứ tự thời gian, tính tồn sau mỗi lần
+    let stock=STOCK0;const mv=[];all.forEach(r=>r.ev.mv.forEach(m=>{stock+=m.q;mv.push({...m,n:r.n,after:stock,isNew:r.live&&m.k===c.k})}));
+    const pay=[];let net=0;all.forEach(r=>r.ev.pay.forEach(x=>{const amt=x.kind==='refund'?-100000:x.st==='CHARGED'?100000:0;pay.push({...x,n:r.n,amt,isNew:r.live&&x.k===c.k})}));
+    all.forEach(r=>r.last.ledger.forEach(x=>{if(x.kind==='charge'&&x.st==='CHARGED')net+=100000;if(x.kind==='refund')net-=100000}));
+    const money=a=>(a<0?'-':'')+Math.abs(a).toLocaleString('vi-VN')+' đ';
+    const down=(on,name)=>on?'':`<div class="ui-down">${icon('wifi-off')}${name} không truy cập được, đang hiện dữ liệu lần đọc trước</div>`;
+    const pill=(n,on)=>`<span class="pill ${on?'ok':'no'}">${n}: ${on?'chạy':'dừng'}</span>`;
+    const sg=s.last.saga;
+    win.innerHTML=`<div class="ui-top"><span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span><span class="url">http://localhost (UI của nhóm)</span>${pill('Order',P.o)}${pill('Inventory',P.i)}${pill('Payment',P.p)}</div>
+    <div class="ui-grid">
+      <div class="ui-p${P.o?'':' down'}">${down(P.o,'Order')}<div class="ui-body col" style="gap:6px"><div class="row" style="justify-content:space-between"><h5>${icon('shopping-cart')}Lịch sử đơn hàng</h5><div class="ui-tabs">${[['all','Tất cả'],['ok','Thành công'],['no','Đã hủy'],['run','Đang xử lý']].map(([k,l])=>`<button data-f="${k}" class="${k===filter?'on':''}">${l}</button>`).join('')}</div></div>
+        <table><tr><th>Đơn</th><th>Tình huống</th><th>Trạng thái</th><th>Số tiền</th></tr>${rows.map(r=>`<tr data-run="${r.n}" class="${r.n===s.n?'sel':''}"><td><b>${rid(r.n,'O')}</b></td><td>${r.sc.id}</td><td style="color:${stCol(st(r))};font-weight:700">${st(r)}${r.live&&!FINAL.includes(st(r))?' (đang chạy)':''}</td><td>${money(100000)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">không có đơn</td></tr>'}</table></div></div>
+      <div class="ui-p${P.o?'':' down'}">${down(P.o,'Order')}<div class="ui-body col" style="gap:6px"><h5>${icon('history')}Đơn ${rid(s.n,'O')}: các bước Saga</h5>
+        <table><tr><th>Lúc</th><th>Trạng thái đơn</th></tr>${s.ev.ord.map(e=>`<tr class="${s.live&&e.k===c.k?'new':''}"><td>${e.t}</td><td style="color:${stCol(e.st)};font-weight:700">${e.st}</td></tr>`).join('')||'<tr><td colspan="2" class="muted">chưa có</td></tr>'}</table>
+        ${sg?`<div class="tiny"><b>phase</b> ${sg.phase||'-'} &nbsp; <b>intent</b> ${sg.intent||'-'}</div><div class="tiny"><b>bước bù còn chờ</b> ${sg.pending.length?sg.pending.map(x=>`<span class="pill g">${x.replace(/1\b/g,s.n)}</span>`).join(' '):'-'}</div>`:''}</div></div>
+      <div class="ui-p${P.i?'':' down'}">${down(P.i,'Inventory')}<div class="ui-body col" style="gap:6px"><div class="row" style="justify-content:space-between"><h5>${icon('package')}Lịch sử vào ra kho</h5><span class="tiny">Sản phẩm A còn khả dụng <span class="ui-kpi">${stock}</span></span></div>
+        <table><tr><th>Đơn</th><th>Thao tác</th><th>Số lượng</th><th>Tồn sau</th><th>Lúc</th></tr>${mv.slice().reverse().map(m=>`<tr class="${m.isNew?'new':''}"><td>${rid(m.n,'O')}</td><td>${m.l} ${rid(m.n,'R')}</td><td style="color:${m.q<0?COL.r:COL.g};font-weight:700">${m.q>0?'+':''}${m.q}</td><td>${m.after}</td><td>${m.t}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">chưa có</td></tr>'}</table></div></div>
+      <div class="ui-p${P.p?'':' down'}">${down(P.p,'Payment')}<div class="ui-body col" style="gap:6px"><div class="row" style="justify-content:space-between"><h5>${icon('credit-card')}Lịch sử thanh toán, hoàn tiền</h5><span class="tiny">Đã thu ròng <span class="ui-kpi">${money(net)}</span></span></div>
+        <table><tr><th>Đơn</th><th>Giao dịch</th><th>Số tiền</th><th>Trạng thái</th><th>Lúc</th></tr>${pay.slice().reverse().map(x=>`<tr class="${x.isNew?'new':''}"><td>${rid(x.n,'O')}</td><td>${x.kind==='refund'?'Hoàn tiền '+rid(x.n,'RF'):'Thu tiền '+rid(x.n,'C')}</td><td style="color:${x.amt<0?COL.r:x.amt>0?COL.g:COL.mf};font-weight:700">${x.amt?money(x.amt):'0 đ'}</td><td>${x.st}</td><td>${x.t}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">chưa có</td></tr>'}</table></div></div>
+    </div>`;
+    $$('[data-f]',win).forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+    $$('tr[data-run]',win).forEach(r=>r.onclick=()=>{sel=+r.dataset.run;render()});
+    $('#ui-sc').innerHTML=SC.map((x,k)=>`<button class="btn sm ${k===v?'on':''}" data-v="${k}">${x.id}</button>`).join('');
+    $$('#ui-sc [data-v]').forEach(b=>b.onclick=()=>{start(+b.dataset.v)});
+    const sc=SC[v],stp=sc.steps[i-1];
+    $('#ui-prev').disabled=i===0;$('#ui-next').disabled=i>=sc.steps.length;
+    $('#ui-cap').innerHTML=`<div class="tiny muted" style="font-weight:700">${esc(sc.name)}${i?`, ${stp.t?esc(stp.t)+', ':''}bước ${i}/${sc.steps.length}`:''}</div><h4 style="margin:0">${i?stp.l:sc.title}</h4><div class="small">${i?(stp.d||''):(sc.intro||'')}</div>${i>=sc.steps.length?`<div class="note b">${icon('check')}<span>Đơn ${rid(runs.length+1,'O')} đã vào lịch sử. Chọn tình huống khác để tạo đơn tiếp theo.</span></div>`:''}`;
+    hydrateIcons($('#ui-cap'));
+  }
+  function start(k){const c=cur();if(i>=c.sc.steps.length)runs.push({...c,live:false});v=k;i=0;sel=null;render()}
+  const nav={next(){if(i>=SC[v].steps.length)return false;i++;sel=null;render();return true},prev(){if(!i)return false;i--;render();return true}};
+  sl._rv=nav;
+  $('#ui-next').onclick=()=>nav.next();$('#ui-prev').onclick=()=>nav.prev();
+  $('#ui-clear').onclick=()=>{runs=[];i=0;sel=null;render()};
+  render();
+})();
+
+/* ===== E4: oracle ===== */
+(()=>{
+  const fin=sc=>stateAt(sc,sc.steps.length);
+  const H=Object.fromEntries(SAGA_SCN.map(x=>[x.id,x])),R=Object.fromEntries(REC_SCN.map(x=>[x.id,x]));
+  const O=[
+    {id:'H0',f:'Không fault',k:'Automated control',o:'CONFIRMED; một reservation active; đúng một charge thành công, không refund; không pending.',snaps:[['Cuối',fin(H.H0)]]},
+    {id:'F1',f:'Reserve reject dứt khoát',k:'Automated bắt buộc',o:'CANCELLED; không reservation active; không charge; không gọi charge sau reject.',snaps:[['Cuối',fin(H.F1)]]},
+    {id:'F2',f:'Charge fail dứt khoát sau reserve',k:'Automated bắt buộc',o:'CANCELLED; reservation đã release có bằng chứng; không charge thành công, không refund.',snaps:[['Cuối',fin(H.F2)]]},
+    {id:'F3',f:'Confirm reject trước commit, sau charge',k:'Automated bắt buộc',o:'CANCELLED; một charge được refund đúng một lần; reservation released; trace refund trước release.',snaps:[['Cuối',fin(H.F3)]]},
+    {id:'F4',f:'Kill Payment sau charge commit, trước response',k:'Demo bắt buộc',o:'Khi Payment dừng: RECOVERING, không terminal giả. Restore, query cùng C1 thấy CHARGED, confirm; cuối như H0.',snaps:[['Khi Payment dừng',stateAt(R.F4,7)],['Cuối',fin(R.F4)]]},
+    {id:'F5',f:'Refund lỗi tạm thời trên flow F3',k:'Demo bắt buộc',o:'Khi fault còn: COMPENSATING, pending refund và release. Restore, resume: refund một lần rồi release; cuối như F3.',snaps:[['Khi fault còn',stateAt(R.F5,2)],['Cuối',fin(R.F5)]]},
+    {id:'F6',f:'Orchestrator crash, restart tại gap',k:'Demo bắt buộc',o:'Restart cùng DB, query hoặc replay ID cũ. Flow healthy cuối như H0; không nhân đôi charge, reservation; không mất việc còn lại.',snaps:[['Sau khi dừng',stateAt(R.F6,3)],['Cuối',fin(R.F6)]]}
+  ];
+  let cur=0;
+  function draw(){
+    $('#or-list').innerHTML=O.map((x,i)=>`<button class="btn ${i===cur?'on':''}" data-i="${i}" style="justify-content:flex-start;font-weight:500"><span class="pill ${x.k.startsWith('Demo')?'g':x.id==='H0'?'b':'ok'}" style="min-width:52px;justify-content:center">${x.id}</span><span>${x.f}</span></button>`).join('');
+    $$('#or-list [data-i]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
+    const x=O[cur];
+    $('#or-panel').innerHTML=`<div class="row"><h3 style="margin:0">${x.id}: ${x.f}</h3><span class="pill ${x.k.startsWith('Demo')?'g':'ok'}" style="margin-left:auto">${x.k}</span></div><div class="small"><b>Oracle:</b> ${x.o}</div>${x.snaps.map(([l,s])=>`<div class="tiny muted" style="font-weight:700">SNAPSHOT ${l.toUpperCase()}</div>${miniStores(s)}`).join('')}<div class="note b">${icon('clipboard-check')}<span>Evidence chung: snapshot Order/Saga, Inventory, Payment ledger; operation ID, fault marker, lệnh stop/start/resume và timestamp.${x.id==='F4'?' Riêng F4: chứng minh C1 đã commit trước khi kill bằng marker và ledger.':x.id==='F5'?' Riêng F5: có lần bù thất bại thật và lần resume sau restore.':x.id==='F6'?' Riêng F6: ghi rõ điểm dừng là sau intent, sau call, hay sau effect commit.':''}</span></div>`;
+    flash($('#or-panel'));
+  }
+  draw();
+})();
+
+/* ===== E5: chấm snapshot ===== */
+(()=>{
+  const mk=(o,res,led,pending)=>{const s=S0();s.order=o;s.res=res;s.ledger=led;s.saga={phase:'',intent:'',known:'',pending:pending||[]};return s};
+  const C=st=>({id:'C1',kind:'charge',st}),RF={id:'RF1',kind:'refund',ref:'C1',st:'REFUNDED'};
+  const Q=[
+    {c:'F3, sau khi kết thúc',s:mk('CANCELLED','released',[C('CHARGED')]),ok:false,w:'C1 chưa được refund. Phải giữ COMPENSATING cho tới khi refund xong và đủ invariant của CANCELLED.'},
+    {c:'F4, trong lúc Payment dừng',s:mk('CANCELLED','released',[C('CHARGED')]),ok:false,w:'Terminal giả: Order kết luận khi C1 chưa rõ. Kết quả cuối có tiền đã thu cho đơn bị hủy.'},
+    {c:'F4, trong lúc Payment dừng',s:mk('RECOVERING','active',[C('CHARGED')]),ok:true,w:'Pending đúng: C1 chưa rõ đối với Order nên giữ RECOVERING, R1 còn giữ. Vẫn cần snapshot cuối sau phục hồi.'},
+    {c:'F2, sau khi kết thúc',s:mk('CANCELLED','released',[C('FAILED')]),ok:true,w:'Charge thất bại dứt khoát, không cần refund; R1 đã release.'},
+    {c:'F6, sau restart',s:mk('CONFIRMED','active',[C('CHARGED'),{id:'C2',kind:'charge',st:'CHARGED'}]),ok:false,w:'Hai charge thành công: restart đã sinh ID mới C2 thay vì query hoặc replay C1.'},
+    {c:'F3, sau khi kết thúc',s:mk('CANCELLED','released',[]),ok:false,w:'Ledger trống: charge C1 bị xóa. CANCELLED phải giữ lịch sử charge và refund.'},
+    {c:'F5, trong lúc refund còn lỗi',s:mk('COMPENSATING','active',[C('CHARGED')],['refund RF1 (C1)','release R1']),ok:true,w:'Pending đúng: chưa release vì refund chưa xong; không báo CANCELLED.'},
+    {c:'F3, sau khi kết thúc',s:mk('CANCELLED','released',[C('CHARGED'),RF]),ok:true,w:'Đủ invariant CANCELLED. Test còn phải kiểm trace: refund chạy trước release.'}
+  ];
+  const ans=Q.map(()=>null);let cur=0;
+  function draw(){
+    $('#sg-score').textContent=`Đúng ${ans.filter((a,i)=>a===Q[i].ok).length}/${Q.length}`;
+    $('#sg-list').innerHTML=Q.map((q,i)=>{const a=ans[i],ok=a===q.ok;return `<button class="btn ${i===cur?'on':''}" data-q="${i}" style="justify-content:flex-start;font-weight:500"><span style="color:${a!=null?(ok?COL.g:COL.r):COL.mf}">${icon(a!=null?(ok?'check':'x'):'circle-help')}</span><span>${i+1}. ${q.c}: Order ${q.s.order}</span></button>`}).join('');
+    const q=Q[cur],a=ans[cur];
+    $('#sg-panel').innerHTML=`<div class="tiny muted" style="font-weight:700">SNAPSHOT ${cur+1}. ${q.c.toUpperCase()}</div>${miniStores(q.s)}<div class="small" style="font-weight:700">Snapshot này đạt oracle chưa?</div><div class="row">${[[true,'Đạt'],[false,'Chưa đạt']].map(([v,l])=>{const st=a!=null?(v===q.ok?'y':v===a?'n':''):'';return `<button class="btn" data-o="${v}" style="${st==='y'?`border-color:${COL.g};background:${COL.gbg}`:st==='n'?`border-color:${COL.r};background:${COL.rbg}`:''}">${icon(v?'circle-check':'circle-x')}${l}</button>`}).join('')}</div>${a!=null?`<div class="note ${a===q.ok?'b':'r'}">${icon('lightbulb')}<span>${q.w}</span></div>`:''}`;
+    $$('#sg-list [data-q]').forEach(b=>b.onclick=()=>{cur=+b.dataset.q;draw()});
+    $$('#sg-panel [data-o]').forEach(b=>b.onclick=()=>{ans[cur]=b.dataset.o==='true';draw()});
+  }
+  draw();
+})();
+
+/* ===== Câu hỏi kết thúc ===== */
+(()=>{
+  const Q=[
+    ['Order DB rollback sau khi Payment đã commit charge. Dòng nào trong Payment ledger thay đổi?','Không dòng nào thay đổi tự động. Refund là một operation nghiệp vụ riêng.'],
+    ['Coordinator 2PC ghi COMMIT rồi chỉ một participant nhận được trước khi coordinator dừng. Participant còn lại đang prepared có được tự abort khi timeout không?','Không, vì có thể trái với quyết định COMMIT. Phải chờ recovery hoặc quyết định; đây là blocking.'],
+    ['Thêm pha pre-commit của 3PC có đủ để an toàn và non-blocking với mọi network partition không?','Không. Kết luận đó phụ thuộc giả định về thời gian và kiểu lỗi; timeout không chứng minh node kia đã dừng.'],
+    ['Payment timeout, query trả NOT_FOUND, contract không bảo đảm C1 không commit về sau. Order ở trạng thái nào? Có được cấp charge ID mới không?','RECOVERING. Query hoặc replay ID cũ C1 theo contract; không mở charge mới.'],
+    ['Refund đã commit nhưng orchestrator dừng trước khi ghi kết quả. Sau restart, làm sao không refund hai lần?','Đọc pending intent, query hoặc replay cùng refund ID RF1, ghi effect, rồi mới release và cancel.'],
+    ['F3 có snapshot Order CANCELLED, Inventory released, charge chưa refund. Bài đã đạt chưa?','Chưa. Phải giữ COMPENSATING cho tới khi refund xong và đủ terminal invariant.'],
+    ['Record chỉ có RESERVED, thiếu phase và charge intent. Có đủ để quyết định charge lại sau crash không?','Không. Tên trạng thái không chứng minh charge chưa diễn ra; cần durable intent, outcome và query provider.']
+  ];
+  $('#ex-q').innerHTML=Q.map(([q,a],i)=>`<div class="card col" style="padding:10px 16px;gap:6px;flex:none;${i===3||i===4?'border-color:#d8bf8f':''}"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="font-weight:600;font-size:0.7692rem;flex:1">${i+1}. ${q}${i===3||i===4?' <span class="pill g">cá nhân</span>':''}</div><button class="btn sm" data-ex="${i}">${icon('lightbulb')}Gợi ý</button></div><div class="small muted" id="ex-a${i}" hidden>${a}</div></div>`).join('');
+  $$('[data-ex]').forEach(b=>b.onclick=()=>{const el=$('#ex-a'+b.dataset.ex),open=el.hidden;$$('[id^=ex-a]').forEach(x=>x.hidden=true);el.hidden=!open;if(open)flash(el)});
+})();
+
+hydrateIcons();
+function fromHash(){const v=Number(location.hash.slice(1));go(Number.isInteger(v)&&v>0?v-1:0)}
+addEventListener('hashchange',fromHash);fromHash();
+</script>
+</body>
+</html>

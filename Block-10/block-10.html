@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micro frontend và independent deployment</title>
+<meta name="description" content="Học liệu tương tác môn Web Nâng Cao, block 10: vấn đề khi ba đội chung một bundle, tám quyết định thiết kế, năm phương pháp tích hợp, contract giữa shell và remote, shared dependency và tương thích phiên bản, ranh giới lỗi khi tải remote, deploy và rollback bằng manifest, bài thực hành ShopLite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f2;--fg:#302923;--card:#fff;--muted:#f2ede6;--mf:#74685e;--primary:#765343;--accent:#eee2d2;--border:#ded4c7;
+  --bad:#a14238;--bad-bg:#f8e7e3;--good:#4d7a4f;--good-bg:#e6efe2;--blue:#386283;--blue-bg:#e3ecf3;--gold:#a8741f;--gold-bg:#f6ead3;
+  --pc:var(--primary);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+html{font-size:26px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:1rem;line-height:1.4;-webkit-font-smoothing:antialiased}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 100% 0,#e4d2b54d,transparent 55%),radial-gradient(ellipse at 0 100%,#bba38c25,transparent 55%);pointer-events:none}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:Lora,Georgia,serif;font-weight:700}
+h1{font-size:3.5385rem;line-height:1.05;letter-spacing:-1px}
+h2{font-size:1.7692rem;line-height:1.25;letter-spacing:-.5px}
+h3{font-size:1.1923rem;line-height:1.2}
+h4{font-size:1.0385rem;line-height:1.2}
+p+p{margin-top:8px}
+ul.ls{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+em{font-style:normal;color:var(--pc);font-weight:600}
+.ic{width:1.1em;height:1.1em;flex:none;vertical-align:-.18em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,iframe:focus-visible,.hit:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+
+/* deck */
+#deck{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center}
+.slide{position:absolute;inset:0;padding:26px 44px 86px;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .2s}
+.slide.active{visibility:visible;opacity:1}
+#progress{height:6px;background:var(--pc);position:absolute;top:0;left:0;transition:width .2s;z-index:4}
+.head{display:flex;align-items:center;gap:18px;margin-bottom:16px;min-height:62px}
+.head .sub{font-size:0.8462rem;color:var(--mf);margin-left:auto;max-width:440px;text-align:right;line-height:1.3}
+.part{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 16px;background:var(--pc);color:#fff;font-weight:700;font-size:0.7692rem;white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.side{grid-template-columns:1fr 600px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:16px 20px;min-height:0}
+.card h3,.card h4{margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.card h4 .ic,.card h3 .ic{color:var(--pc)}
+.muted{color:var(--mf)}
+.small{font-size:0.9231rem}
+.tiny{font-size:0.8462rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.btn{display:inline-flex;align-items:center;gap:10px;border:2px solid var(--border);background:var(--card);border-radius:12px;padding:9px 16px;font-size:0.8462rem;font-weight:600;transition:background .15s,border-color .15s,transform .08s;text-align:left;line-height:1.2}
+.btn:hover:not(:disabled){background:var(--accent)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.pri{background:var(--pc);border-color:var(--pc);color:#fff}
+.btn.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--pc)}
+.btn.on{background:var(--accent);border-color:var(--pc)}
+.btn.sm{padding:6px 12px;font-size:0.8077rem}
+.btn .ic{color:inherit}
+.btn.ans-y{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.btn.ans-n{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.switch{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:0.8846rem;cursor:pointer;user-select:none;line-height:1.3}
+.switch input{appearance:none;width:58px;height:32px;border-radius:99px;background:var(--border);position:relative;padding:0;border:0;cursor:pointer;transition:background .15s;flex:none;margin:0}
+.switch input:before{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--pc)}
+.switch input:checked:before{left:30px}
+.switch input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+input[type=range]{accent-color:var(--pc);height:28px;padding:0;border:0;background:none;width:100%}
+.stamp{display:inline-flex;align-items:center;gap:8px;font-weight:800;border-radius:10px;padding:4px 14px;font-size:0.8462rem}
+.stamp.ok{background:var(--good-bg);color:var(--good)}
+.stamp.no{background:var(--bad-bg);color:var(--bad)}
+.code{font-family:var(--mono);font-size:0.7692rem;background:#2c2520;color:#efe6da;border-radius:12px;padding:10px 14px;white-space:pre-wrap;word-break:break-word;line-height:1.45;overflow:auto;margin:0}
+.code .k{color:#e8b77a}.code .v{color:#a8d1a0}.code .x{color:#f1948a}.code .d{color:#b3a79b}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 12px;font-size:0.7692rem;font-weight:700;background:var(--accent);color:var(--primary)}
+.pill.ok{background:var(--good-bg);color:var(--good)}.pill.no{background:var(--bad-bg);color:var(--bad)}.pill.b{background:var(--blue-bg);color:var(--blue)}.pill.g{background:var(--gold-bg);color:var(--gold)}
+.note{display:flex;gap:12px;align-items:flex-start;background:var(--gold-bg);border-radius:12px;padding:10px 14px;font-size:0.9231rem;line-height:1.35}
+.note .ic{color:var(--gold);margin-top:3px}
+.note.b{background:var(--blue-bg)}.note.b .ic{color:var(--blue)}
+.note.r{background:var(--bad-bg)}.note.r .ic{color:var(--bad)}
+.note.g{background:var(--good-bg)}.note.g .ic{color:var(--good)}
+.note.rule{background:var(--accent)}.note.rule .ic{color:var(--pc)}
+.t-y{color:var(--good)}.t-n{color:var(--bad)}.t-w{color:var(--gold)}
+svg text{font-family:'Be Vietnam Pro',sans-serif}
+.dia{width:100%;height:100%;display:block}
+.dia .lbl{font-size:0.8077rem;font-weight:700;fill:var(--fg)}
+.dia .sl{font-size:0.6538rem;fill:var(--mf)}
+.dia .edge{stroke:var(--mf);stroke-width:3;fill:none}
+.hit{cursor:pointer}
+.hit:hover>rect{filter:brightness(.96)}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:0.9231rem;background:#fff;border:2px solid var(--border);border-radius:14px;overflow:hidden;line-height:1.3}
+table.t th,table.t td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{background:var(--muted);font-weight:700;font-size:0.9231rem}
+table.t tr:last-child td{border-bottom:0}
+table.t td:first-child{font-weight:600}
+table.t tr.sel td{background:var(--accent)}
+table.t.c th,table.t.c td{padding:6px 12px}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--pc);background-color:var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flash .9s ease-out}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:#2c2520;color:#fff;padding:14px 20px;border-radius:14px;display:flex;gap:12px;align-items:center;font-size:0.9231rem;max-width:90vw;transition:transform .25s;z-index:20}
+#toast.show{transform:translate(-50%,0)}
+[data-reveal] .rv{transition:opacity .25s}
+[data-reveal] .rv{visibility:visible}
+[data-reveal] .rv.hide{opacity:0;visibility:hidden}
+.opts{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.opts .btn{width:100%}
+.detail{flex:1;overflow:auto;font-size:0.9231rem;line-height:1.4;display:flex;flex-direction:column;gap:10px}
+.detail .n{font-size:0.7692rem;font-weight:700;color:var(--pc);text-transform:uppercase;letter-spacing:.05em}
+.detail h3{margin:0}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:0.9231rem;align-items:baseline}
+.kv b{font-weight:700;color:var(--mf);font-size:0.7692rem;text-transform:uppercase;letter-spacing:.04em}
+
+/* sơ đồ tuần tự */
+.seq{display:grid;grid-template-columns:1fr 460px;gap:18px;min-height:0;height:100%}
+.seq-stage{background:#fff;border:2px solid var(--border);border-radius:16px;padding:4px 8px;min-height:0;display:flex}
+.seq-svg{width:100%;height:100%}
+.seq-side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.seq-var{display:flex;flex-wrap:wrap;gap:6px}
+.seq-cap{flex:1;background:#fff;border:2px solid var(--border);border-radius:16px;padding:14px 18px;overflow:auto;min-height:0;font-size:0.9231rem;line-height:1.38}
+.seq-cap .n{font-size:0.7692rem;font-weight:700;color:var(--pc);text-transform:uppercase;letter-spacing:.05em}
+.seq-cap h4{margin:4px 0 8px;font-size:1rem}
+.seq-ctl{display:flex;gap:8px}
+.seq-ctl .pri{flex:1;justify-content:center}
+.seq-svg .actor>rect{fill:var(--muted);stroke:var(--border);stroke-width:2}
+.seq-svg .actor text{font-size:0.8462rem;font-weight:700;fill:var(--fg)}
+.seq-svg .life{stroke:var(--border);stroke-width:2;stroke-dasharray:5 5}
+.seq-svg .st line{stroke-width:3}
+.seq-svg .st text{font-size:0.8462rem;fill:var(--fg);font-weight:500}
+.seq-svg .st .num{font-weight:800}
+.seq-svg .st{transition:opacity .25s}
+.seq-svg .st.future{opacity:0}
+.seq-svg .st.cur text{font-weight:700}
+.seq-svg .st .self{stroke-width:2}
+.ch-back line{stroke:var(--primary)} .ch-back .self{fill:var(--accent);stroke:var(--primary)}
+.ch-front line{stroke:var(--blue);stroke-dasharray:9 6} .ch-front .self{fill:var(--blue-bg);stroke:var(--blue)}
+.ch-bad line{stroke:var(--bad)} .ch-bad .self{fill:var(--bad-bg);stroke:var(--bad)} .ch-bad text{fill:var(--bad)!important}
+.ch-deny line{stroke:var(--gold)} .ch-deny .self{fill:var(--gold-bg);stroke:var(--gold)}
+.ch-ok line{stroke:var(--good)} .ch-ok .self{fill:var(--good-bg);stroke:var(--good)}
+
+/* trang ShopLite mô phỏng */
+.ui-win{background:#fff;border:2px solid var(--border);border-radius:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ui-top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--muted);border-bottom:2px solid var(--border);font-size:0.7692rem;font-weight:600}
+.ui-top .url{flex:1;background:#fff;border-radius:8px;padding:3px 10px;font-family:var(--mono);color:var(--mf);font-size:0.5769rem;font-weight:400}
+.ui-top .url.big{font-size:0.8077rem;color:var(--fg);font-weight:600}
+.ui-dot{width:12px;height:12px;border-radius:50%;background:var(--border)}
+.shop-hdr{display:flex;gap:14px;align-items:center;padding:10px 16px;border-bottom:2px solid var(--border);font-size:0.8462rem}
+.shop-hdr .brand{font-family:Lora,serif;font-weight:700;color:var(--primary);font-size:0.9231rem}
+.shop-hdr .nv{color:var(--mf)}
+.shop-hdr .bdg{margin-left:auto;display:inline-flex;gap:6px;align-items:center;background:var(--primary);color:#fff;border-radius:8px;padding:3px 10px;font-weight:700}
+.slot{flex:1;margin:18px 14px 14px;border:2px dashed var(--blue);border-radius:12px;padding:16px 16px 12px;font-size:0.9231rem;display:flex;flex-direction:column;gap:10px;min-height:0;position:relative}
+.slot .tagr{position:absolute;top:-0.75em;left:12px;background:#fff;padding:0 6px;font-family:var(--mono);font-size:0.7692rem;font-weight:700}
+.slot.bad{border-color:var(--bad);border-style:solid;background:var(--bad-bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{background:var(--muted);border-radius:8px;padding:4px 10px;font-size:0.8462rem}
+iframe.demo{flex:1;width:100%;min-height:0;border:0;background:#fff;display:block}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.log li{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;border-radius:10px;background:var(--muted);font-size:0.8462rem;line-height:1.35}
+.log li.cur{background:var(--accent);outline:2px solid var(--pc)}
+.log li .pill{flex:none}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:0.7692rem}
+.hist li{padding:4px 10px;border-radius:8px;background:var(--muted);display:flex;gap:10px}
+.hist li.cur{background:var(--accent);outline:2px solid var(--pc);font-weight:700}
+.tog{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:#fff;border:2px solid var(--border);font-size:0.8077rem;line-height:1.35}
+.tog .sw{flex:none;display:inline-flex;gap:6px}
+.store{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:0.8462rem}
+.store .vs{display:flex;gap:5px;flex-wrap:wrap}
+.store .vs .btn{padding:3px 10px;font-size:0.7692rem;font-family:var(--mono)}
+.store .vs .btn.cur{border-color:var(--good);color:var(--good)}
+.tab{border:2px solid var(--border);border-radius:12px;padding:6px 12px;font-size:0.8462rem;background:#fff;display:flex;flex-direction:column;gap:4px}
+.gl-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow:auto;min-height:0}
+.gl-list .btn{justify-content:flex-start;font-weight:500;padding:6px 12px;font-size:0.8077rem}
+/* bảng so sánh: dòng được chọn, cột yêu cầu */
+table.t tr.pick td{background:var(--good-bg)}
+table.t th.hc{background:var(--blue-bg);color:var(--blue)}
+table.t td.hc{background:#f1f6fa}
+.goal{display:flex;flex-direction:column;gap:10px;border-top:8px solid var(--pc)}
+.goal .num{font:700 1.5rem Lora,serif;color:var(--pc)}
+/* hướng dẫn thao tác: một dòng nhỏ ở đáy slide, ngay trên thanh điều hướng */
+.hint{position:absolute;left:44px;right:44px;bottom:64px;font-size:0.6538rem;line-height:1.2;color:var(--mf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide:has(>.hint){padding-bottom:92px}
+
+/* thẻ */
+.qa-icon{width:140px;height:140px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font-size:4rem}
+
+/* nav */
+#nav{position:absolute;left:44px;right:44px;bottom:18px;display:flex;align-items:center;gap:10px;z-index:5}
+#nav .btn{padding:7px 12px}
+#parts{display:flex;gap:6px;margin-left:6px}
+#parts button{border-radius:99px;border:2px solid var(--border);background:var(--card);padding:5px 14px;font-size:0.6923rem;font-weight:700;white-space:nowrap}
+#parts button.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+#count{font-family:var(--mono);font-size:0.7308rem;color:var(--mf);margin-left:auto;white-space:nowrap}
+#title-mini{display:none}
+dialog{border:0;border-radius:18px;padding:26px;width:min(1100px,92vw);max-height:86vh;background:var(--bg);color:var(--fg);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#2c252080}
+#overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#overview-grid button{text-align:left;border:1.5px solid var(--border);background:#fff;border-radius:10px;padding:8px 12px;font-size:0.6923rem;display:flex;gap:10px;align-items:baseline}
+#overview-grid button small{font-family:var(--mono);color:var(--pc);font-weight:700}
+#overview-grid button[aria-current=true]{border-color:var(--pc);background:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="deck">
+<div id="progress"></div>
+
+<!-- Bìa -->
+<section class="slide" data-title="Micro frontend và independent deployment" data-part="0">
+  <div class="body" style="grid-template-columns:1fr 780px;align-items:center">
+    <div class="col" style="gap:24px">
+      <span class="pill" style="align-self:flex-start;font-size:0.8077rem"><span data-icon="puzzle"></span>Web Nâng Cao, tuần 8, block 10</span>
+      <h1 style="font-size:2.9231rem">Micro frontend và independent deployment</h1>
+      <p style="font-size:1.1538rem;max-width:680px" class="muted">Tách giao diện để nhiều đội phát hành riêng: contract, ranh giới lỗi, tương thích phiên bản, deploy và rollback bằng manifest.</p>
+      <div class="row" style="gap:8px"><span class="pill b"><span data-icon="store"></span>Ví dụ xuyên suốt: ShopLite, ba đội, một trang</span></div>
+      <p class="small muted" style="max-width:680px">ShopLite là hệ thống minh họa; lịch phát hành, thời gian phản hồi, timeout và version trong bài là số liệu giả định.</p>
+    </div>
+    <svg class="dia" viewBox="0 0 780 644" role="img" aria-label="Sáu phần của bài và bài thực hành" id="cv-svg"></svg>
+  </div>
+</section>
+
+<!-- Mục tiêu -->
+<section class="slide" data-title="Mục tiêu của buổi học" data-part="0" data-id="goals">
+  <div class="head"><h2>Mục tiêu của buổi học</h2><span class="sub">Bốn câu hỏi; mỗi câu ứng với một hoặc vài phần của bài</span></div>
+  <div class="body g2" style="align-content:start;gap:16px">
+    <div class="card goal" style="--pc:#765343"><span class="num">1</span><h3 style="margin:0">Khi nào nên tách giao diện thành nhiều phần deploy riêng, và khi nào không?</h3><div class="row" style="margin-top:auto"><button class="btn sm" data-go="p1"><span data-icon="play"></span>Phần 1</button></div></div>
+    <div class="card goal" style="--pc:#386283"><span class="num">2</span><h3 style="margin:0">Ghép các phần vào một trang bằng cách nào để chúng không xung đột với nhau?</h3><div class="row" style="margin-top:auto"><button class="btn sm" data-go="p2"><span data-icon="play"></span>Phần 2</button><button class="btn sm" data-go="p3"><span data-icon="play"></span>Phần 3</button><button class="btn sm" data-go="p4"><span data-icon="play"></span>Phần 5</button></div></div>
+    <div class="card goal" style="--pc:#3f6f6a"><span class="num">3</span><h3 style="margin:0">Khi một phần trả 404, phản hồi chậm hoặc phát sinh lỗi, phần còn lại của trang hoạt động thế nào?</h3><div class="row" style="margin-top:auto"><button class="btn sm" data-go="p5"><span data-icon="play"></span>Phần 4</button></div></div>
+    <div class="card goal" style="--pc:#8a4b5e"><span class="num">4</span><h3 style="margin:0">Deploy và quay lui một phần mà không build lại phần khác thế nào?</h3><div class="row" style="margin-top:auto"><button class="btn sm" data-go="p6"><span data-icon="play"></span>Phần 6</button></div></div>
+  </div>
+</section>
+
+<!-- 1.1 Hiện trạng -->
+<section class="slide" data-title="ShopLite: một trang, ba đội, một bundle" data-part="1" data-id="p1" style="--pc:#765343">
+  <div class="head"><span class="part">1. Vì sao tách</span><h2>ShopLite: một trang, ba đội, một bundle</h2><span class="sub">Ba đội cùng sửa một ứng dụng và phát hành một lần</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 640" id="now-svg" role="img" aria-label="Ba đội cùng sửa một repo, build một bundle, deploy một lần"></svg></div>
+    <div class="card detail">
+      <div class="n">Hiện trạng</div>
+      <ul class="ls">
+        <li>Đội platform làm header và đăng nhập; đội catalog làm danh sách sản phẩm; đội cart làm giỏ hàng và Cart API.</li>
+        <li>Ba đội sửa chung một repo. Pipeline build một bundle chứa mã của cả ba.</li>
+        <li>Mỗi lần deploy đưa lên mã đã merge của cả ba đội; mỗi lần rollback cũng hoàn tác thay đổi của cả ba đội.</li>
+      </ul>
+      <div class="note b" style="margin-top:auto"><span data-icon="circle-question-mark"></span><span>Đội catalog vừa sửa xong một lỗi bộ lọc. Khi nào người dùng nhận được bản sửa?</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1.2 Phát hành chung -->
+<section class="slide" data-title="Hệ quả của phát hành chung" data-part="1" data-id="p1-pain" style="--pc:#765343" data-hint="Bấm Bước tiếp hoặc phím mũi tên phải để chạy từng bước.">
+  <div class="head"><span class="part">1. Vì sao tách</span><h2>Hệ quả của phát hành chung</h2><span class="sub">Đơn vị deploy là cả ứng dụng</span></div>
+  <div class="body"><div id="seq-before"></div></div>
+</section>
+
+<!-- 1.3 Micro frontend là gì -->
+<section class="slide" data-title="Micro frontend: shell, remote, manifest" data-part="1" data-id="p1-arch" style="--pc:#765343" data-hint="Bấm vào từng khối để xem chi tiết; bấm lại khối đang chọn để quay về phần giới thiệu.">
+  <div class="head"><span class="part">1. Vì sao tách</span><h2>Micro frontend: shell, remote, manifest</h2><span class="sub">Mỗi đội deploy một artifact; manifest chọn version của từng remote</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 640" id="pg-svg" role="img" aria-label="Trang ShopLite gồm shell và vùng remote; ba đội, mỗi đội một artifact; manifest chọn version"></svg></div>
+    <div class="card detail" id="pg-cap"></div>
+  </div>
+</section>
+
+<!-- 1.4 Khi nào không cần tách -->
+<section class="slide" data-title="Khi nào không cần tách" data-part="1" data-id="p1-when" style="--pc:#765343">
+  <div class="head"><span class="part">1. Vì sao tách</span><h2>Khi nào không cần tách</h2><span class="sub">Tách để có deploy riêng; không cần deploy riêng thì không tách</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:16px">
+    <div class="g2" style="display:grid;gap:16px">
+      <div class="card col" style="gap:8px;border-top:8px solid var(--good)"><h3 style="margin:0;color:var(--good)"><span data-icon="circle-check"></span>Tách khi</h3><ul class="ls small">
+        <li>Các đội cần deploy và rollback phần của mình theo lịch riêng</li>
+        <li>Ranh giới nghiệp vụ đã ổn định, ví dụ sản phẩm và giỏ hàng</li>
+        <li>Có đội nhận duy trì shell, manifest và quy trình deploy</li></ul></div>
+      <div class="card col" style="gap:8px;border-top:8px solid var(--bad)"><h3 style="margin:0;color:var(--bad)"><span data-icon="circle-x"></span>Không tách khi</h3><ul class="ls small">
+        <li>Một hoặc hai đội, chung repo, phát hành cùng nhịp</li>
+        <li>Ranh giới nghiệp vụ còn đổi: contract giữa các phần đổi theo</li>
+        <li>Không ai duy trì shell, cổng kiểm tra và test xuyên ứng dụng</li></ul></div>
+    </div>
+    <div class="note rule"><span data-icon="package"></span><span><b>Phương án thay thế: modular monolith.</b> Một ứng dụng, chia module có ranh giới được kiểm tra trong CI (quy tắc import, CODEOWNERS); mã chưa hoàn thiện được ẩn sau feature flag. Phương án này không đáp ứng ShopLite vì mỗi lần deploy hoặc rollback vẫn gồm mã của cả ba đội.</span></div>
+    <div class="note r"><span data-icon="scale"></span><span><b>Chi phí khi tách.</b> Thêm manifest, contract có version, cổng kiểm tra và test e2e xuyên repo. Lỗi ghép mà compiler phát hiện được khi build chung sẽ chỉ xuất hiện lúc chạy (phần 2).</span></div>
+  </div>
+</section>
+
+<!-- 2.1 Năm phương pháp tích hợp -->
+<section class="slide" data-title="Năm phương pháp tích hợp" data-part="2" data-id="p2" style="--pc:#386283" data-hint="Chọn từng phương pháp tích hợp ở hàng nút phía trên sơ đồ.">
+  <div class="head"><span class="part">2. Phương pháp tích hợp</span><h2>Năm phương pháp tích hợp</h2><span class="sub">Mã nguồn và build, máy chủ, trình duyệt</span></div>
+  <div class="body" style="grid-template-columns:1fr 660px">
+    <div class="col">
+      <div class="row" id="op-btns" style="gap:6px"></div>
+      <div class="card" style="padding:8px;flex:1"><svg class="dia" viewBox="0 0 1000 360" id="op-svg" role="img" aria-label="Nơi các phần được ghép"></svg></div>
+    </div>
+    <div class="card detail" id="op-cap"></div>
+  </div>
+</section>
+
+<!-- 2.2 ShopLite chọn -->
+<section class="slide" data-title="ShopLite chọn runtime composition" data-part="2" data-id="p2-table" style="--pc:#386283">
+  <div class="head"><span class="part">2. Phương pháp tích hợp</span><h2>ShopLite chọn runtime composition</h2></div>
+  <div class="body" style="align-content:start" id="op-tbl"></div>
+</section>
+
+<!-- 2.3 Chọn phương pháp tích hợp -->
+<section class="slide" data-title="Chọn phương pháp tích hợp cho năm tình huống" data-part="2" data-id="p2-quiz" style="--pc:#386283" data-hint="Chọn tình huống ở cột trái, sau đó chọn phương pháp tích hợp; giải thích hiện sau khi chọn.">
+  <div class="head"><span class="part">2. Phương pháp tích hợp</span><h2>Chọn phương pháp tích hợp cho năm tình huống</h2><span class="sub" id="qz-score"></span></div>
+  <div class="body" style="grid-template-columns:620px 1fr">
+    <div class="opts" id="qz-list"></div>
+    <div class="col">
+      <div class="card col" id="qz-card" style="flex:none;gap:12px"></div>
+      <div class="card detail" id="qz-why"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2.4 Chi phí của cùng document -->
+<section class="slide" data-title="Chi phí khi dùng chung trang" data-part="2" data-id="p2-cost" style="--pc:#386283">
+  <div class="head"><span class="part">2. Phương pháp tích hợp</span><h2>Chi phí khi dùng chung trang</h2><span class="sub">Ba thành phần không cô lập</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:16px">
+    <div class="g3" style="display:grid;gap:16px">
+      <div class="card col" style="gap:10px;border-top:8px solid #a8741f"><h3 style="margin:0;color:#a8741f"><span data-icon="layers"></span>Tài nguyên chung</h3><p class="small">URL, cookie, CSS, biến toàn cục: mã của mọi đội đều ghi được.</p><p class="small muted">Ví dụ: CSS cho nút của catalog thay đổi cả nút trên header.</p><div class="row" style="margin-top:auto"><button class="btn sm" data-go="p3"><span data-icon="play"></span>Phần 3: Contract</button></div></div>
+      <div class="card col" style="gap:10px;border-top:8px solid #3f6f6a"><h3 style="margin:0;color:#3f6f6a"><span data-icon="zap"></span>Lỗi JavaScript</h3><p class="small">Lỗi không được xử lý trong một remote trở thành lỗi của cả trang.</p><p class="small muted">Ví dụ: máy chủ không tìm thấy mã của catalog (404), vùng catalog chờ tải mãi.</p><div class="row" style="margin-top:auto"><button class="btn sm" data-go="p5"><span data-icon="play"></span>Phần 4: Ranh giới lỗi</button></div></div>
+      <div class="card col" style="gap:10px;border-top:8px solid #5d6f3a"><h3 style="margin:0;color:#5d6f3a"><span data-icon="boxes"></span>Thư viện dùng chung</h3><p class="small">Hai remote đóng gói hai bản của cùng một thư viện vào một trang.</p><p class="small muted">Ví dụ: hai bản design system cùng đăng ký <code>ds-button</code>; lần đăng ký thứ hai phát sinh lỗi.</p><div class="row" style="margin-top:auto"><button class="btn sm" data-go="p4"><span data-icon="play"></span>Phần 5: Thư viện</button></div></div>
+    </div>
+    <div class="note r"><span data-icon="triangle-alert"></span><span><b>Lỗi chuyển từ lúc build sang lúc chạy.</b> Khi build chung, compiler báo lỗi ngay nếu mã của cart gọi một hàm mà shell không cung cấp. Khi tách, shell và cart build riêng nên lỗi này chỉ xuất hiện trên trình duyệt người dùng, trừ khi có bước kiểm tra trước khi deploy (phần 5).</span></div>
+  </div>
+</section>
+
+<!-- 3.1 Shell gắn remote vào trang -->
+<section class="slide" data-title="Shell tải và gắn remote vào trang" data-part="3" data-id="p3" style="--pc:#a8741f" data-hint="Bấm Bước tiếp hoặc phím mũi tên phải để chạy từng bước.">
+  <div class="head"><span class="part">3. Contract</span><h2>Shell tải và gắn remote vào trang</h2><span class="sub">Shell gắn remote vào một vùng của trang, gỡ ra khi người dùng rời đi</span></div>
+  <div class="body"><div id="seq-mount"></div></div>
+</section>
+
+<!-- 3.2 Contract -->
+<section class="slide" data-title="Contract giữa shell và remote" data-part="3" data-id="p3-contract" style="--pc:#a8741f" data-reveal>
+  <div class="head"><span class="part">3. Contract</span><h2>Contract giữa shell và remote</h2><span class="sub">Thỏa thuận để hai bên phát hành riêng mà vẫn chạy cùng nhau</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:16px">
+    <div class="g2" style="display:grid;gap:16px">
+      <div class="card col" data-step="1" style="gap:8px;border-top:8px solid #a8741f"><h3 style="margin:0"><span data-icon="plug"></span>Gắn và gỡ</h3><p class="small">Remote cho phép shell gắn nó vào một vùng của trang và gỡ ra. Khi bị gỡ, remote dọn những gì nó đã tạo: bộ lắng nghe sự kiện, bộ đếm giờ, CSS.</p></div>
+      <div class="card col" data-step="2" style="gap:8px;border-top:8px solid #a8741f"><h3 style="margin:0"><span data-icon="route"></span>Điều hướng</h3><p class="small">Chỉ shell đổi URL. Remote muốn sang trang khác thì nhờ shell chuyển (slide sau).</p></div>
+      <div class="card col" data-step="3" style="gap:8px;border-top:8px solid #a8741f"><h3 style="margin:0"><span data-icon="user"></span>Đăng nhập</h3><p class="small">Shell giữ phiên đăng nhập. Remote chỉ đọc thông tin người dùng do shell cấp; API vẫn tự kiểm tra quyền như Block 6.</p></div>
+      <div class="card col" data-step="4" style="gap:8px;border-top:8px solid #a8741f"><h3 style="margin:0"><span data-icon="tag"></span>Version</h3><p class="small">Contract đánh số major.minor. Thêm thông tin mà remote cũ không cần: tăng minor, remote cũ vẫn chạy. Đổi tên hoặc bỏ một thông tin: tăng major, shell phải deploy trước (phần 6).</p></div>
+    </div>
+    <div class="note b" data-step="5"><span data-icon="lightbulb"></span><span>Trong bài thực hành, contract đã được viết thành kiểu TypeScript trong starter. Nhóm giao cho coding agent hiện thực theo kiểu đó và kiểm tra kết quả bằng test.</span></div>
+  </div>
+</section>
+
+<!-- 3.3 Điều hướng -->
+<section class="slide" data-title="Chỉ shell đổi URL" data-part="3" data-id="p3-route" style="--pc:#a8741f" data-hint="Dùng các nút dưới trang để điều hướng; bật công tắc để catalog tự đổi URL.">
+  <div class="head"><span class="part">3. Contract</span><h2>Chỉ shell đổi URL</h2><span class="sub">Catalog tự đổi URL thì URL và nội dung lệch nhau</span></div>
+  <div class="body" style="grid-template-columns:1fr 460px">
+    <div class="col">
+      <div class="ui-win" id="rt-win" style="flex:1"></div>
+      <div class="row" id="rt-act" style="gap:6px"></div>
+    </div>
+    <div class="col">
+      <div class="card col" style="flex:none;gap:8px"><label class="switch"><input type="checkbox" id="rt-bad">Catalog tự đổi URL bằng router riêng</label></div>
+      <div class="card col" style="flex:none;gap:6px"><h4 style="margin:0"><span data-icon="history"></span>Lịch sử của trình duyệt</h4><ul class="hist" id="rt-hist"></ul></div>
+      <div class="card detail" id="rt-log"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3.4 Dữ liệu chung -->
+<section class="slide" data-title="Dữ liệu chung thuộc đội sở hữu nó" data-part="3" data-id="p3-state" style="--pc:#a8741f" data-hint="Chọn kịch bản ở trên; bấm Bước tiếp hoặc phím mũi tên phải để chạy từng bước.">
+  <div class="head"><span class="part">3. Contract</span><h2>Dữ liệu chung thuộc đội sở hữu nó</h2><span class="sub">Giỏ hàng nằm ở Cart API; thông báo chỉ báo "đã đổi"; không dùng biến chung</span></div>
+  <div class="body"><div id="seq-state"></div></div>
+</section>
+
+<!-- 3.5 CSS -->
+<section class="slide" data-title="CSS của remote không lan ra ngoài" data-part="3" data-id="p3-css" style="--pc:#a8741f" data-hint="Chọn bản CSS và trạng thái; bảng đo cập nhật theo trang bên trái.">
+  <div class="head"><span class="part">3. Contract</span><h2>CSS của remote không lan ra ngoài</h2><span class="sub">Trang bên trái chạy CSS thật; số đo đọc từ trình duyệt</span></div>
+  <div class="body" style="grid-template-columns:1fr 840px">
+    <div class="ui-win"><div class="ui-top"><span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span><span class="url big">/products (ShopLite thu nhỏ)</span></div><iframe class="demo" id="css-frame" title="Trang ShopLite thu nhỏ để thử CSS của catalog" tabindex="-1"></iframe></div>
+    <div class="col">
+      <div class="card col" style="flex:none;gap:8px">
+        <div class="tiny muted" style="font-weight:700">CSS của catalog</div><div class="row" id="css-mode" style="gap:6px"></div>
+        <div class="tiny muted" style="font-weight:700">Trạng thái</div><div class="row" id="css-life" style="gap:6px"></div>
+      </div>
+      <div id="css-out"></div>
+      <div class="card detail" id="css-note"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3.6 Tóm lại -->
+<section class="slide" data-title="Mỗi tài nguyên chung một chủ" data-part="3" data-id="p3-own" style="--pc:#a8741f">
+  <div class="head"><span class="part">3. Contract</span><h2>Tóm lại: mỗi tài nguyên chung một chủ</h2><span class="sub">Một đội được thay đổi; các remote khác dùng theo contract</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:14px">
+    <table class="t">
+      <tr><th style="width:360px">Tài nguyên chung của trang</th><th style="width:320px">Đội được thay đổi</th><th>Remote dùng thế nào</th></tr>
+      <tr><td>URL và lịch sử trình duyệt</td><td>platform (shell)</td><td>Nhờ shell chuyển trang</td></tr>
+      <tr><td>Phiên đăng nhập</td><td>platform (shell)</td><td>Đọc thông tin người dùng shell cấp</td></tr>
+      <tr><td>Dữ liệu giỏ hàng</td><td>cart, qua Cart API</td><td>Gọi Cart API; nghe thông báo "giỏ hàng đã đổi"</td></tr>
+      <tr><td>CSS và màu chủ đạo của trang</td><td>platform (shell)</td><td>CSS của remote chỉ áp trong vùng của nó</td></tr>
+      <tr><td>Design system dùng chung</td><td>platform (shell)</td><td>Dùng bản shell cung cấp (phần 5)</td></tr>
+    </table>
+    <div class="note rule"><span data-icon="lightbulb"></span><span><b>Vì sao phải quy định.</b> Trong cùng một trang, trình duyệt cho mọi đoạn mã quyền như nhau; giới hạn chỉ đặt được bằng contract và kiểm tra tự động. Remote cần thêm thông tin từ shell thì shell bổ sung vào contract trước.</span></div>
+  </div>
+</section>
+
+<!-- 4.1 Mô phỏng loader -->
+<section class="slide" data-title="Remote gặp lỗi khi tải" data-part="4" data-id="p5" style="--pc:#3f6f6a" data-hint="Chọn kịch bản; chạy với loader chưa sửa trước, sau đó bật công tắc Loader đã sửa. Kéo thanh thời gian hoặc bấm Chạy.">
+  <div class="head"><span class="part">4. Ranh giới lỗi</span><h2>Remote gặp lỗi khi tải</h2><span class="sub">Không tìm thấy, phản hồi chậm hoặc lỗi khi gắn</span></div>
+  <div class="body" style="grid-template-columns:380px 1fr 500px">
+    <div class="col">
+      <div class="card col" style="flex:1;gap:8px"><h4 style="margin:0"><span data-icon="list-todo"></span>Kịch bản</h4><div class="opts" id="ld-sc"></div></div>
+      <div class="card col" style="flex:none;gap:12px"><label class="switch"><input type="checkbox" id="ld-fix">Loader đã sửa</label><label class="switch"><input type="checkbox" id="ld-nav" checked>Người dùng sang trang khác ở giây 4</label></div>
+    </div>
+    <div class="ui-win" id="ld-win"></div>
+    <div class="col">
+      <div class="card col" style="flex:none;gap:6px;padding:12px 16px">
+        <svg viewBox="0 0 460 82" id="ld-tl" style="width:100%;height:auto;display:block" role="img" aria-label="Trục thời gian các sự kiện"></svg>
+        <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="range" id="ld-t" min="0" max="120" step="1" value="0" aria-label="Thời điểm, phần mười giây"><span class="mono tiny" id="ld-tv" style="min-width:70px;text-align:right"></span></div>
+        <div class="row" style="gap:6px"><button class="btn sm pri" id="ld-play"><span data-icon="play"></span>Chạy</button><button class="btn sm" id="ld-step"><span data-icon="skip-forward"></span>Sự kiện tiếp</button><button class="btn sm" id="ld-zero"><span data-icon="rotate-ccw"></span>Về 0</button></div>
+      </div>
+      <div class="card detail" id="ld-log"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4.2 Quy tắc loader -->
+<section class="slide" data-title="Ba quy tắc của loader" data-part="4" data-id="p5-rules" style="--pc:#3f6f6a" data-reveal>
+  <div class="head"><span class="part">4. Ranh giới lỗi</span><h2>Ba quy tắc của loader</h2><span class="sub">Loader là phần mã của shell tải và gắn remote vào trang</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:12px">
+    <table class="t">
+      <tr><th style="width:300px">Quy tắc</th><th>Loader làm gì</th><th style="width:440px">Bỏ quy tắc thì</th></tr>
+      <tr data-step="1"><td>1. Chờ có giới hạn</td><td>Chờ tối đa 3 giây (giả định của ShopLite); quá hạn thì hiển thị thông báo lỗi trong vùng remote</td><td class="t-n">Vùng remote chờ tải mãi khi máy chủ không trả lời</td></tr>
+      <tr data-step="2"><td>2. Lỗi dừng trong vùng của remote</td><td>Bắt lỗi khi tải và khi gắn; xóa phần giao diện vẽ dở; hiển thị thông báo lỗi kèm nút thử lại; báo lỗi về máy chủ</td><td class="t-n">Vùng remote trống hoặc vẽ dở; người dùng không biết phần nào gặp lỗi</td></tr>
+      <tr data-step="3"><td>3. Bỏ kết quả về muộn</td><td>Lần tải đã quá hạn, hoặc người dùng đã rời trang, thì kết quả của nó không được gắn</td><td class="t-n">Catalog tải xong ở giây 10 thay thế nội dung trang giỏ hàng</td></tr>
+    </table>
+    <div class="note rule" data-step="4"><span data-icon="lightbulb"></span><span><b>Vì sao cần quy tắc 3.</b> Trình duyệt không hủy được lần tải đang chạy; quá hạn chỉ là shell ngừng chờ. <b>Vì sao không hiển thị một trang lỗi chung.</b> Header, đăng nhập và remote còn lại không phụ thuộc remote đang lỗi.</span></div>
+    <div class="note" data-step="4"><span data-icon="triangle-alert"></span><span>Loader chỉ bắt lỗi lúc tải và lúc gắn. Lỗi phát sinh sau đó, khi người dùng thao tác trong remote, nằm ngoài ranh giới này.</span></div>
+  </div>
+</section>
+
+<!-- 5.1 Bản sao dependency -->
+<section class="slide" data-title="Hai bản design system trong một trang" data-part="5" data-id="p4" style="--pc:#5d6f3a" data-hint="Chọn kịch bản ở trên; bấm Bước tiếp hoặc phím mũi tên phải để chạy từng bước.">
+  <div class="head"><span class="part">5. Thư viện</span><h2>Hai bản design system trong một trang</h2><span class="sub">Tên thẻ HTML tự định nghĩa dùng chung cho cả trang</span></div>
+  <div class="body"><div id="seq-dup"></div></div>
+</section>
+
+<!-- 5.2 Chia sẻ thư viện nào -->
+<section class="slide" data-title="Chia sẻ thư viện nào" data-part="5" data-id="p4-share" style="--pc:#5d6f3a">
+  <div class="head"><span class="part">5. Thư viện</span><h2>Chia sẻ thư viện nào</h2><span class="sub">Chỉ chia sẻ thư viện giữ trạng thái chung của trang</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:16px">
+    <div class="g2" style="display:grid;gap:16px">
+      <div class="card col" style="gap:8px;border-top:8px solid var(--good)"><h3 style="margin:0;color:var(--good)"><span data-icon="layout-template"></span>Shell cung cấp, remote dùng chung</h3>
+        <p class="small">Runtime của framework UI và design system <code>@shop/ds</code>. Hai thư viện này giữ trạng thái cho cả trang, ví dụ danh sách thẻ đã đăng ký. Hai bản cùng chạy thì phát sinh lỗi hoặc giao diện lệch nhau.</p>
+        <p class="small">Remote không đóng gói hai thư viện này, chỉ khai báo version cần, ví dụ ds 3.x.</p></div>
+      <div class="card col" style="gap:8px;border-top:8px solid var(--blue)"><h3 style="margin:0;color:var(--blue)"><span data-icon="package"></span>Remote tự đóng gói</h3>
+        <p class="small">Các thư viện còn lại, ví dụ thư viện định dạng ngày. Hai remote đóng gói hai bản vẫn hoạt động đúng; chi phí là dung lượng tải thêm.</p></div>
+    </div>
+    <div class="note rule"><span data-icon="lightbulb"></span><span><b>Vì sao không chia sẻ mọi thư viện.</b> Mỗi lần nâng một thư viện, kể cả thư viện chỉ một remote dùng, sẽ thành một lần deploy shell. <b>Chi phí của cách đã chọn.</b> Remote cần <code>@shop/ds</code> 4.0 phải chờ shell cung cấp trước.</span></div>
+  </div>
+</section>
+
+<!-- 5.3 Cổng kiểm tra -->
+<section class="slide" data-title="Kiểm tra trước khi deploy" data-part="5" data-id="p4-gate" style="--pc:#5d6f3a" data-hint="Chọn shell đang phục vụ và một artifact để xem kết quả từng điều kiện.">
+  <div class="head"><span class="part">5. Thư viện</span><h2>Kiểm tra trước khi deploy</h2><span class="sub">Cổng kiểm tra đọc thông tin build của shell và artifact trước khi ghi manifest</span></div>
+  <div class="body" style="grid-template-columns:540px 1fr">
+    <div class="col">
+      <div class="card col" style="flex:none;gap:8px"><h4 style="margin:0"><span data-icon="layout-template"></span>Shell đang phục vụ</h4><div class="row" id="gt-shell" style="gap:6px"></div><div class="kv" id="gt-shell-kv" style="grid-template-columns:200px 1fr"></div></div>
+      <div class="card col" style="flex:1;gap:8px"><h4 style="margin:0"><span data-icon="archive"></span>Artifact cần deploy</h4><div class="store" id="gt-art"></div><p class="muted tiny" style="margin-top:auto">catalog 1.8.0, cart 1.6.0 và 2.1.0 chỉ có trong mô phỏng, không có trong starter.</p></div>
+    </div>
+    <div class="card detail" id="gt-out"></div>
+  </div>
+</section>
+
+<!-- 6.1 Deploy và rollback -->
+<section class="slide" data-title="Deploy là đổi một dòng manifest" data-part="6" data-id="p6" style="--pc:#8a4b5e" data-hint="Chọn một version rồi bấm Deploy; mở tab trước khi deploy để thấy tab cũ giữ bản đã tải.">
+  <div class="head"><span class="part">6. Deploy</span><h2>Deploy là đổi một dòng manifest</h2><span class="sub">Mỗi tab tải cả catalog và cart ngay khi mở</span></div>
+  <div class="body" style="grid-template-columns:440px 1fr 440px">
+    <div class="card col" style="gap:8px">
+      <h4 style="margin:0"><span data-icon="archive"></span>Artifact store</h4>
+      <div class="store" id="dp-store"></div>
+      <div class="row" style="gap:6px" id="dp-act"></div>
+      <div class="tiny muted" style="font-weight:700;margin-top:auto">Shell</div>
+      <div class="row" style="gap:6px" id="dp-shell"></div>
+    </div>
+    <div class="col">
+      <pre class="code" id="dp-man" style="flex:none"></pre>
+      <div class="card col" style="gap:6px;flex:1;overflow:auto"><h4 style="margin:0"><span data-icon="list-tree"></span>Nhật ký deploy</h4><div id="dp-log"></div></div>
+    </div>
+    <div class="col">
+      <div class="card col" style="gap:6px;flex:1;overflow:auto">
+        <div class="row"><h4 style="margin:0"><span data-icon="app-window"></span>Tab của người dùng</h4><button class="btn sm" id="dp-newtab" style="margin-left:auto"><span data-icon="app-window"></span>Mở tab mới</button></div>
+        <div class="col" id="dp-tabs" style="gap:6px"></div>
+      </div>
+      <div class="card detail" id="dp-msg" style="flex:none"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6.2 Expand rồi contract -->
+<section class="slide" data-title="Khi nào shell phải deploy trước" data-part="6" data-id="p6-expand" style="--pc:#8a4b5e" data-hint="Chọn kịch bản ở trên; bấm Bước tiếp hoặc phím mũi tên phải để chạy từng bước. Có thể thử lại ở mô phỏng deploy: chọn shell 2.5.0.">
+  <div class="head"><span class="part">6. Deploy</span><h2>Khi nào shell phải deploy trước</h2><span class="sub">Ví dụ: cart 2.0.0 cần contract major 2, shell đang chạy chỉ hỗ trợ major 1</span></div>
+  <div class="body"><div id="seq-expand"></div></div>
+</section>
+
+<!-- 6.3 Thay đổi nào deploy riêng được -->
+<section class="slide" data-title="Thay đổi nào deploy riêng được" data-part="6" data-id="p6-limits" style="--pc:#8a4b5e" data-reveal>
+  <div class="head"><span class="part">6. Deploy</span><h2>Thay đổi nào deploy riêng được</h2><span class="sub">Bảng này là một phần bài nộp</span></div>
+  <div class="body" style="grid-template-rows:auto auto;align-content:start;gap:12px">
+    <table class="t">
+      <tr><th>Thay đổi</th><th style="width:260px">Remote deploy riêng?</th><th>Lý do và thứ tự</th></tr>
+      <tr data-step="1"><td>Sửa giao diện, thêm trang con <code>/products/compare</code></td><td class="t-y">Được</td><td>Nằm trong route và vùng của catalog, contract không đổi</td></tr>
+      <tr data-step="2"><td>Remote dùng thông tin mới, tùy chọn, do shell cấp</td><td class="t-w">Được, nếu remote vẫn chạy khi thiếu thông tin đó</td><td>Shell thêm thông tin trước (tăng minor); trên shell cũ, remote bỏ qua tính năng mới</td></tr>
+      <tr data-step="3"><td>Đổi tên hoặc bỏ thông tin shell cấp</td><td class="t-n">Không</td><td>Tăng major. Shell hỗ trợ cả hai major và deploy trước; sau đó remote; cuối cùng bỏ major cũ</td></tr>
+      <tr data-step="4"><td>Nâng <code>@shop/ds</code> từ 3.2 lên 3.3</td><td class="t-y">Shell deploy, remote không đổi</td><td>Remote cần ds 3.x nên bản 3.3 vẫn dùng được; shell cung cấp thư viện nên shell deploy</td></tr>
+      <tr data-step="4"><td>Remote cần <code>@shop/ds</code> 4.0</td><td class="t-n">Không</td><td>Shell phải cung cấp 4.0 trước; nếu remote khác còn cần 3.x thì trang phải chứa hai bản ds, với rủi ro trùng tên thẻ</td></tr>
+      <tr data-step="5"><td>Thêm loại thông báo mới giữa các phần</td><td class="t-w">Sau khi contract được duyệt</td><td>Bên nghe deploy trước và bỏ qua thông báo chưa biết; bên phát deploy sau</td></tr>
+      <tr data-step="5"><td>Thêm route cấp cao nhất <code>/wishlist</code></td><td class="t-n">Không</td><td>Bảng route thuộc shell</td></tr>
+    </table>
+    <div class="note" data-step="6"><span data-icon="triangle-alert"></span><span>Rollback chỉ ảnh hưởng lần tải trang sau; tab đã mở giữ bản cũ đến khi tải lại. Cổng kiểm tra chạy lại khi rollback: nếu shell đã bỏ major của bản cũ thì rollback bị từ chối.</span></div>
+  </div>
+</section>
+
+<!-- Thực hành -->
+<section class="slide" data-title="Ghép ShopLite từ starter" data-part="L" data-id="pl" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Ghép ShopLite từ starter</h2><span class="sub">Starter do giảng viên chuẩn bị; repo tài liệu không chứa starter</span></div>
+  <div class="body side">
+    <div class="card" style="padding:8px"><svg class="dia" viewBox="0 0 1000 640" id="lab-svg" role="img" aria-label="Kiến trúc bài thực hành"></svg></div>
+    <div class="card detail">
+      <div class="n">65 phút, làm theo nhóm</div>
+      <h3><span data-icon="package"></span> Starter có sẵn</h3>
+      <ul class="ls">
+        <li>Shell, catalog 1.4.0, cart 1.3.0 chạy đúng luồng H0</li>
+        <li><code>@shop/ds</code>, kiểu contract, artifact lỗi build sẵn</li>
+        <li>Máy chủ thực hành có route tạo lỗi, request log, test runner</li>
+      </ul>
+      <h3 style="margin-top:8px"><span data-icon="terminal"></span> Nhóm làm với coding agent</h3>
+      <ul class="ls">
+        <li>Loader R1 đến R9</li>
+        <li>Sửa ba remote lỗi từ mã nguồn</li>
+        <li>Deploy, rollback, cổng G1 đến G6</li>
+        <li>Assertion cho H0, F1 đến F8</li>
+      </ul>
+      <div class="note b" style="margin-top:auto"><span data-icon="lightbulb"></span><span>Kết luận của coding agent phải được đối chiếu với kết quả chạy thật.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Mã quy tắc trong bài thực hành" data-part="L" data-id="pl-codes" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Mã quy tắc trong bài thực hành</h2><span class="sub">Đề, test và bài nộp dùng chung mã. Xem các trường hợp H0, F1 đến F8 ở hai slide sau.</span></div>
+  <div class="body g2" style="align-content:start;align-items:start">
+    <table class="t c">
+      <tr><th style="width:90px">Loader</th><th>Yêu cầu</th></tr>
+      <tr><td>R1</td><td>Đọc manifest khi khởi động và khi bấm thử lại, <code>cache: "no-store"</code></td></tr>
+      <tr><td>R2</td><td>Kiểm tra <code>contractMajor</code> trong manifest trước <code>import()</code>; sai thì <code>INCOMPATIBLE</code></td></tr>
+      <tr><td>R3</td><td>Chờ tối đa 3 giây; hết thời gian thì <code>TIMEOUT</code> (quy tắc 1)</td></tr>
+      <tr><td>R4</td><td>Mã lượt gắn với route; bỏ kết quả về muộn, báo <code>LATE_IGNORED</code> (quy tắc 3)</td></tr>
+      <tr><td>R5</td><td>Import bị từ chối: <code>LOAD_FAILED</code>; module sai hình dạng: <code>INVALID_MODULE</code></td></tr>
+      <tr><td>R6</td><td><code>mount</code> trong <code>try/catch</code>; lỗi thì xóa phần DOM chưa hoàn chỉnh, <code>MOUNT_ERROR</code></td></tr>
+      <tr><td>R7</td><td>Chờ <code>unmount</code> của remote cũ trước khi mount remote mới</td></tr>
+      <tr><td>R8, R9</td><td>Fallback trong vùng remote có mã và nút thử lại; gửi lỗi về <code>/__log/client</code></td></tr>
+    </table>
+    <table class="t c">
+      <tr><th style="width:90px">Cổng</th><th>Điều kiện kiểm tra trước khi ghi manifest</th></tr>
+      <tr><td>G1</td><td>Artifact và <code>remote-meta.json</code> tồn tại, <code>sha256</code> khớp</td></tr>
+      <tr><td>G2</td><td><code>contractMajor</code> thuộc danh sách shell hỗ trợ</td></tr>
+      <tr><td>G3</td><td>Bản thư viện chia sẻ shell cung cấp thỏa dải remote cần</td></tr>
+      <tr><td>G4</td><td>Remote không đóng gói thư viện shell chia sẻ</td></tr>
+      <tr><td>G5</td><td>Route của remote khớp bảng sở hữu route</td></tr>
+      <tr><td>G6</td><td>CSS của remote nằm trong phạm vi <code>[data-remote]</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-title="Version của catalog và cart" data-part="L" data-id="pl-fix" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Version của catalog và cart</h2><span class="sub">Không sửa artifact có sẵn; bản sửa được build thành version mới</span></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;align-content:start">
+    <table class="t c">
+      <tr><th style="width:170px">catalog</th><th>Đặc điểm</th></tr>
+      <tr><td class="mono">1.4.0</td><td>Bản chuẩn</td></tr>
+      <tr><td class="mono">1.5.0</td><td><code>mount</code> thêm một phần DOM rồi phát sinh lỗi</td></tr>
+      <tr><td class="mono">1.6.0</td><td><code>.btn { font-size: 2rem; background: #c00 }</code> trùng tên class với shell, ghi đè <code>:root { --ds-color-primary }</code></td></tr>
+      <tr><td class="mono">1.6.1</td><td>Nhóm build: CSS có phạm vi, xóa <code>&lt;style&gt;</code> khi unmount</td></tr>
+      <tr><td class="mono">1.7.0</td><td>Như 1.4.0, chân vùng catalog ghi "catalog 1.7.0"</td></tr>
+    </table>
+    <table class="t c">
+      <tr><th style="width:170px">cart</th><th>Đặc điểm</th></tr>
+      <tr><td class="mono">1.3.0</td><td>Bản chuẩn</td></tr>
+      <tr><td class="mono">1.4.0</td><td>Đóng gói bản sao <code>@shop/ds</code>, gọi <code>define("ds-button")</code> không kiểm tra trước</td></tr>
+      <tr><td class="mono">1.4.1</td><td>Nhóm build: <code>@shop/ds</code> external</td></tr>
+      <tr><td class="mono">1.5.0</td><td><code>unmount</code> không hủy đăng ký listener, tăng <code>window.__cartDebug.handlerCalls</code></td></tr>
+      <tr><td class="mono">1.5.1</td><td>Nhóm build: <code>unmount</code> hủy đăng ký listener</td></tr>
+      <tr><td class="mono">2.0.0</td><td><code>contractMajor</code> 2, dùng <code>ctx.router.push</code></td></tr>
+    </table>
+    <div class="note b" style="grid-column:1/-1"><span data-icon="lightbulb"></span><span>Máy chủ thực hành: <code>POST /__faults</code> tạo 404 hoặc độ trễ cho một entry; <code>GET /__log</code> trả request log; <code>POST /__reset</code> đặt lại giỏ hàng, session, fault và manifest H0. Các route này chỉ nghe loopback.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Kết quả cần đạt theo trường hợp" data-part="L" data-id="pl-oracle" style="--pc:#6d5a7b" data-hint="Chọn một trường hợp để xem kết quả bắt buộc và bằng chứng.">
+  <div class="head"><span class="part">Thực hành</span><h2>Kết quả cần đạt theo trường hợp</h2><span class="sub">Gọi POST /__reset trước mỗi lần chạy</span></div>
+  <div class="body" style="grid-template-columns:520px 1fr">
+    <div class="opts" id="orc-list"></div>
+    <div class="card detail" id="orc-panel"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Tiêu chí phản hồi và trình bày" data-part="L" data-id="pl-rubric" style="--pc:#6d5a7b">
+  <div class="head"><span class="part">Thực hành</span><h2>Tiêu chí phản hồi và trình bày</h2><span class="sub">Dùng để phản hồi trong giờ, không thay thang điểm</span></div>
+  <div class="body" style="align-content:start;gap:12px">
+    <table class="t">
+      <tr><th style="width:260px">Tiêu chí</th><th>Đạt khi</th></tr>
+      <tr><td>Lựa chọn kiến trúc</td><td>So sánh bằng tiêu chí cụ thể, nêu chi phí và phương án ít thành phần hơn, ví dụ modular monolith</td></tr>
+      <tr><td>Contract</td><td>Route, xác thực, sự kiện, vòng đời được viết ra và có test; không store toàn cục</td></tr>
+      <tr><td>Cô lập lỗi</td><td>F1, F2, F3 đúng mã fallback; phần còn lại dùng được; không mount kết quả muộn</td></tr>
+      <tr><td>Tương thích</td><td>Cổng chặn F4, F5 trước khi ghi manifest; shell kiểm tra lại trước <code>import()</code></td></tr>
+      <tr><td>CSS và dependency</td><td>Computed style của shell không đổi; request log chỉ có một request đến ds</td></tr>
+      <tr><td>Deploy riêng</td><td>Hash shell giữ nguyên qua deploy và rollback; nêu đúng trường hợp phải deploy shell</td></tr>
+      <tr><td>Bằng chứng</td><td>Assertion, request log, manifest trước và sau; kết luận của agent đã được đối chiếu</td></tr>
+    </table>
+    <div class="note"><span data-icon="presentation"></span><span>Trình bày một trường hợp: vấn đề, giải pháp, demo, bằng chứng, đánh đổi. Mở được đoạn mã kiểm tra contract trước <code>import()</code>, mã lượt, nơi hủy đăng ký listener trong <code>unmount</code> và cổng G2.</span></div>
+  </div>
+</section>
+
+<!-- Tổng kết -->
+<section class="slide" data-title="Câu hỏi kết thúc" data-part="Q" data-id="q-exit" style="--pc:#765343" data-hint="Chọn một câu; bấm Hiện gợi ý để xem đáp án.">
+  <div class="head"><span class="part">Tổng kết</span><h2>Câu hỏi kết thúc</h2></div>
+  <div class="body" style="grid-template-columns:1fr 600px">
+    <div class="opts" id="ex-list"></div>
+    <div class="card detail" id="ex-cap"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Thuật ngữ" data-part="Q" data-id="q-gl" style="--pc:#765343" data-hint="Lọc theo phần; phím mũi tên phải chuyển sang thuật ngữ tiếp theo.">
+  <div class="head"><span class="part">Tổng kết</span><h2>Thuật ngữ</h2></div>
+  <div class="body" style="grid-template-columns:640px 1fr">
+    <div class="col"><div class="row" id="gl-parts" role="group" aria-label="Phần" style="gap:6px"></div><div class="gl-list" id="gl-list"></div></div>
+    <div class="card detail" id="gl-det"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Hỏi và đáp" data-part="Q" style="--pc:#765343">
+  <div class="body" style="place-items:center;text-align:center">
+    <div class="col" style="align-items:center;gap:22px">
+      <span class="qa-icon"><span data-icon="message-circle-question-mark"></span></span>
+      <h1 style="color:var(--pc)">Hỏi và đáp</h1>
+    </div>
+  </div>
+</section>
+
+<nav id="nav" aria-label="Điều hướng slide">
+  <button class="btn" id="prev" aria-label="Slide trước"><span data-icon="chevron-left"></span></button>
+  <button class="btn" id="next" aria-label="Slide sau"><span data-icon="chevron-right"></span></button>
+  <div id="parts" role="group" aria-label="Phần"></div>
+  <span id="title-mini"></span>
+  <span id="count"></span>
+  <button class="btn" id="overview" aria-label="Danh sách slide (O)"><span data-icon="layout-grid"></span></button>
+  <button class="btn" id="fullscreen" aria-label="Toàn màn hình (F)"><span data-icon="maximize"></span></button>
+</nav>
+</div>
+<dialog id="ov" aria-label="Danh sách slide">
+  <div class="row"><h3>Danh sách slide</h3><button class="btn sm" id="close-ov" style="margin-left:auto" aria-label="Đóng"><span data-icon="x"></span></button></div>
+  <div id="overview-grid"></div>
+</dialog>
+<script>
+// Biểu tượng Lucide (https://lucide.dev, giấy phép ISC), nhúng inline để chạy offline.
+const ICONS={
+  'app-window':'<rect x="2" y="4" width="20" height="16" rx="2" /> <path d="M10 4v4" /> <path d="M2 8h20" /> <path d="M6 4v4" />',
+  'archive':'<rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" />',
+  'ban':'<circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" />',
+  'book-open':'<path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />',
+  'boxes':'<path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" /> <path d="m7 16.5-4.74-2.85" /> <path d="m7 16.5 5-3" /> <path d="M7 16.5v5.17" /> <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" /> <path d="m17 16.5-5-3" /> <path d="m17 16.5 4.74-2.85" /> <path d="M17 16.5v5.17" /> <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" /> <path d="M12 8 7.26 5.15" /> <path d="m12 8 4.74-2.85" /> <path d="M12 13.5V8" />',
+  'chevron-left':'<path d="m15 18-6-6 6-6" />',
+  'chevron-right':'<path d="m9 18 6-6-6-6" />',
+  'circle-check':'<circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" />',
+  'circle-question-mark':'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" />',
+  'circle-x':'<circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" />',
+  'clipboard-check':'<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" />',
+  'component':'<path d="M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z" /> <path d="M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z" /> <path d="M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z" /> <path d="M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z" />',
+  'eye':'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />',
+  'file-code':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" />',
+  'file-json':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1" /> <path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1" />',
+  'flask-conical':'<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" />',
+  'git-branch':'<path d="M15 6a9 9 0 0 0-9 9V3" /> <circle cx="18" cy="6" r="3" /> <circle cx="6" cy="18" r="3" />',
+  'git-compare-arrows':'<circle cx="5" cy="6" r="3" /> <path d="M12 6h5a2 2 0 0 1 2 2v7" /> <path d="m15 9-3-3 3-3" /> <circle cx="19" cy="18" r="3" /> <path d="M12 18H7a2 2 0 0 1-2-2V9" /> <path d="m9 15 3 3-3 3" />',
+  'history':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
+  'hourglass':'<path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />',
+  'layers':'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />',
+  'layout-grid':'<rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
+  'layout-template':'<rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="9" height="7" x="3" y="14" rx="1" /> <rect width="5" height="7" x="16" y="14" rx="1" />',
+  'lightbulb':'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" />',
+  'link':'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />',
+  'list-ordered':'<path d="M11 5h10" /> <path d="M11 12h10" /> <path d="M11 19h10" /> <path d="M4 4h1v5" /> <path d="M4 9h2" /> <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" />',
+  'list-todo':'<path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <rect x="3" y="4" width="6" height="6" rx="1" />',
+  'list-tree':'<path d="M8 5h13" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="M3 10a2 2 0 0 0 2 2h3" /> <path d="M3 5v12a2 2 0 0 0 2 2h3" />',
+  'map-pin':'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />',
+  'maximize':'<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />',
+  'message-circle-question-mark':'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" />',
+  'monitor':'<rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" />',
+  'package':'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" />',
+  'palette':'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />',
+  'play':'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />',
+  'plug':'<path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" />',
+  'presentation':'<path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" />',
+  'puzzle':'<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" />',
+  'refresh-cw':'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />',
+  'rocket':'<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /> <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /> <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" />',
+  'rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" />',
+  'route':'<circle cx="6" cy="19" r="3" /> <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /> <circle cx="18" cy="5" r="3" />',
+  'scale':'<path d="M12 3v18" /> <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /> <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M7 21h10" />',
+  'send':'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" />',
+  'server':'<rect width="20" height="8" x="2" y="2" rx="2" ry="2" /> <rect width="20" height="8" x="2" y="14" rx="2" ry="2" /> <line x1="6" x2="6.01" y1="6" y2="6" /> <line x1="6" x2="6.01" y1="18" y2="18" />',
+  'shield-check':'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />',
+  'shopping-cart':'<path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /> <circle cx="18" cy="20" r="2" /> <circle cx="8" cy="20" r="2" />',
+  'skip-forward':'<path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />',
+  'store':'<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" />',
+  'tag':'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />',
+  'terminal':'<path d="M12 19h8"/> <path d="m4 17 6-6-6-6"/>',
+  'triangle-alert':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" />',
+  'undo-2':'<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />',
+  'unplug':'<path d="m19 5 3-3" /> <path d="m2 22 3-3" /> <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" /> <path d="M7.5 13.5 10 11" /> <path d="M10.5 16.5 13 14" /> <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />',
+  'user':'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />',
+  'users':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" />',
+  'x':'<path d="M18 6 6 18" /> <path d="m6 6 12 12" />',
+  'zap':'<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />'
+};
+const PARTS=[['0','Mở đầu','#765343'],['1','1. Vì sao tách','#765343'],['2','2. Tích hợp','#386283'],['3','3. Contract','#a8741f'],['4','4. Lỗi','#3f6f6a'],['5','5. Thư viện','#5d6f3a'],['6','6. Deploy','#8a4b5e'],['L','Thực hành','#6d5a7b'],['Q','Tổng kết','#765343']];
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const COL={p:'#765343',b:'#386283',g:'#4d7a4f',r:'#a14238',o:'#a8741f',mf:'#74685e',bd:'#ded4c7',mu:'#f2ede6',ac:'#eee2d2',rbg:'#f8e7e3',gbg:'#e6efe2',bbg:'#e3ecf3',obg:'#f6ead3',fg:'#302923',c:'#5d6f3a',e:'#3f6f6a',ebg:'#e1eeec',f:'#8a4b5e',fbg:'#f3e4e9',l:'#6d5a7b',lbg:'#ece6f0'};
+const MO="'JetBrains Mono'";
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function icon(n){return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`}
+function hydrateIcons(root=document){$$('[data-icon]',root).forEach(el=>{if(!el.firstChild){el.innerHTML=icon(el.dataset.icon)}})}
+function svgIc(n,x,y,s,color){return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function flash(el){if(!el||REDUCED)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');document.body.append(t)}t.innerHTML=`${icon('triangle-alert')}<span>${msg}</span>`;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),6000)}
+function onErr(e){toast(`Lỗi: ${esc(String(e&&(e.message||e)||''))}`)}
+addEventListener('error',e=>onErr(e.error||e.message));
+addEventListener('unhandledrejection',e=>onErr(e.reason));
+
+function box(cx,cy,w,h,label,ic,o={}){
+  const x=cx-w/2,y=cy-h/2,hasSub=!!o.sub;
+  const rect=`<g ${o.attr||''} class="${o.cls||''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??14}" style="fill:${o.fill||'#fff'};stroke:${o.stroke||COL.bd};stroke-width:${o.sw||2}${o.dash?';stroke-dasharray:6 5':''}"/>`;
+  // hộp thấp: icon nằm bên trái chữ để không đè lên nhau
+  if(ic&&label&&h<96){
+    const tw=Math.max(String(label).length,hasSub?String(o.sub).length*0.8:0)*11.2,sx=cx-(tw+38)/2;
+    return rect+svgIc(ic,sx,cy-14,28,o.ic||COL.p)+
+      `<text x="${sx+38}" y="${hasSub?cy-3:cy+7}" class="lbl" style="${o.lc?'fill:'+o.lc:''}">${label}</text>`+
+      (hasSub?`<text x="${sx+38}" y="${cy+20}" class="sl">${o.sub}</text>`:'')+`</g>`;
+  }
+  // hộp cao: icon đặt ngay trên chữ, cả cụm căn giữa theo chiều dọc
+  const is=h>=130?36:30,gh=is+26+(hasSub?23:0),ly=ic?cy-gh/2+is+26:(hasSub?cy-4:cy+8);
+  return rect+
+    (ic?svgIc(ic,cx-is/2,cy-gh/2,is,o.ic||COL.p):'')+
+    `<text x="${cx}" y="${ly}" text-anchor="middle" class="lbl" style="${o.lc?'fill:'+o.lc:''}">${label}</text>`+
+    (hasSub?`<text x="${cx}" y="${ly+23}" text-anchor="middle" class="sl">${o.sub}</text>`:'')+`</g>`;
+}
+// đầu mũi tên cỡ cố định theo đơn vị sơ đồ, không phóng theo độ dày nét khi đường được tô đậm
+function arrowDefs(id,colors){return `<defs>${Object.entries(colors).map(([k,c])=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`}
+// Ước lượng bề rộng nhãn trong sơ đồ tuần tự, theo cỡ chữ .seq-svg .st text (0.8462rem).
+const textW=s=>s.length*12.6;
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const st=(w,size,fill,font="'Be Vietnam Pro'")=>`style="font:${w} ${size} ${font};fill:${fill}"`;
+const MK={p:COL.p,b:COL.b,g:COL.g,r:COL.r,o:COL.o,mf:COL.mf,bd:'#c9bcab'};
+// SVG có vùng bấm: cho phép Tab tới và bấm bằng Enter hoặc phím cách.
+function keyHits(svg){$$('.hit',svg).forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})})}
+// Nhóm nút chọn một: items có name, icon; trả về hàm chọn theo chỉ số.
+function btnGroup(host,items,on,cls='btn sm'){
+  host.innerHTML=items.map((it,i)=>`<button class="${cls}" data-i="${i}">${it.icon?icon(it.icon):''}${esc(it.name)}</button>`).join('');
+  const bs=$$('button',host);
+  const sel=i=>{bs.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)});on(i)};
+  bs.forEach((b,i)=>b.onclick=()=>sel(i));return sel;
+}
+function bindGo(root){$$('[data-go]',root).forEach(g=>g.addEventListener('click',()=>goId(g.dataset.go)))}
+function setCap(el,html){el.innerHTML=html;hydrateIcons(el);flash(el)}
+
+/* Sơ đồ tuần tự chạy từng bước */
+let SEQ_ID=0;
+class Seq{
+  constructor(host,cfg){
+    this.id=++SEQ_ID;this.host=host;this.cfg=cfg;this.vars=cfg.variants||[{name:'',steps:cfg.steps,intro:cfg.intro,title:cfg.title}];this.v=0;this.i=0;
+    host.classList.add('seq');host._seq=this;
+    host.innerHTML=`<div class="seq-stage"><svg class="seq-svg" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Sơ đồ tuần tự"></svg></div><aside class="seq-side">${this.vars.length>1?`<div class="seq-var" role="group" aria-label="Kịch bản">${this.vars.map((v,k)=>`<button class="btn sm" data-v="${k}">${v.icon?icon(v.icon):''}${esc(v.name)}</button>`).join('')}</div>`:''}<div class="seq-cap" aria-live="polite"></div><div class="seq-ctl"><button class="btn" data-a="prev">${icon('chevron-left')}Bước trước</button><button class="btn pri" data-a="next">Bước tiếp ${icon('skip-forward')}</button><button class="btn" data-a="reset" aria-label="Chạy lại từ đầu">${icon('rotate-ccw')}</button></div></aside>`;
+    this.svg=$('svg',host);this.cap=$('.seq-cap',host);
+    $('[data-a=prev]',host).onclick=()=>this.prev();
+    $('[data-a=next]',host).onclick=()=>this.next();
+    $('[data-a=reset]',host).onclick=()=>{this.i=0;this.update()};
+    $$('[data-v]',host).forEach(b=>b.onclick=()=>{this.v=+b.dataset.v;this.i=0;this.draw()});
+    this.draw();
+  }
+  get steps(){return this.vars[this.v].steps}
+  next(){if(this.i>=this.steps.length)return false;this.i++;this.update(true);return true}
+  prev(){if(this.i<=0)return false;this.i--;this.update();return true}
+  draw(){
+    const A=this.cfg.actors,W=1040,n=this.steps.length,top=6,hh=84;
+    const rowH=this.cfg.rowH||Math.min(62,Math.floor((700-top-hh-50)/n));
+    const y0=top+hh+40,H=y0+(n-1)*rowH+28,pad=this.cfg.pad||104;
+    const xs=A.map((a,k)=>pad+k*(W-2*pad)/(A.length-1));
+    const mk={back:COL.p,front:COL.b,bad:COL.r,deny:COL.o,ok:COL.g};
+    let s=arrowDefs('sq'+this.id,mk);
+    A.forEach((a,k)=>{const x=xs[k];s+=`<line class="life" x1="${x}" y1="${top+hh}" x2="${x}" y2="${H}"/><g class="actor"><rect x="${x-99}" y="${top}" width="198" height="${hh}" rx="12"/>${svgIc(a.icon,x-15,top+(a.sub?5:9),30,COL.p)}<text x="${x}" y="${top+(a.sub?54:68)}" text-anchor="middle">${esc(a.label)}</text>${a.sub?`<text x="${x}" y="${top+77}" text-anchor="middle" style="font-size:0.6923rem;font-weight:500;fill:${COL.mf}">${esc(a.sub)}</text>`:''}</g>`});
+    this.steps.forEach((sp,k)=>{
+      const f=A.findIndex(a=>a.id===sp.f),t=A.findIndex(a=>a.id===(sp.t||sp.f)),y=y0+k*rowH,ch=sp.c||'back';
+      const lab=`<tspan class="num">${k+1}.</tspan> ${esc(sp.l)}`;
+      let g=`<g class="st ch-${ch}" data-k="${k}">`;
+      if(f===t){const x=xs[f],w=Math.max(130,textW(sp.l)+52),left=Math.min(Math.max(x-w/2,4),W-w-4);g+=`<rect class="self" x="${left}" y="${y-25}" width="${w}" height="38" rx="9"/><text x="${left+w/2}" y="${y+2}" text-anchor="middle">${lab}</text>`}
+      else{const x1=xs[f],x2=xs[t],d=x2>x1?1:-1,hw=(textW(sp.l)+30)/2,tx=Math.min(Math.max((x1+x2)/2,hw+4),W-hw-4);g+=`<line x1="${x1+d*4}" y1="${y}" x2="${x2-d*6}" y2="${y}" marker-end="url(#sq${this.id}-${ch})"/><text class="halo" style="stroke:#fff" x="${tx}" y="${y-9}" text-anchor="middle">${lab}</text>`}
+      s+=g+'</g>';
+    });
+    this.svg.setAttribute('viewBox',`0 0 ${W} ${H}`);this.svg.innerHTML=s;
+    $$('[data-v]',this.host).forEach(b=>{const on=+b.dataset.v===this.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    this.update();
+  }
+  update(anim){
+    const n=this.steps.length,v=this.vars[this.v];
+    $$('.st',this.svg).forEach(g=>{const k=+g.dataset.k;g.classList.toggle('future',k>=this.i);g.classList.toggle('cur',k===this.i-1)});
+    const sp=this.steps[this.i-1];
+    this.cap.innerHTML=this.i===0?`<div class="n">${esc(v.name||'Sơ đồ tuần tự')}</div><h4>${v.title||this.cfg.title||''}</h4>${v.intro||this.cfg.intro||''}`:`<div class="n">Bước ${this.i}/${n}</div><h4>${esc(sp.l)}</h4>${sp.d||''}`;
+    hydrateIcons(this.cap);
+    $('[data-a=prev]',this.host).disabled=this.i===0;
+    $('[data-a=next]',this.host).disabled=this.i===n;
+    if(anim&&sp&&sp.t&&sp.t!==sp.f&&!REDUCED)this.pulse(this.i-1);
+  }
+  pulse(k){
+    const line=$(`.st[data-k="${k}"] line`,this.svg);if(!line)return;
+    const x1=+line.getAttribute('x1'),x2=+line.getAttribute('x2'),y=+line.getAttribute('y1');
+    const c=document.createElementNS(NS,'circle');c.setAttribute('r',7);c.setAttribute('cy',y);c.setAttribute('cx',x1);c.style.fill=getComputedStyle(line).stroke;this.svg.append(c);
+    const t0=performance.now();const tick=t=>{const p=Math.min(1,(t-t0)/550);c.setAttribute('cx',x1+(x2-x1)*p);if(p<1)requestAnimationFrame(tick);else c.remove()};requestAnimationFrame(tick);
+  }
+}
+
+/* Điều hướng slide */
+const slides=$$('.slide'),deck=$('#deck'),dialog=$('#ov'),grid=$('#overview-grid');let current=0;
+function go(n){
+  current=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i!==current);s.inert=i!==current});
+  const s=slides[current],pc=s.style.getPropertyValue('--pc')||COL.p;
+  deck.style.setProperty('--pc',pc);
+  $('#count').textContent=`${current+1} / ${slides.length}`;
+  $('#title-mini').textContent=s.dataset.title;
+  $('#progress').style.width=`${(current+1)/slides.length*100}%`;
+  $('#prev').disabled=current===0;$('#next').disabled=current===slides.length-1;
+  $$('#parts button').forEach(b=>b.classList.toggle('on',b.dataset.part===s.dataset.part));
+  [...grid.children].forEach((b,i)=>b.setAttribute('aria-current',i===current));
+  history.replaceState(null,'',`#${current+1}`);
+}
+function goId(id){const i=slides.findIndex(s=>s.dataset.id===id);if(i>=0)go(i)}
+// Hiện dần: theo nhóm [data-step] nếu slide có, nếu không thì theo từng dòng bảng. Phím phải, nút trên đầu slide hoặc bấm vào phần đang mờ.
+function revealer(s){
+  if(s._rv)return s._rv;
+  const stepped=$$('[data-step]',s),byStep=stepped.length;
+  const groups=byStep?[...new Set(stepped.map(e=>+e.dataset.step))].sort((a,b)=>a-b).map(k=>stepped.filter(e=>+e.dataset.step===k)):$$('table.t tr',s).slice(1).map(r=>[r]);
+  groups.flat().forEach(r=>r.classList.add('rv','hide'));
+  const btn=document.createElement('button');btn.className='btn pri';btn.style.marginLeft='auto';$('.head',s).append(btn);
+  let n=0;const upd=()=>{groups.forEach((g,i)=>g.forEach(r=>r.classList.toggle('hide',i>=n)));btn.innerHTML=n<groups.length?`Tiếp ${icon('skip-forward')}`:`Ẩn lại ${icon('rotate-ccw')}`;if(n)groups[n-1].forEach(flash)};
+  s._rv={next(){if(n>=groups.length)return false;n++;upd();return true},prev(){if(!n)return false;n--;upd();return true}};
+  btn.onclick=()=>{if(!s._rv.next()){n=0;upd()}};
+  groups.forEach((g,i)=>g.forEach(r=>r.addEventListener('click',e=>{if(r.classList.contains('hide')){e.stopPropagation();n=i+1;upd()}},true)));
+  upd();return s._rv;
+}
+$$('[data-reveal]').forEach(revealer);
+// Gắn dòng hướng dẫn thao tác (data-hint) vào đáy slide.
+slides.forEach(s=>{if(!s.dataset.hint)return;const h=document.createElement('div');h.className='hint';h.textContent=s.dataset.hint;s.append(h)});
+function step(d){const s=slides[current],sq=$('.seq',s),sp=sq&&sq._seq||s._rv;if(sp&&(d>0?sp.next():sp.prev()))return;go(current+d)}
+slides.forEach((s,i)=>{s.setAttribute('aria-label',`${i+1} / ${slides.length}: ${s.dataset.title}`);const b=document.createElement('button');b.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small>${esc(s.dataset.title)}`;b.onclick=()=>{dialog.close();go(i)};grid.append(b)});
+PARTS.forEach(([p,l,c])=>{const b=document.createElement('button');b.textContent=l;b.dataset.part=p;b.style.setProperty('--pc',c);b.onclick=()=>go(slides.findIndex(s=>s.dataset.part===p));$('#parts').append(b)});
+bindGo(document);
+const overview=()=>{dialog.showModal();grid.children[current].focus()};
+$('#overview').onclick=overview;$('#close-ov').onclick=()=>dialog.close();
+$('#prev').onclick=()=>go(current-1);$('#next').onclick=()=>go(current+1);
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})}
+$('#fullscreen').onclick=fullscreen;
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||dialog.open)return;
+  if(e.target.closest('input:not([type=checkbox]),textarea,select'))return;
+  if(e.target.closest('button,a,label,.hit,input')&&[' ','Enter'].includes(e.key))return;
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();step(e.shiftKey&&k===' '?-1:1)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();step(-1)}
+  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(slides.length-1)}
+  else if(k.toLowerCase()==='o')overview();else if(k.toLowerCase()==='f')fullscreen();
+});
+function fit(){deck.style.setProperty('--scale',Math.min(innerWidth/1600,innerHeight/900))}
+addEventListener('resize',fit);fit();
+
+/* ===== Bìa ===== */
+(()=>{
+  const P=[['p1','PHẦN 1','Vì sao tách','Một bundle cho ba đội; khi nào không cần tách','#765343','layout-template'],
+    ['p2','PHẦN 2','Phương pháp tích hợp','Năm phương pháp; chi phí của runtime composition','#386283','puzzle'],
+    ['p3','PHẦN 3','Contract giữa shell và remote','Gắn và gỡ remote, URL, dữ liệu chung, CSS','#a8741f','file-code'],
+    ['p5','PHẦN 4','Ranh giới lỗi','Timeout, fallback, bỏ kết quả về muộn','#3f6f6a','shield-check'],
+    ['p4','PHẦN 5','Thư viện dùng chung','Một bản design system, kiểm tra trước khi deploy','#5d6f3a','boxes'],
+    ['p6','PHẦN 6','Deploy và rollback','Manifest, artifact bất biến, expand rồi contract','#8a4b5e','rocket'],
+    ['pl','THỰC HÀNH','Ghép ShopLite','Trường hợp H0, F1 đến F8 và bằng chứng','#6d5a7b','flask-conical']];
+  let s='';
+  P.forEach(([g,k,t,sub,c,ic],i)=>{const y=4+i*91;s+=`<g class="hit" data-go="${g}" aria-label="${k}: ${t}"><rect x="10" y="${y}" width="760" height="82" rx="16" fill="#fff" stroke="${c}" stroke-width="2"/><circle cx="58" cy="${y+41}" r="27" fill="${c}"/>${svgIc(ic,45,y+28,26,'#fff')}<text x="104" y="${y+24}" style="font:700 0.6154rem 'Be Vietnam Pro';fill:${c};letter-spacing:.08em">${k}</text><text x="104" y="${y+52}" style="font:700 0.9231rem Lora;fill:${COL.fg}">${t}</text><text x="104" y="${y+74}" class="sl">${sub}</text>${svgIc('chevron-right',730,y+29,24,c)}</g>`});
+  $('#cv-svg').innerHTML=s;bindGo($('#cv-svg'));keyHits($('#cv-svg'));
+})();
+
+/* ===== 1.1 Hiện trạng: ba đội, một repo, một bundle ===== */
+(()=>{
+  let s=arrowDefs('nw',MK);
+  [['Đội platform','header, đăng nhập','layout-template',COL.p],['Đội catalog','danh sách sản phẩm','store',COL.b],['Đội cart','giỏ hàng, Cart API','shopping-cart',COL.o]].forEach(([n,sub,ic,c],i)=>{
+    const y=110+i*210;
+    // Mỗi đội vào repo ở một điểm riêng (y 280, 320, 360) để ba đầu mũi tên không chồng nhau.
+    const ty=280+i*40;
+    s+=box(170,y,300,110,n,ic,{sub,stroke:c,sw:2.5,ic:c})+`<path d="M322 ${y} H375 V${ty} H436" class="edge" marker-end="url(#nw-mf)"/>`;
+  });
+  s+=box(530,320,180,120,'một repo','git-branch',{stroke:COL.p,sw:2.5});
+  s+=`<line x1="622" y1="320" x2="664" y2="320" class="edge" marker-end="url(#nw-mf)"/>`;
+  s+=box(760,320,180,120,'một bundle','package',{sub:'mã của cả ba đội',stroke:COL.p,sw:2.5,fill:COL.ac});
+  s+=`<line x1="760" y1="382" x2="760" y2="482" class="edge" marker-end="url(#nw-mf)"/>`+T(776,438,'deploy, rollback cùng lúc',st(600,'0.6538rem',COL.mf));
+  s+=box(760,540,180,110,'người dùng','monitor',{sub:'nhận cả ba thay đổi'});
+  $('#now-svg').innerHTML=s;
+})();
+
+/* ===== 1.2 Phát hành chung ===== */
+new Seq($('#seq-before'),{
+  actors:[{id:'ca',label:'Đội catalog',sub:'sửa lỗi bộ lọc',icon:'store'},{id:'ct',label:'Đội cart',sub:'mã giảm giá',icon:'shopping-cart'},{id:'pl',label:'Pipeline',sub:'build, test, deploy',icon:'server'},{id:'us',label:'Người dùng',sub:'trình duyệt',icon:'monitor'}],
+  variants:[
+    {name:'Một bundle',icon:'package',title:'Đơn vị deploy là cả ứng dụng',intro:'<p>Ba đội merge vào một repo; pipeline build một bundle gồm header, catalog và cart. Bộ lọc giá của catalog đang lỗi trên production.</p>',steps:[
+      {f:'ca',t:'pl',l:'thứ Hai: merge bản sửa bộ lọc',d:'<p>Bản sửa chỉ thay đổi mã của catalog.</p>'},
+      {f:'ct',t:'pl',l:'merge mã giảm giá, e2e của cart thất bại',c:'bad',d:''},
+      {f:'pl',l:'bundle chứa cả hai thay đổi: dừng deploy',c:'bad',d:'<p>Đơn vị deploy là cả ứng dụng, nên bản sửa của catalog đi cùng mã chưa đạt của cart.</p>'},
+      {f:'ca',t:'ct',l:'đề nghị revert hoặc tắt bằng feature flag',c:'deny',d:'<p>Feature flag xử lý được tình huống này nếu đội cart đã đặt cờ. Lần deploy vẫn chứa mã đã merge của mọi đội.</p>'},
+      {f:'pl',t:'us',l:'thứ Năm: deploy cả bundle',d:''},
+      {f:'us',l:'rollback vì lỗi cart: bản sửa catalog cũng bị hoàn tác',c:'bad',d:'<p>Rollback cũng theo đơn vị deploy: hoàn tác thay đổi của cart thì bản sửa của catalog cũng bị hoàn tác.</p>'}]},
+  ]
+});
+
+/* ===== 1.3 Micro frontend: shell, remote, manifest ===== */
+(()=>{
+  const D={
+    intro:{n:'Ví dụ xuyên suốt',ic:'store',t:'ShopLite sau khi tách',p:'Micro frontend: chia giao diện thành nhiều phần do các đội khác nhau build và deploy riêng, rồi ghép thành một trang.',
+      kv:[['Shell','Ứng dụng khung của đội platform: header, đăng nhập, bảng route; tải remote và gắn vào trang'],['Remote','Phần giao diện của một đội, deploy riêng: catalog, cart'],['Artifact','Kết quả build của một version, ở URL riêng'],['Manifest','Tệp JSON ghi version hiện hành của từng remote']]},
+    shell:{n:'Đội platform',ic:'layout-template',t:'Shell',p:'Ứng dụng khung: header, đăng nhập, bảng route. Shell tải remote, gắn vào trang, gỡ ra khi người dùng sang phần khác. Chỉ shell đổi URL và giữ phiên đăng nhập.',
+      kv:[['Artifact','<code>/shell/9f3c2a/</code>'],['Deploy khi','đổi header, bảng route, thư viện dùng chung hoặc contract']]},
+    catalog:{n:'Đội catalog',ic:'store',t:'Remote catalog',p:'Shell tải catalog và gắn vào vùng dành cho catalog trên trang.',
+      kv:[['Route','<code>/products</code>'],['Artifact','<code>/remotes/catalog/1.4.0/</code>'],['Dùng chung','nút của design system do shell cung cấp']]},
+    cart:{n:'Đội cart',ic:'shopping-cart',t:'Remote cart',p:'Sở hữu giao diện giỏ hàng và Cart API. Shell và catalog lấy dữ liệu giỏ hàng qua Cart API.',
+      kv:[['Route','<code>/cart</code>'],['Artifact','<code>/remotes/cart/1.3.0/</code>']]},
+    manifest:{n:'Cấu hình lúc chạy',ic:'file-json',t:'Manifest',p:'Shell đọc tệp này mỗi lần tải trang để biết version hiện hành của từng remote. Tệp được cấu hình để trình duyệt không dùng bản cache cũ, nên lần tải trang sau nhận version mới.',
+      kv:[['Deploy','ghi version mới sau khi qua cổng kiểm tra'],['Rollback','ghi lại version chạy tốt trước đó']]}
+  };
+  const svg=$('#pg-svg'),cap=$('#pg-cap');let sel='intro';
+  const hl=k=>sel===k,sw=k=>hl(k)?4.5:2.5;
+  function draw(){
+    let s=arrowDefs('pg',MK);
+    s+=`<rect x="10" y="20" width="520" height="600" rx="16" fill="#fff" stroke="${COL.bd}" stroke-width="2"/><rect x="10" y="20" width="520" height="46" rx="16" fill="${COL.mu}"/>`+svgIc('monitor',24,31,24,COL.mf)+`<rect x="60" y="27" width="456" height="32" rx="8" fill="#fff" stroke="${COL.bd}"/>`+T(72,49,'/products?category=tea',st(600,'0.6154rem',COL.fg,MO));
+    s+=`<g class="hit" data-k="shell" aria-label="Header của shell"><rect x="26" y="80" width="470" height="64" rx="12" fill="${COL.ac}" stroke="${COL.p}" stroke-width="${sw('shell')}"/>`+T(44,120,'ShopLite',st(700,'0.8462rem',COL.p,'Lora'))+T(180,119,'u1',st(700,'0.6923rem',COL.fg))+`<rect x="352" y="94" width="128" height="36" rx="8" fill="${COL.p}"/>`+T(416,118,'Giỏ: 1',`text-anchor="middle" ${st(700,'0.6923rem','#fff')}`)+`</g>`;
+    s+=T(30,170,'shell: header, đăng nhập, route',st(700,'0.6538rem',COL.p));
+    s+=`<g class="hit" data-k="catalog" aria-label="Vùng catalog"><rect x="26" y="184" width="470" height="352" rx="12" fill="${COL.bbg}" stroke="${COL.b}" stroke-width="${sw('catalog')}" stroke-dasharray="9 6"/>`+T(44,214,'data-remote="catalog"',st(700,'0.6538rem',COL.b,MO));
+    [['T-01','Trà ô long'],['T-02','Trà xanh'],['T-03','Hồng trà']].forEach(([id,n],i)=>{const y=232+i*98;s+=`<rect x="46" y="${y}" width="430" height="84" rx="10" fill="#fff" stroke="${COL.bd}"/>`+T(66,y+34,id,st(700,'0.6923rem',COL.b,MO))+T(66,y+64,n,st(500,'0.7308rem',COL.fg))+`<rect x="310" y="${y+23}" width="150" height="38" rx="8" fill="${COL.p}"/>`+T(385,y+48,'ds-button',`text-anchor="middle" ${st(600,'0.6538rem','#fff',MO)}`)});
+    s+='</g>'+T(30,570,'Nút trong vùng catalog dùng design system của shell',st(600,'0.6538rem',COL.b));
+    const team=(k,y,name,c,ic,path)=>`<g class="hit" data-k="${k}" aria-label="${name}"><rect x="600" y="${y}" width="390" height="96" rx="14" fill="${hl(k)?COL.ac:'#fff'}" stroke="${c}" stroke-width="${sw(k)}"/>${svgIc(ic,616,y+14,28,c)}${T(654,y+36,name,st(700,'0.8077rem',COL.fg))}${T(616,y+76,path,st(600,'0.6923rem',COL.mf,MO))}</g>`;
+    s+=team('shell',20,'Đội platform: shell',COL.p,'layout-template','/shell/9f3c2a/');
+    s+=team('catalog',130,'Đội catalog',COL.b,'store','/remotes/catalog/1.4.0/');
+    s+=team('cart',240,'Đội cart',COL.o,'shopping-cart','/remotes/cart/1.3.0/');
+    s+=`<g class="hit" data-k="manifest" aria-label="Manifest"><rect x="600" y="390" width="390" height="150" rx="14" fill="${hl('manifest')?COL.ac:COL.mu}" stroke="${hl('manifest')?COL.p:COL.bd}" stroke-width="${hl('manifest')?4.5:2}"/>`+svgIc('file-json',616,404,28,COL.p)+T(654,426,'/config/remotes.json',st(700,'0.6923rem',COL.fg,MO))+T(620,464,'catalog: 1.4.0',st(600,'0.6923rem',COL.b,MO))+T(620,496,'cart: 1.3.0',st(600,'0.6923rem',COL.o,MO))+T(620,526,'no-cache',st(500,'0.6923rem',COL.mf,MO))+`</g>`;
+    s+=`<path d="M600 68 H575 Q565 68 565 78 V102 Q565 112 555 112 H504" class="edge" marker-end="url(#pg-mf)"/>`;
+    s+=`<path d="M600 465 H575 Q565 465 565 455 V340 Q565 330 555 330 H504" class="edge" style="stroke:${COL.b}" marker-end="url(#pg-b)"/>`;
+    s+=`<line x1="795" y1="340" x2="795" y2="384" class="edge" marker-end="url(#pg-mf)"/>`+T(807,368,'đổi một dòng',st(600,'0.6538rem',COL.mf));
+    svg.innerHTML=s;keyHits(svg);
+    $$('.hit',svg).forEach(g=>g.onclick=()=>{sel=sel===g.dataset.k?'intro':g.dataset.k;draw();show();$(`.hit[data-k="${g.dataset.k}"]`,svg)?.focus()});
+  }
+  function show(){
+    const d=D[sel];
+    setCap(cap,`<div class="n">${d.n}</div><h3>${icon(d.ic)} ${d.t}</h3><p>${d.p}</p><div class="kv">${d.kv.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('')}</div>${d.note?`<div class="note">${icon('triangle-alert')}<span>${d.note}</span></div>`:''}`);
+  }
+  draw();show();
+})();
+
+/* ===== 2.1, 2.2 Phương pháp tích hợp ===== */
+(()=>{
+  const CR=['Ghép lúc','Deploy riêng','Cô lập lỗi JS','Cô lập CSS','Dependency dùng chung','Chuyển phần'];
+  const O=[
+    {k:'route',name:'Route-based',icon:'link',v:[['điều hướng',''],['có','y'],['có, mỗi trang một document','y'],['có','y'],['mỗi trang tải bản riêng','w'],['tải lại trang','w']],
+      when:'Người dùng ít khi chuyển giữa các phần; cần ít phần dùng chung nhất.',cost:'Header và đăng nhập phải đồng bộ giữa các ứng dụng; mỗi lần chuyển phần là một lần tải trang.'},
+    {k:'pkg',name:'Build-time package',icon:'package',v:[['build shell',''],['không, phải build lại shell','n'],['không','n'],['không, trừ khi tự đặt phạm vi','n'],['bundler gộp, kiểm tra lúc build','y'],['không tải lại','y']],
+      when:'Cần ranh giới mã và sở hữu, chấp nhận phát hành chung. Gần với modular monolith.',cost:'Không có independent deployment: đội catalog chờ shell build và deploy.'},
+    {k:'runtime',name:'Runtime composition',icon:'puzzle',v:[['lúc chạy, cùng trang',''],['có, trong phạm vi contract','y'],['không tự có, cần error boundary','n'],['không tự có, cần quy ước hoặc Shadow DOM','n'],['phải thống nhất một bản dùng chung','w'],['không tải lại','y']],
+      when:'Nhiều đội phát hành riêng; người dùng chuyển giữa các phần nhiều lần. Module Federation là một cách hiện thực.',cost:'Lỗi tải lúc chạy; cần contract có version, cổng kiểm tra, test e2e xuyên repo.'},
+    {k:'wc',name:'Web Components',icon:'component',v:[['tùy cách tải',''],['theo cách tải','w'],['không, chung trang','n'],['có với Shadow DOM, trừ biến màu và màu chữ','y'],['tên thẻ dùng chung cả trang: trùng tên thì lỗi','w'],['không tải lại','y']],
+      when:'Giao diện tích hợp dùng được trong nhiều framework, ví dụ widget dùng ở nhiều ứng dụng viết bằng framework khác nhau.',cost:'Là kiểu giao diện, không quyết định thời điểm ghép.'},
+    {k:'iframe',name:'iframe',icon:'app-window',v:[['lúc chạy, trang riêng',''],['có','y'],['có, trang riêng; giới hạn được quyền','y'],['có','y'],['không, mỗi iframe tải bản riêng','w'],['không tải lại trang cha','y']],
+      when:'Nội dung của bên thứ ba hoặc cần cô lập bảo mật.',cost:'Trao đổi bằng thông điệp, đồng bộ URL, kích thước khung, focus và trình đọc màn hình.'}
+  ];
+  const X=[170,500,830];
+  const node=(c,y,label,sub,color)=>box(X[c],y,280,64,label,null,{sub,stroke:color||COL.bd,sw:2.5});
+  const ln=(x1,y1,x2,y2,c,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${c||COL.mf};stroke-width:3${dash?';stroke-dasharray:7 6':''}" marker-end="url(#op-mf)"/>`;
+  const merge=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="16" style="fill:${COL.o}"/>${svgIc('puzzle',x-10,y-10,20,'#fff')}${T(x+24,y+7,t,`class="halo" ${st(700,'0.7308rem',COL.o)}`)}`;
+  function svg(k){
+    let s=arrowDefs('op',MK),dy=20;
+    s+=`<g transform="translate(0 ${dy})">`;
+    ['Mã nguồn và build','Máy chủ','Trình duyệt'].forEach((t,i)=>{s+=`<rect x="${X[i]-160}" y="8" width="320" height="314" rx="14" style="fill:${COL.mu}"/>`+T(X[i],36,t,`text-anchor="middle" ${st(700,'0.7308rem',COL.mf)}`)});
+    if(k==='route'){
+      s+=node(0,90,'catalog app','',COL.b)+node(0,170,'cart app','',COL.o)+node(0,255,'gói header','dùng chung lúc build',COL.p);
+      s+=node(1,130,'reverse proxy','/products, /cart',COL.p)+node(1,240,'hai ứng dụng','mỗi cái một bundle');
+      s+=node(2,95,'trang /products','document 1',COL.b)+node(2,245,'trang /cart','document 2',COL.o);
+      s+=ln(312,90,358,125)+ln(312,170,358,135)+ln(642,130,688,100)+ln(642,130,688,240);
+      s+=`<line x1="830" y1="129" x2="830" y2="211" style="stroke:${COL.o};stroke-width:3;stroke-dasharray:7 6"/>`+merge(830,170,'link, tải lại');
+    }else if(k==='pkg'){
+      s+=box(95,80,140,64,'catalog','',{sub:'package',stroke:COL.b,sw:2.5})+box(245,80,140,64,'cart','',{sub:'package',stroke:COL.o,sw:2.5})+node(0,258,'shell build','import hai package',COL.p);
+      s+=ln(105,114,148,222)+ln(235,114,192,222)+`<circle cx="170" cy="168" r="16" style="fill:${COL.o}"/>${svgIc('puzzle',160,158,20,'#fff')}`+T(170,320,'ghép lúc build',`text-anchor="middle" ${st(700,'0.7308rem',COL.o)}`);
+      s+=node(1,170,'một bundle','shell, catalog, cart',COL.p)+node(2,170,'một document','');
+      s+=ln(312,250,356,190)+ln(642,170,686,170);
+    }else{
+      s+=node(0,80,'shell','',COL.p)+node(0,160,'catalog','',COL.b)+node(0,240,'cart','',COL.o);
+      s+=node(1,110,'artifact store','/remotes/tên/version/')+node(1,230,'manifest','remotes.json',COL.p);
+      s+=ln(312,80,358,100)+ln(312,160,358,110)+ln(312,240,358,120);
+      s+=`<rect x="680" y="56" width="300" height="256" rx="14" style="fill:#fff;stroke:${COL.bd};stroke-width:2.5"/>`+T(694,84,k==='iframe'?'document của shell':'một document',st(700,'0.7308rem',COL.mf));
+      s+=`<rect x="696" y="96" width="268" height="44" rx="10" style="fill:${COL.ac};stroke:${COL.p};stroke-width:2"/>`+T(830,124,'header của shell',`text-anchor="middle" ${st(700,'0.7308rem',COL.p)}`);
+      const inner=k==='runtime'?['div data-remote','tải lúc chạy',false]:k==='wc'?['&lt;catalog-app&gt;','shadow root',true]:['&lt;iframe&gt;','trang riêng',true];
+      s+=`<rect x="696" y="152" width="268" height="144" rx="10" style="fill:${COL.bbg};stroke:${COL.b};stroke-width:2.5${inner[2]?'':';stroke-dasharray:8 6'}"/>`;
+      if(inner[2])s+=`<rect x="712" y="196" width="236" height="86" rx="8" style="fill:#fff;stroke:${COL.b};stroke-width:2;stroke-dasharray:5 4"/>`;
+      s+=T(712,180,inner[0],st(700,'0.7308rem',COL.b,MO))+T(830,248,inner[1],`text-anchor="middle" ${st(600,'0.7308rem',COL.b)}`);
+      s+=ln(642,110,692,200,COL.b)+ln(642,230,692,215,COL.p,true);
+      s+=merge(672,300,k==='iframe'?'ghép bằng khung':'ghép lúc chạy');
+    }
+    return s+'</g>';
+  }
+  const TC={y:'t-y',n:'t-n',w:'t-w','':''};
+  function draw(i){
+    const o=O[i];
+    $('#op-svg').innerHTML=svg(o.k);
+    setCap($('#op-cap'),`<div class="n">Phương pháp tích hợp ${i+1}/5</div><h3>${icon(o.icon)} ${o.name}</h3><div class="kv" style="grid-template-columns:180px 1fr">${CR.map((c,j)=>`<b>${c}</b><span class="${TC[o.v[j][1]]}">${o.v[j][0]}</span>`).join('')}</div><div class="note g">${icon('circle-check')}<span><b>Phù hợp khi:</b> ${o.when}</span></div><div class="note r">${icon('scale')}<span><b>Chi phí:</b> ${o.cost}</span></div>`);
+  }
+  // Bảng so sánh cố định: tô hai cột yêu cầu của ShopLite và dòng được chọn.
+  // Bỏ cột "Ghép lúc" (đã có ở slide trước) để bảng vừa một slide.
+  const REQ=[1,5],SHOW=[1,2,3,4,5];
+  $('#op-tbl').innerHTML=`<table class="t c"><tr><th style="width:260px;white-space:nowrap">Phương pháp tích hợp</th>${SHOW.map(j=>`<th class="${REQ.includes(j)?'hc':''}">${CR[j]}</th>`).join('')}</tr>${O.map(x=>`<tr class="${x.k==='runtime'?'pick':''}"><td>${icon(x.icon)} ${x.name}${x.k==='runtime'?' <span class="pill ok">ShopLite chọn</span>':''}</td>${SHOW.map(j=>`<td class="${TC[x.v[j][1]]} ${REQ.includes(j)?'hc':''}">${x.v[j][0]}</td>`).join('')}</tr>`).join('')}</table><div class="note b" style="margin-top:10px">${icon('lightbulb')}<span>ShopLite không dùng iframe vì mã nội bộ không cần mức cô lập đó. Dùng iframe sẽ phải đồng bộ URL, điều chỉnh kích thước khung và quản lý focus giữa trang chính và iframe.</span></div>`;
+  hydrateIcons($('#op-tbl'));
+  btnGroup($('#op-btns'),O.map(o=>({name:{route:'Route',pkg:'Package',runtime:'Runtime',wc:'Web Components',iframe:'iframe'}[o.k],icon:o.icon})),draw,'btn sm')(0);
+})();
+
+/* ===== 2.3 Chọn phương pháp tích hợp ===== */
+(()=>{
+  const OPT=[['route','Route-based'],['pkg','Package'],['runtime','Runtime'],['wc','Web Components'],['iframe','iframe']];
+  const Q=[
+    ['Trang thanh toán do đối tác viết, nhúng vào ShopLite; đối tác tự deploy','iframe','Mã của bên thứ ba cần chạy tách biệt khỏi trang ShopLite và bị giới hạn quyền. Iframe cho một trang riêng; shell và iframe trao đổi bằng thông điệp.'],
+    ['Hai đội chung repo, phát hành cùng ngày, muốn ranh giới mã rõ','pkg','Không cần deploy riêng. Package hoặc modular monolith có quy tắc import giữ ranh giới mã mà không có lỗi tải lúc chạy.'],
+    ['Trang quản trị /admin của đội khác; người dùng ít khi chuyển sang trang mua hàng','route','Chuyển phần hiếm nên tải lại trang chấp nhận được; mỗi ứng dụng deploy riêng và cô lập theo document.'],
+    ['Người dùng chuyển qua lại giữa catalog và cart nhiều lần, header và badge giữ nguyên, mỗi đội deploy riêng','runtime','Cần deploy riêng và không tải lại trang: runtime composition với contract, loader có ranh giới lỗi và cổng kiểm tra.'],
+    ['Widget đánh giá sao dùng trong ba ứng dụng viết bằng ba framework khác nhau, CSS không được ảnh hưởng lẫn nhau','wc','Thẻ HTML tự định nghĩa dùng được trong mọi framework; Shadow DOM giữ CSS trong widget.'],
+  ];
+  const ans=Q.map(()=>null),name=k=>OPT.find(o=>o[0]===k)[1];let cur=0;
+  function draw(){
+    $('#qz-score').textContent=`Đúng ${ans.filter((a,i)=>a===Q[i][1]).length}/${Q.length}`;
+    $('#qz-list').innerHTML=Q.map(([q,ok],i)=>{const a=ans[i],pc=a==null?'':a===ok?'ok':'no';return `<button class="btn ${i===cur?'on':''}" data-q="${i}" aria-pressed="${i===cur}" style="font-weight:500"><span class="pill ${pc}" style="min-width:44px;justify-content:center">${a==null?i+1:icon(a===ok?'circle-check':'circle-x')}</span><span>${q}</span></button>`}).join('');
+    $$('#qz-list [data-q]').forEach(b=>b.onclick=()=>{cur=+b.dataset.q;draw();$(`#qz-list [data-q="${cur}"]`).focus()});
+    const [q,ok,why]=Q[cur],a=ans[cur];
+    $('#qz-card').innerHTML=`<div class="tiny" style="font-weight:700;color:var(--pc);text-transform:uppercase;letter-spacing:.05em">Tình huống ${cur+1}/${Q.length}</div><h3 style="margin:0;font-size:1.0385rem">${q}</h3><div class="row" style="gap:6px">${OPT.map(([k,l])=>`<button class="btn sm ${a!=null?(k===ok?'ans-y':k===a?'ans-n':''):''}" data-k="${k}">${l}</button>`).join('')}</div>`;
+    $$('#qz-card [data-k]').forEach(b=>b.onclick=()=>{ans[cur]=b.dataset.k;draw();$(`#qz-card [data-k="${b.dataset.k}"]`).focus()});
+    setCap($('#qz-why'),a==null?`<div class="n">Giải thích</div><p class="muted">Chưa chọn phương pháp tích hợp.</p>`:`<div class="n">${a===ok?'Đúng':'Chưa đúng'}</div><h3>${icon(a===ok?'circle-check':'circle-x')} ${name(ok)}</h3><p>${why}</p>${a===ok?'':`<p class="muted small">Đã chọn: ${name(a)}.</p>`}`);
+  }
+  draw();
+})();
+
+/* ===== 3.1 Shell tải và gắn remote ===== */
+new Seq($('#seq-mount'),{
+  actors:[{id:'us',label:'Người dùng',sub:'trình duyệt',icon:'monitor'},{id:'sh',label:'Shell',sub:'đội platform',icon:'layout-template'},{id:'ca',label:'catalog',sub:'remote',icon:'store'},{id:'cr',label:'cart',sub:'remote',icon:'shopping-cart'}],
+  title:'Một lần mở /products rồi sang /cart',
+  intro:'<p>Shell và remote build ở hai repo và deploy vào hai thời điểm khác nhau. Lúc chạy, shell tải remote, gắn remote vào một vùng của trang (mount) và gỡ ra khi người dùng sang phần khác (unmount).</p><p>Những gì hai bên thỏa thuận để làm được việc này gọi là contract (slide sau).</p>',
+  steps:[
+    {f:'us',t:'sh',l:'mở /products',d:'<p>Trình duyệt tải shell trước: header, đăng nhập, bảng route.</p>'},
+    {f:'sh',l:'đọc manifest: catalog 1.4.0',d:'<p>Bảng route cho biết <code>/products</code> thuộc catalog; manifest cho biết version đang chạy của catalog.</p>'},
+    {f:'sh',t:'ca',l:'tải catalog 1.4.0',d:'<p>Shell tải mã của catalog lúc trang đang chạy, từ địa chỉ của version 1.4.0.</p>'},
+    {f:'sh',t:'ca',l:'gắn vào vùng catalog',d:'<p>Shell giao cho catalog một vùng trên trang, kèm thông tin catalog cần: người dùng đang đăng nhập, cách chuyển trang. Shell không cần biết catalog viết bằng framework nào.</p>'},
+    {f:'ca',l:'hiển thị danh sách sản phẩm',c:'ok',d:''},
+    {f:'us',t:'ca',l:'bấm Giỏ hàng',d:''},
+    {f:'ca',t:'sh',l:'nhờ shell chuyển sang /cart',c:'front',d:'<p>Catalog không tự đổi URL. Lý do ở slide "Chỉ shell đổi URL".</p>'},
+    {f:'sh',t:'ca',l:'gỡ catalog',d:'<p>Catalog dọn những gì đã tạo: bộ lắng nghe sự kiện, bộ đếm giờ, CSS. Bỏ sót bước này thì mã của catalog vẫn chạy khi người dùng đã ở trang giỏ hàng.</p>'},
+    {f:'sh',t:'cr',l:'tải và gắn cart',d:'<p>Shell lặp lại bước 2 đến 4 với cart.</p>'}
+  ]
+});
+
+/* ===== 3.2 Route và history ===== */
+(()=>{
+  const owner=p=>p.startsWith('/products')?'catalog':p.startsWith('/cart')?'cart':(p==='/'?'shell':'404');
+  const VIEW=p=>{const q=new URLSearchParams(p.split('?')[1]||'');if(p.startsWith('/products/'))return `Chi tiết ${p.split('/')[2]}`;if(p.startsWith('/products'))return `Danh sách ${q.get('category')==='tea'?'trà':'tất cả'}, trang ${q.get('page')||1}`;if(p==='/cart')return 'Giỏ hàng: T-01 x1';if(p==='/')return 'Trang chủ của shell';return 'Shell: không tìm thấy trang'};
+  const sw=$('#rt-bad');let S;
+  function reset(){S={h:['/'],i:0,shown:'/',mounted:'shell',log:[['','Bắt đầu ở /. Shell quản lý URL.']]}}
+  const url=()=>S.h[S.i],bad=()=>sw.checked;
+  function shellGo(p,why){
+    const o=owner(p),prev=S.mounted;
+    S.log.unshift([o==='404'?'404':'',why]);
+    if(o!==prev){if(prev==='catalog'||prev==='cart')S.log.unshift(['',`gỡ ${prev}`]);if(o==='catalog'||o==='cart')S.log.unshift(['gắn',`gắn ${o}`])}
+    else if(o==='catalog'||o==='cart')S.log.unshift(['',`${o} cập nhật nội dung theo URL mới`]);
+    S.mounted=o;S.shown=p;
+  }
+  function push(p){S.h=S.h.slice(0,S.i+1);S.h.push(p);S.i++}
+  function act(a){
+    if(a==='tea'){push('/products?category=tea&page=2');shellGo(url(),'Shell đổi URL sang /products?category=tea&amp;page=2')}
+    else if(a==='cart'){push('/cart');shellGo(url(),'catalog nhờ shell chuyển sang /cart')}
+    else if(a==='detail'){
+      if(!bad()){push('/products/T-01');shellGo(url(),'catalog nhờ shell chuyển sang /products/T-01')}
+      else{push('/T-01');S.shown='/products/T-01';S.log.unshift(['sai','Router riêng của catalog đổi URL thành /T-01, thiếu tiền tố /products. Shell không biết URL đã đổi.'])}
+    }else if(a==='back'||a==='fwd'){
+      const d=a==='back'?-1:1;if(S.i+d<0||S.i+d>=S.h.length)return;S.i+=d;
+      shellGo(url(),`Người dùng bấm ${a==='back'?'Back':'Forward'}: shell hiển thị ${esc(url())}`);
+      if(bad()&&S.mounted==='catalog')S.log.unshift(['sai','Router của catalog cũng xử lý lần bấm này: hai bên cùng vẽ lại nội dung']);
+    }else if(a==='reload'){S.mounted='none';shellGo(url(),`Tải lại trang: shell đọc URL ${esc(url())}`)}
+  }
+  function draw(){
+    const p=url(),o=owner(S.shown),mismatch=S.shown!==p;
+    const oc={catalog:COL.b,cart:COL.o,shell:COL.p,'404':COL.r}[o];
+    $('#rt-win').innerHTML=`<div class="ui-top"><span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span><span class="url big">${esc(p)}</span></div><div class="shop-hdr"><span class="brand">ShopLite</span><span class="nv">Sản phẩm</span><span class="nv">Giỏ hàng</span><span class="bdg">${icon('shopping-cart')}1</span></div><div class="slot ${mismatch||o==='404'?'bad':''}" style="border-color:${mismatch||o==='404'?COL.r:oc}"><span class="tagr" style="color:${oc}">${o==='404'||o==='shell'?'shell':'data-remote="'+o+'"'}</span><div style="font-weight:700;font-size:0.9231rem">${esc(VIEW(S.shown))}</div>${mismatch?`<div class="t-n">${icon('triangle-alert')} URL là ${esc(p)} nhưng shell vẫn coi route thuộc catalog. Tải lại trang sẽ ra trang 404 của shell.</div>`:''}${o==='catalog'&&!S.shown.startsWith('/products/')?'<div class="chips"><span>T-01 Trà ô long</span><span>T-02 Trà xanh</span><span>T-03 Hồng trà</span></div>':''}</div>`;
+    const onList=owner(S.shown)==='catalog'&&!S.shown.startsWith('/products/')&&!mismatch;
+    $('#rt-act').innerHTML=`<button class="btn sm" data-a="tea">${icon('store')}Trà, trang 2</button><button class="btn sm" data-a="detail" ${onList?'':'disabled'}>${icon('tag')}Mở T-01</button><button class="btn sm" data-a="cart">${icon('shopping-cart')}Giỏ hàng</button><button class="btn sm" data-a="back" ${S.i>0?'':'disabled'}>${icon('chevron-left')}Back</button><button class="btn sm" data-a="fwd" ${S.i<S.h.length-1?'':'disabled'}>Forward ${icon('chevron-right')}</button><button class="btn sm" data-a="reload">${icon('refresh-cw')}Tải lại</button><button class="btn sm" data-a="reset">${icon('rotate-ccw')}Làm lại</button>`;
+    $$('#rt-act [data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='reset')reset();else act(a);draw()});
+    $('#rt-hist').innerHTML=S.h.map((u,i)=>`<li class="${i===S.i?'cur':''}"><span>${i}</span><span>${esc(u)}</span></li>`).join('');
+    const PC={'gắn':'b','404':'no',sai:'no'};
+    setCap($('#rt-log'),`<div class="n">${bad()?'Catalog tự đổi URL':'Shell quản lý URL'}</div><ul class="log">${S.log.slice(0,7).map(([c,t],i)=>`<li class="${i===0?'cur':''}">${c?`<span class="pill ${PC[c]||''}">${c}</span>`:''}<span>${t}</span></li>`).join('')}</ul>`);
+  }
+  sw.onchange=()=>{reset();draw()};
+  reset();draw();
+})();
+
+/* ===== 3.3 Xác thực, state, sự kiện ===== */
+new Seq($('#seq-state'),{
+  actors:[{id:'sh',label:'Shell',sub:'đăng nhập, badge',icon:'layout-template'},{id:'ca',label:'Catalog',sub:'/products',icon:'store'},{id:'ct',label:'Cart',sub:'/cart',icon:'shopping-cart'},{id:'api',label:'Cart API',sub:'đội cart sở hữu',icon:'server'}],
+  variants:[
+    {name:'Thông báo "đã đổi"',icon:'send',title:'Thêm vào giỏ từ catalog',intro:'<p>Dữ liệu giỏ hàng nằm ở Cart API của đội cart. Catalog và shell không giữ bản sao.</p>',steps:[
+      {f:'ca',t:'api',l:'thêm T-01 vào giỏ',d:'<p>Cart API là phần đội cart công bố cho các đội khác dùng, có version riêng.</p>'},
+      {f:'api',t:'ca',l:'đã thêm',c:'ok',d:''},
+      {f:'ca',t:'sh',l:'thông báo: giỏ hàng đã đổi',c:'front',d:'<p>Thông báo chỉ nói "đã đổi", không kèm nội dung giỏ.</p>'},
+      {f:'sh',t:'api',l:'hỏi số lượng trong giỏ',d:'<p>Badge lấy số lượng từ Cart API, không lấy từ thông báo.</p>'},
+      {f:'api',t:'sh',l:'số lượng: 1',c:'ok',d:''},
+      {f:'ct',l:'chưa được gắn: không nhận thông báo',c:'deny',d:'<p>Khi người dùng mở <code>/cart</code>, cart được gắn và tự hỏi Cart API. Bỏ lỡ thông báo không làm sai dữ liệu.</p>'}]},
+    {name:'Đăng xuất ở /cart',icon:'user',title:'Shell giữ phiên đăng nhập',intro:'<p>Người dùng u1 đang xem <code>/cart</code> rồi bấm đăng xuất trên header.</p>',steps:[
+      {f:'sh',t:'api',l:'đăng xuất',d:'<p>Shell xóa phiên đăng nhập.</p>'},
+      {f:'sh',t:'ct',l:'báo: người dùng đã đăng xuất',c:'front',d:''},
+      {f:'ct',l:'xóa giỏ của u1 khỏi màn hình',c:'ok',d:'<p>Xóa ngay, không chờ Cart API trả lời, để giỏ của u1 không còn hiển thị trong lúc chờ.</p>'},
+      {f:'ct',t:'api',l:'hỏi giỏ hàng',d:''},
+      {f:'api',t:'ct',l:'từ chối: chưa đăng nhập',c:'deny',d:'<p>Server kiểm tra quyền. Ẩn giỏ trên giao diện không thay cho bước kiểm tra này.</p>'},
+      {f:'ct',l:'hiển thị lời mời đăng nhập',c:'ok',d:''}]},
+    {name:'Biến dùng chung',icon:'triangle-alert',title:'Các remote cùng ghi một biến toàn cục',intro:'<p>Cách làm không có contract: mọi remote đọc và ghi chung một biến trên trang.</p>',steps:[
+      {f:'ca',l:'tăng số lượng giỏ trong biến chung',d:'<p>Catalog ghi thẳng vào dữ liệu không thuộc đội nào.</p>'},
+      {f:'sh',l:'badge đọc biến chung',d:''},
+      {f:'ct',l:'cart đổi cấu trúc biến',c:'deny',d:'<p>Đội cart đổi cấu trúc dữ liệu nội bộ, không biết đội khác đang đọc.</p>'},
+      {f:'sh',l:'badge hiện undefined',c:'bad',d:''},
+      {f:'sh',l:'không kiểm tra nào phát hiện',c:'bad',d:'<p>Biến chung không có chủ sở hữu và version, nên cổng kiểm tra và test không có gì để so sánh.</p>'}]}
+  ]
+});
+
+/* ===== 3.4 CSS ===== */
+(()=>{
+  const fr=$('#css-frame');let mode='global',life='mounted';
+  const BASE=`:root{--ds-color-primary:#765343}
+html{font-size:26px}
+body{font:1rem system-ui,sans-serif;margin:0;background:#faf7f2;color:#302923}
+header{display:flex;gap:14px;align-items:center;padding:12px 16px;background:#fff;border-bottom:2px solid #ded4c7}
+header b{font:700 1.2rem Georgia,serif;color:#765343}
+.btn{font-size:1rem;background:var(--ds-color-primary);color:#fff;border:0;border-radius:8px;padding:8px 14px}
+#hb{margin-left:auto}
+[data-remote]{margin:14px;padding:14px;border:2px dashed #386283;border-radius:12px;background:#fff;min-height:200px}
+.tag{font:700 0.7308rem ui-monospace,monospace;color:#386283}
+p{margin:6px 0}`;
+  const CSS={
+    global:`.btn{font-size:2rem;background:#c00;color:#fff}
+:root{--ds-color-primary:#c00}`,
+    scoped:`[data-remote="catalog"] .btn{font-size:0.9231rem;background:#386283;color:#fff;border:0;border-radius:8px;padding:6px 12px}`,
+    shadow:`.btn{font-size:0.9231rem;background:#386283;color:#fff;border:0;border-radius:8px;padding:6px 12px}`
+  };
+  function doc(){
+    const items='<p><b>T-01</b> Trà ô long <button class="btn">Thêm vào giỏ</button></p><p><b>T-02</b> Trà xanh <button class="btn">Thêm vào giỏ</button></p>';
+    const remoteStyle=mode!=='shadow'&&(life==='mounted'||life==='leak')?`<style data-owner="catalog">${CSS[mode]}</style>`:'';
+    const shadowHost=mode==='shadow'&&life==='mounted';
+    const content=life==='mounted'?(shadowHost?'<div id="host"></div>':items):'<p class="tag">catalog đã gỡ</p>';
+    return `<!DOCTYPE html><html><head><style>${BASE}</style>${remoteStyle}</head><body><header><b>ShopLite</b><span>u1</span><button id="hb" class="btn">Giỏ hàng (1)</button></header><div data-remote="catalog"><div class="tag">data-remote="catalog"</div>${content}</div>${shadowHost?`<script>const r=document.getElementById('host').attachShadow({mode:'open'});r.innerHTML=${JSON.stringify(`<style>${CSS.shadow}</style>`+items)};<\/script>`:''}</body></html>`;
+  }
+  const N={global:'Catalog 1.6.0 khai báo CSS cho mọi nút có class <code>btn</code>, trùng với nút giỏ hàng của shell, và đổi màu chủ đạo của cả trang.',scoped:'Mọi quy tắc CSS của catalog chỉ áp trong vùng của catalog. Trình duyệt không ép quy tắc này; cổng kiểm tra quét CSS trước khi deploy.',shadow:'Shadow DOM giữ CSS của catalog trong vùng của nó. Màu chữ và biến màu của trang vẫn đi từ ngoài vào.'};
+  const TT={global:'CSS toàn cục',scoped:'CSS có phạm vi',shadow:'Shadow DOM'};
+  function measure(){
+    const d=fr.contentDocument,w=fr.contentWindow;if(!d||!d.getElementById('hb'))return;
+    const cs=w.getComputedStyle(d.getElementById('hb')),root=w.getComputedStyle(d.documentElement).getPropertyValue('--ds-color-primary').trim();
+    const has=d.querySelectorAll('style[data-owner="catalog"]').length?'có':'không',exp=life==='mounted'&&mode!=='shadow'?'có':'không';
+    const B={fs:'26px',bg:'rgb(118, 83, 67)',tok:'#765343'};
+    const row=(k,v,b)=>`<tr><td>${k}</td><td class="mono">${esc(v)}</td><td class="mono">${esc(b)}</td><td class="${String(v)===String(b)?'t-y':'t-n'}">${icon(String(v)===String(b)?'circle-check':'circle-x')}</td></tr>`;
+    $('#css-out').innerHTML=`<table class="t c"><tr><th>Nút giỏ hàng của shell</th><th style="width:240px">Đo được</th><th style="width:240px">Mong đợi</th><th style="width:44px"></th></tr>${row('Cỡ chữ',cs.fontSize,B.fs)}${row('Màu nền',cs.backgroundColor,B.bg)}${row('Màu chủ đạo của trang',root,B.tok)}${row('Còn CSS của catalog',has,exp)}</table><p class="muted tiny" style="margin-top:6px">Mong đợi: giá trị khi chưa có catalog; CSS của catalog chỉ còn khi catalog đang được gắn.</p>`;
+    setCap($('#css-note'),`<div class="n">${TT[mode]}</div><p>${life==='leak'?'Catalog bị gỡ nhưng CSS của nó không được xóa: CSS vẫn áp dụng khi người dùng đã sang <code>/cart</code>.':N[mode]}</p>`);
+  }
+  function lifeBtns(){
+    const L=[['mounted','Đang gắn','plug'],['clean','Gỡ, có xóa CSS','unplug'],['leak','Gỡ, không xóa CSS','triangle-alert']].filter(x=>!(mode==='shadow'&&x[0]==='leak'));
+    btnGroup($('#css-life'),L.map(([k,n,ic])=>({name:n,icon:ic})),i=>{life=L[i][0];fr.srcdoc=doc()})(Math.max(0,L.findIndex(x=>x[0]===life)));
+  }
+  const M=[['global','1.6.0: toàn cục','triangle-alert'],['scoped','1.6.1: có phạm vi','circle-check'],['shadow','Shadow DOM','component']];
+  fr.addEventListener('load',measure);
+  btnGroup($('#css-mode'),M.map(([k,n,ic])=>({name:n,icon:ic})),i=>{mode=M[i][0];if(mode==='shadow'&&life==='leak')life='mounted';lifeBtns()})(0);
+})();
+
+/* ===== 4.1 Bản sao dependency ===== */
+new Seq($('#seq-dup'),{
+  actors:[{id:'sh',label:'Shell',sub:'cung cấp ds',icon:'layout-template'},{id:'br',label:'Trình duyệt',sub:'một trang',icon:'monitor'},{id:'ds',label:'ds 3.2.0',sub:'bản của shell',icon:'palette'},{id:'ct',label:'Cart',sub:'remote',icon:'shopping-cart'}],
+  variants:[
+    {name:'Dùng bản của shell',icon:'circle-check',title:'Cart dùng design system của shell',intro:'<p>Shell cung cấp design system (ds) cho cả trang. Cart khai báo cần ds nhưng không đóng gói ds vào artifact của mình.</p>',steps:[
+      {f:'sh',t:'br',l:'nạp ds 3.2.0',d:''},
+      {f:'ds',t:'br',l:'đăng ký thẻ ds-button',c:'ok',d:'<p>Tên thẻ <code>ds-button</code> được đăng ký một lần cho cả trang.</p>'},
+      {f:'br',t:'ct',l:'tải cart',d:''},
+      {f:'ct',t:'br',l:'cần ds',d:''},
+      {f:'br',l:'dùng bản đã có',c:'ok',d:'<p>Trình duyệt chỉ tải ds một lần.</p>'}]},
+    {name:'Cart mang bản ds riêng',icon:'boxes',title:'Hai bản ds trong một trang',intro:'<p>Cart 1.4.0 đóng gói luôn một bản ds vào artifact của mình.</p>',steps:[
+      {f:'ds',t:'br',l:'ds của shell đã đăng ký ds-button',c:'ok',d:''},
+      {f:'br',t:'ct',l:'tải cart 1.4.0',d:''},
+      {f:'ct',t:'br',l:'bản ds của cart đăng ký lại ds-button',c:'bad',d:'<p>Tên thẻ dùng chung cho cả trang; đăng ký lần hai cùng tên là lỗi.</p>'},
+      {f:'br',t:'sh',l:'tải cart thất bại',c:'bad',d:''},
+      {f:'sh',l:'hiển thị lỗi trong vùng cart',c:'ok',d:'<p>Ranh giới lỗi (phần 4) giữ lỗi trong vùng cart; nút trên header vẫn hoạt động. Cổng kiểm tra chặn artifact này trước khi đến người dùng (hai slide sau).</p>'}]},
+    {name:'Không lỗi nhưng hiển thị sai',icon:'triangle-alert',title:'Hai bản ds, không có thông báo lỗi',intro:'<p>Một số thư viện kiểm tra tên thẻ đã được đăng ký chưa rồi mới đăng ký, nên không phát sinh lỗi.</p>',steps:[
+      {f:'ct',t:'br',l:'ds-button đã có chưa?',d:''},
+      {f:'br',t:'ct',l:'đã có: bản 3.2.0 của shell',d:''},
+      {f:'ct',l:'bỏ qua đăng ký',c:'deny',d:''},
+      {f:'ct',l:'dùng tính năng chỉ bản 4 có',c:'bad',d:'<p>Cart viết cho bản ds nó mang theo, nhưng thẻ trên trang là bản của shell. Tính năng mới bị bỏ qua: không có lỗi, nhưng giao diện hiển thị sai.</p>'},
+      {f:'sh',l:'chỉ cổng kiểm tra phát hiện',c:'ok',d:'<p>Thông tin build của cart cho thấy nó mang bản ds riêng và cần version ds khác bản shell cung cấp.</p>'}]}
+  ]
+});
+
+/* ===== Cổng kiểm tra dùng chung cho 4.2 và 6.1 ===== */
+const SHELLS={
+  '2.3.0':{hash:'9f3c2a',majors:[1],shared:{'@shop/ds':'3.2.0','ui-runtime':'18.3.1'}},
+  '2.4.0':{hash:'c41d07',majors:[1,2],shared:{'@shop/ds':'3.2.0','ui-runtime':'18.3.1'}},
+  '2.5.0':{hash:'e8a915',majors:[2],shared:{'@shop/ds':'3.2.0','ui-runtime':'18.3.1'}}
+};
+const ROUTES={catalog:['/products'],cart:['/cart']};
+const ART={
+  catalog:{'1.4.0':{},'1.5.0':{note:'Qua cổng nhưng lỗi khi gắn: chỉ ranh giới lỗi của loader xử lý được (phần 4).'},'1.6.0':{css:'global'},'1.6.1':{},'1.7.0':{},'1.8.0':{shaBad:true}},
+  cart:{'1.3.0':{},'1.4.0':{bundled:['@shop/ds']},'1.4.1':{},'1.5.0':{note:'Qua cổng nhưng khi bị gỡ không dọn bộ lắng nghe sự kiện: chỉ test e2e phát hiện.'},'1.5.1':{},'1.6.0':{routes:['/cart','/checkout']},'2.0.0':{cm:2},'2.1.0':{cm:2,shared:{'@shop/ds':'^4.0.0','ui-runtime':'^18.2.0'}}}
+};
+function meta(name,ver){const a=ART[name][ver];return {name,ver,cm:a.cm||1,shared:a.shared||{'@shop/ds':'^3.0.0','ui-runtime':'^18.2.0'},bundled:a.bundled||[],routes:a.routes||ROUTES[name],css:a.css||'scoped',shaBad:!!a.shaBad,note:a.note}}
+// Dải dạng ^X.Y.Z: cùng major và không nhỏ hơn X.Y.Z. Khi hiển thị, viết gọn thành X.x.
+const rng=r=>r.replace(/^\^(\d+)\..*$/,'$1.x');
+function sat(v,r){const [M,m,p]=r.slice(1).split('.').map(Number),[a,b,c]=v.split('.').map(Number);return a===M&&(b>m||(b===m&&c>=p))}
+function gate(shellV,name,ver){
+  const sh=SHELLS[shellV],a=meta(name,ver);
+  const bad3=Object.entries(a.shared).filter(([k,r])=>!sat(sh.shared[k],r));
+  const bad4=a.bundled.filter(k=>k in sh.shared);
+  const bad5=a.routes.filter(r=>!ROUTES[name].includes(r));
+  return [
+    ['G1','Artifact còn nguyên',!a.shaBad,a.shaBad?'tệp của artifact khác lúc build: đã bị ghi đè':'tệp của artifact khớp lúc build'],
+    ['G2','Version contract',sh.majors.includes(a.cm),`remote cần major ${a.cm}, shell ${shellV} hỗ trợ major ${sh.majors.join(' và ')}`],
+    ['G3','Version thư viện dùng chung',!bad3.length,bad3.length?bad3.map(([k,r])=>`${k}: remote cần ${rng(r)}, shell có ${sh.shared[k]}`).join('; '):'bản shell cung cấp khớp version remote cần'],
+    ['G4','Không mang bản riêng thư viện dùng chung',!bad4.length,bad4.length?`artifact đóng gói ${bad4.join(', ')}`:'artifact không đóng gói thư viện dùng chung'],
+    ['G5','Route',!bad5.length,bad5.length?`${bad5.join(', ')} không thuộc route của ${name}`:`${a.routes.join(', ')} thuộc route của ${name}`],
+    ['G6','CSS có phạm vi',a.css!=='global',a.css==='global'?'có CSS áp cho cả trang (.btn, màu chủ đạo)':'CSS chỉ áp trong vùng của remote']
+  ];
+}
+
+/* ===== 4.2 Cổng kiểm tra ===== */
+(()=>{
+  let sv='2.3.0',sel=['cart','2.0.0'];
+  const SV=Object.keys(SHELLS);
+  function draw(){
+    const sh=SHELLS[sv];
+    $('#gt-shell-kv').innerHTML=`<b>Contract hỗ trợ</b><span>major ${sh.majors.join(' và ')}</span><b>Thư viện cung cấp</b><span>@shop/ds ${sh.shared['@shop/ds']}, ui-runtime ${sh.shared['ui-runtime']}</span>`;
+    $('#gt-art').innerHTML=Object.entries(ART).map(([n,vs])=>`<b>${n}</b><div class="vs">${Object.keys(vs).map(v=>`<button class="btn ${sel[0]===n&&sel[1]===v?'on':''}" data-n="${n}" data-v="${v}" aria-pressed="${sel[0]===n&&sel[1]===v}">${v}</button>`).join('')}</div>`).join('');
+    $$('#gt-art [data-n]').forEach(b=>b.onclick=()=>{sel=[b.dataset.n,b.dataset.v];draw();$(`#gt-art [data-n="${sel[0]}"][data-v="${sel[1]}"]`).focus()});
+    const r=gate(sv,...sel),ok=r.every(x=>x[2]),m=meta(...sel);
+    setCap($('#gt-out'),`<div class="n">Kết quả cổng, shell ${sv}</div><div class="row"><h3>${icon('archive')} ${sel[0]} ${sel[1]}</h3><span class="stamp ${ok?'ok':'no'}" style="margin-left:auto">${icon(ok?'circle-check':'circle-x')}${ok?'qua cổng: ghi manifest':'từ chối: manifest không đổi'}</span></div>
+      <table class="t c"><tr><th style="width:300px">Điều kiện kiểm tra</th><th>Kết quả</th><th style="width:44px"></th></tr>${r.map(([c,t,p,d])=>`<tr><td>${t}</td><td>${esc(d)}</td><td class="${p?'t-y':'t-n'}">${icon(p?'circle-check':'circle-x')}</td></tr>`).join('')}</table>
+      ${m.note?`<div class="note" style="margin-top:auto">${icon('triangle-alert')}<span>${m.note}</span></div>`:`<div class="note b" style="margin-top:auto">${icon('lightbulb')}<span>Cổng chỉ phát hiện lỗi đọc được từ thông tin build. Loader vẫn kiểm tra lại version contract trước khi tải, vì manifest có thể bị sửa tay.</span></div>`}`);
+  }
+  btnGroup($('#gt-shell'),SV.map(v=>({name:'shell '+v,icon:'layout-template'})),i=>{sv=SV[i];draw()})(0);
+})();
+
+/* ===== 5.1 Mô phỏng loader ===== */
+// Mô phỏng dùng thời gian phản hồi 0,1 đến 0,4 giây, độ trễ 10 giây và điều hướng ở giây 4.
+(()=>{
+  const SC=[['ok','Bình thường','circle-check'],['404','Không tìm thấy (404)','circle-x'],['slow','Chậm 10 giây','hourglass'],['throw','Lỗi khi gắn','zap'],['major2','Sai version contract','git-compare-arrows'],['dup','Trùng design system','boxes']];
+  const ROUTE={catalog:'/products?category=tea',cart:'/cart'};
+  let S={sc:'slow',t:0},E=[],timer=0;
+  const fixed=()=>$('#ld-fix').checked,nav=()=>$('#ld-nav').checked;
+  function build(){
+    const tgt=(S.sc==='major2'||S.sc==='dup')?'cart':'catalog',oth=tgt==='catalog'?'cart':'catalog';
+    const ver={catalog:{ok:'1.4.0','404':'1.4.0',slow:'1.4.0',throw:'1.5.0'},cart:{ok:'1.3.0',major2:'2.0.0',dup:'1.4.0'}}[tgt][S.sc];
+    const ev=[];const add=(t,c,x,fn)=>ev.push({t,c,x,fn});
+    const sl=(o,k,code)=>v=>{v.slot={o,k,code}};
+    add(0,'',`Người dùng mở ${ROUTE[tgt]}. Shell tải ${tgt} ${ver}.`,v=>{v.route=ROUTE[tgt];v.slot={o:tgt,k:'loading'}});
+    let mountedTgt=false;
+    if(fixed()){
+      if(S.sc==='major2')add(0,'ok','Manifest ghi cart cần contract major 2, shell chỉ hỗ trợ major 1: không tải, hiển thị thông báo lỗi (INCOMPATIBLE).',sl(tgt,'fallback','INCOMPATIBLE'));
+      if(S.sc==='ok'){add(.3,'','Tải xong');add(.4,'ok',`Đã gắn ${tgt}`,sl(tgt,'mounted'));mountedTgt=true}
+      if(S.sc==='404'){add(.1,'bad','Máy chủ trả 404');add(.1,'ok','Hiển thị thông báo lỗi trong vùng (LOAD_FAILED), báo lỗi về máy chủ',sl(tgt,'fallback','LOAD_FAILED'))}
+      if(S.sc==='dup'){add(.3,'bad','Cart đăng ký lại ds-button: trình duyệt báo lỗi');add(.3,'ok','Hiển thị thông báo lỗi trong vùng cart (LOAD_FAILED). Nút trên header vẫn hoạt động',sl(tgt,'fallback','LOAD_FAILED'))}
+      if(S.sc==='throw'){add(.35,'bad','Tải xong; lỗi khi gắn, sau khi đã vẽ một phần giao diện',sl(tgt,'partial'));add(.4,'ok','Xóa phần đã vẽ, hiển thị thông báo lỗi (MOUNT_ERROR)',sl(tgt,'fallback','MOUNT_ERROR'))}
+      if(S.sc==='slow')add(3,'ok','Hết 3 giây: hiển thị thông báo lỗi (TIMEOUT), bỏ lần tải này',sl(tgt,'fallback','TIMEOUT'));
+    }else{
+      if(S.sc==='ok'){add(.3,'','Tải xong');add(.4,'ok',`Đã gắn ${tgt}`,sl(tgt,'mounted'));mountedTgt=true}
+      if(S.sc==='404')add(.1,'bad','Máy chủ trả 404; loader không xử lý lỗi. Vùng catalog chờ tải mãi',sl(tgt,'stuck'));
+      if(S.sc==='dup')add(.3,'bad','Cart đăng ký lại ds-button, trình duyệt báo lỗi; loader không xử lý. Vùng cart chờ tải mãi',sl(tgt,'stuck'));
+      if(S.sc==='throw')add(.35,'bad','Tải xong; lỗi khi gắn, phần giao diện đã vẽ không được xóa',sl(tgt,'partial'));
+      if(S.sc==='major2'){add(.3,'','Tải xong; loader không kiểm tra version contract');add(.35,'bad','Cart gọi một hàm shell không có: lỗi, giao diện hiển thị dở',sl(tgt,'partial'))}
+    }
+    if(nav()){
+      add(4,'',`Người dùng sang ${ROUTE[oth]}${mountedTgt?`; shell gỡ ${tgt}`:''}`,v=>{v.route=ROUTE[oth];v.slot={o:oth,k:'loading'}});
+      add(4.3,'ok',`Đã tải và gắn ${oth}`,sl(oth,'mounted'));
+    }
+    if(S.sc==='slow'){
+      if(fixed())add(10,'ok','Catalog tải xong ở giây 10, nhưng lần tải đã bị bỏ: không gắn (LATE_IGNORED)');
+      else if(nav()){add(10,'bad','Catalog tải xong ở giây 10 và được gắn vào vùng hiện tại: URL là /cart nhưng hiển thị catalog',v=>{v.slot={o:tgt,k:'wrong'}})}
+      else add(10,'warn','Catalog tải xong ở giây 10 và được gắn. Người dùng chờ 10 giây',sl(tgt,'mounted'));
+    }
+    ev.forEach((e,i)=>e.i=i);
+    E=ev.sort((a,b)=>a.t-b.t||a.i-b.i);
+  }
+  const fm=t=>`${t.toFixed(1).replace('.',',')} s`;
+  function view(t){const v={route:'',slot:{o:'catalog',k:'loading'}};E.filter(e=>e.t<=t).forEach(e=>e.fn&&e.fn(v));return v}
+  function slotHtml(v){
+    const s=v.slot,oc=s.o==='catalog'?COL.b:COL.o,content=s.o==='catalog'?`<div style="font-weight:700">Danh sách trà</div><div class="chips"><span>T-01 Trà ô long</span><span>T-02 Trà xanh</span><span>T-03 Hồng trà</span></div>`:`<div style="font-weight:700">Giỏ hàng</div><div class="chips"><span>T-01 Trà ô long x1</span></div>`;
+    const label=s.o==='catalog'?'Danh mục sản phẩm':'Giỏ hàng';
+    let inner='',bad=false;
+    if(s.k==='loading')inner=`<div class="muted">${icon('hourglass')} Đang tải ${s.o}</div>`;
+    else if(s.k==='stuck'){inner=`<div class="muted">${icon('hourglass')} Đang tải ${s.o}</div><div class="t-n tiny">Không giới hạn thời gian chờ, không có thông báo lỗi: vùng này chờ tải mãi.</div>`;bad=true}
+    else if(s.k==='mounted')inner=content;
+    else if(s.k==='fallback')inner=`<div class="note r">${icon('triangle-alert')}<span>${label} tạm thời không tải được. Các phần khác vẫn dùng được.</span></div><div class="row"><span class="pill no">${s.code}</span><span class="btn sm" aria-hidden="true">${icon('refresh-cw')}Thử lại</span></div>`;
+    else if(s.k==='partial'){inner=`<div style="font-weight:700">${s.o==='catalog'?'Danh sách trà':'Giỏ hàng'}</div><div class="muted">Một phần giao diện, không có dữ liệu, nút không hoạt động.</div>`;bad=true}
+    else if(s.k==='wrong'){inner=content+`<div class="t-n tiny">${icon('triangle-alert')} URL là /cart nhưng vùng đang hiển thị catalog.</div>`;bad=true}
+    return `<div class="slot ${bad?'bad':''}" style="border-color:${bad?COL.r:oc}"><span class="tagr" style="color:${oc}">data-remote="${s.o}"</span>${inner}</div>`;
+  }
+  function render(){
+    const t=S.t,v=view(t);
+    $('#ld-win').innerHTML=`<div class="ui-top"><span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span><span class="url big">${esc(v.route)}</span></div><div class="shop-hdr"><span class="brand">ShopLite</span><span class="nv">Sản phẩm</span><span class="nv">Giỏ hàng</span><span>u1</span><span class="bdg">${icon('shopping-cart')}1</span></div>${slotHtml(v)}<div class="tiny muted" style="padding:0 14px 12px">Header, tên người dùng và badge thuộc shell, vẫn hoạt động ở mọi kịch bản.</div>`;
+    $('#ld-t').value=Math.round(t*10);$('#ld-tv').textContent=fm(t);
+    const past=E.filter(e=>e.t<=t);
+    const PC={ok:'ok',bad:'no',warn:'g'};
+    $('#ld-log').innerHTML=`<div class="n">Nhật ký loader</div>`+(past.length?`<ul class="log">${past.slice().reverse().map((e,i)=>`<li class="${i===0?'cur':''}"><span class="pill ${PC[e.c]||''}">${fm(e.t)}</span><span>${esc(e.x)}</span></li>`).join('')}</ul>`:'<p class="muted">Chưa có sự kiện.</p>');
+    const X=x=>20+x*(420/12);
+    let s=`<line x1="${X(0)}" y1="40" x2="${X(12)}" y2="40" style="stroke:${COL.mf};stroke-width:2"/>`;
+    for(let k=0;k<=12;k+=2)s+=`<line x1="${X(k)}" y1="40" x2="${X(k)}" y2="47" style="stroke:${COL.mf};stroke-width:2"/>`+T(X(k),72,k,`text-anchor="middle" ${st(600,'0.6154rem',COL.mf,MO)}`);
+    s+=`<rect x="${X(0)}" y="14" width="${X(3)-X(0)}" height="8" rx="4" style="fill:${COL.ebg}"/>`+T(X(3)+8,24,'3 s',st(700,'0.6154rem',COL.e,MO));
+    const EC={ok:COL.g,bad:COL.r,warn:COL.o,'':COL.b};
+    E.forEach(e=>{s+=`<circle cx="${X(e.t)}" cy="40" r="6" style="fill:${EC[e.c]};opacity:${e.t<=t?1:.3}"/>`});
+    s+=`<line x1="${X(t)}" y1="6" x2="${X(t)}" y2="52" style="stroke:${COL.fg};stroke-width:2.5"/>`;
+    $('#ld-tl').innerHTML=s;
+  }
+  function stop(){cancelAnimationFrame(timer);timer=0;$('#ld-play').innerHTML=`${icon('play')}Chạy`}
+  function restart(){S.t=0;stop();build();render()}
+  btnGroup($('#ld-sc'),SC.map(([k,n,ic])=>({name:n,icon:ic})),i=>{S.sc=SC[i][0];restart()},'btn sm')(2);
+  $('#ld-fix').onchange=restart;$('#ld-nav').onchange=restart;
+  $('#ld-t').addEventListener('input',e=>{stop();S.t=+e.target.value/10;render()});
+  $('#ld-zero').onclick=()=>{stop();S.t=0;render()};
+  $('#ld-step').onclick=()=>{stop();const n=E.find(e=>e.t>S.t+1e-9);S.t=n?n.t:12;render()};
+  $('#ld-play').onclick=()=>{
+    if(timer){stop();return}
+    if(S.t>=12)S.t=0;
+    if(REDUCED){S.t=12;render();return}
+    $('#ld-play').innerHTML=`${icon('ban')}Dừng`;
+    let last=performance.now();
+    const tick=now=>{S.t=Math.min(12,S.t+(now-last)/1000*2);last=now;render();if(S.t<12)timer=requestAnimationFrame(tick);else stop()};
+    timer=requestAnimationFrame(tick);
+  };
+})();
+
+/* ===== 6.1 Deploy và rollback ===== */
+(()=>{
+  let S;
+  function reset(){S={shell:'2.3.0',man:{catalog:'1.4.0',cart:'1.3.0'},stack:{catalog:['1.4.0'],cart:['1.3.0']},sel:['catalog','1.7.0'],log:[{op:'khởi tạo',r:'catalog',from:'',to:'1.4.0',ok:true},{op:'khởi tạo',r:'cart',from:'',to:'1.3.0',ok:true}],tabs:[],tn:0,msg:['Manifest ban đầu','Artifact không bị ghi đè: rollback chỉ trỏ manifest về bản cũ, không build lại.']};openTab()}
+  function openTab(){S.tabs.push({n:String.fromCharCode(65+S.tn++),hash:SHELLS[S.shell].hash,cat:S.man.catalog,cart:S.man.cart});if(S.tabs.length>4)S.tabs.shift()}
+  function apply(op,r,to){
+    const res=gate(S.shell,r,to),ok=res.every(x=>x[2]),fail=res.filter(x=>!x[2]).map(x=>x[1].toLowerCase());
+    S.log.push({op,r,from:S.man[r],to,ok,why:fail.join(', ')});
+    if(ok){const from=S.man[r];S.man[r]=to;S.msg=[`${op} ${r}: ${from} thành ${to}`,`Shell không đổi (bản <code>${SHELLS[S.shell].hash}</code>). Tab mở từ trước giữ bản đã tải; tab mới tải ${r} ${to}.`]}
+    else S.msg=[`${op} ${r} ${to}: từ chối`,`Không qua cổng kiểm tra: ${fail.join(', ')}. Manifest không đổi; nhật ký deploy vẫn ghi dòng từ chối.`];
+    return ok;
+  }
+  // Lịch sử deploy thành công của mỗi remote là một ngăn xếp: deploy thêm version, rollback bỏ version hiện tại.
+  function deploy(r,to){if(to===S.man[r]){S.msg=[`deploy ${r} ${to}`,'Version này đang trong manifest.'];return}if(apply('deploy',r,to))S.stack[r].push(to)}
+  function rollback(r){
+    const sk=S.stack[r];
+    if(sk.length<2){S.msg=[`rollback ${r}`,'Không có version nào được deploy thành công trước version hiện tại.'];return}
+    if(apply('rollback',r,sk[sk.length-2]))sk.pop();
+  }
+  // Kiểm tra ngược khi deploy shell: shell mới phải hỗ trợ major của mọi remote đang trong manifest.
+  function deployShell(v){
+    const from=S.shell,miss=Object.entries(S.man).filter(([r,ver])=>!SHELLS[v].majors.includes(meta(r,ver).cm)).map(([r,ver])=>`${r} ${ver} (major ${meta(r,ver).cm})`);
+    if(miss.length){S.log.push({op:'deploy shell',r:'shell',from,to:v,ok:false,why:'shell mới thiếu major remote đang dùng'});S.msg=[`Deploy shell ${v}: từ chối`,`Shell ${v} chỉ hỗ trợ contract major ${SHELLS[v].majors.join(' và ')}, nhưng manifest còn ${miss.join(', ')}. Shell giữ ${from}; manifest không đổi.`];return}
+    S.shell=v;S.log.push({op:'deploy shell',r:'shell',from,to:v,ok:true});S.msg=[`Deploy shell ${v}`,`Bản shell đổi từ <code>${SHELLS[from].hash}</code> thành <code>${SHELLS[v].hash}</code> vì đội platform đã deploy shell. Shell hỗ trợ contract major ${SHELLS[v].majors.join(' và ')}.`]}
+  function draw(){
+    $('#dp-store').innerHTML=Object.entries(ART).map(([n,vs])=>`<b>${n}</b><div class="vs">${Object.keys(vs).map(v=>`<button class="btn ${S.sel[0]===n&&S.sel[1]===v?'on':''} ${S.man[n]===v?'cur':''}" data-n="${n}" data-v="${v}" aria-pressed="${S.sel[0]===n&&S.sel[1]===v}" title="${S.man[n]===v?'đang trong manifest':''}">${v}</button>`).join('')}</div>`).join('');
+    $$('#dp-store [data-n]').forEach(b=>b.onclick=()=>{S.sel=[b.dataset.n,b.dataset.v];draw();$(`#dp-store [data-n="${S.sel[0]}"][data-v="${S.sel[1]}"]`).focus()});
+    $('#dp-act').innerHTML=`<button class="btn sm pri" id="dp-go">${icon('rocket')}Deploy ${S.sel[0]} ${S.sel[1]}</button><button class="btn sm" data-rb="catalog">${icon('undo-2')}Rollback catalog</button><button class="btn sm" data-rb="cart">${icon('undo-2')}Rollback cart</button><button class="btn sm" id="dp-reset">${icon('rotate-ccw')}Làm lại</button>`;
+    $('#dp-go').onclick=()=>{deploy(...S.sel);draw()};
+    $$('[data-rb]').forEach(b=>b.onclick=()=>{rollback(b.dataset.rb);draw()});
+    $('#dp-reset').onclick=()=>{reset();draw()};
+    $('#dp-shell').innerHTML=Object.keys(SHELLS).map(v=>`<button class="btn sm ${S.shell===v?'on':''}" data-sv="${v}" ${S.shell===v?'disabled':''}>${icon('layout-template')}shell ${v}</button>`).join('');
+    $$('[data-sv]').forEach(b=>b.onclick=()=>{deployShell(b.dataset.sv);draw()});
+    const m=S.man;
+    $('#dp-man').innerHTML=`<span class="d">// manifest: version đang chạy</span>
+<span class="k">"catalog"</span>: <span class="v">"${m.catalog}"</span>
+<span class="k">"cart"</span>:    <span class="v">"${m.cart}"</span>
+<span class="d">// bản shell: ${SHELLS[S.shell].hash}</span>`;
+    $('#dp-log').innerHTML=`<table class="t c"><tr><th>#</th><th>lệnh</th><th>đích</th><th>từ</th><th>thành</th><th>kết quả</th></tr>${S.log.map((l,i)=>`<tr><td>${i+1}</td><td>${l.op}</td><td>${l.r}</td><td class="mono">${l.from}</td><td class="mono">${l.to}</td><td class="${l.ok?'t-y':'t-n'}">${l.ok?'ok':'từ chối '+l.why}</td></tr>`).reverse().join('')}</table><div class="tiny muted" style="margin-top:4px">Dòng mới nhất ở trên.</div>`;
+    const cur=SHELLS[S.shell].hash;
+    $('#dp-tabs').innerHTML=S.tabs.map((t,i)=>{const stale=t.cat!==S.man.catalog||t.cart!==S.man.cart||t.hash!==cur;return `<div class="tab"><div class="row" style="gap:8px"><b>Tab ${t.n}</b>${stale?'<span class="pill g">bản cũ trong bộ nhớ</span>':'<span class="pill ok">khớp manifest</span>'}<button class="btn sm" data-rl="${i}" style="margin-left:auto;padding:2px 10px">${icon('refresh-cw')}Tải lại</button></div><span class="mono">shell ${t.hash}, catalog ${t.cat}, cart ${t.cart}</span></div>`}).join('');
+    $$('[data-rl]').forEach(b=>b.onclick=()=>{const t=S.tabs[+b.dataset.rl];Object.assign(t,{hash:cur,cat:S.man.catalog,cart:S.man.cart});draw()});
+    setCap($('#dp-msg'),`<div class="n">Lần chạy gần nhất</div><h3 style="font-size:1rem">${S.msg[0]}</h3><p>${S.msg[1]}</p>`);
+  }
+  $('#dp-newtab').onclick=()=>{openTab();draw()};
+  reset();draw();
+})();
+
+/* ===== 6.2 Expand rồi contract ===== */
+new Seq($('#seq-expand'),{
+  actors:[{id:'pf',label:'Đội platform',sub:'shell',icon:'layout-template'},{id:'ct',label:'Đội cart',sub:'cart 2.0.0',icon:'shopping-cart'},{id:'gt',label:'Cổng kiểm tra',sub:'trước khi deploy',icon:'shield-check'},{id:'br',label:'Trình duyệt',sub:'người dùng',icon:'monitor'}],
+  variants:[
+    {name:'Deploy remote trước',icon:'triangle-alert',title:'cart 2.0.0 lên trước shell',intro:'<p>Shell 2.3.0 chỉ hỗ trợ contract major 1.</p>',steps:[
+      {f:'ct',t:'gt',l:'deploy cart 2.0.0',d:''},
+      {f:'gt',t:'ct',l:'shell chỉ hỗ trợ major 1: từ chối',c:'bad',d:'<p>Manifest không đổi; nhật ký deploy có một dòng từ chối.</p>'},
+      {f:'ct',t:'br',l:'nếu manifest bị sửa tay',c:'deny',d:''},
+      {f:'br',l:'loader: INCOMPATIBLE, không tải cart',c:'ok',d:'<p>Loader kiểm tra version contract trong manifest trước khi tải. Vùng cart hiển thị thông báo lỗi; catalog vẫn dùng được.</p>'}]},
+    {name:'Expand rồi contract',icon:'git-branch',title:'Shell hỗ trợ cả major 1 và 2',intro:'<p>Đổi major là trường hợp shell phải deploy trước. Independent deployment chỉ áp dụng khi major không đổi.</p>',steps:[
+      {f:'pf',t:'gt',l:'deploy shell 2.4.0, hỗ trợ major 1 và 2',d:'<p>Shell 2.4.0 phục vụ được cả remote dùng contract cũ và mới. Bản shell đổi.</p>'},
+      {f:'ct',t:'gt',l:'deploy cart 2.0.0',d:''},
+      {f:'gt',t:'ct',l:'major 2 được hỗ trợ: ghi manifest',c:'ok',d:''},
+      {f:'br',l:'tab mới tải cart 2.0.0',c:'ok',d:''},
+      {f:'ct',t:'gt',l:'phát hiện lỗi: rollback cart',c:'deny',d:''},
+      {f:'gt',t:'br',l:'major 1 vẫn được hỗ trợ: rollback được',c:'ok',d:'<p>Shell vẫn hỗ trợ major 1, nên quay về 1.3.0 không cần shell deploy.</p>'},
+      {f:'pf',t:'gt',l:'shell 2.5.0, chỉ major 2: từ chối',c:'bad',d:'<p>Cổng kiểm tra cả khi deploy shell: catalog trong manifest còn dùng major 1. Shell chỉ bỏ major 1 khi mọi remote đã chuyển sang major 2.</p>'},
+      {f:'gt',l:'khi đã bỏ major 1: rollback về 1.x bị từ chối',c:'deny',d:'<p>Vì vậy chỉ bỏ major cũ khi chắc chắn không cần quay lại bản dùng major đó.</p>'}]}
+  ]
+});
+
+/* ===== Thực hành: kiến trúc ===== */
+(()=>{
+  let s=arrowDefs('lb',MK);
+  s+=`<rect x="10" y="8" width="980" height="62" rx="16" style="fill:${COL.lbg};stroke:${COL.l};stroke-width:2.5"/>${svgIc('flask-conical',30,24,30,COL.l)}${T(74,47,'e2e của nhóm',st(700,'0.8077rem',COL.fg))}${T(270,47,'reset, setFault, setManifest, request log, assertion',st(500,'0.6923rem',COL.mf))}`;
+  s+=`<rect x="10" y="90" width="530" height="300" rx="18" style="fill:${COL.mu};stroke:${COL.bd};stroke-width:2;stroke-dasharray:9 6"/>${T(28,120,'Trình duyệt: một document',st(700,'0.6923rem',COL.mf))}`;
+  s+=box(275,170,490,70,'Shell: header, route, session, loader',null,{stroke:COL.p,sw:2.5,fill:COL.ac});
+  s+=box(150,300,240,100,'catalog','store',{ic:COL.b,sub:'data-remote',stroke:COL.b,sw:2.5});
+  s+=box(400,300,240,100,'cart','shopping-cart',{ic:COL.o,sub:'data-remote',stroke:COL.o,sw:2.5});
+  s+=`<line x1="150" y1="207" x2="150" y2="247" class="edge" marker-end="url(#lb-mf)"/><line x1="400" y1="207" x2="400" y2="247" class="edge" marker-end="url(#lb-mf)"/>`+T(162,234,'import()',st(600,'0.6923rem',COL.mf,MO))+T(412,234,'import()',st(600,'0.6923rem',COL.mf,MO));
+  s+=`<rect x="600" y="90" width="390" height="300" rx="18" style="fill:#fff;stroke:${COL.p};stroke-width:2.5"/>${svgIc('server',618,104,26,COL.p)}${T(654,125,'Máy chủ thực hành, loopback',st(700,'0.7308rem',COL.fg))}`;
+  ['/shell/&lt;hash&gt;/','/remotes/&lt;tên&gt;/&lt;version&gt;/','/config/remotes.json','/shell-meta.json','/api/session, /api/cart/v1','/__faults, /__log, /__reset'].forEach((p,i)=>{s+=T(620,166+i*38,p,st(600,'0.6923rem',COL.fg,MO))});
+  s+=`<line x1="598" y1="240" x2="544" y2="240" class="edge" marker-end="url(#lb-mf)"/>`;
+  s+=`<rect x="10" y="440" width="450" height="190" rx="18" style="fill:${COL.fbg};stroke:${COL.f};stroke-width:2.5"/>${svgIc('archive',28,454,26,COL.f)}${T(64,475,'artifact-store',st(700,'0.7308rem',COL.fg,MO))}`;
+  [['catalog','1.4.0 1.5.0 1.6.0 1.7.0'],['cart','1.3.0 1.4.0 1.5.0 2.0.0'],['bản sửa','1.6.1, 1.4.1, 1.5.1']].forEach(([a,b],i)=>{const y=520+i*42;s+=T(30,y,a,st(700,'0.6923rem',COL.f))+T(160,y,b,st(600,'0.6923rem',COL.fg,MO))});
+  s+=`<rect x="540" y="440" width="450" height="190" rx="18" style="fill:${COL.ebg};stroke:${COL.e};stroke-width:2.5"/>${svgIc('shield-check',558,454,26,COL.e)}${T(594,475,'deploy, rollback',st(700,'0.7308rem',COL.fg,MO))}`;
+  [['G1 đến G6','đọc shell-meta, remote-meta'],['Qua cổng','ghi manifest: file tạm, đổi tên'],['Mọi lần chạy','thêm một dòng deploy log']].forEach(([a,b],i)=>{const y=506+i*42;s+=T(560,y,a,st(700,'0.6923rem',COL.e))+T(700,y,b,st(500,'0.6538rem',COL.fg))});
+  s+=`<line x1="462" y1="535" x2="536" y2="535" class="edge" marker-end="url(#lb-mf)"/><line x1="765" y1="438" x2="765" y2="394" class="edge" marker-end="url(#lb-mf)"/>`;
+  $('#lab-svg').innerHTML=s;
+})();
+
+/* ===== Thực hành: kết quả mong đợi ===== */
+(()=>{
+  const O=[
+    {id:'H0',f:'Luồng bình thường',k:'Tự động',g:'p5',o:'Đăng nhập u1, mở <code>/products?category=tea&amp;page=2</code>, thêm T-01, sang <code>/cart</code>, back. Badge 1; giỏ có T-01; sau back URL và bộ lọc giữ nguyên; không lỗi console; mỗi entry một request.',ev:['Output test','Request log','Console sạch']},
+    {id:'F1',f:'Entry của catalog trả 404',k:'Tự động',g:'p5',o:'Fallback <code>LOAD_FAILED</code> trong 3 giây cộng sai số; header, badge, <code>/cart</code> dùng được; một bản ghi <code>/__log/client</code>. Tắt fault, bấm Thử lại: catalog hiển thị. Ghi lại trình duyệt có gửi request mới không.',ev:['Ảnh fallback','/__log/client','Request log lần thử lại']},
+    {id:'F2',f:'catalog trễ 10 giây, sang /cart ở giây 4',k:'Tự động',g:'p5',o:'Giây 3: <code>TIMEOUT</code>. Giây 4: cart hiển thị. Sau giây 10: không có nội dung catalog trong trang, cart vẫn hiển thị, có bản ghi <code>LATE_IGNORED</code>.',ev:['Mốc thời gian trong test','Request log có response lúc 10 giây','DOM sau giây 10']},
+    {id:'F3',f:'catalog 1.5.0 phát sinh lỗi trong mount',k:'Tự động',g:'p5-rules',o:'Fallback <code>MOUNT_ERROR</code>; phần tử gốc của catalog chỉ chứa fallback; phần còn lại dùng được.',ev:['innerHTML của phần tử gốc','/__log/client']},
+    {id:'F4',f:'cart 2.0.0 cần contract major 2',k:'Tự động',g:'p6-expand',o:'Cổng từ chối G2, manifest không đổi, log có dòng từ chối. Ghi manifest thủ công: không có request đến entry 2.0.0; fallback <code>INCOMPATIBLE</code>; catalog dùng được.',ev:['deploy-log.jsonl','Manifest trước và sau','Request log']},
+    {id:'F5',f:'cart 1.4.0 đóng gói bản ds riêng',k:'Tự động',g:'p4',o:'Cổng từ chối G4. Ghi manifest thủ công: fallback trong vùng cart, console có <code>NotSupportedError</code>, <code>ds-button</code> trên header vẫn bấm được. Bản 1.4.1 qua cổng; request log chỉ có một request đến tệp của ds.',ev:['bundledPackages','Console','Request log của bản sửa']},
+    {id:'F6',f:'catalog 1.6.0 có CSS toàn cục',k:'Tự động',g:'p3-css',o:'Đo nút giỏ hàng trên header trước khi vào <code>/products</code>, khi ở <code>/products</code>, sau khi sang <code>/cart</code>. Bản 1.6.0: ghi lại giá trị thay đổi, G6 từ chối. Bản 1.6.1: ba lần đo giống nhau, không còn <code>&lt;style&gt;</code> của catalog sau unmount.',ev:['Computed style ba thời điểm','Kết quả G6','Số thẻ style']},
+    {id:'F7',f:'Listener không được hủy, back và forward, đăng xuất',k:'Tự động',g:'p3-state',o:'5 vòng <code>/products</code> và <code>/cart</code>, thêm một sản phẩm. Bản 1.5.0: ghi lại <code>handlerCalls</code> lớn hơn 1. Bản 1.5.1: tăng đúng 1. Back, forward đúng URL và nội dung. Đăng xuất ở <code>/cart</code>: không còn sản phẩm của u1 trong DOM; u2 nhìn thấy giỏ của u2.',ev:['handlerCalls hai bản','URL sau mỗi back, forward','DOM sau đăng xuất']},
+    {id:'F8',f:'Deploy catalog 1.7.0, rồi rollback',k:'Script và test',g:'p6',o:'Tab A mở trước, tab B sau deploy, tab C sau rollback. Hash shell giống nhau ở cả ba tab; cart vẫn 1.3.0. Tab B hiển thị 1.7.0, tab C hiển thị 1.4.0. Ghi lại tab A hiển thị bản nào trước và sau khi tải lại. Deploy log có hai dòng thành công.',ev:['Hash shell của ba tab','deploy-log.jsonl','Bản ghi lệnh']}
+  ];
+  function show(i){
+    const x=O[i];
+    setCap($('#orc-panel'),`<div class="n">Trường hợp ${x.id}, kiểm tra ${x.k.toLowerCase()}</div><h3>${x.f}</h3><div class="kv" style="grid-template-columns:150px 1fr"><b>Kết quả bắt buộc</b><span>${x.o}</span><b>Bằng chứng</b><span>${x.ev.join('; ')}</span></div><div class="row"><button class="btn sm" data-go="${x.g}">${icon('play')}Xem cơ chế liên quan</button></div><div class="note b" style="margin-top:auto">${icon('clipboard-check')}<span>Ảnh chụp trang hoạt động không thay cho assertion. Với F6 và F7, nộp kết quả của cả bản lỗi và bản sửa.</span></div>`);
+    bindGo($('#orc-panel'));
+  }
+  btnGroup($('#orc-list'),O.map(x=>({name:`${x.id}: ${x.f}`})),show,'btn')(0);
+})();
+
+/* ===== Câu hỏi kết thúc ===== */
+(()=>{
+  const Q=[
+    ['Đội cart đổi tên một thông tin mà shell cấp cho remote. Cart bản mới có deploy riêng được không? Thứ tự deploy đúng là gì?','Không. Đây là thay đổi không tương thích, tăng major. Shell hỗ trợ cả major cũ và mới rồi deploy trước; sau đó deploy cart; khi không remote nào dùng major cũ và không cần rollback về đó, shell bỏ major cũ.','p6-expand'],
+    ['Máy chủ không tìm thấy mã của cart (404) khi người dùng đang ở /products. Người dùng nhìn thấy gì, và shell cần làm gì để đạt được kết quả đó?','Ở /products không có thay đổi, vì cart chỉ được tải khi vào /cart. Khi vào /cart, người dùng nhìn thấy thông báo lỗi trong vùng cart; header, badge và catalog vẫn dùng được. Shell cần bắt lỗi tải, hiển thị thông báo lỗi trong vùng remote và gửi báo lỗi.','p5'],
+    ['Shell đã hiển thị thông báo lỗi sau 3 giây, catalog tải xong ở giây thứ 10. Shell phải làm gì với kết quả về muộn này?','Bỏ kết quả đó, không gắn vào trang. Trình duyệt không hủy được lần tải đang chạy; nếu gắn, catalog có thể thay nội dung của trang người dùng đang xem.','p5-rules'],
+    ['Vì sao thông báo "giỏ hàng đã đổi" không kèm danh sách sản phẩm?','Dữ liệu giỏ thuộc Cart API. Phần chưa được gắn sẽ bỏ lỡ thông báo; nếu thông báo mang dữ liệu, phần đó giữ dữ liệu cũ hoặc thiếu. Khi thông báo chỉ báo "đã đổi", bên nhận hỏi lại Cart API, nên bỏ lỡ thông báo chỉ làm chậm cập nhật.','p3-state'],
+    ['Sau khi rollback catalog bằng manifest, một tab mở từ trước đang chạy bản nào? Bằng chứng nào cho thấy điều đó?','Bản đã tải trước đó, vì mã đã tải nằm trong bộ nhớ của trang đến khi tải lại. Bằng chứng: version hiển thị trong vùng catalog của tab đó; máy chủ không nhận request mới đến catalog cho đến khi tải lại; bản shell không đổi.','p6'],
+    ['Hai đội phát hành cùng ngày trong một repo. Có nên tách micro frontend không, và dùng gì thay thế?','Không. Hai đội không cần deploy riêng, nên lợi ích chính của micro frontend không có. Modular monolith với quy tắc import, CODEOWNERS và kiểm tra kiến trúc trong CI giữ ranh giới mà không có lỗi tải lúc chạy, manifest hay thương lượng phiên bản.','p1-when'],
+    ['iframe cũng deploy riêng và không tải lại trang cha. Vì sao ShopLite không chọn iframe?','Mã của ba đội là mã nội bộ, nên mức cô lập thêm của iframe không cần. Chi phí vẫn phải trả: đồng bộ URL giữa khung và trang, kích thước khung, focus, trao đổi bằng thông điệp, mỗi khung tải bản design system riêng.','p2-table'],
+    ['Đội platform muốn deploy shell chỉ hỗ trợ contract major 2 trong khi catalog đang chạy còn dùng major 1. Kiểm tra nào phải chặn, và vì sao kiểm tra khi deploy remote không đủ?','Kiểm tra khi deploy shell: shell mới phải hỗ trợ major của mọi remote trong manifest. Kiểm tra khi deploy remote chỉ chạy lúc remote thay đổi nên không thấy thay đổi phía shell; nếu không chặn, catalog lỗi INCOMPATIBLE ngay trên trình duyệt người dùng.','p4-gate']
+  ];
+  let open=false;
+  function show(i){
+    const [q,a,g]=Q[i];
+    setCap($('#ex-cap'),`<div class="n">Câu ${i+1}/${Q.length}</div><h3 style="font-size:1.0385rem">${q}</h3>${open?`<div class="note g">${icon('lightbulb')}<span>${a}</span></div><div class="row"><button class="btn sm" data-go="${g}">${icon('play')}Xem lại phần liên quan</button></div>`:`<div class="row"><button class="btn sm" id="ex-open">${icon('eye')}Hiện gợi ý</button></div>`}`);
+    bindGo($('#ex-cap'));
+    const b=$('#ex-open');if(b)b.onclick=()=>{open=true;show(i)};
+  }
+  btnGroup($('#ex-list'),Q.map(([q],i)=>({name:`${i+1}. ${q}`})),i=>{open=false;show(i)},'btn sm')(0);
+  $$('#ex-list .btn').forEach(b=>{b.style.fontWeight='500';b.style.fontSize='0.9231rem'});
+})();
+
+/* ===== Thuật ngữ ===== */
+// Mỗi mục: p phần, t tên, w là gì, y vì sao cần, e ví dụ trong bài.
+const GL=[
+  {p:1,t:'Micro frontend',w:'Cách chia giao diện web thành nhiều phần do các đội khác nhau sở hữu, build và deploy riêng, rồi ghép lại thành một trang.',y:'Cho các đội phát hành theo lịch riêng. Đi kèm yêu cầu có contract giữa các phần và xử lý lỗi ghép lúc chạy.',e:'ShopLite: shell, catalog, cart.'},
+  {p:1,t:'Shell',w:'Ứng dụng khung do đội platform sở hữu: header, đăng nhập, bảng route, loader.',y:'URL và phiên đăng nhập chỉ có shell thay đổi; remote nhờ shell khi cần.'},
+  {p:1,t:'Remote',w:'Phần giao diện do một đội sở hữu, build thành artifact riêng, được shell tải và gắn vào trang.',y:'Đơn vị deploy riêng. Lỗi của nó phải nằm trong vùng của nó.',e:'catalog tại <code>/products</code>, cart tại <code>/cart</code>.'},
+  {p:1,t:'Independent deployment',w:'Deploy một phần mà không build lại hoặc deploy lại phần khác.',y:'Đưa artifact mới của remote lên và đổi một dòng manifest; shell không đổi. Chỉ đúng khi contract không có thay đổi không tương thích.'},
+  {p:1,t:'Modular monolith',w:'Một ứng dụng, một lần deploy, nhưng chia module có ranh giới rõ và được kiểm tra tự động.',y:'Cho ranh giới sở hữu mà không có lỗi tải lúc chạy, manifest hay thương lượng phiên bản. Phù hợp khi các đội không cần phát hành riêng.'},
+  {p:1,t:'CODEOWNERS',w:'Tệp khai báo đội nào phải duyệt thay đổi ở thư mục nào trong repo.',y:'Giữ ranh giới sở hữu trong một repo mà không tách deploy.'},
+  {p:1,t:'Artifact',w:'Kết quả build có thể deploy của một version: tệp JavaScript, CSS và thông tin build.',y:'Artifact bất biến theo version cho phép rollback bằng cách trỏ lại bản cũ, không build lại.',e:'<code>/remotes/catalog/1.4.0/</code>'},
+  {p:1,t:'Contract',w:'Thỏa thuận có version giữa shell và remote: cách gắn và gỡ remote, thông tin shell cấp, điều hướng, thông báo giữa các phần.',y:'Hai bên phát hành riêng mà vẫn biết bên kia cung cấp gì. Thay đổi contract không tương thích cần phối hợp deploy.'},
+  {p:1,t:'Đơn vị deploy',w:'Phần mã được đưa lên và quay lui cùng nhau trong một lần deploy.',y:'Monolith có một đơn vị deploy cho cả ứng dụng; micro frontend có một đơn vị cho shell và một cho mỗi remote.'},
+  {p:1,t:'Feature flag',w:'Cờ cấu hình bật hoặc tắt một tính năng đã deploy.',y:'Cho mã chưa hoàn thiện nằm trong bản phát hành mà không hiển thị với người dùng; không tách đơn vị deploy.'},
+  {p:1,t:'Tách theo miền nghiệp vụ',w:'Chia remote theo vùng nghiệp vụ và dữ liệu; mỗi remote sở hữu route và API của miền đó.',y:'Phần lớn thay đổi của một tính năng nằm trong một đội; giữa các đội chỉ còn ít contract.',e:'catalog: <code>/products</code>; cart: <code>/cart</code> và Cart API.'},
+  {p:2,t:'Route-based',w:'Mỗi đội một ứng dụng riêng ở một nhóm đường dẫn; chuyển giữa các phần bằng link và tải lại trang.',y:'Cô lập theo document và deploy riêng với ít phần dùng chung nhất.'},
+  {p:2,t:'Build-time package',w:'Mỗi phần là một package; shell import các package và build thành một bundle.',y:'Có ranh giới mã và kiểm tra lúc build, nhưng đổi một phần phải build và deploy shell.'},
+  {p:2,t:'Runtime composition',w:'Shell tải mã của remote lúc trang đang chạy, theo manifest, và gắn vào cùng trang.',y:'Deploy riêng mà không tải lại trang khi chuyển phần. Cách ShopLite sử dụng.'},
+  {p:2,t:'Module Federation',w:'Tính năng của một số công cụ build cho phép một ứng dụng tải mã của ứng dụng khác lúc chạy và dùng chung thư viện.',y:'Một cách hiện thực runtime composition. Contract, ranh giới lỗi và deploy bằng manifest vẫn áp dụng.'},
+  {p:2,t:'Web Components',w:'Bộ API của trình duyệt để định nghĩa thẻ HTML mới (custom element), có thể kèm Shadow DOM.',y:'Giao diện tích hợp dùng được trong mọi framework. Tên thẻ đăng ký chung cho cả trang.'},
+  {p:2,t:'Shadow DOM',w:'Phần DOM gắn vào một phần tử, tách khỏi CSS của trang.',y:'CSS bên trong không lan ra ngoài, CSS bên ngoài không áp vào trong; biến màu và màu chữ vẫn đi từ ngoài vào.'},
+  {p:2,t:'iframe',w:'Khung nhúng một trang khác vào trang.',y:'Cô lập trang, CSS và JavaScript; có thể giới hạn thêm quyền của mã bên trong.'},
+  {p:3,t:'mount (gắn)',w:'Bước shell gắn remote vào một vùng của trang; remote hiển thị giao diện trong vùng đó.',y:'Điểm duy nhất shell gọi vào remote. Lỗi khi gắn được loader xử lý.'},
+  {p:3,t:'unmount (gỡ)',w:'Bước shell gỡ remote khi người dùng rời phần của nó.',y:'Remote dọn bộ lắng nghe sự kiện, bộ đếm giờ và CSS đã thêm. Bỏ sót thì mã cũ vẫn chạy và CSS vẫn áp dụng sau khi rời trang.'},
+  {p:3,t:'Thông báo giữa các phần',w:'Sự kiện một phần phát ra để báo cho phần khác, ví dụ "giỏ hàng đã đổi".',y:'Chỉ báo có thay đổi; bên nhận tự hỏi dữ liệu ở đội sở hữu. Mỗi loại thông báo nằm trong contract.'},
+  {p:3,t:'Biến dùng chung',w:'Dữ liệu đặt ở phạm vi toàn cục, remote nào cũng đọc ghi.',y:'Không có chủ sở hữu hay version; một đội đổi cấu trúc thì mã của đội khác lỗi mà không kiểm tra nào phát hiện.'},
+  {p:3,t:'Design token',w:'Giá trị thiết kế dùng chung như màu, cỡ chữ.',y:'Remote đọc token của shell để giao diện thống nhất; remote ghi đè token thì đổi giao diện của cả trang.'},
+  {p:5,t:'Shared dependency',w:'Package mà shell và các remote cùng dùng, ví dụ design system và runtime của framework UI.',y:'Package có trạng thái toàn cục chỉ được có một bản trong trang; package khác có thể trùng bản nhưng tăng dung lượng tải.'},
+  {p:5,t:'@shop/ds',w:'Design system của ShopLite, phiên bản 3.2.0: các thẻ như <code>ds-button</code>, <code>ds-badge</code> và token màu.',y:'Ví dụ thư viện dùng chung giữ trạng thái cho cả trang: danh sách thẻ đã đăng ký.'},
+  {p:5,t:'Dải phiên bản',w:'Khai báo version chấp nhận được, ví dụ ds 3.x: major 3, bản nào cũng được.',y:'Cổng kiểm tra so version remote cần với bản shell cung cấp.'},
+  {p:5,t:'Cổng kiểm tra',w:'Bước trong script deploy đọc thông tin build và từ chối artifact không tương thích trước khi ghi manifest (mã G1 đến G6).',y:'Ngăn artifact không tương thích đến tay người dùng.'},
+  {p:5,t:'contractMajor',w:'Số major của contract mà remote dùng. Minor tăng khi thêm thông tin tùy chọn; major tăng khi đổi tên, bỏ hoặc đổi nghĩa.',y:'Shell và cổng so major để biết remote có chạy được với shell hiện tại không.'},
+  {p:4,t:'Loader',w:'Phần mã của shell đọc manifest, tải remote, kiểm tra version contract, gắn remote và xử lý lỗi.',y:'Nơi đặt ranh giới lỗi giữa shell và remote.'},
+  {p:4,t:'Timeout',w:'Giới hạn thời gian chờ tải remote; ShopLite đặt 3 giây.',y:'Vùng remote không chờ tải mãi. Timeout chỉ là ngừng chờ; trình duyệt không hủy được lần tải.'},
+  {p:4,t:'Error boundary',w:'Vị trí bắt lỗi của một phần giao diện và thay bằng giao diện dự phòng.',y:'Lỗi của remote không làm trống cả trang. Trong ShopLite, loader của shell giữ vai trò này.'},
+  {p:4,t:'Fallback',w:'Giao diện thay thế trong vùng remote khi remote lỗi: thông báo, mã lỗi, nút thử lại.',y:'Người dùng biết phần nào gặp lỗi và vẫn dùng được phần còn lại.'},
+  {p:4,t:'Mã lỗi của loader',w:'LOAD_FAILED: tải lỗi. TIMEOUT: quá 3 giây. MOUNT_ERROR: lỗi khi gắn. INCOMPATIBLE: major không được hỗ trợ. INVALID_MODULE: mã tải về không đúng contract. LATE_IGNORED: bỏ kết quả về muộn.',y:'Test và log phân biệt được nguyên nhân; mỗi mã gắn với một trường hợp lỗi.'},
+  {p:6,t:'Manifest',w:'Tệp JSON shell đọc lúc chạy, ghi version hiện hành của mỗi remote.',y:'Deploy và rollback remote là ghi manifest, không build lại shell.'},
+  {p:6,t:'Artifact bất biến',w:'Artifact của một version không bị ghi đè sau khi phát hành.',y:'Bản cũ còn nguyên để rollback; trình duyệt không nhận nhầm nội dung cũ cho version mới.'},
+  {p:6,t:'Hash shell',w:'Chuỗi định danh bản build của shell, sinh từ nội dung build.',y:'Hash không đổi qua deploy và rollback remote là bằng chứng shell không bị build lại.'},
+  {p:6,t:'Nhật ký deploy',w:'Bản ghi mỗi lần deploy: thời điểm, lệnh, remote, version trước và sau, kết quả, lý do.',y:'Dùng để chọn version khi rollback và làm bằng chứng cho các trường hợp F4, F5 và F8.'},
+  {p:6,t:'Rollback',w:'Đưa manifest về version thành công trước đó của remote, sau khi chạy lại cổng kiểm tra.',y:'Khắc phục lỗi do bản mới mà không build lại. Chỉ ảnh hưởng lần tải sau.'},
+  {p:6,t:'Expand rồi contract',w:'Thứ tự thay đổi contract không tương thích: hỗ trợ cả cũ và mới, chuyển bên dùng sang mới, rồi bỏ cũ.',y:'Tại mỗi bước, shell đang chạy hỗ trợ major của các remote trong manifest.'},
+  {p:6,t:'Trường hợp kiểm chứng',w:'Tình huống dựng có chủ đích trong bài thực hành: H0 chạy bình thường, F1 đến F8 có lỗi.',y:'Mỗi cơ chế có ít nhất một trường hợp kiểm chứng bằng dữ liệu.'},
+  {p:6,t:'Test e2e',w:'Test điều khiển trình duyệt thật qua toàn bộ luồng người dùng.',y:'Lỗi ghép chỉ xuất hiện khi shell và remote chạy cùng nhau; test đơn vị của từng repo không phát hiện được.'},
+  {p:6,t:'Request log',w:'Danh sách request máy chủ thực hành nhận: thời điểm, đường dẫn, status.',y:'Chứng minh có hay không request đến một remote, và có bao nhiêu bản ds được tải.'}
+];
+(()=>{
+  const s=$('#gl-list').closest('.slide'),PN=['Vì sao tách','Phương pháp tích hợp','Contract','Ranh giới lỗi','Thư viện dùng chung','Deploy'];
+  let p=1,i=0,pick=()=>{};
+  const list=()=>GL.filter(g=>g.p===p);
+  function show(){
+    const g=list()[i];
+    setCap($('#gl-det'),`<div class="n">Phần ${p}: ${PN[p-1]}, ${i+1}/${list().length}</div><h3>${icon('book-open')} ${g.t}</h3><div class="kv" style="grid-template-columns:150px 1fr"><b>Là gì</b><span>${g.w}</span><b>Vì sao cần</b><span>${g.y}</span>${g.e?`<b>Trong bài</b><span>${g.e}</span>`:''}</div>`);
+  }
+  function terms(){pick=btnGroup($('#gl-list'),list().map(g=>({name:g.t})),k=>{i=k;show()},'btn');pick(i)}
+  btnGroup($('#gl-parts'),PN.map((n,k)=>({name:`${k+1}. ${n}`})),k=>{p=k+1;i=0;terms()})(0);
+  s._rv={next(){if(i>=list().length-1)return false;pick(i+1);return true},prev(){if(i<=0)return false;pick(i-1);return true}};
+})();
+
+hydrateIcons();
+function fromHash(){const v=Number(location.hash.slice(1));go(Number.isInteger(v)&&v>0?v-1:0)}
+addEventListener('hashchange',fromHash);fromHash();
+</script>
+</body>
+</html>
