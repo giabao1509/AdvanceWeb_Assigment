@@ -1,0 +1,1241 @@
+[
+  {
+    "id": "redirect",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:23.872Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:23.689Z",
+        "recorded_at": "2026-10-29T16:02:23.708Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "https://attacker.invalid/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_04cdc123102c3d78",
+            "code_challenge": "[REDACTED] CHALLENGE_bc259493fe5fa708",
+            "code_challenge_method": "S256"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:23.708Z",
+        "recorded_at": "2026-10-29T16:02:23.844Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:23.844Z",
+        "recorded_at": "2026-10-29T16:02:23.852Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:23.853Z",
+        "recorded_at": "2026-10-29T16:02:23.872Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "https://attacker.invalid/callback?code=%5BREDACTED%5D+CODE_ab7e077e14e12ef8&state=%5BREDACTED%5D+STATE_04cdc123102c3d78"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      }
+    ]
+  },
+  {
+    "id": "pkce",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:24.060Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:23.874Z",
+        "recorded_at": "2026-10-29T16:02:23.895Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_86afc5a267d5afef"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:23.895Z",
+        "recorded_at": "2026-10-29T16:02:24.035Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.035Z",
+        "recorded_at": "2026-10-29T16:02:24.044Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.044Z",
+        "recorded_at": "2026-10-29T16:02:24.060Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6103/oauth/callback?code=%5BREDACTED%5D+CODE_34f176758a5047d2&state=%5BREDACTED%5D+STATE_86afc5a267d5afef"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      }
+    ]
+  },
+  {
+    "id": "code_replay",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:24.300Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:24.061Z",
+        "recorded_at": "2026-10-29T16:02:24.078Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_ba6d76a5ddcc1ee3",
+            "code_challenge": "[REDACTED] CHALLENGE_b45c73d9bb745e64",
+            "code_challenge_method": "S256"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.078Z",
+        "recorded_at": "2026-10-29T16:02:24.215Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.215Z",
+        "recorded_at": "2026-10-29T16:02:24.225Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.225Z",
+        "recorded_at": "2026-10-29T16:02:24.241Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6103/oauth/callback?code=%5BREDACTED%5D+CODE_8a9235cbae636a94&state=%5BREDACTED%5D+STATE_ba6d76a5ddcc1ee3"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.241Z",
+        "recorded_at": "2026-10-29T16:02:24.258Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "authorization_code",
+            "code": "[REDACTED] CODE_8a9235cbae636a94",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "code_verifier": "[REDACTED] VERIFIER_c717c4cad448a4f0"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:24.265Z",
+          "access_token_label": "AT_a6838adb389a4b57",
+          "refresh_token_label": "RT_cfd03aec2e38af29",
+          "grant": "authorization_code",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289744,
+          "exp": 1793289864,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Lần đầu hợp lệ: AS cấp token."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.265Z",
+        "recorded_at": "2026-10-29T16:02:24.283Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "authorization_code",
+            "code": "[REDACTED] CODE_8a9235cbae636a94",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "code_verifier": "[REDACTED] VERIFIER_c717c4cad448a4f0"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:24.290Z",
+          "access_token_label": "AT_6be4d4f2f4eb3785",
+          "refresh_token_label": "RT_4955f67992ba59d0",
+          "grant": "authorization_code",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289744,
+          "exp": 1793289864,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Dùng lại cùng code: AS full từ chối và thu hồi grant."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.290Z",
+        "recorded_at": "2026-10-29T16:02:24.300Z",
+        "service": "Wallet API",
+        "endpoint": "GET /wallet/balance",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Bearer [REDACTED] AT_a6838adb389a4b57"
+          },
+          "body": null
+        },
+        "response": {
+          "user": "alice",
+          "balance": 895000,
+          "currency": "VND"
+        },
+        "explanation": "Kiểm token lần đầu sau replay; full phải từ chối grant đã thu hồi."
+      }
+    ]
+  },
+  {
+    "id": "wrong_verifier",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:24.509Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:24.301Z",
+        "recorded_at": "2026-10-29T16:02:24.317Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_23c9cd421c1eebd8",
+            "code_challenge": "[REDACTED] CHALLENGE_f270e872d61b1bed",
+            "code_challenge_method": "S256"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.318Z",
+        "recorded_at": "2026-10-29T16:02:24.456Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.456Z",
+        "recorded_at": "2026-10-29T16:02:24.467Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.467Z",
+        "recorded_at": "2026-10-29T16:02:24.484Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6103/oauth/callback?code=%5BREDACTED%5D+CODE_d21de57f0edd3f9c&state=%5BREDACTED%5D+STATE_23c9cd421c1eebd8"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.484Z",
+        "recorded_at": "2026-10-29T16:02:24.501Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "authorization_code",
+            "code": "[REDACTED] CODE_d21de57f0edd3f9c",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "code_verifier": "[REDACTED] VERIFIER_207005fe146324b7"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:24.508Z",
+          "access_token_label": "AT_9095ab8148b5e7fc",
+          "refresh_token_label": "RT_3961c6959149c85b",
+          "grant": "authorization_code",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289744,
+          "exp": 1793289864,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Verifier không khớp challenge đã gắn với code."
+      }
+    ]
+  },
+  {
+    "id": "wrong_secret",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:24.738Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:24.510Z",
+        "recorded_at": "2026-10-29T16:02:24.528Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_32870b2e93e85fe5",
+            "code_challenge": "[REDACTED] CHALLENGE_f7b7bb7a4e424d6a",
+            "code_challenge_method": "S256"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.529Z",
+        "recorded_at": "2026-10-29T16:02:24.679Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.679Z",
+        "recorded_at": "2026-10-29T16:02:24.690Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.690Z",
+        "recorded_at": "2026-10-29T16:02:24.709Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6103/oauth/callback?code=%5BREDACTED%5D+CODE_eb0f181808a2d19f&state=%5BREDACTED%5D+STATE_32870b2e93e85fe5"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.709Z",
+        "recorded_at": "2026-10-29T16:02:24.730Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "authorization_code",
+            "code": "[REDACTED] CODE_eb0f181808a2d19f",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "code_verifier": "[REDACTED] VERIFIER_1ea1c44163780bdb"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:24.738Z",
+          "access_token_label": "AT_30975ea45ab74f2b",
+          "refresh_token_label": "RT_99bab46ace0de9f0",
+          "grant": "authorization_code",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289744,
+          "exp": 1793289864,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Secret không đúng: full phải trả 401 invalid_client."
+      }
+    ]
+  },
+  {
+    "id": "other_client",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:24.938Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:24.739Z",
+        "recorded_at": "2026-10-29T16:02:24.757Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_b053a770c7e98f32",
+            "code_challenge": "[REDACTED] CHALLENGE_549ab0fc62f58d80",
+            "code_challenge_method": "S256"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.757Z",
+        "recorded_at": "2026-10-29T16:02:24.890Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.890Z",
+        "recorded_at": "2026-10-29T16:02:24.900Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.900Z",
+        "recorded_at": "2026-10-29T16:02:24.916Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6103/oauth/callback?code=%5BREDACTED%5D+CODE_23787bff1b57bd17&state=%5BREDACTED%5D+STATE_b053a770c7e98f32"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.917Z",
+        "recorded_at": "2026-10-29T16:02:24.932Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-m2m)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "authorization_code",
+            "code": "[REDACTED] CODE_23787bff1b57bd17",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "code_verifier": "[REDACTED] VERIFIER_c5a2dffa52ebdff2"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:24.938Z",
+          "access_token_label": "AT_e3d164506f05a57b",
+          "refresh_token_label": "RT_2b33e06b8aa28d05",
+          "grant": "authorization_code",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289744,
+          "exp": 1793289864,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Client khác có secret hợp lệ vẫn không được đổi code của taxi-web."
+      }
+    ]
+  },
+  {
+    "id": "refresh_replay",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:25.177Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:24.939Z",
+        "recorded_at": "2026-10-29T16:02:24.953Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_0cd2868a55d2d482",
+            "code_challenge": "[REDACTED] CHALLENGE_c28b0a69596fc2f7",
+            "code_challenge_method": "S256"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:24.953Z",
+        "recorded_at": "2026-10-29T16:02:25.075Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.075Z",
+        "recorded_at": "2026-10-29T16:02:25.083Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.083Z",
+        "recorded_at": "2026-10-29T16:02:25.098Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6103/oauth/callback?code=%5BREDACTED%5D+CODE_b6ca2f3c1b91c3f2&state=%5BREDACTED%5D+STATE_0cd2868a55d2d482"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.098Z",
+        "recorded_at": "2026-10-29T16:02:25.113Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "authorization_code",
+            "code": "[REDACTED] CODE_b6ca2f3c1b91c3f2",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "code_verifier": "[REDACTED] VERIFIER_996c506138a159fa"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:25.118Z",
+          "access_token_label": "AT_3c999504c65e7996",
+          "refresh_token_label": "RT_d69b62f2ac93bd24",
+          "grant": "authorization_code",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289745,
+          "exp": 1793289865,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Đổi code có offline_access để lấy refresh token fixture."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.118Z",
+        "recorded_at": "2026-10-29T16:02:25.131Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "[REDACTED] RT_d69b62f2ac93bd24"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:25.137Z",
+          "access_token_label": "AT_e827c0e8f8ea7adf",
+          "refresh_token_label": "RT_d69b62f2ac93bd24",
+          "grant": "refresh_token",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289745,
+          "exp": 1793289865,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Refresh lần đầu: full xoay sang token mới."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.137Z",
+        "recorded_at": "2026-10-29T16:02:25.153Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "[REDACTED] RT_d69b62f2ac93bd24"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:25.159Z",
+          "access_token_label": "AT_dd72a715362a2e86",
+          "refresh_token_label": "RT_d69b62f2ac93bd24",
+          "grant": "refresh_token",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289745,
+          "exp": 1793289865,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Replay token cũ: full thu hồi cả family."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.159Z",
+        "recorded_at": "2026-10-29T16:02:25.171Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "[REDACTED] RT_d69b62f2ac93bd24"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:25.177Z",
+          "access_token_label": "AT_e5a1d03de63c5f17",
+          "refresh_token_label": "RT_d69b62f2ac93bd24",
+          "grant": "refresh_token",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289745,
+          "exp": 1793289865,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Token mới cùng family cũng phải bị từ chối sau reuse."
+      }
+    ]
+  },
+  {
+    "id": "other_refresh",
+    "mode": "baseline",
+    "at": "2026-10-29T16:02:25.402Z",
+    "protected": false,
+    "conclusion": "AS chấp nhận thao tác mà full security cần chặn. Luồng chưa được bảo vệ đầy đủ trong tình huống này.",
+    "steps": [
+      {
+        "started_at": "2026-10-29T16:02:25.178Z",
+        "recorded_at": "2026-10-29T16:02:25.192Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /authorize",
+        "status": 200,
+        "request": {
+          "query": {
+            "client_id": "taxi-web",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "response_type": "code",
+            "scope": "wallet:read wallet:charge offline_access",
+            "state": "[REDACTED] STATE_ec37f5c8121a68d7",
+            "code_challenge": "[REDACTED] CHALLENGE_dd7e1a3301a5bfee",
+            "code_challenge_method": "S256"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đăng nhập ví"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.192Z",
+        "recorded_at": "2026-10-29T16:02:25.316Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6101/consent?request=%5BREDACTED%5D"
+          },
+          "error": null,
+          "code_issued": false
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.316Z",
+        "recorded_at": "2026-10-29T16:02:25.325Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "GET /consent",
+        "status": 200,
+        "request": {
+          "query": {
+            "request": "[REDACTED]"
+          }
+        },
+        "response": {
+          "error": null,
+          "code_issued": false,
+          "page": "Đồng ý cấp quyền"
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.325Z",
+        "recorded_at": "2026-10-29T16:02:25.340Z",
+        "service": "Wallet AS",
+        "from": "Người dùng",
+        "endpoint": "POST /consent",
+        "status": 302,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "request": "[REDACTED]",
+            "decision": "allow"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "http://localhost:6103/oauth/callback?code=%5BREDACTED%5D+CODE_f022f7eb6d73e266&state=%5BREDACTED%5D+STATE_ec37f5c8121a68d7"
+          },
+          "error": null,
+          "code_issued": true
+        },
+        "explanation": "Bộ kiểm thử gửi HTTP đến endpoint chính, đọc status/Location thực tế và chỉ ghi các trường đã che."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.340Z",
+        "recorded_at": "2026-10-29T16:02:25.355Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "authorization_code",
+            "code": "[REDACTED] CODE_f022f7eb6d73e266",
+            "redirect_uri": "http://localhost:6103/oauth/callback",
+            "code_verifier": "[REDACTED] VERIFIER_157c58d6e5fb1aef"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:25.361Z",
+          "access_token_label": "AT_29dfc56b0ad85537",
+          "refresh_token_label": "RT_35d1529c00bccdf9",
+          "grant": "authorization_code",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289745,
+          "exp": 1793289865,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Đổi code có offline_access để lấy refresh token fixture."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.361Z",
+        "recorded_at": "2026-10-29T16:02:25.375Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-m2m)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "[REDACTED] RT_35d1529c00bccdf9"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:25.380Z",
+          "access_token_label": "AT_cc033de1cc32f6b9",
+          "refresh_token_label": "RT_35d1529c00bccdf9",
+          "grant": "refresh_token",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289745,
+          "exp": 1793289865,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Client khác không sở hữu refresh token."
+      },
+      {
+        "started_at": "2026-10-29T16:02:25.381Z",
+        "recorded_at": "2026-10-29T16:02:25.396Z",
+        "service": "Wallet AS",
+        "endpoint": "POST /token",
+        "status": 200,
+        "request": {
+          "headers": {
+            "authorization": "Basic [REDACTED] (taxi-web)",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "[REDACTED] RT_35d1529c00bccdf9"
+          }
+        },
+        "response": {
+          "observed_at": "2026-10-29T16:02:25.402Z",
+          "access_token_label": "AT_b9d8d465ac96977d",
+          "refresh_token_label": "RT_35d1529c00bccdf9",
+          "grant": "refresh_token",
+          "token_type": "Bearer",
+          "expires_in": 120,
+          "refresh_token": true,
+          "sub": "alice",
+          "aud": "wallet-api",
+          "scope": "offline_access wallet:charge wallet:read",
+          "principal_type": "user",
+          "iat": 1793289745,
+          "exp": 1793289865,
+          "tokens": "[REDACTED]"
+        },
+        "explanation": "Đúng client vẫn dùng được token: request sai client không phá family."
+      }
+    ]
+  }
+]

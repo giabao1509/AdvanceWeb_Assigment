@@ -2,6 +2,7 @@ import type { Config } from './config.js';
 import { authorizeFixture, exchangeFixture, rawToken } from './fixtures.js';
 import { tokenSummary } from './oauth-client.js';
 import { random } from './crypto.js';
+import { redactCredential, credentialLabel } from './evidence-labels.js';
 
 export const caseCatalog = [
   { id: 'redirect', title: 'Callback không đăng ký', description: 'AS có chuyển code tới địa chỉ lạ không?', target: 'Wallet AS · /authorize' },
@@ -11,24 +12,25 @@ export const caseCatalog = [
   { id: 'wrong_secret', title: 'Client secret sai', description: 'Một client tự nhận là Taxi nhưng không biết secret.', target: 'Wallet AS · /token' },
   { id: 'm2m', title: 'M2M: bảng giá và giới hạn quyền', description: 'Client Credentials đọc rates nhưng không trừ tiền ví.', target: 'Wallet AS → Wallet API' }
 ];
-export interface Step { service: string; endpoint: string; status: number; from?: string; request?: unknown; response: unknown; explanation: string; children?: Step[] }
+export interface Step { service: string; endpoint: string; status: number; recorded_at?:string; started_at?:string; from?: string; request?: unknown; response: unknown; explanation: string; children?: Step[] }
 // Only publish selected protocol fields; never serialize credentials into browser traces.
-export function traceRequest(body: Record<string, string>, clientId = 'taxi-web') {
+export function traceRequest(body: Record<string, string>, clientId = 'taxi-web', c?:Config) {
   return { headers: { authorization: `Basic [REDACTED] (${clientId})`, 'content-type': 'application/x-www-form-urlencoded' },
-    body: Object.fromEntries(Object.entries(body).map(([key, value]) => [key, /^(code|code_verifier|refresh_token)$/.test(key) ? '[REDACTED]' : value])) };
+    body: Object.fromEntries(Object.entries(body).map(([key, value]) => [key, /^(code|code_verifier|refresh_token)$/.test(key) ? redactCredential(c,key,value) : value])) };
 }
 export async function runCase(c: Config, id: string) {
   const steps: Step[] = []; let protectedResult = false;
   async function tokenStep(body: Record<string, string>, explanation: string, clientId = 'taxi-web', secret = c.clients[clientId]) {
     const result = await rawToken(c, body, clientId, secret);
     const response = result.body.access_token ? await tokenSummary(c, result.body as any, body.grant_type) : result.body;
-    steps.push({ service: 'Wallet AS', endpoint: 'POST /token', status: result.status, request: traceRequest(body, clientId), response, explanation });
+    steps.push({ started_at:result.started_at,recorded_at:result.recorded_at,service: 'Wallet AS', endpoint: 'POST /token', status: result.status, request: traceRequest(body, clientId,c), response, explanation });
     return result;
   }
   async function apiStep(path: string, token: string, explanation: string, init: RequestInit = {}) {
+    const started_at=new Date().toISOString();
     const r = await fetch(`${c.api}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...init.headers }, signal: AbortSignal.timeout(15000) });
-    const body = await r.json(); steps.push({ service: 'Wallet API', endpoint: `${init.method || 'GET'} ${path}`, status: r.status,
-      request: { headers: { authorization: 'Bearer [REDACTED]', ...init.headers }, body: init.body ? JSON.parse(String(init.body)) : null }, response: body, explanation }); return r.status;
+    const body = await r.json(); steps.push({ started_at,recorded_at:new Date().toISOString(),service: 'Wallet API', endpoint: `${init.method || 'GET'} ${path}`, status: r.status,
+      request: { headers: { authorization: `Bearer [REDACTED] ${credentialLabel(c,'AT',token)}`, ...init.headers }, body: init.body ? JSON.parse(String(init.body)) : null }, response: body, explanation }); return r.status;
   }
   if (id === 'redirect' || id === 'pkce') {
     const fixture = await authorizeFixture(c, id === 'redirect' ? { redirect_uri: 'https://attacker.invalid/callback' } : { code_challenge: undefined, code_challenge_method: undefined });

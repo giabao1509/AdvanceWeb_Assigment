@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "at": "2026-10-29T16:02:51.873Z",
+  "browser": "156.0.4314.50",
+  "checks": [
+    "two modes",
+    "product default and lazy diagnostics",
+    "preset does not book",
+    "quote preserved across password login with explicit reconfirmation",
+    "actual consent before first trip",
+    "grant reuse without second consent",
+    "time-dependent server fare",
+    "trip list/detail from API",
+    "idempotent retry",
+    "same account endpoints date and time returns existing paid ticket without new charge",
+    "six real HTTP protocol cases",
+    "desktop/mobile and payload focus",
+    "logout clears private state",
+    "quote edit during real in-flight response",
+    "revoke in Wallet tab synchronizes without refresh",
+    "failed wallet request keeps revoked status",
+    "relink through real consent",
+    "reset cancel preserves data",
+    "reset auth and CSRF guards",
+    "managed mode-only reset restores seed and logs out",
+    "reset preserves keys and other mode",
+    "no JS/CSP errors or token leaks"
+  ],
+  "errors": [],
+  "leaks": []
+}

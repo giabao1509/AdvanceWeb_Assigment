@@ -1,0 +1,538 @@
+{
+  "token_exp_before": 1793289870,
+  "scheduled": {
+    "job": "EjCcZa-RUAXB_f3s99TZwWkMBB0dwkFukovznRb6FfA",
+    "booking": {
+      "ticket_id": "VE-sXjfarmJ_CQPQCob",
+      "trip_id": "trip_sXjfarmJ_CQPQCob",
+      "route_id": "landmark-airport",
+      "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+      "pickup_at": 1793295000,
+      "from": "Landmark 81",
+      "to": "Sân bay Tân Sơn Nhất",
+      "passenger": "alice",
+      "amount": 80000,
+      "base_fare": 60000,
+      "surcharge": 20000
+    },
+    "status": "pending",
+    "due_at": 1793289872,
+    "steps": [
+      {
+        "recorded_at": "2026-10-29T16:02:31.144Z",
+        "service": "Taxi server",
+        "from": "Người dùng",
+        "endpoint": "POST /api/bookings",
+        "status": 201,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "intent_id": "NnORrUCWspi8CPeSOvAcq-82drrcT7fd1sXyj8fP804"
+          }
+        },
+        "response": {
+          "job": "EjCcZa-RUAXB_f3s99TZwWkMBB0dwkFukovznRb6FfA",
+          "booking": {
+            "ticket_id": "VE-sXjfarmJ_CQPQCob",
+            "trip_id": "trip_sXjfarmJ_CQPQCob",
+            "route_id": "landmark-airport",
+            "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+            "pickup_at": 1793295000,
+            "from": "Landmark 81",
+            "to": "Sân bay Tân Sơn Nhất",
+            "passenger": "alice",
+            "amount": 80000,
+            "base_fare": 60000,
+            "surcharge": 20000
+          },
+          "status": "pending",
+          "due_at": 1793289872
+        },
+        "children": [
+          {
+            "recorded_at": "2026-10-29T16:02:31.138Z",
+            "service": "Taxi server",
+            "endpoint": "Tạo vé và chuyến",
+            "status": 201,
+            "request": {
+              "body": {
+                "ticket_id": "VE-sXjfarmJ_CQPQCob",
+                "trip_id": "trip_sXjfarmJ_CQPQCob",
+                "route_id": "landmark-airport",
+                "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+                "pickup_at": 1793295000,
+                "from": "Landmark 81",
+                "to": "Sân bay Tân Sơn Nhất",
+                "passenger": "alice",
+                "amount": 80000,
+                "base_fare": 60000,
+                "surcharge": 20000
+              }
+            },
+            "response": {
+              "ticket_id": "VE-sXjfarmJ_CQPQCob",
+              "trip_id": "trip_sXjfarmJ_CQPQCob",
+              "route_id": "landmark-airport",
+              "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+              "pickup_at": 1793295000,
+              "from": "Landmark 81",
+              "to": "Sân bay Tân Sơn Nhất",
+              "passenger": "alice",
+              "amount": 80000,
+              "base_fare": 60000,
+              "surcharge": 20000,
+              "status": "pending_payment"
+            },
+            "explanation": "Sau callback OAuth thành công, Taxi tạo và lưu vé/chuyến. Vé chỉ xác nhận khi Wallet API thanh toán thành công."
+          }
+        ],
+        "explanation": "API nghiệp vụ Taxi thực thi thao tác. Token và client secret chỉ nằm phía server."
+      },
+      {
+        "recorded_at": "2026-10-29T16:02:31.138Z",
+        "service": "Taxi server",
+        "endpoint": "Tạo vé và chuyến",
+        "status": 201,
+        "request": {
+          "body": {
+            "ticket_id": "VE-sXjfarmJ_CQPQCob",
+            "trip_id": "trip_sXjfarmJ_CQPQCob",
+            "route_id": "landmark-airport",
+            "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+            "pickup_at": 1793295000,
+            "from": "Landmark 81",
+            "to": "Sân bay Tân Sơn Nhất",
+            "passenger": "alice",
+            "amount": 80000,
+            "base_fare": 60000,
+            "surcharge": 20000
+          }
+        },
+        "response": {
+          "ticket_id": "VE-sXjfarmJ_CQPQCob",
+          "trip_id": "trip_sXjfarmJ_CQPQCob",
+          "route_id": "landmark-airport",
+          "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+          "pickup_at": 1793295000,
+          "from": "Landmark 81",
+          "to": "Sân bay Tân Sơn Nhất",
+          "passenger": "alice",
+          "amount": 80000,
+          "base_fare": 60000,
+          "surcharge": 20000,
+          "status": "pending_payment"
+        },
+        "explanation": "Sau callback OAuth thành công, Taxi tạo và lưu vé/chuyến. Vé chỉ xác nhận khi Wallet API thanh toán thành công."
+      }
+    ],
+    "trace": [
+      {
+        "recorded_at": "2026-10-29T16:02:30.624Z",
+        "service": "Taxi server",
+        "from": "Người dùng",
+        "endpoint": "POST /login",
+        "status": 302,
+        "request": {
+          "body": {
+            "username": "alice",
+            "password": "[REDACTED]",
+            "csrf": "[REDACTED]"
+          }
+        },
+        "response": {
+          "headers": {
+            "location": "/"
+          }
+        },
+        "explanation": "Taxi xác minh mật khẩu bằng Argon2id rồi tạo session mới. Đây chưa phải quyền truy cập Wallet."
+      },
+      {
+        "recorded_at": "2026-10-29T16:02:31.083Z",
+        "service": "Taxi server",
+        "from": "Người dùng",
+        "endpoint": "POST /api/booking-intents",
+        "status": 200,
+        "request": {
+          "body": {
+            "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+            "payment_mode": "offline",
+            "csrf": "[REDACTED]"
+          }
+        },
+        "response": {
+          "intent_id": "NnORrUCWspi8CPeSOvAcq-82drrcT7fd1sXyj8fP804",
+          "status": "authorized"
+        },
+        "children": [],
+        "explanation": "Người dùng xác nhận báo giá; Taxi kiểm quyền Wallet hiện có, không xin consent lại."
+      },
+      {
+        "recorded_at": "2026-10-29T16:02:31.144Z",
+        "service": "Taxi server",
+        "from": "Người dùng",
+        "endpoint": "POST /api/bookings",
+        "status": 201,
+        "request": {
+          "body": {
+            "csrf": "[REDACTED]",
+            "intent_id": "NnORrUCWspi8CPeSOvAcq-82drrcT7fd1sXyj8fP804"
+          }
+        },
+        "response": {
+          "job": "EjCcZa-RUAXB_f3s99TZwWkMBB0dwkFukovznRb6FfA",
+          "booking": {
+            "ticket_id": "VE-sXjfarmJ_CQPQCob",
+            "trip_id": "trip_sXjfarmJ_CQPQCob",
+            "route_id": "landmark-airport",
+            "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+            "pickup_at": 1793295000,
+            "from": "Landmark 81",
+            "to": "Sân bay Tân Sơn Nhất",
+            "passenger": "alice",
+            "amount": 80000,
+            "base_fare": 60000,
+            "surcharge": 20000
+          },
+          "status": "pending",
+          "due_at": 1793289872
+        },
+        "children": [
+          {
+            "recorded_at": "2026-10-29T16:02:31.138Z",
+            "service": "Taxi server",
+            "endpoint": "Tạo vé và chuyến",
+            "status": 201,
+            "request": {
+              "body": {
+                "ticket_id": "VE-sXjfarmJ_CQPQCob",
+                "trip_id": "trip_sXjfarmJ_CQPQCob",
+                "route_id": "landmark-airport",
+                "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+                "pickup_at": 1793295000,
+                "from": "Landmark 81",
+                "to": "Sân bay Tân Sơn Nhất",
+                "passenger": "alice",
+                "amount": 80000,
+                "base_fare": 60000,
+                "surcharge": 20000
+              }
+            },
+            "response": {
+              "ticket_id": "VE-sXjfarmJ_CQPQCob",
+              "trip_id": "trip_sXjfarmJ_CQPQCob",
+              "route_id": "landmark-airport",
+              "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+              "pickup_at": 1793295000,
+              "from": "Landmark 81",
+              "to": "Sân bay Tân Sơn Nhất",
+              "passenger": "alice",
+              "amount": 80000,
+              "base_fare": 60000,
+              "surcharge": 20000,
+              "status": "pending_payment"
+            },
+            "explanation": "Sau callback OAuth thành công, Taxi tạo và lưu vé/chuyến. Vé chỉ xác nhận khi Wallet API thanh toán thành công."
+          }
+        ],
+        "explanation": "API nghiệp vụ Taxi thực thi thao tác. Token và client secret chỉ nằm phía server."
+      }
+    ]
+  },
+  "observed_at": 1793289873,
+  "job": {
+    "id": "EjCcZa-RUAXB_f3s99TZwWkMBB0dwkFukovznRb6FfA",
+    "user_id": "alice",
+    "trip_id": "trip_sXjfarmJ_CQPQCob",
+    "due_at": 1793289872,
+    "status": "completed",
+    "detail": {
+      "booking": {
+        "ticket_id": "VE-sXjfarmJ_CQPQCob",
+        "trip_id": "trip_sXjfarmJ_CQPQCob",
+        "route_id": "landmark-airport",
+        "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+        "pickup_at": 1793295000,
+        "from": "Landmark 81",
+        "to": "Sân bay Tân Sơn Nhất",
+        "passenger": "alice",
+        "amount": 80000,
+        "base_fare": 60000,
+        "surcharge": 20000
+      },
+      "steps": [
+        {
+          "recorded_at": "2026-10-29T16:04:32.660Z",
+          "service": "Wallet AS",
+          "endpoint": "POST /token · refresh_token",
+          "status": 200,
+          "request": {
+            "headers": {
+              "authorization": "Basic [REDACTED] (taxi-web)",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "refresh_token": "[REDACTED] RT_fba05be1d46fd88d"
+            }
+          },
+          "response": {
+            "observed_at": "2026-10-29T16:04:32.660Z",
+            "access_token_label": "AT_c005d6e965fdabee",
+            "refresh_token_label": "RT_fba05be1d46fd88d",
+            "grant": "refresh_token",
+            "token_type": "bearer",
+            "expires_in": 120,
+            "refresh_token": true,
+            "sub": "alice",
+            "aud": "wallet-api",
+            "scope": "offline_access wallet:charge wallet:read",
+            "principal_type": "user",
+            "iat": 1793289872,
+            "exp": 1793289992,
+            "tokens": "[REDACTED]"
+          },
+          "explanation": "Taxi refresh phía server và lưu token mới trước khi nhả khóa theo người dùng."
+        },
+        {
+          "started_at": "2026-10-29T16:04:32.670Z",
+          "recorded_at": "2026-10-29T16:04:32.687Z",
+          "service": "Wallet API",
+          "endpoint": "POST /wallet/charges",
+          "status": 201,
+          "request": {
+            "headers": {
+              "authorization": "Bearer [REDACTED] AT_c005d6e965fdabee",
+              "content-type": "application/json",
+              "idempotency-key": "trip_sXjfarmJ_CQPQCob"
+            },
+            "body": {
+              "amount": 80000,
+              "trip_id": "trip_sXjfarmJ_CQPQCob"
+            }
+          },
+          "response": {
+            "charge_id": "brdBId8Ce3LGRQU9yyE-MCUSmOobTFEwd2PABlGaQ8E",
+            "amount": 80000,
+            "trip_id": "trip_sXjfarmJ_CQPQCob",
+            "duplicate": false,
+            "charge_count": 3
+          },
+          "explanation": "API tự kiểm JWT qua JWKS, scope và principal trước khi xử lý dữ liệu ví."
+        }
+      ],
+      "authorization_trace": [
+        {
+          "recorded_at": "2026-10-29T16:02:30.624Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /login",
+          "status": 302,
+          "request": {
+            "body": {
+              "username": "alice",
+              "password": "[REDACTED]",
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "headers": {
+              "location": "/"
+            }
+          },
+          "explanation": "Taxi xác minh mật khẩu bằng Argon2id rồi tạo session mới. Đây chưa phải quyền truy cập Wallet."
+        },
+        {
+          "recorded_at": "2026-10-29T16:02:31.083Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /api/booking-intents",
+          "status": 200,
+          "request": {
+            "body": {
+              "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+              "payment_mode": "offline",
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "intent_id": "NnORrUCWspi8CPeSOvAcq-82drrcT7fd1sXyj8fP804",
+            "status": "authorized"
+          },
+          "children": [],
+          "explanation": "Người dùng xác nhận báo giá; Taxi kiểm quyền Wallet hiện có, không xin consent lại."
+        }
+      ],
+      "trace": [
+        {
+          "recorded_at": "2026-10-29T16:02:30.624Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /login",
+          "status": 302,
+          "request": {
+            "body": {
+              "username": "alice",
+              "password": "[REDACTED]",
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "headers": {
+              "location": "/"
+            }
+          },
+          "explanation": "Taxi xác minh mật khẩu bằng Argon2id rồi tạo session mới. Đây chưa phải quyền truy cập Wallet."
+        },
+        {
+          "recorded_at": "2026-10-29T16:02:31.083Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /api/booking-intents",
+          "status": 200,
+          "request": {
+            "body": {
+              "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+              "payment_mode": "offline",
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "intent_id": "NnORrUCWspi8CPeSOvAcq-82drrcT7fd1sXyj8fP804",
+            "status": "authorized"
+          },
+          "children": [],
+          "explanation": "Người dùng xác nhận báo giá; Taxi kiểm quyền Wallet hiện có, không xin consent lại."
+        },
+        {
+          "recorded_at": "2026-10-29T16:02:31.138Z",
+          "service": "Taxi server",
+          "endpoint": "Tạo vé và chuyến",
+          "status": 201,
+          "request": {
+            "body": {
+              "ticket_id": "VE-sXjfarmJ_CQPQCob",
+              "trip_id": "trip_sXjfarmJ_CQPQCob",
+              "route_id": "landmark-airport",
+              "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+              "pickup_at": 1793295000,
+              "from": "Landmark 81",
+              "to": "Sân bay Tân Sơn Nhất",
+              "passenger": "alice",
+              "amount": 80000,
+              "base_fare": 60000,
+              "surcharge": 20000
+            }
+          },
+          "response": {
+            "ticket_id": "VE-sXjfarmJ_CQPQCob",
+            "trip_id": "trip_sXjfarmJ_CQPQCob",
+            "route_id": "landmark-airport",
+            "quote_id": "JSEssb-i8yxb3svaOY8mX6OE8_F4P7k_rGkYfBoFkls",
+            "pickup_at": 1793295000,
+            "from": "Landmark 81",
+            "to": "Sân bay Tân Sơn Nhất",
+            "passenger": "alice",
+            "amount": 80000,
+            "base_fare": 60000,
+            "surcharge": 20000,
+            "status": "pending_payment"
+          },
+          "explanation": "Sau callback OAuth thành công, Taxi tạo và lưu vé/chuyến. Vé chỉ xác nhận khi Wallet API thanh toán thành công."
+        },
+        {
+          "recorded_at": "2026-10-29T16:04:32.660Z",
+          "service": "Wallet AS",
+          "endpoint": "POST /token · refresh_token",
+          "status": 200,
+          "request": {
+            "headers": {
+              "authorization": "Basic [REDACTED] (taxi-web)",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "refresh_token": "[REDACTED] RT_fba05be1d46fd88d"
+            }
+          },
+          "response": {
+            "observed_at": "2026-10-29T16:04:32.660Z",
+            "access_token_label": "AT_c005d6e965fdabee",
+            "refresh_token_label": "RT_fba05be1d46fd88d",
+            "grant": "refresh_token",
+            "token_type": "bearer",
+            "expires_in": 120,
+            "refresh_token": true,
+            "sub": "alice",
+            "aud": "wallet-api",
+            "scope": "offline_access wallet:charge wallet:read",
+            "principal_type": "user",
+            "iat": 1793289872,
+            "exp": 1793289992,
+            "tokens": "[REDACTED]"
+          },
+          "explanation": "Taxi refresh phía server và lưu token mới trước khi nhả khóa theo người dùng."
+        },
+        {
+          "started_at": "2026-10-29T16:04:32.670Z",
+          "recorded_at": "2026-10-29T16:04:32.687Z",
+          "service": "Wallet API",
+          "endpoint": "POST /wallet/charges",
+          "status": 201,
+          "request": {
+            "headers": {
+              "authorization": "Bearer [REDACTED] AT_c005d6e965fdabee",
+              "content-type": "application/json",
+              "idempotency-key": "trip_sXjfarmJ_CQPQCob"
+            },
+            "body": {
+              "amount": 80000,
+              "trip_id": "trip_sXjfarmJ_CQPQCob"
+            }
+          },
+          "response": {
+            "charge_id": "brdBId8Ce3LGRQU9yyE-MCUSmOobTFEwd2PABlGaQ8E",
+            "amount": 80000,
+            "trip_id": "trip_sXjfarmJ_CQPQCob",
+            "duplicate": false,
+            "charge_count": 3
+          },
+          "explanation": "API tự kiểm JWT qua JWKS, scope và principal trước khi xử lý dữ liệu ví."
+        }
+      ],
+      "active_taxi_sessions": 0,
+      "result": {
+        "charge_id": "brdBId8Ce3LGRQU9yyE-MCUSmOobTFEwd2PABlGaQ8E",
+        "amount": 80000,
+        "trip_id": "trip_sXjfarmJ_CQPQCob",
+        "duplicate": false,
+        "charge_count": 3
+      }
+    },
+    "attempts": 1
+  },
+  "events": [
+    {
+      "at": "2026-10-29T16:02:31.141Z",
+      "service": "Taxi",
+      "action": "Tạo vé sau cấp quyền",
+      "status": 201,
+      "detail": "{\"job\":\"EjCcZa-RUAXB_f3s99TZwWkMBB0dwkFukovznRb6FfA\",\"trip\":\"trip_sXjfarmJ_CQPQCob\",\"intent\":\"NnORrUCWspi8CPeSOvAcq-82drrcT7fd1sXyj8fP804\"}"
+    },
+    {
+      "at": "2026-10-29T16:04:32.615Z",
+      "service": "Taxi",
+      "action": "Job bắt đầu",
+      "status": 200,
+      "detail": "{\"job\":\"EjCcZa-RUAXB_f3s99TZwWkMBB0dwkFukovznRb6FfA\",\"trip\":\"trip_sXjfarmJ_CQPQCob\",\"active_taxi_sessions\":0,\"at\":1793289872}"
+    },
+    {
+      "at": "2026-10-29T16:04:32.692Z",
+      "service": "Taxi",
+      "action": "Job completed",
+      "status": 201,
+      "detail": "{\"job\":\"EjCcZa-RUAXB_f3s99TZwWkMBB0dwkFukovznRb6FfA\",\"trip\":\"trip_sXjfarmJ_CQPQCob\",\"result\":{\"charge_id\":\"brdBId8Ce3LGRQU9yyE-MCUSmOobTFEwd2PABlGaQ8E\",\"amount\":80000,\"trip_id\":\"trip_sXjfarmJ_CQPQCob\",\"duplicate\":false,\"charge_count\":3}}"
+    }
+  ],
+  "charge_count_before": 2,
+  "charge_count_after": 3
+}

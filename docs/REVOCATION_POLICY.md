@@ -2,9 +2,19 @@
 
 ## 1. Alice/Bob gỡ consent
 
-AS yêu cầu session và CSRF hợp lệ. Trong transaction: đánh dấu consent và mọi refresh family/token của cặp user + taxi-web revoked. Full từ chối refresh tiếp theo bằng 400 `invalid_grant`; Taxi xóa vault và chuyển `unlinked`. Baseline cố ý chưa enforce cờ revoked khi refresh.
+AS yêu cầu session và CSRF hợp lệ. Trong transaction: đánh dấu consent và mọi refresh family/token của cặp user + taxi-web revoked. Full từ chối refresh tiếp theo bằng 400 `invalid_grant`. Baseline cố ý chưa enforce cờ revoked khi gọi trực tiếp token endpoint.
 
-Access token còn hạn vẫn được API nhận tới **exp ban đầu**, vì consent revoke không ghi grant vào denylist. Tối đa còn phần thời gian chưa dùng của TTL 120 giây. Evidence kiểm đọc số dư ngay sau revoke còn 200, sau đó refresh full thất bại.
+Access token còn hạn vẫn được Wallet API nhận tới **exp ban đầu**, vì consent revoke không ghi grant vào denylist. Tối đa còn phần thời gian chưa dùng của TTL 120 giây. Đây là policy của resource API, khác với trạng thái liên kết trong sản phẩm Taxi.
+
+### Đồng bộ trạng thái Taxi — cập nhật 29/10/2026
+
+- Taxi gọi `POST /internal/grant-status` tại AS qua kênh server có client secret. AS tra hash refresh token, user/client/consent/family và thời hạn; chỉ trả `active`, `revoked` hoặc `expired`. Request này không cấp hay xoay token, không sửa consent hoặc gia hạn TTL, không trả credential cho browser.
+- `/api/state`, xác nhận intent, tạo booking và worker thanh toán kiểm lại grant. Nếu biết quyền bị thu hồi, Taxi xóa vault và lưu `revoked`; quyền hết hạn là `expired`. UI hiển thị cần liên kết lại, không tiếp tục dùng access token cũ để thanh toán qua Taxi. Hành vi sản phẩm này áp dụng cả hai mode; baseline AS vẫn có lỗi refresh trong phép thử trực tiếp.
+- UI đồng bộ khi mở tab Ví/Đặt chuyến, quay lại cửa sổ và mỗi 5 giây khi trang hiển thị. Thao tác ví thất bại vẫn đọc lại state. Vì vậy revoke không cần chờ access token hết hạn mới cập nhật nhãn.
+- AS không phản hồi: trả trạng thái `unavailable`, giữ nguyên vault đã lưu, không khẳng định grant còn active hay đã revoke. Mutation mới bị chặn 503; AS hoạt động lại thì kiểm lại, không tự unlink hoặc refresh để kiểm tra.
+- Không hủy ngược giao dịch đã hoàn tất hoặc bảo đảm hủy một request đã vượt bước kiểm quyền ngay trước khi revoke. Chuyến confirmed giữ nguyên; retry cùng key vẫn không tạo thêm charge.
+
+Evidence mới kiểm hai ranh giới riêng: giữ access token trước revoke để gọi trực tiếp Wallet API vẫn 200 đến exp, direct refresh tại AS là 400 ở secure / 200 ở baseline; trong khi Taxi đã hiện revoked và từ chối dùng liên kết ở cả hai mode. Không dùng kết quả UI để suy ra access token đã bị resource server thu hồi tức thì.
 
 ## 2. Code bị dùng lại
 

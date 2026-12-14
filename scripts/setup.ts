@@ -6,9 +6,11 @@ import { randomBytes } from 'node:crypto';
 import { config, dataRoot, scopes, type Mode } from '../shared/config.js';
 import { random } from '../shared/crypto.js';
 import { database, commonSchema } from '../shared/db.js';
+import { migratePricing } from '../shared/pricing.js';
+import { migrateBookingIdentity } from '../shared/booking-identity.js';
 
-export async function setup() {
-  for (const mode of ['baseline', 'secure'] as Mode[]) {
+export async function setup(modes: Mode[] = ['baseline', 'secure']) {
+  for (const mode of modes) {
     const dir = resolve(dataRoot, mode); mkdirSync(dir, { recursive: true });
     if (!existsSync(resolve(dir, 'config.json'))) {
       const pair = await generateKeyPair('ES256', { extractable: true }); const kid = random();
@@ -56,6 +58,8 @@ export async function setup() {
     if (!(taxi.prepare('PRAGMA table_info(booking_intents)').all() as any[]).some(column => column.name === 'trip_id')) taxi.exec("ALTER TABLE booking_intents ADD COLUMN trip_id TEXT NOT NULL DEFAULT 'ben-thanh-airport'");
     taxi.prepare('INSERT OR IGNORE INTO trips VALUES(?,?,?,?)').run('ben-thanh-airport', 'Bến Thành', 'Sân bay Tân Sơn Nhất', 45000);
     taxi.prepare('INSERT OR IGNORE INTO trips VALUES(?,?,?,?)').run('ben-thanh-mien-dong', 'Bến Thành', 'Bến xe Miền Đông', 35000);
+    migratePricing(taxi);
+    migrateBookingIdentity(taxi);
     for (const user of ['alice', 'bob']) {
       if (!taxi.prepare('SELECT id FROM users WHERE id=?').get(user)) taxi.prepare('INSERT INTO users VALUES(?,?)').run(user, await argon2.hash(`Taxi-${user}-2026!`, { type: argon2.argon2id }));
     }

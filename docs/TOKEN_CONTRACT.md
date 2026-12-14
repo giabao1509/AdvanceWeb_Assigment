@@ -35,4 +35,6 @@ Charges body: `{amount: integer > 0, trip_id: string}`; tiền VND nguyên, khô
 
 Token thiếu/sai/hết hạn/revoked → 401 `invalid_token`. Token hợp lệ nhưng scope/principal không đúng → 403 `insufficient_scope`. `/public/rates` vẫn cần token dù tên route có `public`.
 
-Dashboard đọc ví/lịch sử charge qua API Bearer ở trên. Không còn `/lab/state` hoặc `/lab/events`. `/internal/events` và `/internal/oauth-traces/:id` có xác thực giữa service, chỉ thu thập log/trace. Contract Taxi login/intent/booking và guard consent tại [API_FLOW.md](API_FLOW.md).
+Taxi kiểm trạng thái consent/family qua `/internal/grant-status` trước khi dùng liên kết. Khi đã biết consent revoked, Taxi xóa vault và yêu cầu liên kết lại; mất kết nối AS chỉ hiển thị chưa xác minh và chặn mutation mới. Không dùng nhãn liên kết của Taxi để kết luận access token đã hết hiệu lực tại Wallet API: token cũ còn hạn vẫn theo policy TTL, xem [REVOCATION_POLICY.md](REVOCATION_POLICY.md).
+
+Ứng dụng đọc ví và thanh toán qua API Bearer ở trên. Liên kết được dùng lại khi còn quyền; consent chỉ cần ở lần đầu hoặc cấp lại. Trang chính không gom log/trace; diagnostics có endpoint riêng kiểm chủ dữ liệu. Không còn `/lab/state` hoặc `/lab/events`. `/internal/events` và `/internal/oauth-traces/:id` có xác thực giữa service, chỉ thu thập log/trace. Contract Taxi login/intent/booking và guard consent tại [API_FLOW.md](API_FLOW.md).

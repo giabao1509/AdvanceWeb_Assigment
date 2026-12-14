@@ -1,36 +1,89 @@
 # BLOCK 05 — BÁO CÁO LỰA CHỌN KỸ THUẬT VÀ KẾT QUẢ TRIỂN KHAI
 
 **Đề tài:** OAuth2 giữa ứng dụng Taxi, Wallet Authorization Server và Wallet Resource API.  
-**Ngày đối chiếu:** 22/10/2026.  
-**STT nhóm:** `[Điền STT nhóm]`.  
-**Thành viên — MSSV:** `[Điền họ tên và MSSV của từng thành viên]`.
+**Ngày đối chiếu:** 29/10/2026. Phần evidence lịch sử vẫn ghi rõ snapshot riêng.<br>
+**STT nhóm:** 5.  
+**MSSV thành viên:** 23127006, 23127158, 23127179, 23127207, 23127271.
 
-Báo cáo này phát triển từ bảy quyết định kiến trúc ban đầu, bổ sung lý do chọn stack, cách triển khai các quyết định trong hệ thống, tài liệu API, logging và bằng chứng kiểm chứng. [Bản HTML](Report.html) và bản Markdown được đồng bộ nội dung; các sơ đồ trong HTML được nhúng thành SVG để xem offline. Các lựa chọn thay thế được phân tích để giải thích phạm vi của bản cuối; không có benchmark giữa các stack hoặc chứng nhận an toàn production.
+Báo cáo mô tả **cách hệ thống đang chạy**, các quyết định kỹ thuật và kết quả kiểm chứng. Đọc mục 1 để nắm kiến trúc, mục 4 để hiểu luồng sản phẩm, mục 6 để xem bằng chứng và giới hạn. [Bản HTML](Report.html) được sinh từ Markdown, nhúng sơ đồ SVG để xem offline.
 
-## 1. Bài toán và kiến trúc tổng thể
+## 1. Bài toán và kiến trúc triển khai hiện tại
 
-Taxi cần được Alice cho phép truy cập ví để xem số dư và thanh toán chuyến đi. Một số khoản thanh toán phải chạy được sau khi Alice đã đăng xuất Taxi. Vì vậy, session đăng nhập Taxi và quyền truy cập Wallet phải được quản lý riêng: đăng xuất ứng dụng không đồng nghĩa với thu hồi quyền đã cấp cho ứng dụng.
+### 1.1. Sản phẩm và luồng chính
 
-Nhóm chia hệ thống thành ba ứng dụng chạy ở ba process riêng trong mỗi mode:
+**Đi Cùng** là ứng dụng đặt một chuyến Taxi cho một người: chọn điểm đón/đến và ngày giờ → xem giá → xác nhận → thanh toán bằng Wallet → xem chuyến đã đặt. API tự xây đọc/ghi SQLite thật; điểm, tuyến, giá và ví ban đầu là dữ liệu seed của lab.
 
-| Thành phần | Trách nhiệm trong bản cuối | Mã nguồn chính |
-|---|---|---|
-| Wallet AS | Đăng nhập chủ ví, hỏi consent, cấp code/token, xoay refresh token và thu hồi quyền | [apps/wallet-as.ts](apps/wallet-as.ts) |
-| Wallet API | Xác minh access token, kiểm scope/principal, đọc ví và xử lý charge | [apps/wallet-api.ts](apps/wallet-api.ts) |
-| Taxi | Đăng nhập người dùng Taxi, làm OAuth client, giữ token phía server, đặt vé và chạy job thanh toán | [apps/taxi.ts](apps/taxi.ts) |
+| Người dùng thao tác ở đâu? | Kết quả |
+| --- | --- |
+| Đặt chuyến | Form điểm/ngày/giờ, báo giá giữ 10 phút, xác nhận thanh toán |
+| Chuyến của tôi | Đọc chuyến của tài khoản hiện tại, xem trạng thái và thử lại thanh toán chuyến lỗi |
+| Ví của tôi | Số dư, liên kết/cấp lại quyền, mở Wallet để gỡ quyền |
+| Kiểm thử | Preset điền form, case gửi HTTP thật, reset dữ liệu mode hiện tại |
+| Chi tiết kỹ thuật | Request/response, sequence diagram, job và nhật ký thuộc tài khoản hiện tại |
+
+Trang đặt chuyến ưu tiên thông tin sản phẩm. JSON/log/sơ đồ không tự bung ra trong luồng thường; người dùng mở tab kỹ thuật khi muốn kiểm tra.
+
+### 1.2. Chạy trên một máy: supervisor và hai bộ service
+
+`npm.cmd run dev` chạy **một supervisor Node.js và sáu process ứng dụng**. Mỗi mode có ba process riêng; tất cả chỉ bind `127.0.0.1`, browser dùng hostname `localhost`. Đây là triển khai HTTP local, chưa có Docker, gateway, cloud hoặc nhiều host.
 
 ```mermaid
-flowchart LR
-    U["Người dùng / Browser"] --> T["Taxi: session, booking, job"]
-    U --> A["Wallet AS: login và consent"]
-    T -->|"Code + PKCE / refresh / client credentials"| A
-    T -->|"Bearer access token"| W["Wallet API: balance và charge"]
-    W -->|"Lấy public key qua JWKS"| A
-    A --> R[("Revocation store")]
-    W -->|"Đọc grant đã bị thu hồi"| R
+flowchart TB
+    S["Supervisor — scripts/run.ts"]
+    subgraph B["Baseline — dữ liệu và policy riêng"]
+        direction LR
+        BT["Taxi :4103"] --> BA["Wallet AS :4101"]
+        BT --> BW["Wallet API :4102"]
+    end
+    subgraph F["Full security — dữ liệu và policy riêng"]
+        direction LR
+        FT["Taxi :5103"] --> FA["Wallet AS :5101"]
+        FT --> FW["Wallet API :5102"]
+    end
+    S -.->|"khởi động / dừng / reset"| B
+    S -.->|"khởi động / dừng / reset"| F
 ```
 
-Browser nhận session cookie, URL điều hướng và kết quả đã che thông tin nhạy cảm. Access token và refresh token được Taxi sử dụng qua kênh server; không đưa token vào localStorage để browser tự gọi Wallet API.
+**Cách đọc:** nét đứt là điều phối process; mũi tên trong từng mode là gọi HTTP. Supervisor không xử lý thanh toán. Khi reset một mode, nó dừng/chờ ba process của mode đó thoát, reset dữ liệu rồi khởi động lại; mode còn lại tiếp tục giữ dữ liệu.
+
+Mặc định mỗi bộ nằm trong `.local/baseline/` hoặc `.local/secure/`, có config/khóa, bốn file SQLite và trạng thái reset riêng. `LAB_DATA_ROOT` và `LAB_PORT_OFFSET` cho phép bộ kiểm thử tạo môi trường riêng. Hai mode dùng chung mã nguồn nhưng không dùng chung ví, session, issuer hoặc khóa.
+
+### 1.3. Bên trong một mode: HTTP, quyền và dữ liệu
+
+```mermaid
+%%{init: {"flowchart": {"rankSpacing": 28, "nodeSpacing": 30}}}%%
+flowchart TB
+    U["Browser"]
+    T["Taxi"]
+    A["Wallet AS"]
+    W["Wallet API"]
+    TD[("taxi.sqlite")]
+    AD[("as.sqlite")]
+    WD[("wallet.sqlite")]
+    R[("revocations.sqlite")]
+    U -->|"API đặt chuyến"| T
+    U -->|"login / consent"| A
+    T -->|"token / grant-status"| A
+    T -->|"JWT: số dư / charge"| W
+    A -.->|"public JWKS"| W
+    T --> TD
+    A --> AD
+    W --> WD
+    A -->|"ghi thu hồi do replay"| R
+    W -.->|"đọc để chặn grant bị thu hồi"| R
+```
+
+**Cách đọc:** browser làm việc với Taxi để đặt chuyến và chuyển sang AS khi cần cấp quyền. Taxi giữ token, gọi Wallet API thay người dùng. Mũi tên JWKS biểu diễn public key từ AS được API lấy về để tự kiểm token; API còn kiểm quyền và số dư. Kết quả UI không quyết định được phép trừ tiền. Revocation store là file dùng chung giữa AS và API trên cùng máy, không phải service mạng riêng.
+
+| Thành phần / dữ liệu | Giữ gì và chịu trách nhiệm gì? | Nguồn chính |
+| --- | --- | --- |
+| Browser | Cookie session, form/bản nháp và kết quả đã che; không giữ access/refresh token | `public/` |
+| Taxi / `taxi.sqlite` | User/session Taxi, token vault mã hóa, tuyến/giá/quote, intent, booking, booking_slots, job và trace | `apps/taxi.ts`, `shared/pricing.ts`, `shared/booking-identity.ts` |
+| AS / `as.sqlite` | User Wallet, client, consent, code hash, refresh token/family hash và OAuth trace | `apps/wallet-as.ts` |
+| Wallet / `wallet.sqlite` | Số dư và charge; cập nhật ví + insert charge trong transaction | `apps/wallet-api.ts` |
+| `revocations.sqlite` | Grant bị thu hồi do code/refresh replay; API đọc sau khi verify JWT | `apps/wallet-as.ts`, `apps/wallet-api.ts` |
+
+Worker là timer **nằm trong process Taxi**, không phải queue server/process thứ tư. Nó đọc job từ SQLite nên có thể thanh toán sau logout; session Taxi và quyền Wallet là hai trạng thái riêng. Các file DB dùng `journal_mode=DELETE`, `synchronous=FULL`; hiện không có Redis, broker hoặc DB server ngoài.
 
 ## 2. Vì sao nhóm chọn stack hiện tại?
 
@@ -75,7 +128,7 @@ Các phiên bản dưới đây lấy theo lockfile của bản triển khai. `p
 
 Các plugin Fastify và dependency còn lại được liệt kê đầy đủ trong [package-lock.json](package-lock.json); manifest evidence cũng lưu thông tin phiên bản của lượt chạy.
 
-## 3. Bảy quyết định kiến trúc từ bản HTML
+## 3. Bảy quyết định kỹ thuật cốt lõi
 
 ### 3.1. Chọn ES256 và JWKS thay cho secret ký dùng chung
 
@@ -255,58 +308,124 @@ flowchart LR
 
 **Phương án khác.** Đưa token vào browser khiến browser phải giữ bearer credential và không giải quyết được job chạy sau logout. Lưu token plaintext tại Taxi làm tăng tác động khi chỉ DB bị đọc. Vault cục bộ được chọn cho lab; nếu cả DB và khóa mã hóa cùng bị lộ thì biện pháp này không đủ bảo vệ token.
 
-### 4.2. Tách ý định đặt vé khỏi việc tạo vé, bắt buộc consent trước
+### 4.2. Báo giá và đặt chuyến qua API thật
 
-**Lý do.** Bản cuối cần thể hiện đầy đủ cấp quyền trước khi đặt vé, đồng thời ngăn client gọi thẳng API tạo vé để bỏ qua màn hình consent. Chỉ thêm một nút hoặc một bước vẽ trên sơ đồ không đủ thực thi điều kiện này.
+Server tính **giá cơ bản theo tuyến + phụ phí theo giờ hẹn**, lưu quote giữ giá 10 phút. Browser không được tự quyết định số tiền charge. Ví dụ seed Bến Thành → sân bay:
 
-**Cách triển khai.** `POST /api/booking-intents` lưu ý định gắn user/session/chuyến và thời hạn; chưa tạo vé hoặc charge. Callback OAuth hợp lệ và đổi code thành công mới chuyển intent sang `authorized`. `POST /api/bookings` kiểm intent đó trước khi tạo booking và job trong cùng transaction. Giá/tuyến lấy từ catalog phía server. Yêu cầu lặp cùng intent trả cùng booking/job; API đọc/gửi lại vé kiểm chủ sở hữu.
+| Giờ đón tại Việt Nam | Cách tính | Tổng |
+| --- | --- | --- |
+| 12:00, giờ thường | 45.000 + 0 | 45.000đ |
+| 08:00, cao điểm | 45.000 + 15.000 | 60.000đ |
+| 23:00, ban đêm | 45.000 + 20.000 | 65.000đ |
+
+Đây là giá local từ DB, không phải giá thị trường. Giờ đón theo UTC+7, mốc 30 phút, đặt trước ít nhất 30 phút và trong 7 ngày. Thay điểm/giờ phải lấy quote mới; response quote cũ bị bỏ nếu form đã đổi trong lúc request đang chạy.
+
+```mermaid
+flowchart TB
+    F["Chọn chuyến → xem giá → xác nhận"] --> E{"Đã có cùng chuyến?"}
+    E -->|"có"| OLD["Trả vé cũ — không charge mới"]
+    E -->|"chưa"| G{"Quyền ví và quote hợp lệ?"}
+    G -->|"chưa"| AGAIN["Cấp quyền / xem giá lại — chưa trừ tiền"]
+    G -->|"có"| TX["Transaction: chống trùng, lưu booking + job + slot"]
+    TX --> P["Wallet thanh toán → UI nhận trạng thái thật"]
+```
+
+**Điểm quan trọng:** chưa có quyền thì không tạo chuyến mới. Quote hết hạn khi đang login/consent không được tự đổi sang giá mới để trừ tiền. Sau khi đã tạo booking, giá/giờ được giữ theo snapshot của chuyến đó, kể cả khi retry hoặc bảng giá thay đổi.
+
+| Bản ghi | Ý nghĩa dễ hiểu | Đã trừ tiền chưa? |
+| --- | --- | --- |
+| Quote | Giá server hứa giữ trong 10 phút | Chưa |
+| Intent | Xác nhận đặt chuyến, gắn tài khoản/session và quote | Chưa |
+| Booking + job | Chuyến đã lưu, có công việc thanh toán và key ổn định | Chờ kết quả Wallet |
+| `confirmed` | Wallet xác nhận charge thành công | Đã thanh toán |
+| `pending_payment` / `payment_failed` / `payment_unknown` | Đang chờ / thất bại xác định / chưa biết kết quả do lỗi mạng | Không được UI tự khẳng định thành công |
+
+### 4.3. Hai lớp chống trừ tiền lặp
+
+Một lớp chặn **đặt trùng chuyến**, một lớp chặn **gửi lại thanh toán**. Chỉ dùng random trip ID làm key chưa đủ: quote/intent mới từng tạo ra trip ID khác cho cùng một chuyến.
+
+```mermaid
+flowchart LR
+    A["Quote / intent có thể khác nhau"] --> K["Tài khoản + điểm đón + điểm đến + ngày giờ"]
+    K --> S["booking_slots: một chuyến chính"]
+    S --> J["Một booking / job / trip key"]
+    J --> W["Wallet: user + client + idempotency key"]
+    W --> R["Gửi lại cùng payload: trả charge cũ"]
+```
+
+| Tình huống | Hành vi hiện tại |
+| --- | --- |
+| Cùng tài khoản, hai điểm và ngày giờ; quote/intent mới | Trả chuyến cũ, không tạo booking/job/charge mới |
+| Hai intent khác nhau gửi đồng thời | Kiểm trùng + reserve trong SQLite transaction, chỉ một chuyến chính |
+| Chuyến cũ pending/failed | Trả trạng thái cũ; người dùng mở chuyến để xử lý/retry, không tự charge lại |
+| Retry cùng chuyến | Giữ ticket/trip/key và giá cũ; Wallet không trừ thêm khi key/payload đã thành công |
+| Khác ngày/giờ/điểm hoặc tài khoản | Là chuyến khác, có thể đặt và thanh toán riêng |
+
+Migration không xóa hoặc hoàn tiền lịch sử trùng cũ: chọn bản confirmed rồi bản sớm nhất làm chuyến chính. Worker/retry chặn job trùng lịch sử trước khi gọi Wallet. Ràng buộc ở Taxi nằm trong `shared/booking-identity.ts`; ràng buộc charge nằm ở Wallet API.
+
+### 4.4. Liên kết ví, gỡ quyền và mất kết nối AS
+
+Liên kết một lần; chuyến sau dùng grant còn hiệu lực. **Kiểm trạng thái grant không phải refresh token**: Taxi gọi `/internal/grant-status` có xác thực giữa server; chỉ refresh khi thao tác thực sự cần token mới. Vì vậy polling không làm sai kiểm chứng TTL/offline.
+
+```mermaid
+flowchart TB
+    C["Taxi kiểm consent / family tại AS"] --> R{"Kết quả?"}
+    R -->|"active"| A["Đã liên kết; refresh nếu access token hết hạn"]
+    R -->|"revoked / expired"| X["Bỏ vault; yêu cầu liên kết lại"]
+    R -->|"không liên lạc được"| U["Chưa xác minh; giữ vault, chặn xác nhận/thanh toán mới 503"]
+    U -->|"AS phục hồi"| C
+```
+
+UI đồng bộ khi quay lại trang, mở Ví/Đặt chuyến, sau lỗi thao tác và mỗi 5 giây khi trang hiển thị. Intent đã xác nhận trước revoke cũng phải kiểm lại trước tạo booking; worker kiểm trước thanh toán. Revoke không còn phải đợi token hết hạn mới đổi nhãn.
+
+**Hai policy cần tách:** Taxi ngừng dùng liên kết đã biết revoked ở cả hai mode. Wallet API vẫn có thể nhận access token cũ tới exp ban đầu; consent revoke không ghi token đó vào denylist. Direct refresh tại AS bị chặn trong secure, còn baseline cố ý vẫn yếu để so sánh. Không suy ra token bị vô hiệu tức thì từ nhãn UI.
+
+### 4.5. Reset một mode qua supervisor
+
+Nút nằm trong **Kiểm thử → Reset dữ liệu mode này**, cần đăng nhập, CSRF và hộp thoại xác nhận phạm vi Alice/Bob. Khi đang có thanh toán/case/lock xử lý, API từ chối reset.
 
 ```mermaid
 sequenceDiagram
     actor U as Người dùng
     participant T as Taxi
-    participant A as Wallet AS
-    participant W as Wallet API
-    U->>T: Đăng nhập Taxi và chọn chuyến
-    U->>T: POST /api/booking-intents
-    T-->>U: Điều hướng sang AS, chưa tạo vé
-    U->>A: Login nếu cần, đọc quyền và đồng ý
-    A-->>U: Redirect code + state đã gắn yêu cầu
-    U->>T: GET /oauth/callback
-    T->>A: Đổi code + PKCE tại /token
-    A-->>T: Token, intent được authorized
-    U->>T: POST /api/bookings
-    T->>T: Tạo booking và job
-    T->>W: POST /wallet/charges
-    W-->>T: Kết quả charge
-    T-->>U: Xác nhận hoặc lý do thất bại
+    participant S as Supervisor
+    participant D as DB của mode đang mở
+    U->>T: Xác nhận reset
+    T-->>U: 202 + operation ID
+    T->>S: IPC reset đúng mode
+    S->>S: Dừng và chờ 3 process thoát
+    S->>D: Reset + seed, giữ config/keys
+    S->>S: Khởi động lại, kiểm 3 health endpoint
+    U->>T: Poll trạng thái theo operation ID
+    T-->>U: Complete hoặc failed
+    U->>T: Tải lại app, đăng nhập lại
 ```
 
-**Phương án khác.** Tạo vé ngay rồi mới hỏi quyền sẽ phải quản lý thêm vé chưa được phép thanh toán và dễ gây hiểu nhầm. Chỉ kiểm trạng thái “đã liên kết ví” cũng chưa chứng minh user đã hoàn tất lần cấp quyền cho flow đặt vé đang xét.
+**Vì sao dừng process trước?** SQLite/native addon đang được service mở; xóa ngay khi đang chạy có thể lỗi khóa file hoặc có tác vụ ghi tiếp vào dữ liệu cũ. `scripts/reset-data.ts` được dùng chung cho supervisor và CLI, chỉ reset sau khi service đã dừng.
 
-**Quy tắc của ứng dụng.** Mỗi vé mới hỏi consent mới, kể cả đã có liên kết ví. Nếu user đã đăng nhập AS, AS có thể dùng session hiện hữu nhưng vẫn hiện consent. Retry cùng vé và job offline dùng quyền đã cấp. Yêu cầu consent lại mỗi vé là lựa chọn nghiệp vụ của nhóm, không phải quy tắc bắt buộc cho mọi ứng dụng OAuth2. Luồng authorization code và vai trò của quyết định cấp quyền được mô tả tại [RFC 6749 §4.1](https://www.rfc-editor.org/rfc/rfc6749#section-4.1).
+Reset đưa ví về 1.000.000đ, xóa chuyến/job/quote/slot/liên kết/consent/phiên và seed catalog/giá. Giữ keys/config, evidence và mode bên kia. UI chỉ báo xong sau `complete`; lỗi/timeout không được giả thành thành công. CLI `reset:demo` vẫn reset cả hai mode và yêu cầu dừng service trước.
 
-### 4.3. Chọn Markdown và dashboard trace cho tài liệu, chưa tích hợp Swagger
+### 4.6. Tách giao diện sản phẩm và thông tin kỹ thuật
 
 **Lý do.** Người chấm cần hiểu cả request, redirect, consent, lỗi và tác động lên dữ liệu. Nhóm dùng Markdown cho contract/chính sách, còn dashboard cho kết quả thực tế. Chỉ một trang mô tả endpoint chưa thể hiện hết chuỗi OAuth đi qua browser và nhiều server.
 
-**Cách triển khai.** [API_FLOW.md](docs/API_FLOW.md) mô tả endpoint nghiệp vụ và điều kiện tạo vé; [TOKEN_CONTRACT.md](docs/TOKEN_CONTRACT.md) ghi claims/scope; [AS_CHECKLIST.md](docs/AS_CHECKLIST.md) ánh xạ kiểm tra sang lỗi và tấn công. Kết quả UI có tab Thông báo và Sequence diagram, bấm mũi tên mở popup payload đã che credential. Trace AS được ghi từ request thực tế, nối với callback/token và booking.
+**Cách triển khai.** [API_FLOW.md](docs/API_FLOW.md) mô tả endpoint nghiệp vụ và điều kiện tạo vé; [TOKEN_CONTRACT.md](docs/TOKEN_CONTRACT.md) ghi claims/scope; [AS_CHECKLIST.md](docs/AS_CHECKLIST.md) ánh xạ kiểm tra sang lỗi và tấn công. Kết quả sản phẩm nằm ở form/chi tiết chuyến. Tab Chi tiết kỹ thuật mới mở Request / Response, Sequence diagram và popup payload đã che. `/api/diagnostics` chỉ tải khi mở, trả job/trace của tài khoản hiện tại; không forward global logs của người khác. Trace AS được ghi từ request thực tế, nối bằng hash state với intent và booking/job. Correlation hiện tại chưa phải distributed tracing đầy đủ.
 
 ```mermaid
 flowchart LR
     C["Contract và policy Markdown"] --> R["Người đọc hiểu hành vi mong đợi"]
     H["HTTP thực tế tại AS / Taxi / API"] --> D["Trace đã che credential"]
-    D --> U["Thông báo / sequence / popup payload"]
+    D --> U["Tab kỹ thuật: request / response / sequence / payload"]
     D --> E["JSON và báo cáo evidence"]
 ```
 
 **So với Swagger/OpenAPI.** OpenAPI sẽ hữu ích để mô tả schema, sinh client hoặc tương tác API. Bản hiện tại chưa có OpenAPI/Swagger UI, nên không tuyên bố đã có tài liệu API sinh tự động. Nhóm chấp nhận việc phải cập nhật Markdown khi route thay đổi; nếu mở rộng hệ thống, có thể thêm OpenAPI nhưng vẫn cần trace riêng cho login/consent/redirect.
 
-### 4.4. Chọn audit event trong SQLite, chưa dựng ELK
+### 4.7. Audit trong SQLite và giới hạn quan sát
 
 **Lý do.** Bài cần chứng minh sự kiện OAuth và thanh toán, không cần vận hành một cụm tìm kiếm log. Nhóm ưu tiên nhật ký có cấu trúc, dữ liệu đã che và người chấm có thể xem lại ngay khi chạy lab.
 
-**Cách triển khai.** `shared/http.ts` cấu hình logger Fastify/Pino ở mức `warn`, tắt request logging tự động. Nhật ký nghiệp vụ đi qua `audit()` trong `shared/db.ts`, lưu timestamp, service, action, status và detail JSON vào bảng `events`; có cơ chế giới hạn số sự kiện giữ lại. AS còn lưu trace OAuth đã chọn trường. Endpoint nội bộ đọc log/trace yêu cầu xác thực giữa service; dashboard chỉ nhận dữ liệu đã chọn để hiển thị.
+**Cách triển khai.** `shared/http.ts` cấu hình logger Fastify/Pino ở mức `warn`, tắt request logging tự động. Nhật ký nghiệp vụ đi qua `audit()` trong `shared/db.ts`, lưu timestamp, service, action, status và detail JSON vào bảng `events`; có cơ chế giới hạn số sự kiện giữ lại. AS còn lưu trace OAuth đã chọn trường. Endpoint nội bộ đọc log/trace yêu cầu xác thực giữa service. Tab kỹ thuật chỉ trả trace/job thuộc user hiện tại; không forward log toàn cục của AS/Wallet cho browser. Bootstrap không thu thập diagnostics.
 
 ```mermaid
 flowchart LR
@@ -324,7 +443,7 @@ flowchart LR
 
 **Giới hạn.** Có cột `trace_id` không đồng nghĩa hệ thống đã có distributed tracing xuyên suốt mọi request. SQLite audit cũng chưa là kho kiểm toán chống chỉnh sửa. Bản cuối không dùng ELK và không ghi mọi request/body vào Pino.
 
-### 4.5. Chọn HTTP loopback và setup tự động cho bài local
+### 4.8. HTTP loopback và setup tự động cho bài local
 
 **Lý do.** Theo phạm vi demo đã chốt, nhóm giữ HTTP localhost để người chạy lại không phải cài chứng chỉ. Lựa chọn này phục vụ khả năng tái hiện trên máy local; không phải khuyến nghị bỏ TLS khi triển khai mạng thực tế.
 
@@ -379,11 +498,22 @@ Nhóm dùng script HTTP cho lỗi protocol và transaction; dùng Playwright cho
 
 ### 6.1. Snapshot evidence được dùng trong báo cáo
 
-Lượt security evidence được đối chiếu: **`2026-10-22T14-26-06-069Z`**, có [REPORT.html](evidence/2026-10-22T14-26-06-069Z/REPORT.html) và [manifest.json](evidence/2026-10-22T14-26-06-069Z/manifest.json). Manifest ghi **PASS**, secret scan **PASS**, phiên bản và hash source/artifact của lượt chạy.
+Lượt security evidence của refactor: **`2026-10-29T16-02-15-817Z`**, có [REPORT.html](evidence/2026-10-29T16-02-15-817Z/REPORT.html) và [manifest.json](evidence/2026-10-29T16-02-15-817Z/manifest.json). Manifest ghi **PASS**, secret scan **PASS**, source/lockfile giữ nguyên suốt lượt chạy; hash source và artifact đã được đối chiếu lại với file cuối.
 
-Sau lượt này, `public/dashboard.js`, `public/style.css` và `scripts/ui.ts` đã thay đổi để bổ sung hai tab và popup payload. Kết quả UI hiện có tại [evidence/ui-booking/result.json](evidence/ui-booking/result.json) ghi PASS. Vì vậy, security evidence trên là bằng chứng của snapshot được lưu, chưa phải manifest khớp toàn bộ source giao diện cuối. Cần chạy lại bộ evidence khi chốt gói nộp.
+| Kiểm chứng đã chạy | Nội dung chính | Bằng chứng / giới hạn |
+| --- | --- | --- |
+| Typecheck | TypeScript strict | `npm.cmd run build` PASS; không thay thế test runtime |
+| API và dữ liệu | Giá/giờ, migration, expired quote, thiếu số dư, session/ownership, 12 nhóm smoke mỗi mode | `npm.cmd test` PASS trên DB/cổng riêng |
+| Chống đặt trùng | Hai intent đồng thời, paid/pending/failed, giữ giá cũ, khác ngày/giờ/điểm/tài khoản, lịch sử trùng | Regression HTTP thật; fixture chỉ nằm trong DB kiểm thử |
+| AS outage | Dừng/bật AS process thật, UI chưa xác minh rồi phục hồi, không xoay token/xóa vault/charge nhầm | Availability regression PASS |
+| Browser hai mode | Form → quote → login/xác nhận → consent → thanh toán, đặt trùng giữ vé/số dư, retry, revoke/relink, reset, mobile | [UI result](evidence/ui-product/result.json) PASS; không JS/CSP error hoặc token leak |
+| Security evidence | Code/access-token TTL thật, job sau logout với session=0, refresh/replay/revoke, grant table, concurrency | Manifest snapshot trên PASS, secret scan PASS |
+
+Browser còn kiểm response quote tới muộn khi form đã đổi và response polling tới muộn sau logout. Reset kiểm Hủy không mutation, login/CSRF/confirmation guard, seed lại, phiên cũ vô hiệu, keys/config và mode khác giữ nguyên. Ảnh desktop/mobile, payload và hộp thoại đã được xem trực tiếp. Chưa nghiệm thu người dùng/giảng viên hoặc audit accessibility đầy đủ.
 
 ### 6.2. Output so sánh baseline và secure
+
+Output CLI thực nằm tại [baseline stdout](evidence/cli-current/baseline-attacks-stdout.txt) và [secure stdout](evidence/cli-current/secure-attacks-stdout.txt), mỗi mode 9 case gồm code expiry chờ 61 giây thật; [CLI manifest](evidence/cli-current/manifest.json) ghi command, exit code, thời gian và hash. Đây là baseline tái hiện, không phải output lịch sử trước hardening.
 
 Các kết quả sau đọc từ `baseline/attacks.json`, `secure/attacks.json` và `code-expiry.json` của lượt trên. Mã lỗi/status dưới đây là kết quả của bước bị kiểm tra, không phải toàn bộ status của các bước login chuẩn bị grant.
 
@@ -399,24 +529,24 @@ Các kết quả sau đọc từ `baseline/attacks.json`, `secure/attacks.json` 
 | Refresh bằng client khác | Vẫn chấp nhận | 400; đúng client vẫn refresh được |
 | Code hết hạn | Chờ thật 61 giây nhưng vẫn đổi được | 400 `invalid_grant` |
 
-Đây là so sánh hai policy có thể chạy lại. Repo hiện chưa có commit baseline độc lập hay bằng chứng Git cho mốc chạy trước khi harden. Không dùng bảng này để khẳng định đã lưu đầy đủ lịch sử phát triển.
+Đây là so sánh hai policy có thể chạy lại. Repo hiện chưa có commit baseline độc lập hay bằng chứng Git cho mốc chạy trước khi harden. Không dùng bảng này để khẳng định đã lưu đầy đủ lịch sử phát triển; nguồn gốc và hạn chế timeline được ghi tại [PROVENANCE.md](docs/PROVENANCE.md).
 
 ### 6.3. Redirect trace và log job offline
 
-`happy-path.json` lưu trace `/authorize` → `/login` → `/consent` → `/oauth/callback`, với token exchange bên trong callback. Code, state, mật khẩu và token được che; không cần nộp callback URL hoặc cookie nguyên bản.
+`link-trace.json` ghi riêng lần liên kết ví với login/consent/redirect/callback và token exchange. Các bước có `started_at`/`recorded_at` thực tế; nhãn `CODE_*` được kiểm tra giống nhau ở consent, callback và token request. `AT_*`/`RT_*` liên kết token response với lần dùng/refresh mà không lộ credential. Nhãn là HMAC theo mode, không phải raw code/token. `happy-path.json` bổ sung luồng đặt chuyến. Không nộp cookie hoặc credential nguyên bản.
 
-`offline-job.json` ghi được các mốc sau; các số thời gian là Unix timestamp, không phải số đo latency:
+`offline-job.json` có audit events kèm thời gian ghi nhận và các bước refresh/charge có nhãn token. Các mốc chính như sau; các số thời gian là Unix timestamp, không phải số đo latency:
 
 | Mode | `exp` access token trước job | Quan sát job hoàn tất | Session Taxi khi job chạy | Counter charge |
 |---|---:|---:|---:|---|
-| Baseline | 1792679300 | 1792679303 | 0 | 1 → 2 |
-| Secure | 1792679300 | 1792679302 | 0 | 1 → 2 |
+| Baseline | 1793289870 | 1793289873 | 0 | 2 → 3 |
+| Secure | 1793289870 | 1793289873 | 0 | 2 → 3 |
 
 Worker đã refresh và charge sau khi access token hết hạn thật. Counter tăng đúng một cho job được kiểm; test gửi lại cùng vé cũng kiểm `duplicate=true` và không tăng thêm counter.
 
 ### 6.4. Bảng grant điền từ response quan sát
 
-Bảng lấy từ [secure/grants.json](evidence/2026-10-22T14-26-06-069Z/secure/grants.json). Trường `refresh_token` chỉ biểu thị có/không; không lưu credential. Các claim được trích sau khi xác minh JWT trong bộ thu evidence.
+Bảng lấy từ [secure/grants.json](evidence/2026-10-29T16-02-15-817Z/secure/grants.json). Trường `refresh_token` chỉ biểu thị có/không; không lưu credential. Các claim được trích sau khi xác minh JWT trong bộ thu evidence.
 
 | Grant | Có refresh token? | `sub` | `aud` | `scope` | `principal_type` | `expires_in` |
 |---|---|---|---|---|---|---:|
@@ -431,12 +561,12 @@ Bảng lấy từ [secure/grants.json](evidence/2026-10-22T14-26-06-069Z/secure/
 
 | Sự kiện | Hành vi secure | Tác động tới access token còn hạn |
 |---|---|---|
-| Alice gỡ consent | Revoke consent và refresh family/token; refresh tiếp theo thất bại, Taxi unlinked | Token đã cấp vẫn được API chấp nhận tới `exp` ban đầu nếu chưa có thu hồi grant do replay |
+| Alice gỡ consent | Revoke consent và refresh family/token; Taxi kiểm grant-status, chuyển revoked và yêu cầu liên kết lại | Token đã cấp vẫn được API chấp nhận tới `exp` ban đầu nếu chưa có thu hồi grant do replay |
 | Authorization code bị replay đúng binding | Thu hồi grant và refresh family liên quan | API từ chối token thuộc grant đó sau khi trạng thái thu hồi được commit |
 | Refresh token cũ bị reuse | Thu hồi family và grant | Token liên quan chịu kiểm tra denylist của API |
 | API không đọc được revocation store | Trả 503 | Không cho request tiếp tục khi thiếu trạng thái cần kiểm tra |
 
-Evidence revoke quan sát đọc số dư ngay sau gỡ quyền vẫn 200, còn yêu cầu refresh của Taxi ở secure trả 409 với `invalid_grant`; token endpoint AS là nơi trả lỗi OAuth. Baseline vẫn refresh được do cố ý chưa enforce policy này. Chi tiết tại [REVOCATION_POLICY.md](docs/REVOCATION_POLICY.md).
+Evidence mới giữ token trước khi revoke để kiểm trực tiếp Wallet API vẫn 200 khi chưa hết hạn. Direct refresh ở AS trả 400 `invalid_grant` trong secure, baseline vẫn 200 do policy cố ý yếu. Riêng Taxi kiểm consent/family qua `/internal/grant-status`, báo revoked, bỏ vault và trả 409 `wallet_revoked` ở cả hai mode; không tiếp tục thanh toán bằng grant đã biết bị thu hồi. Kiểm trạng thái không cấp/refresh token. AS unavailable thì giữ vault, báo chưa xác minh và chặn xác nhận/thanh toán mới 503. Chi tiết tại [REVOCATION_POLICY.md](docs/REVOCATION_POLICY.md).
 
 ### 6.6. Những điều các kết quả trên chưa chứng minh
 
@@ -484,53 +614,3 @@ npm.cmd run evidence:submission
 ```
 
 Lượt evidence ghi thư mục mới, không ghi đè báo cáo cũ. Chỉ dùng lượt có manifest PASS làm bằng chứng đạt; giữ các lượt FAIL như lịch sử và chỉ rõ nguyên nhân. Chi tiết reset dữ liệu, khóa và cách dừng process ở README.
-
-## 8. Đối chiếu sản phẩm nộp và những việc còn phải chốt
-
-| Yêu cầu | Vị trí hiện có | Trạng thái / việc cần chốt |
-|---|---|---|
-| Hướng dẫn chạy lại, sinh khóa và attacks | [README.md](README.md), [scripts/setup.ts](scripts/setup.ts) | Có; cần thử lại từ checkout/gói giải nén sạch trước khi nộp |
-| Plan gồm quyết định trước hiện thực | [Plan.md](Plan.md) | Có nội dung; báo cáo viết sau triển khai không thay thế được bằng chứng mốc Plan trước code |
-| Source ba app, scripts, library và version | `apps/`, `shared/`, `scripts/`, [package-lock.json](package-lock.json) | Có; cần đưa đầy đủ vào repo/gói nộp |
-| Bảng kiểm tra AS | [AS_CHECKLIST.md](docs/AS_CHECKLIST.md), mục 5 | Có endpoint, điều kiện, lỗi và tấn công |
-| Output attacks trước/sau | `baseline/attacks.json`, `secure/attacks.json`, `code-expiry.json` trong lượt evidence | Có so sánh policy; cần đính kèm output ban đầu nếu còn, hoặc ghi rõ baseline tái hiện |
-| Redirect trace đã che | `happy-path.json` của mỗi mode | Có login/consent/callback và token exchange |
-| Log job, exp và counter | `offline-job.json` của mỗi mode, mục 6.3 | Có chờ TTL thật, session=0 và counter trước/sau |
-| Bảng grant từ response | `grants.json` của mỗi mode, mục 6.4 | Có bốn trường hợp quan sát |
-| Policy thu hồi | [REVOCATION_POLICY.md](docs/REVOCATION_POLICY.md), mục 6.5 | Có mô tả access token còn hạn và evidence revoke |
-| Trade-off và giới hạn | Mục 3–6, [TRADEOFFS.md](docs/TRADEOFFS.md) | Có lựa chọn hiện tại, phương án thay thế và giới hạn |
-
-Các tên JSON trong bảng thuộc [lượt evidence được dẫn ở mục 6](evidence/2026-10-22T14-26-06-069Z/REPORT.html). Người nộp cần chốt các việc sau, thay vì coi việc viết thêm báo cáo là đã hoàn tất bằng chứng:
-
-- [ ] Điền STT nhóm, họ tên và MSSV ở đầu báo cáo.
-- [ ] Đưa các file cần nộp vào Git và ghi commit của bản chốt; trạng thái đối chiếu hiện tại vẫn có nhiều file chưa được theo dõi, Git mới có commit README ban đầu.
-- [ ] Chạy lại evidence trên snapshot cuối có tab/popup; ghi run ID và commit vào mục bàn giao. Không sửa manifest cũ để làm khớp source mới.
-- [ ] Bổ sung lịch sử/output có thật cho mốc Plan và lần chạy trước khi harden nếu còn; không tạo commit lùi ngày hoặc gọi baseline tái hiện là output lịch sử.
-- [x] Đồng bộ toàn bộ nội dung HTML/Markdown: đủ bảy quyết định chính, phần triển khai/evidence bổ sung và 15 sơ đồ; bản HTML nhúng SVG để xem offline, phân biệt PASS của snapshot với phân tích kiến trúc.
-- [ ] Mở gói giải nén ở vị trí khác, kiểm link tương đối, cài dependency và chạy theo README.
-
-### Quy ước tên file và nội dung ZIP
-
-Mẫu được cung cấp là:
-
-```text
-<STTNhom>-<Block02>-MSSV...zip
-```
-
-Nội dung repo này là **Block 05**, trong khi mẫu ghi **Block02**. Cần xác nhận mã khối theo quy định nộp của học phần trước khi thay placeholder; chưa có STT nhóm/MSSV nên báo cáo không tự đặt tên ZIP cụ thể. Nếu mẫu chỉ dùng `Block02` để minh họa vị trí mã khối và học phần xác nhận dùng Block05, tên sẽ theo dạng `<STTNhom>-Block05-<MSSV1>-<MSSV2>-....zip`.
-
-Gói nộp nên chứa source, package/lockfile, README, Plan, `Report.md`, `Report.html`, `docs/` và thư mục evidence đã chọn. Không đóng gói `.local/`, private key, client secret, token vault, `.env` hoặc `node_modules/`. Các link tới source/evidence trong báo cáo là link tương đối để tiếp tục dùng được sau khi giải nén.
-
-## 9. Tài liệu đối chiếu
-
-| Tài liệu | Dùng để đối chiếu |
-|---|---|
-| [Report.html](Report.html) | Bản HTML đồng bộ với Markdown, có sơ đồ SVG xem offline |
-| [Plan.md](Plan.md) | Phạm vi, contract, baseline/secure và các quyết định đã chốt |
-| [API_FLOW.md](docs/API_FLOW.md) | API chính, login/consent/booking và trace của bản triển khai |
-| [PROGRESS.md](PROGRESS.md) | Kết quả từng lượt kiểm chứng và ranh giới snapshot |
-| [Security evidence](evidence/2026-10-22T14-26-06-069Z/REPORT.html) | Output đã quan sát, log job, grant và thu hồi |
-| [RFC 6749](https://www.rfc-editor.org/rfc/rfc6749) | Authorization Code, token response và vai trò cấp quyền |
-| [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) | Security BCP, đặc biệt bảo vệ refresh token |
-| [RFC 7662](https://www.rfc-editor.org/rfc/rfc7662) | Phương án token introspection được so sánh |
-| [SQLite ATTACH](https://www.sqlite.org/lang_attach.html) | Điều kiện transaction qua nhiều file database |

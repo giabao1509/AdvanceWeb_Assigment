@@ -1,0 +1,106 @@
+{
+  "resource_probe": {
+    "resource_status": 200,
+    "resource_body": {
+      "user": "alice",
+      "balance": 815000,
+      "currency": "VND"
+    },
+    "as_refresh_status": 200,
+    "as_refresh_error": null
+  },
+  "balance_after_revoke": {
+    "status": 409,
+    "body": {
+      "error": "wallet_revoked",
+      "steps": [
+        {
+          "recorded_at": "2026-10-29T16:04:33.381Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /api/wallet/balance",
+          "status": 409,
+          "request": {
+            "body": {
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "error": "wallet_revoked"
+          },
+          "children": [],
+          "explanation": "API nghiệp vụ Taxi thực thi thao tác. Token và client secret chỉ nằm phía server."
+        }
+      ],
+      "trace": [
+        {
+          "recorded_at": "2026-10-29T16:04:33.381Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /api/wallet/balance",
+          "status": 409,
+          "request": {
+            "body": {
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "error": "wallet_revoked"
+          },
+          "children": [],
+          "explanation": "API nghiệp vụ Taxi thực thi thao tác. Token và client secret chỉ nằm phía server."
+        }
+      ]
+    }
+  },
+  "refresh_after_revoke": {
+    "status": 409,
+    "body": {
+      "error": "wallet_revoked",
+      "steps": [
+        {
+          "recorded_at": "2026-10-29T16:04:33.402Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /api/wallet/refresh",
+          "status": 409,
+          "request": {
+            "body": {
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "error": "wallet_revoked"
+          },
+          "children": [],
+          "explanation": "API nghiệp vụ Taxi thực thi thao tác. Token và client secret chỉ nằm phía server."
+        }
+      ],
+      "trace": [
+        {
+          "recorded_at": "2026-10-29T16:04:33.402Z",
+          "service": "Taxi server",
+          "from": "Người dùng",
+          "endpoint": "POST /api/wallet/refresh",
+          "status": 409,
+          "request": {
+            "body": {
+              "csrf": "[REDACTED]"
+            }
+          },
+          "response": {
+            "error": "wallet_revoked"
+          },
+          "children": [],
+          "explanation": "API nghiệp vụ Taxi thực thi thao tác. Token và client secret chỉ nằm phía server."
+        }
+      ]
+    }
+  },
+  "link_after_revoke": {
+    "user_id": "alice",
+    "wallet_sub": "alice",
+    "token_exp": 1793289992,
+    "status": "revoked"
+  }
+}

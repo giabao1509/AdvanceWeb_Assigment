@@ -1,6 +1,6 @@
-# Wallet Lab — Block 5
+# Đi Cùng — Taxi / Wallet · Block 5
 
-Dashboard minh họa OAuth2 giữa **Taxi**, **Wallet AS** và **Wallet API**, có hai luồng **Baseline / Full security** chạy song song. Chạy HTTP localhost theo yêu cầu; không cần chứng chỉ hay Docker.
+Ứng dụng đặt chuyến Taxi theo điểm đón/đến và giờ hẹn, báo giá từ server và thanh toán bằng Wallet qua OAuth2. Có hai mode **Baseline / Full security** chạy song song để đối chiếu cách bảo vệ cùng API. Chạy HTTP localhost theo yêu cầu; không cần chứng chỉ hay Docker.
 
 ## Chạy ứng dụng
 
@@ -21,17 +21,21 @@ Giữ terminal chạy, dừng bằng **Ctrl+C**. Luôn dùng hostname `localhost
 
 Cài đầy đủ devDependencies bằng `--include=dev` để có TypeScript (`tsc`) và `tsx`. Khi clone về, chưa cần có sẵn database: lệnh `dev` tự tạo thư mục `.local/`, các database SQLite và dữ liệu mẫu trong lần chạy đầu.
 
-## Dùng dashboard
+## Dùng ứng dụng đặt chuyến
 
-1. Chọn chuyến và bấm **Đặt vé từ đầu đến cuối**. Nếu chưa đăng nhập Taxi, dùng `alice / Taxi-alice-2026!` (hoặc `bob / Taxi-bob-2026!`). Taxi xác minh mật khẩu và tạo session riêng.
-2. Browser chuyển sang Wallet AS. Đăng nhập Wallet `alice / Alice-demo-2026!` (hoặc `bob / Bob-demo-2026!`), đọc scope và bấm **Đồng ý liên kết**. Mỗi vé mới đều đi qua consent; nếu đã đăng nhập Wallet, AS vẫn hiện consent.
-3. Chỉ sau callback và đổi code thành công, **API chính** `/api/bookings` mới tạo vé và gọi `/wallet/charges`. Gọi tạo vé trực tiếp khi chưa consent bị 403. Từ chối consent không tạo booking hoặc charge.
-4. Xem sequence diagram: login → consent → callback → token → tạo vé → charge. Bấm mũi tên để xem payload đã che credential. **Đặt lại cùng vé / chuyến** giữ nguyên ticket/trip/key và không trừ thêm tiền; có thể chọn vé cũ trong lịch sử để gửi lại đúng vé đó.
-5. Chạy sáu case bảo mật. Bộ chạy case gửi HTTP đến chính `/authorize`, `/login`, `/consent`, `/token` và Wallet API. Grant kiểm thử được cấp qua login/consent thật để thử replay mà không phá grant của vé. Không có API `/demo/*` hoặc response giả. Contract chi tiết: [API_FLOW.md](docs/API_FLOW.md).
-6. Bấm **Đặt job sau khi token hết hạn**: hoàn tất consent, tạo vé chờ thanh toán rồi **Đăng xuất Taxi**. Job chờ token hết hạn thật, refresh và thanh toán bằng quyền đã cấp. Đăng nhập lại để xem vé; browser đã đăng xuất không được đọc ví/vé.
-7. Mở **Quản lý / gỡ quyền tại Wallet AS**, gỡ consent rồi thử refresh. Full nhận `invalid_grant` và chuyển chưa liên kết. Access token còn hạn tuân theo policy đã công bố.
+1. Tab **Đặt chuyến**: chọn điểm đón/đến, ngày và giờ Việt Nam rồi **Xem giá**. Giá do server tính từ tuyến và khung giờ, giữ 10 phút. Chọn giờ theo mốc 30 phút, trước ít nhất 30 phút, tối đa 7 ngày.
+2. **Xác nhận & thanh toán**: đăng nhập Taxi `alice / Taxi-alice-2026!` nếu cần, kiểm tra lại báo giá và xác nhận. Lần đầu cần quyền, đăng nhập Wallet `alice / Alice-demo-2026!` rồi consent. Chuyến sau dùng quyền còn hiệu lực; server refresh khi cần, chỉ yêu cầu liên kết lại nếu thiếu/hết quyền.
+3. Chỉ sau charge thành công mới hiện **Đã xác nhận**. **Chuyến của tôi** đọc chuyến đã lưu từ API, có giờ đón/giá/trạng thái và nút tiếp tục thanh toán cho chuyến lỗi. Retry giữ nguyên chuyến/key, không tự tạo vé mới.
+   Đặt lại cùng điểm đón/đến và ngày giờ trong cùng tài khoản, kể cả lấy báo giá mới, sẽ trả chuyến đã có và không trừ thêm tiền. Chuyến cũ chưa thanh toán cần xử lý/retry tại chi tiết chuyến. Khác ngày/giờ/điểm hoặc tài khoản vẫn là chuyến riêng; các khoản trừ từ booking trùng trong lịch sử không tự hoàn lại.
+4. **Ví của tôi**: xem số dư, liên kết/cấp lại quyền hoặc mở quản lý quyền tại Wallet AS. Gỡ quyền chặn refresh ở secure; access token còn hạn theo policy đã công bố.
+   Khi quay lại Taxi, trạng thái quyền được kiểm tại AS và tự cập nhật khi trang hiển thị. Quyền đã gỡ/hết hạn yêu cầu liên kết lại; mất kết nối AS hiển thị chưa xác minh và chặn thanh toán mới, không tự xóa liên kết. Việc kiểm tra trạng thái không refresh token.
+5. **Kiểm thử**: preset chỉ điền form để bạn thao tác qua API sản phẩm thật. Case protocol khó thao tác có nút gửi HTTP tới AS/Wallet thật; không có API dựng response theo case. M2M baseline có thể trừ 1.000đ từ ví Alice, UI có giải thích trước khi chạy.
+6. **Chi tiết kỹ thuật**: chỉ mở khi cần xem Request / Response, sequence diagram, job và nhật ký thao tác của tài khoản hiện tại. Bấm mũi tên để mở payload đã che; Escape đóng. Trang chính không gom diagnostics/log toàn cục.
+7. Job sau logout nằm trong Kiểm thử: lấy báo giá → xác nhận lên lịch → cấp quyền nếu cần → đăng xuất Taxi. Job chờ token hết hạn thật rồi refresh/charge. Đăng nhập lại để xem chuyến; không trả dữ liệu riêng cho browser đã logout.
 
-Số dư và lịch sử charge trên dashboard lấy qua **API có Bearer guard**, theo sub/client trong token. Polling không tự refresh để giữ đúng case offline. Endpoint thu thập log/trace giữa service có xác thực riêng; không thay thế API nghiệp vụ. Tài khoản Taxi và Wallet được xác thực ở hai ứng dụng độc lập.
+Giá seed: tuyến Bến Thành → sân bay 45.000đ; cao điểm 07:00–09:00 / 17:00–19:00 thêm 15.000đ; ban đêm 22:00–06:00 thêm 20.000đ. Đây là dữ liệu local, không phải giá thị trường. Một người mỗi chuyến; chưa tích hợp bản đồ, tài xế, hủy/hoàn tiền hoặc nhà cung cấp ngoài.
+
+Kế hoạch và quyết định: [UI-PLAN.md](UI-PLAN.md). Contract mới: [API_FLOW.md](docs/API_FLOW.md). Kịch bản thao tác: [DEMO.md](docs/DEMO.md).
 
 ## Các server
 
@@ -45,30 +49,31 @@ Cả sáu process chỉ bind `127.0.0.1`. Baseline và secure có issuer, key, s
 
 ## Kiểm tra vừa đủ và tạo evidence
 
-Để `npm.cmd run dev` chạy trong terminal thứ nhất. Trong terminal thứ hai:
+`test` và `test:e2e` tự khởi động hai mode trên DB/cổng riêng, không cần dev chạy và không tiêu số dư dữ liệu tương tác. Chạy:
 
 ```powershell
 npm.cmd run build
 npm.cmd test
-npm.cmd run attacks -- --target baseline
-npm.cmd run attacks -- --target secure
+npm.cmd run test:e2e
 ```
 
-`test` là một smoke script kiểm luồng chính và idempotency trên hai mode. `attacks` chạy 8 tình huống nhanh; thêm `--all` để có tình huống thứ 9 chờ code hết hạn **61 giây thật**.
+`test` kiểm giá/giờ, migration, hết báo giá sau consent, thiếu số dư và luồng đặt chuyến/idempotency/ownership trên hai mode. Nếu muốn chạy `attacks` riêng, cần giữ `npm.cmd run dev` ở terminal khác. Lệnh này chạy 8 tình huống nhanh; thêm `--all` để có tình huống thứ 9 chờ code hết hạn **61 giây thật**.
 
 ```powershell
+npm.cmd run attacks -- --target baseline
 npm.cmd run attacks -- --target secure --all
-npm.cmd run test:e2e
 npm.cmd run evidence:submission
 ```
 
-- `test:e2e`: browser xuyên suốt kiểm login Taxi bằng mật khẩu, sáu case trên API thật, consent trước tạo vé, chọn chuyến, charge/retry và mobile; chụp ảnh vào `evidence/ui/`. Dùng Edge headless đã cài trên Windows. Nếu không có Edge: `npx.cmd playwright install msedge`.
+- `test:e2e`: Edge headless đi qua báo giá → login Taxi có mật khẩu → xác nhận → consent → thanh toán, chuyến sau dùng lại quyền, sáu case HTTP, retry, tab kỹ thuật, mobile và response đến muộn sau logout. Ảnh/kết quả tại `evidence/ui-product/`. Nếu thiếu Edge: `npx.cmd playwright install msedge`.
 - `evidence:submission`: tự khởi động lab riêng ở cổng **6101–6103 / 7101–7103**, data `.local/evidence/<run-id>/`; không cần dev đang chạy và không sửa dữ liệu demo. Chạy khoảng 2–3 phút vì giữ TTL thật. Xuất `REPORT.html`, JSON trước/sau, redirect trace, log offline job, grant table, source hashes và manifest vào `evidence/<run-id>/`.
 - `build` chỉ typecheck TypeScript; app chạy bằng `tsx`, không có bundle frontend.
 
 Không cần thêm hàng loạt unit test để sử dụng dashboard. Các script tập trung vào luồng demo và những kiểm tra đề yêu cầu. Kết quả chạy và giới hạn được ghi tại [PROGRESS.md](PROGRESS.md).
 
 ## Dữ liệu và reset
+
+Trong UI, đăng nhập Taxi → **Kiểm thử → Reset dữ liệu mode này**. Hộp thoại ghi rõ tác động lên mọi tài khoản trong mode đang mở. Bấm Hủy không đổi dữ liệu; Xác nhận sẽ dừng ba service của mode đó, xóa dữ liệu thực hành, seed lại và khởi động lại tự động. Ví về 1.000.000đ, chuyến/job/grant/phiên cũ bị xóa; khóa/cấu hình và mode còn lại được giữ. Sau reset cần đăng nhập lại. Chạy app bằng `npm.cmd run dev` hoặc `dev:baseline` / `dev:secure` để supervisor điều phối; nút từ chối khi đang xử lý thanh toán/case.
 
 `npm.cmd run setup:local` chạy lại an toàn, không đổi key, secret, số dư hay job đang có. `.local/` chứa private key, client secret, AES vault key và SQLite; đã gitignore. Runner nạp config nhạy cảm qua biến môi trường `LAB_CONFIG` cho từng process. Không commit hoặc gửi thư mục này.
 
@@ -101,7 +106,7 @@ HTTP là lựa chọn chủ động cho bài local theo yêu cầu. Cookie dùng
 
 ```text
 apps/       wallet-as.ts, wallet-api.ts, taxi.ts — ba entrypoint/process
-shared/     config, SQL, crypto, HTTP/session, OAuth library, fixtures và cases
+shared/     config, SQL, pricing/migration, crypto, HTTP/session, OAuth library, fixtures và cases
 public/     dashboard HTML/CSS/JS; không phụ thuộc CDN
 scripts/    setup, supervisor, smoke, UI, attacks, evidence, reset
 docs/       contract, checklist, policy, demo và trade-offs

@@ -1,54 +1,78 @@
-# API nghiệp vụ và OAuth2
+# API đặt chuyến Taxi và OAuth2
 
-Taxi, Wallet Authorization Server và Wallet API là ba process riêng. UI, smoke và evidence dùng cùng các endpoint nghiệp vụ. Không còn route `/demo/*` hoặc `/lab/*`.
+Cập nhật 29/10/2026. Taxi, Wallet AS và Wallet API là ba process độc lập cho mỗi mode. API tự xây xử lý và lưu dữ liệu thật trong SQLite; tuyến/giá/ví seed là dữ liệu local. UI, smoke và evidence dùng chung API nghiệp vụ. Không có route tạo response thành công/thất bại theo preset.
 
-## Flow đặt vé
+## Luồng sản phẩm
 
-1. Chọn chuyến từ `GET /api/trips`. Đăng nhập Taxi bằng `GET /login` → `POST /login`. Taxi kiểm mật khẩu Argon2id, rotate session; mật khẩu Taxi khác mật khẩu Wallet.
-2. `POST /api/booking-intents` với `{csrf, trip_id, payment_mode}`. Taxi xác minh chuyến và lưu ý định gắn user/session, TTL 10 phút. **Chưa tạo vé, chuyến riêng hoặc charge.** `payment_mode` là `immediate` hoặc `offline`.
-3. Browser chuyển đến Wallet AS `GET /authorize` với state + PKCE S256. Khi chưa có session AS, user đăng nhập bằng `POST /login`; tiếp theo `GET /consent` → user chọn `POST /consent` với `decision=allow` hoặc `deny`.
-4. AS chỉ phát code sau allow; deny trả `access_denied`. Browser đi qua `GET /oauth/callback`. Taxi kiểm state/session/attempt dùng một lần rồi đổi code qua `POST /token` bằng openid-client, Basic client auth và PKCE verifier.
-5. Khi đổi code thành công, intent chuyển sang `authorized`. Browser gọi `POST /api/bookings` với `{csrf, intent_id}`. Server chỉ chấp nhận intent còn hạn, đúng user/session và đã authorized. Gọi trực tiếp hoặc chưa consent trả 403; chưa đăng nhập trả 401. Client không tự quyết định giá vé hoặc hành khách.
-6. Taxi tạo record trong bảng `bookings` và job thanh toán trong cùng transaction. Giá/tuyến lấy từ catalog phía server. Với thanh toán ngay, Taxi gọi Wallet `POST /wallet/charges` bằng access token và key cố định theo chuyến. Charge thành công mới chuyển booking sang `confirmed`; thất bại là `payment_failed`. Vé offline giữ `pending_payment` đến khi job hoàn tất.
-7. `GET /api/bookings` và `GET /api/bookings/:id` chỉ trả vé của user hiện tại. `POST /api/bookings/:id/retry` cũng kiểm chủ vé, giữ nguyên ticket/trip/key. Wallet charge idempotent; yêu cầu lặp cùng intent không tạo thêm booking hoặc job. Nếu lần gửi lại thất bại vì quyền đã bị thu hồi, vé đã thanh toán trước đó vẫn giữ `confirmed`; lỗi của lần gửi lại không hủy kết quả thanh toán gốc.
+1. Browser đọc `GET /api/locations` và `GET /api/routes`; chọn điểm đi/đến, ngày và giờ đón theo Việt Nam (UTC+7).
+2. `POST /api/fare-quotes` nhận `{route_id,pickup_at}` với thời gian dạng `YYYY-MM-DDTHH:mm:00+07:00`. Server kiểm tuyến đang phục vụ, mốc 30 phút, đặt trước ít nhất 30 phút và trong 7 ngày; tính giá từ DB, lưu snapshot và hạn 10 phút. Không đăng nhập vẫn được xem giá; có rate limit.
+3. Sau `GET/POST /login` Taxi xác minh mật khẩu, rotate session. Browser chỉ khôi phục form và đọc lại quote bằng `GET /api/fare-quotes/:id`; người dùng phải xác nhận lại sau login. Không tự thanh toán khi vừa đăng nhập.
+4. `POST /api/booking-intents` nhận `{csrf,quote_id,payment_mode}`. Server kiểm quote và claim vào intent đúng user/session. Cùng quote không tạo intent thứ hai. `payment_mode` là `immediate` hoặc `offline`.
+5. Taxi kiểm token/scope/principal và chủ ví của liên kết hiện có; token hết hạn được refresh dưới lock theo user. Quyền hợp lệ trả `{intent_id,next:'booking'}`. Chưa có hoặc cần cấp lại quyền trả redirect Wallet AS. **Chuyến mới không mặc định hỏi consent mới**.
+6. Khi cần quyền, browser qua `/authorize` → login Wallet nếu cần → `/consent`. Deny không tạo booking hoặc charge. Allow trả callback; Taxi kiểm state/session/attempt một lần, đổi code bằng Basic client auth + PKCE qua `openid-client`, mã hóa token phía server. Callback quay lại đúng intent đã xác nhận.
+7. `POST /api/bookings` nhận `{csrf,intent_id}`. Chỉ intent authorized đúng user/session được tạo chuyến. Trước khi tạo, server kiểm lại quote, giờ đón và tuyến. Quote hết hạn trong lúc login/consent trả `quote_expired`, phải lấy giá mới và xác nhận lại; không tự gia hạn hoặc tự đổi giá.
+8. Booking + job tạo trong transaction, lưu giá/giờ/tuyến từ snapshot. Wallet charge dùng key cố định theo chuyến. Thành công chuyển booking sang `confirmed`; lỗi xác định là `payment_failed`; lỗi mạng là `payment_unknown`, chưa biết Wallet đã commit hay chưa. Chỉ confirmed được hiển thị đặt chuyến thành công.
+9. `GET /api/bookings`, `GET /api/bookings/:id` và `POST /api/bookings/:id/retry` kiểm chủ chuyến. Retry giữ ticket/trip/key và snapshot cũ. Cùng intent trả booking cũ, kể cả quote đã hết hạn sau khi chuyến được tạo. Retry lỗi không hạ trạng thái chuyến đã confirmed.
 
-Mỗi **vé mới** yêu cầu consent mới theo quy tắc giao diện này, kể cả đã có liên kết ví. AS có thể dùng session đăng nhập hiện hữu, nhưng vẫn hiện màn hình consent. Gửi lại cùng vé và job offline dùng quyền đã được cấp; không yêu cầu user quay lại màn hình consent. OAuth2 cho phép dùng grant đã được chấp thuận; việc yêu cầu consent lại mỗi vé là lựa chọn nghiệp vụ của ứng dụng, không phải yêu cầu chung của giao thức. Tham chiếu: [RFC 6749, Authorization Code](https://www.rfc-editor.org/rfc/rfc6749#section-4.1).
+**Chống đặt trùng nghiệp vụ:** cùng tài khoản Taxi + ID điểm đón + ID điểm đến + thời điểm đón (ngày và giờ chuẩn hóa) chỉ có một chuyến chính, kể cả gửi quote/intent mới. `POST /api/booking-intents` có thể trả ngay HTTP 200 với `existing_booking:true`, booking/job/trạng thái cũ, không xin quyền hay gọi charge cho chuyến trùng. UI hiển thị “Chuyến này đã được đặt trước đó”. Chuyến pending/failed cũng được trả lại để xem hoặc retry rõ ràng, không tự thanh toán lại khi bấm đặt trùng.
 
-## Endpoint chính
+`booking_slots` có primary key trên bộ tài khoản/điểm đón/điểm đến/giờ đón; kiểm trùng và tạo booking/job/slot nằm trong cùng SQLite transaction. Hai intent khác nhau chạy đồng thời vẫn có một booking/job/key và một charge. Đổi ngày, giờ, điểm đón/đến hoặc tài khoản tạo chuyến khác. Giá mới không thay snapshot/giá đã trả của chuyến cũ.
 
-| Service | Endpoint | Điều kiện / kết quả |
-|---|---|---|
-| Taxi | GET/POST `/login`, POST `/session/logout` | Mật khẩu Taxi, opaque session, CSRF |
-| Taxi | GET `/api/trips` | Danh sách tuyến/giá từ database |
-| Taxi | POST `/api/booking-intents` | Session + CSRF; trả URL OAuth và intent |
-| Taxi | POST `/oauth/start`, GET `/oauth/callback` | Liên kết ví riêng / callback chung |
-| Taxi | POST `/api/bookings` | Intent đã được cấp quyền, session + CSRF |
-| Taxi | GET `/api/bookings`, GET `/api/bookings/:id` | Session; kiểm chủ vé |
-| Taxi | POST `/api/bookings/:id/retry` | Chủ vé + CSRF, giữ key cũ |
-| Taxi | POST `/api/wallet/balance`, POST `/api/wallet/refresh` | Session + CSRF; Taxi dùng token phía server |
-| AS | GET `/authorize`, GET/POST `/login`, GET/POST `/consent` | Đăng nhập, cấp quyền, code |
-| AS | POST `/token`, GET `/.well-known/jwks.json` | Code/refresh/client credentials, public JWKS |
-| AS | GET `/account`, POST `/account/revoke` | Quản lý/gỡ consent |
-| Wallet API | GET `/wallet/balance`, GET `/wallet/charges` | JWT + wallet:read + user principal; dữ liệu theo sub/client |
-| Wallet API | POST `/wallet/charges` | JWT + wallet:charge + user principal + idempotency key |
-| Wallet API | GET `/public/rates` | JWT + rates:read |
+Migration giữ lịch sử booking trùng cũ, ưu tiên chuyến confirmed rồi bản ghi sớm nhất làm chuyến chính. Không tự xóa lịch sử hoặc hoàn tiền. Worker/retry chặn job trùng cũ trước khi gọi Wallet; bản ghi thiếu dữ liệu route/giờ không bị tự suy diễn để gộp.
 
-## Case kiểm thử chạy ở đâu
+Giá cơ bản theo tuyến + phụ phí giờ hẹn: mặc định giờ thường 0đ; 07:00–09:00 và 17:00–19:00 thêm 15.000đ; 22:00–06:00 thêm 20.000đ. Đầu khung bao gồm, cuối loại trừ. Đây là cấu hình seed, không phải giá Taxi thị trường. Quy tắc được lưu DB; quote còn hạn giữ snapshot giá dù bảng giá đổi. Tiền là số nguyên VND.
 
-`POST /testing/cases/:id/runs` là bộ điều khiển kiểm thử từ dashboard, yêu cầu đăng nhập và CSRF. Nó không tạo response giả và không có implementation thanh toán riêng. Mỗi case gửi HTTP đến chính `/authorize`, `/login`, `/consent`, `/token`, `/wallet/balance`, `/wallet/charges`, `/public/rates`. Dùng grant riêng được cấp qua login/consent thật để thử replay mà không thu hồi nhầm grant đang dùng cho vé của user. Script `attacks` gọi cùng HTTP client trực tiếp, không cần endpoint testing.
+## Endpoint
 
-`scripts/smoke.ts` kiểm trực tiếp API đặt vé: chưa login, sai mật khẩu, chưa consent, deny, CSRF, session binding, code callback replay, quyền đọc/gửi lại vé, request cùng intent, idempotent charge. SQLite chỉ được đọc độc lập để đối chiếu số booking/charge; không chỉnh DB để bỏ qua OAuth. Evidence TTL vẫn chờ thời gian thật.
+| API Taxi | Điều kiện / kết quả |
+| --- | --- |
+| GET/POST `/login`, POST `/session/logout` | Mật khẩu Taxi, opaque session, CSRF cho request ghi có phiên |
+| GET `/api/locations`, GET `/api/routes` | Danh mục công khai từ DB; routes lọc `origin_id`, `destination_id` |
+| POST `/api/fare-quotes`, GET `/api/fare-quotes/:id` | Tính/đọc quote công khai bằng ID khó đoán, không trả intent/user; kiểm hạn và tuyến |
+| POST `/api/booking-intents` | Session + CSRF + quote hợp lệ; claim một lần, trả bước tiếp theo |
+| POST `/oauth/start`, GET `/oauth/callback` | Liên kết độc lập hoặc cấp quyền cho intent |
+| POST `/api/bookings` | Intent đã xác nhận, quyền Wallet phù hợp; tạo booking/job hoặc trả kết quả cũ |
+| GET `/api/bookings`, GET `/api/bookings/:id` | Chỉ chuyến của user hiện tại |
+| POST `/api/bookings/:id/retry` | Chủ chuyến + CSRF, không cho retry khi job đang chạy/chờ |
+| POST `/api/wallet/balance`, POST `/api/wallet/refresh` | Session + CSRF; token giữ phía server |
+| GET `/api/state` | Bootstrap user/link/số dư/case metadata; kiểm trạng thái grant tại AS, không refresh hoặc gom log/trace/jobs |
+| GET `/api/diagnostics` | Đăng nhập; chỉ jobs/trace của chủ chuyến và OAuth result của phiên hiện tại |
+| POST `/testing/cases/:id/runs` | Đăng nhập + CSRF; orchestrator gửi HTTP thật đến API AS/Wallet |
+| POST `/testing/reset` | Đăng nhập + CSRF + `confirmation=RESET <mode hiện tại>`; 202 nhận yêu cầu reset chỉ mode hiện tại, 409 khi đang xử lý, 503 nếu thiếu supervisor |
+| GET `/api/reset-status/:id` | Theo ID ngẫu nhiên của thao tác reset, chỉ trả mode/trạng thái running/complete/failed, không trả dữ liệu riêng hoặc secret |
+| GET `/api/trips` | Adapter đọc catalog routes; không hỗ trợ đặt chuyến thiếu quote |
 
-Dashboard lấy số dư/lịch sử charge qua Wallet API có Bearer guard; polling không tự refresh, nên không làm sai case offline. `/api/state` chỉ trả ví và vé của user có session. Đăng xuất không trả ví/vé cho browser. Các endpoint `/internal/events` và `/internal/oauth-traces/:id` chỉ phục vụ thu thập trace/log, có xác thực secret giữa service, không trả raw token và không quyết định kết quả nghiệp vụ.
+Wallet AS và Wallet API giữ các endpoint `/authorize`, `/login`, `/consent`, `/token`, JWKS, `/account`, `/account/revoke`, `/wallet/balance`, `/wallet/charges`, `/public/rates` như [TOKEN_CONTRACT.md](TOKEN_CONTRACT.md).
 
-## Sequence diagram
+AS bổ sung `POST /internal/grant-status`: client secret giữa server + refresh token và wallet sub; chỉ trả trạng thái consent/family còn hiệu lực, đã thu hồi hoặc hết hạn. Không phải endpoint dựng kết quả cho demo, không cấp/refresh token. Chưa xác minh được AS trả trạng thái unavailable cho UI và chặn mutation mới 503; không xóa grant đang lưu chỉ vì lỗi mạng.
 
-Kết quả có hai tab cạnh nhau: **Thông báo** mở mặc định với kết luận và vé; **Sequence diagram** hiển thị trace. Bấm mũi tên để mở popup payload cạnh bước được chọn. Popup bám theo bước khi cuộn, giới hạn trong viewport trên mobile; đóng bằng ×, Escape, bấm ngoài hoặc đổi tab. Tab hỗ trợ phím mũi tên/Home/End; Escape/× trả focus về bước vừa chọn.
+## Diagnostics và preset
 
-Trace AS được ghi từ request/response thực tế tại route login/authorize/consent, liên kết bằng hash state. Callback Taxi thêm bước đổi code thực tế và kết quả. Trace của intent được nối với API tạo vé; sơ đồ hiển thị consent trước tạo vé. Callback chứa bước đổi token ở bên trong, thay vì vẽ response callback trước khi đổi code. Một xử lý nội bộ tạo vé chỉ có một mũi tên quay về Taxi. Request/response giữa các service là hai mũi tên riêng, popup mở payload đã che mật khẩu, CSRF, code, verifier, state và token.
+- Năm tab: Đặt chuyến, Chuyến của tôi, Ví của tôi, Kiểm thử và Chi tiết kỹ thuật. Trang đầu không gọi `/api/diagnostics` hoặc đọc log toàn cục của AS/API.
+- Preset chỉ điền form, không tạo intent, booking hoặc charge. Kết quả từ request nghiệp vụ thật sau khi người dùng bấm.
+- Case protocol gửi HTTP tới endpoint thật; fixture xin grant qua login/consent thật, tách khỏi grant của chuyến đang dùng. M2M baseline có thể charge 1.000đ; UI có thông báo tác động.
+- Lịch sử request/response trong browser giữ theo ngữ cảnh hiện tại; lịch sử booking/job và trace được lưu DB để đọc lại. Case protocol không được lưu như booking.
+- Sequence nối trace AS bằng hash state, intent và job. Job ID là correlation của nhóm thao tác đã lưu; không có hệ thống distributed tracing riêng. Sơ đồ chỉ vẽ những bước được ghi nhận, không dựng HTTP còn thiếu.
+- Diagnostics chỉ trả dữ liệu của user hiện tại; không forward global logs chứa hoạt động của người khác. Nhật ký trong tab kỹ thuật là nhật ký job/thao tác đã ghi, không phải toàn bộ stdout của ba process.
+- Credential được che phía server. Browser không nhận raw token/secret/password/code/verifier/cookie để vẽ sơ đồ. Lỗi thu thập trace không cấp quyền và không thay kết quả thanh toán.
+- Logout/đổi tài khoản xóa dữ liệu riêng trong UI; response polling đến muộn bị bỏ qua bằng generation của ngữ cảnh. Đổi mode tải app riêng, không tự phát lại mutation.
 
-## Chạy và dữ liệu
+## Offline, revocation và migration
 
-Chạy lại `npm.cmd run dev` để setup tự thêm bảng/cột mới; không cần reset dữ liệu cũ. Session cũ từ route tự đăng nhập bị vô hiệu hóa; user phải đăng nhập bằng mật khẩu. Vé mới lưu trong `bookings`; job mẫu lịch sử vẫn được giữ nhưng không xuất hiện như vé mới qua API nghiệp vụ.
+Offline chỉ mở từ tab Kiểm thử, sử dụng quote đã xác nhận để tạo booking/job thực trước khi quote hết hạn. Job chờ token hết hạn thật, sau logout tự refresh và charge bằng quyền đã cấp. Giá không đổi khi quote hết hạn sau khi booking đã được tạo. Bootstrap không refresh tự động.
 
-Taxi: `alice / Taxi-alice-2026!`, `bob / Taxi-bob-2026!`. Wallet AS: `alice / Alice-demo-2026!`, `bob / Bob-demo-2026!`. Đây là tài khoản seed của bài thực hành; hai loại mật khẩu được kiểm bởi hai ứng dụng riêng.
+Gỡ quyền tại AS ngăn refresh ở secure; access token còn hạn tuân theo [REVOCATION_POLICY.md](REVOCATION_POLICY.md), không hứa revoke tức thì. Khi Wallet từ chối token 401, Taxi chuyển liên kết về cần cấp lại quyền. Timeout charge giữ key; việc gửi lại đối chiếu bằng idempotency ở Wallet.
+
+Taxi chủ động đồng bộ grant qua state/intent/booking/worker: revoke chuyển `revoked`, hết hạn chuyển `expired`, xóa vault và yêu cầu liên kết lại. UI đồng bộ khi quay lại trang, mở Ví/Đặt chuyến, sau lỗi thao tác và định kỳ 5 giây khi trang hiển thị. Kiểm trạng thái không xoay token, giữ đúng offline TTL. Intent chưa tạo chuyến bị revoke phải cấp lại quyền; intent còn hạn có thể tiếp tục cùng ID sau consent mới.
+
+Báo giá đang tải bị bỏ khỏi form nếu điểm/ngày/giờ đã thay đổi. Chi tiết chuyến đang mở và trace/job đã lưu được cập nhật theo dữ liệu mới; response nền không được ghi đè trạng thái mới hơn hoặc dữ liệu tài khoản khác.
+
+Setup thêm bảng/cột/index và seed bằng `INSERT OR IGNORE`, không reset DB. Vé lịch sử không có giờ hẹn hiển thị Chưa ghi nhận. Job cũ thiếu dữ liệu booking bị dừng với `booking_data_missing`; không tự gán tuyến/giá mẫu để charge.
+
+Nút reset trong Kiểm thử yêu cầu xác nhận rõ phạm vi Alice/Bob của mode hiện tại. Supervisor nhận IPC từ Taxi của chính mode, dừng và chờ cả ba process thoát để nhả SQLite, kiểm service đã dừng, rồi dùng chung `resetData` với CLI để reset/seed mode đó và khởi động lại. Chỉ báo complete sau khi ba health endpoint sẵn sàng. Keys/config và mode khác không bị reset; phiên cũ bị vô hiệu. UI bỏ state/draft cũ, chờ kết quả thực rồi tải app mới. Lỗi/timeout không được hiển thị thành công. CLI `reset:demo` vẫn reset cả hai mode và từ chối nếu service còn chạy.
+
+## Kiểm chứng
+
+`npm.cmd test` và `npm.cmd run test:e2e` tự tạo data/cổng riêng. API tests gồm giá/giờ, migration, quote hết hạn sau consent, thiếu số dư, grant reuse, CSRF/session/ownership, đồng thời cùng intent, retry và revoke. Expiry/thiếu số dư dùng fixture trong DB riêng để tạo điều kiện; login/consent/charge vẫn đi qua API thật. Các fixture này không tồn tại như endpoint trong app.
+
+`evidence:submission` vẫn chờ code 60 giây/access token 120 giây thực, kiểm offline logout/refresh/charge, revoke, concurrency và grants. Xem kết quả chạy thực tế ở `PROGRESS.md`; không dùng manifest cũ để chứng minh UI mới đã PASS.

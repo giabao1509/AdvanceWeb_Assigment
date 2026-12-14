@@ -24,6 +24,7 @@
 | Refresh reuse | Token cũ chưa dùng; rotate atomically | Replay → 400 `invalid_grant`, revoke family/grant | Refresh replay |
 | Refresh scope | Không rộng hơn token hiện hành | 400 `invalid_scope` | Scope escalation |
 | Client Credentials | taxi-m2m grant allowlist, rates:read | 400 `invalid_scope` nếu xin wallet:charge | Client có quyền user |
+| `/internal/grant-status` | Secret của Taxi, tham số hợp lệ, refresh hash gắn đúng user/client/consent/family và thời hạn | 401 `invalid_client` / 400 `invalid_request`; grant không hợp lệ trả trạng thái revoked/expired | Đọc trạng thái grant trái phép, dùng liên kết đã gỡ/hết hạn; kiểm trạng thái không cấp/rotate token |
 
 Thứ tự `/token`: parse → client auth → grant hỗ trợ → với code/refresh, ownership trước grant allowlist → kiểm tra còn lại trong transaction. Nhờ vậy client khác có secret đúng vẫn nhận `invalid_grant` đúng đoạn contract của đề, thay vì chỉ dừng ở grant gate.
 

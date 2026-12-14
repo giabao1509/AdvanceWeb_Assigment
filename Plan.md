@@ -2,6 +2,8 @@
 
 Ngày lập: 22/10/2026. Trạng thái: **đã triển khai hai mode và dashboard; kết quả chạy cụ thể tại PROGRESS.md**.
 
+**Cập nhật 29/10/2026:** định hướng sản phẩm, báo giá 10 phút, dùng lại liên kết ví và cấu trúc tab được thay bằng [UI-PLAN.md](UI-PLAN.md). Contract hiện hành ở [docs/API_FLOW.md](docs/API_FLOW.md). Các đoạn consent mỗi vé và dashboard thực hành trong tài liệu này là lịch sử thiết kế; kết quả triển khai mới tại `PROGRESS.md`.
+
 Điều chỉnh theo yêu cầu mới: dùng **HTTP localhost**, bỏ chứng chỉ/HTTPS; dashboard có hai luồng, sáu case mẫu, phản hồi Taxi/AS/API và chú thích. Giữ bộ kiểm chứng gọn, tập trung vào luồng thực tế và case bắt buộc. Runtime kiểm chứng là Node 22.17.1 hiện có. Cấu trúc thực tế dùng một package root, `apps/`, `shared/`, `public/`, `scripts/`; session là opaque SQLite store thay plugin session. README và docs/TRADEOFFS.md ghi thiết kế bàn giao thực tế.
 
 Nguồn đề: https://pub.nndkhoa9.win/webadv/w3/block-05-assignment.html. Bản HTML tải về nằm tại `assignment-block-05.html`.

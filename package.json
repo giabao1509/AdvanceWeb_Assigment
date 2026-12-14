@@ -13,8 +13,8 @@
     "dev:baseline": "tsx scripts/run.ts baseline",
     "dev:secure": "tsx scripts/run.ts secure",
     "build": "tsc --noEmit",
-    "test": "tsx scripts/smoke.ts",
-    "test:e2e": "tsx scripts/ui.ts",
+    "test": "tsx scripts/check.ts api",
+    "test:e2e": "tsx scripts/check.ts ui",
     "attacks": "tsx scripts/attacks.ts",
     "evidence:submission": "tsx scripts/evidence.ts"
   },

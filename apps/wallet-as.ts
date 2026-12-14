@@ -8,6 +8,7 @@ import { random, hash, challenge, equal } from '../shared/crypto.js';
 import { server, sessions, params, oauthError, escape } from '../shared/http.js';
 import { page, hidden } from '../shared/views.js';
 import type { Step } from '../shared/cases.js';
+import { redactCredential } from '../shared/evidence-labels.js';
 
 const c = config(modeFromEnv()), secure = c.mode === 'secure', db = database(c, 'as');
 db.prepare('ATTACH DATABASE ? AS revocation').run(resolve(c.dir, 'revocations.sqlite'));
@@ -19,6 +20,18 @@ app.get('/internal/events', (q, r) => {
   if (!equal(String(q.headers['x-client-secret'] || ''), c.clients['taxi-web'])) return r.code(401).send({ error: 'invalid_client' });
   return events(db);
 });
+// Server-to-server status check. It neither issues nor rotates tokens.
+app.post('/internal/grant-status', (q, r) => {
+  if (!equal(String(q.headers['x-client-secret'] || ''), c.clients['taxi-web'])) return r.code(401).send({ error: 'invalid_client' });
+  const p = params(q.body);
+  if (!p?.refresh_token || !p.wallet_sub) return r.code(400).send({ error: 'invalid_request' });
+  const row = db.prepare(`SELECT t.revoked_at token_revoked,t.used_at,t.expires_at token_exp,f.revoked_at family_revoked,f.expires_at family_exp,c.revoked_at consent_revoked
+    FROM refresh_tokens t JOIN refresh_families f ON f.id=t.family_id JOIN consents c ON c.id=f.consent_id
+    WHERE t.token_hash=? AND t.client_id='taxi-web' AND f.client_id='taxi-web' AND f.user_id=? AND c.user_id=f.user_id AND c.client_id=f.client_id`).get(hash(p.refresh_token), p.wallet_sub) as any;
+  const status = !row || row.token_revoked || row.family_revoked || row.consent_revoked || (secure && row.used_at) ? 'revoked'
+    : row.token_exp <= now() || row.family_exp <= now() ? 'expired' : 'active';
+  return r.header('Cache-Control', 'no-store').send({ status });
+});
 // Capture actual browser requests at the AS; retain selected, redacted fields only.
 app.addHook('preHandler', async q => {
   const path = q.url.split('?')[0];
@@ -28,7 +41,7 @@ app.addHook('preHandler', async q => {
   const row = p.request ? db.prepare('SELECT params FROM auth_requests WHERE id=?').get(p.request) as any : null;
   const state = path === '/authorize' ? p.state : row ? JSON.parse(row.params).state : null;
   if (!state) return;
-  (q as any).oauthTrace = { id: hash(state), path, request: { [q.method === 'GET' ? 'query' : 'body']: Object.fromEntries(Object.entries(p).map(([key, value]) => [key, /^(password|client_secret|access_token|refresh_token|csrf|request|state|code|code_challenge)$/.test(key) ? '[REDACTED]' : value])) } };
+  (q as any).oauthTrace = { started_at:new Date().toISOString(),id: hash(state), path, request: { [q.method === 'GET' ? 'query' : 'body']: Object.fromEntries(Object.entries(p).map(([key, value]) => [key, /^(password|client_secret|access_token|refresh_token|csrf|request|state|code|code_challenge)$/.test(key) ? redactCredential(c,key,value) : value])) } };
 });
 app.addHook('onSend', async (q, r, payload) => {
   const trace = (q as any).oauthTrace;
@@ -37,11 +50,11 @@ app.addHook('onSend', async (q, r, payload) => {
   let location: string | undefined;
   if (typeof rawLocation === 'string') {
     const url = new URL(rawLocation, c.as);
-    for (const key of ['code', 'state', 'request']) if (url.searchParams.has(key)) url.searchParams.set(key, '[REDACTED]');
+    for (const key of ['code', 'state', 'request']) if (url.searchParams.has(key)) url.searchParams.set(key,redactCredential(c,key,url.searchParams.get(key)!));
     location = url.href;
   }
   const html = typeof payload === 'string' ? payload : '';
-  const step: Step = { service: 'Wallet AS', from: 'Người dùng', endpoint: `${q.method} ${trace.path}`, status: r.statusCode, request: trace.request,
+  const step: Step = { started_at:trace.started_at,recorded_at:new Date().toISOString(),service: 'Wallet AS', from: 'Người dùng', endpoint: `${q.method} ${trace.path}`, status: r.statusCode, request: trace.request,
     response: { ...(location ? { headers: { location } } : {}), body: html.includes('<h1>Đăng nhập ví</h1>') ? { page: 'Đăng nhập ví' } : html.includes('<h1>Cho Taxi dùng ví?</h1>') ? { page: 'Đồng ý cấp quyền cho Taxi' } : { result: r.statusCode < 400 ? 'redirect' : 'rejected' } },
     explanation: trace.path === '/consent' && q.method === 'POST' ? 'Người dùng quyết định cấp quyền tại Wallet AS. Chỉ khi đồng ý, AS mới cấp authorization code.' : 'Request/response thực tế của trình duyệt tại Wallet AS; mật khẩu, code và state đã che.' };
   db.prepare('INSERT INTO oauth_trace_steps(trace_id,detail) VALUES(?,?)').run(trace.id, JSON.stringify(step));
